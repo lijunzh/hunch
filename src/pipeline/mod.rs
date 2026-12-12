@@ -330,7 +330,7 @@ impl Pipeline {
             token_stream
                 .segments
                 .iter()
-                .map(|s| s.tokens.len())
+                .map(|s| s.token_range.len())
                 .sum::<usize>()
         );
 
@@ -583,7 +583,7 @@ impl Pipeline {
                     None
                 };
 
-                let tokens = &segment.tokens;
+                let tokens = token_stream.segment_tokens(segment);
                 matching::match_tokens_in_segment(
                     &MatchContext {
                         input,

@@ -26,7 +26,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 - Tokens and token streams now borrow the input (`Token<'a>`,
   `TokenStream<'a>`) instead of owning a `String` per token. The extension is
   a `Cow` and is only allocated when it needs case folding, and known
-  extensions are checked on a stack buffer. Public entry points are
+  extensions are checked on a stack buffer. Path segments index into the one
+  flat token vector instead of duplicating it. Public entry points are
   unchanged.
 
 A 10-filename corpus drops from 1277 to 373 allocations per parse (-71%)
