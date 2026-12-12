@@ -26,12 +26,10 @@ pub struct Token {
     pub separator: Separator,
     /// Whether this token is inside brackets `[...]` or parentheses `(...)`.
     pub in_brackets: bool,
-    /// Cached lowercase text (computed once, used many times during matching).
-    lower: String,
 }
 
 impl Token {
-    /// Create a new token (computes and caches the lowercase form).
+    /// Create a new token.
     pub(crate) fn new(
         text: String,
         start: usize,
@@ -39,20 +37,13 @@ impl Token {
         separator: Separator,
         in_brackets: bool,
     ) -> Self {
-        let lower = text.to_lowercase();
         Self {
             text,
             start,
             end,
             separator,
             in_brackets,
-            lower,
         }
-    }
-
-    /// Case-insensitive text for matching (cached, zero-cost after first call).
-    pub fn lower(&self) -> &str {
-        &self.lower
     }
 }
 

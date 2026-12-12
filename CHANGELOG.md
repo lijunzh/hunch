@@ -19,6 +19,12 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Changed
+
+- Exact-token matching now uses a single case-insensitive Aho-Corasick
+  automaton, and tokens no longer cache a lowercase copy. A 10-filename
+  corpus drops from 1277 to 827 allocations per parse (~35% fewer).
+
 ## [2.1.0] - 2026-11-23
 
 Catches up with guessit v4.5.5 and adds Plex/Jellyfin database ids; hunch is now in maintenance mode.

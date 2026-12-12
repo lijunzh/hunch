@@ -82,9 +82,10 @@ pub(crate) fn match_tokens_in_segment(ctx: &MatchContext, matches: &mut Vec<Matc
                 let last_idx = i + window_size - 1;
                 if let Some(ref blocked) = token_match.not_before
                     && last_idx + 1 < ctx.tokens.len()
-                    && blocked
-                        .iter()
-                        .any(|b| b.as_str() == ctx.tokens[last_idx + 1].lower())
+                    && blocked.iter().any(|b| {
+                        b.as_str()
+                            .eq_ignore_ascii_case(&ctx.tokens[last_idx + 1].text)
+                    })
                 {
                     continue;
                 }
@@ -92,15 +93,16 @@ pub(crate) fn match_tokens_in_segment(ctx: &MatchContext, matches: &mut Vec<Matc
                     && i > 0
                     && blocked
                         .iter()
-                        .any(|b| b.as_str() == ctx.tokens[i - 1].lower())
+                        .any(|b| b.as_str().eq_ignore_ascii_case(&ctx.tokens[i - 1].text))
                 {
                     continue;
                 }
                 if let Some(ref required) = token_match.requires_after {
                     let ok = last_idx + 1 < ctx.tokens.len()
-                        && required
-                            .iter()
-                            .any(|r| r.as_str() == ctx.tokens[last_idx + 1].lower());
+                        && required.iter().any(|r| {
+                            r.as_str()
+                                .eq_ignore_ascii_case(&ctx.tokens[last_idx + 1].text)
+                        });
                     if !ok {
                         continue;
                     }
@@ -112,7 +114,7 @@ pub(crate) fn match_tokens_in_segment(ctx: &MatchContext, matches: &mut Vec<Matc
                         let ok = i > 0
                             && required
                                 .iter()
-                                .any(|r| r.as_str() == ctx.tokens[i - 1].lower());
+                                .any(|r| r.as_str().eq_ignore_ascii_case(&ctx.tokens[i - 1].text));
                         if !ok {
                             continue;
                         }
@@ -125,7 +127,7 @@ pub(crate) fn match_tokens_in_segment(ctx: &MatchContext, matches: &mut Vec<Matc
                     let ok = i > 0
                         && required
                             .iter()
-                            .any(|r| r.as_str() == ctx.tokens[i - 1].lower());
+                            .any(|r| r.as_str().eq_ignore_ascii_case(&ctx.tokens[i - 1].text));
                     if !ok {
                         continue;
                     }
@@ -134,10 +136,11 @@ pub(crate) fn match_tokens_in_segment(ctx: &MatchContext, matches: &mut Vec<Matc
                 // ── Primary match ─────────────────────────────
                 let mut reclaimable = token_match.reclaimable;
                 if let Some(ref nearby) = token_match.requires_nearby {
-                    let nearby_found = ctx
-                        .tokens
-                        .iter()
-                        .any(|t| nearby.iter().any(|n| n.as_str() == t.lower()));
+                    let nearby_found = ctx.tokens.iter().any(|t| {
+                        nearby
+                            .iter()
+                            .any(|n| n.as_str().eq_ignore_ascii_case(&t.text))
+                    });
                     if !nearby_found {
                         reclaimable = true;
                     }
