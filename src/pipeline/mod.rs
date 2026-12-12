@@ -321,7 +321,7 @@ impl Pipeline {
     /// Returns the resolved tech matches, token stream, and zone map.
     /// This is the reusable core that `run_with_context()` calls on both
     /// the target file and each sibling.
-    fn pass1(&self, input: &str) -> (Vec<MatchSpan>, TokenStream, ZoneMap) {
+    fn pass1<'a>(&self, input: &'a str) -> (Vec<MatchSpan>, TokenStream<'a>, ZoneMap) {
         // Step 1: Tokenize.
         let token_stream = tokenizer::tokenize(input);
         debug!(
@@ -610,7 +610,7 @@ impl Pipeline {
         if let Some(ext) = &token_stream.extension {
             let ext_start = input.len() - ext.len();
             matches.push(
-                MatchSpan::new(ext_start, input.len(), Property::Container, ext.as_str())
+                MatchSpan::new(ext_start, input.len(), Property::Container, ext.as_ref())
                     .with_extension()
                     .with_priority(priority::EXTENSION),
             );

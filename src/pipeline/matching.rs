@@ -18,7 +18,7 @@ pub(crate) struct MatchContext<'a> {
     /// The full input string (for extracting compound token text).
     pub input: &'a str,
     /// Tokens within this segment.
-    pub tokens: &'a [tokenizer::Token],
+    pub tokens: &'a [tokenizer::Token<'a>],
     /// The TOML rule set to match against.
     pub rule_set: &'a RuleSet,
     /// Which property this rule set targets.
@@ -72,19 +72,19 @@ pub(crate) fn match_tokens_in_segment(ctx: &MatchContext, matches: &mut Vec<Matc
             }
 
             let compound = if window_size == 1 {
-                ctx.tokens[i].text.clone()
+                ctx.tokens[i].text
             } else {
-                ctx.input[win_start..win_end].to_string()
+                &ctx.input[win_start..win_end]
             };
 
-            if let Some(token_match) = ctx.rule_set.match_token(&compound) {
+            if let Some(token_match) = ctx.rule_set.match_token(compound) {
                 // ── Neighbor constraint checks ──────────────────
                 let last_idx = i + window_size - 1;
                 if let Some(ref blocked) = token_match.not_before
                     && last_idx + 1 < ctx.tokens.len()
                     && blocked.iter().any(|b| {
                         b.as_str()
-                            .eq_ignore_ascii_case(&ctx.tokens[last_idx + 1].text)
+                            .eq_ignore_ascii_case(ctx.tokens[last_idx + 1].text)
                     })
                 {
                     continue;
@@ -93,7 +93,7 @@ pub(crate) fn match_tokens_in_segment(ctx: &MatchContext, matches: &mut Vec<Matc
                     && i > 0
                     && blocked
                         .iter()
-                        .any(|b| b.as_str().eq_ignore_ascii_case(&ctx.tokens[i - 1].text))
+                        .any(|b| b.as_str().eq_ignore_ascii_case(ctx.tokens[i - 1].text))
                 {
                     continue;
                 }
@@ -101,7 +101,7 @@ pub(crate) fn match_tokens_in_segment(ctx: &MatchContext, matches: &mut Vec<Matc
                     let ok = last_idx + 1 < ctx.tokens.len()
                         && required.iter().any(|r| {
                             r.as_str()
-                                .eq_ignore_ascii_case(&ctx.tokens[last_idx + 1].text)
+                                .eq_ignore_ascii_case(ctx.tokens[last_idx + 1].text)
                         });
                     if !ok {
                         continue;
@@ -114,7 +114,7 @@ pub(crate) fn match_tokens_in_segment(ctx: &MatchContext, matches: &mut Vec<Matc
                         let ok = i > 0
                             && required
                                 .iter()
-                                .any(|r| r.as_str().eq_ignore_ascii_case(&ctx.tokens[i - 1].text));
+                                .any(|r| r.as_str().eq_ignore_ascii_case(ctx.tokens[i - 1].text));
                         if !ok {
                             continue;
                         }
@@ -127,7 +127,7 @@ pub(crate) fn match_tokens_in_segment(ctx: &MatchContext, matches: &mut Vec<Matc
                     let ok = i > 0
                         && required
                             .iter()
-                            .any(|r| r.as_str().eq_ignore_ascii_case(&ctx.tokens[i - 1].text));
+                            .any(|r| r.as_str().eq_ignore_ascii_case(ctx.tokens[i - 1].text));
                     if !ok {
                         continue;
                     }
@@ -139,7 +139,7 @@ pub(crate) fn match_tokens_in_segment(ctx: &MatchContext, matches: &mut Vec<Matc
                     let nearby_found = ctx.tokens.iter().any(|t| {
                         nearby
                             .iter()
-                            .any(|n| n.as_str().eq_ignore_ascii_case(&t.text))
+                            .any(|n| n.as_str().eq_ignore_ascii_case(t.text))
                     });
                     if !nearby_found {
                         reclaimable = true;

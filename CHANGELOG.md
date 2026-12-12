@@ -22,8 +22,15 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 ### Changed
 
 - Exact-token matching now uses a single case-insensitive Aho-Corasick
-  automaton, and tokens no longer cache a lowercase copy. A 10-filename
-  corpus drops from 1277 to 827 allocations per parse (~35% fewer).
+  automaton, and tokens no longer cache a lowercase copy.
+- Tokens and token streams now borrow the input (`Token<'a>`,
+  `TokenStream<'a>`) instead of owning a `String` per token. The extension is
+  a `Cow` and is only allocated when it needs case folding, and known
+  extensions are checked on a stack buffer. Public entry points are
+  unchanged.
+
+A 10-filename corpus drops from 1277 to 373 allocations per parse (-71%)
+and from 26.6 to 17.2 KB per parse.
 
 ## [2.1.0] - 2026-11-23
 

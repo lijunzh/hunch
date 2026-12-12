@@ -212,7 +212,7 @@ pub fn build_zone_map(input: &str, token_stream: &TokenStream) -> ZoneMap {
             if token.start >= tech_zone_start {
                 break; // already found something earlier
             }
-            if is_tier2_token(&token.text) {
+            if is_tier2_token(token.text) {
                 tech_zone_start = token.start;
             }
             // Multi-token: check 2-token compounds (e.g., "WEB" + "DL")
@@ -324,7 +324,7 @@ fn build_dir_zones(input: &str, token_stream: &TokenStream) -> Vec<SegmentZone> 
             if token.start >= tech_start {
                 break;
             }
-            if is_tier2_token(&token.text) {
+            if is_tier2_token(token.text) {
                 tech_start = token.start;
             }
         }
