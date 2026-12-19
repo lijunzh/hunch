@@ -43,8 +43,11 @@ use std::sync::LazyLock;
 /// audio-channel notation (`DD5.1.448kbps` would match `1.448Kbps` instead
 /// of `448Kbps`). The bounded form lets the regex backtrack cleanly to the
 /// next integer match in such cases.
+///
+/// ASCII-only (`-u`): with Unicode on, `[Kk]` also matches the Kelvin sign
+/// and `\d` multi-byte digits, and `find_matches` expects neither.
 static BIT_RATE_PATTERN: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)(?P<num>\d+(?:\.\d{1,2})?)\s*(?P<unit>[KkMm])(?:bps|bits?)")
+    Regex::new(r"(?i-u)(?P<num>\d+(?:\.\d{1,2})?)\s*(?P<unit>[KkMm])(?:bps|bits?)")
         .expect("BIT_RATE regex is valid")
 });
 
@@ -171,6 +174,21 @@ mod tests {
         assert_eq!(m.len(), 1);
         assert_eq!(m[0].value, "384Kbps");
         assert_eq!(m[0].property, Property::AudioBitRate);
+    }
+
+    #[test]
+    fn test_unicode_lookalike_unit() {
+        // U+212A KELVIN SIGN case-folds to "k", but it isn't a unit.
+        assert!(find_matches("Movie.448\u{212a}bps.mkv").is_empty());
+    }
+
+    #[test]
+    fn test_rejected_match_before_multibyte_digit() {
+        // U+FF13 FULLWIDTH DIGIT THREE is three bytes long, so a match
+        // starting on it can't be retried one byte later.
+        let m = find_matches("Movie.a\u{ff13}20Kbps.mkv");
+        assert_eq!(m.len(), 1);
+        assert_eq!(m[0].value, "20Kbps");
     }
 
     #[test]

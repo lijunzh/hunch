@@ -19,6 +19,12 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- **Crash on Unicode lookalikes in a bit rate**: a name with a Kelvin sign
+  for the K in `448Kbps`, or a full-width digit as in `a３20Kbps`, no longer
+  panics.
+
 ## [2.1.0] - 2026-11-23
 
 Catches up with guessit v4.5.5 and adds Plex/Jellyfin database ids; hunch is now in maintenance mode.
