@@ -20,6 +20,7 @@
 //!
 //! A value without `{N}` is returned as-is (static value).
 
+use aho_corasick::{AhoCorasick, AhoCorasickBuilder};
 use regex::Regex;
 use serde::Deserialize;
 use std::borrow::Cow;
@@ -120,8 +121,11 @@ pub struct RuleSet {
     pub property: String,
     /// Zone scope for this rule set.
     pub zone_scope: ZoneScope,
-    /// Case-insensitive exact token lookups.
-    exact: HashMap<String, String>,
+    /// Case-insensitive exact token lookups, as a whole-token Aho-Corasick
+    /// automaton: matching is allocation-free, unlike lowercasing the token.
+    exact: AhoCorasick,
+    /// Canonical value for each `exact` pattern, indexed by pattern id.
+    exact_values: Vec<String>,
     /// Case-sensitive exact token lookups (for short ambiguous tokens like country codes).
     exact_sensitive: HashMap<String, String>,
     /// Compiled regex patterns with their output values.
@@ -192,12 +196,20 @@ impl RuleSet {
             ),
         };
 
-        // Build case-insensitive exact lookup.
-        let exact: HashMap<String, String> = raw
+        // Build case-insensitive exact lookup. Keys are lowercased once at
+        // startup and compiled into one Aho-Corasick automaton, so a lookup
+        // during parsing never allocates.
+        let mut exact_entries: Vec<(String, String)> = raw
             .exact
             .into_iter()
             .map(|(k, v)| (k.to_lowercase(), v))
             .collect();
+        exact_entries.sort();
+        let exact = AhoCorasickBuilder::new()
+            .ascii_case_insensitive(true)
+            .build(exact_entries.iter().map(|(key, _)| key.as_str()))
+            .unwrap_or_else(|e| panic!("Bad exact-token automaton in {} rules: {e}", raw.property));
+        let exact_values: Vec<String> = exact_entries.into_iter().map(|(_, value)| value).collect();
 
         // Compile regex patterns.
         let patterns: Vec<PatternRule> = raw
@@ -236,6 +248,7 @@ impl RuleSet {
             property: raw.property,
             zone_scope,
             exact,
+            exact_values,
             exact_sensitive: raw.exact_sensitive,
             patterns,
         }
@@ -254,10 +267,16 @@ impl RuleSet {
             return Some(TokenMatch::exact(Cow::Borrowed(value.as_str())));
         }
 
-        // Case-insensitive exact lookup.
-        let lower = token.to_lowercase();
-        if let Some(value) = self.exact.get(&lower) {
-            return Some(TokenMatch::exact(Cow::Borrowed(value.as_str())));
+        // Case-insensitive exact lookup: allocation-free, and only a match
+        // covering the whole token counts (the automaton matches substrings).
+        if let Some(m) = self
+            .exact
+            .find_overlapping_iter(token)
+            .find(|m| m.start() == 0 && m.end() == token.len())
+        {
+            return Some(TokenMatch::exact(Cow::Borrowed(
+                self.exact_values[m.pattern()].as_str(),
+            )));
         }
 
         // Regex patterns.
@@ -285,7 +304,7 @@ impl RuleSet {
     /// Number of exact entries.
     #[cfg(test)]
     pub fn exact_count(&self) -> usize {
-        self.exact.len()
+        self.exact_values.len()
     }
 
     /// Number of regex patterns.
