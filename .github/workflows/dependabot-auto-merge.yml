@@ -1,16 +1,15 @@
 name: Dependabot Auto-Merge
 
-# pull_request_target runs in the base-branch context and grants write
-# permissions to the GITHUB_TOKEN — required for Dependabot PRs, which
-# receive a read-only token under the plain `pull_request` trigger.
+# `pull_request`, not `pull_request_target`, which GitHub blocks in public
+# repositories by default since 2026-12-02. Dependabot's PRs get a read-only
+# GITHUB_TOKEN unless `permissions` raises it, as it does below; a PR from a
+# fork stays read-only.
 #
-# SECURITY: pull_request_target with elevated permissions is dangerous
-# if combined with `actions/checkout` of the PR head SHA — that would
-# execute attacker-controlled code with write tokens. We deliberately
-# do NOT check out the PR; we only call `gh pr merge --auto`, which
-# runs entirely against the GitHub API.
+# SECURITY: we deliberately do NOT check out the PR, so none of its code runs
+# with the write token; we only call `gh pr merge --auto`, which runs
+# entirely against the GitHub API.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
