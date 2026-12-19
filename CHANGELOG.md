@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-19
+
+Fixes crashes on Unicode lookalikes in a file name and parses about 20% faster
+
 ### Changed
 
 - Exact-token matching now uses a single case-insensitive Aho-Corasick
@@ -38,6 +42,11 @@ and from 26.6 to 17.2 KB per parse.
 - **Crash on Unicode lookalikes in a bit rate**: a name with a Kelvin sign
   for the K in `448Kbps`, or a full-width digit as in `a３20Kbps`, no longer
   panics.
+
+### Dependencies
+
+- chore(deps): bump serde_json to 1.0.157 for RustSec advisories (#317)
+- chore(deps): bump the rust-minor-patch group with 2 updates (#314)
 
 ## [2.1.0] - 2026-11-23
 
@@ -1343,6 +1352,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.1.1]: https://github.com/lijunzh/hunch/releases/tag/v2.1.1
 [2.1.0]: https://github.com/lijunzh/hunch/releases/tag/v2.1.0
 [2.0.4]: https://github.com/lijunzh/hunch/releases/tag/v2.0.4
 [2.0.3]: https://github.com/lijunzh/hunch/releases/tag/v2.0.3
