@@ -15,9 +15,9 @@
 
 /// A single token extracted from the input string.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Token {
-    /// The token text (original casing preserved).
-    pub text: String,
+pub struct Token<'a> {
+    /// The token text (original casing preserved), borrowed from the input.
+    pub text: &'a str,
     /// Byte offset of the token start in the original input.
     pub start: usize,
     /// Byte offset of the token end (exclusive) in the original input.
@@ -26,33 +26,24 @@ pub struct Token {
     pub separator: Separator,
     /// Whether this token is inside brackets `[...]` or parentheses `(...)`.
     pub in_brackets: bool,
-    /// Cached lowercase text (computed once, used many times during matching).
-    lower: String,
 }
 
-impl Token {
-    /// Create a new token (computes and caches the lowercase form).
+impl<'a> Token<'a> {
+    /// Create a new token.
     pub(crate) fn new(
-        text: String,
+        text: &'a str,
         start: usize,
         end: usize,
         separator: Separator,
         in_brackets: bool,
     ) -> Self {
-        let lower = text.to_lowercase();
         Self {
             text,
             start,
             end,
             separator,
             in_brackets,
-            lower,
         }
-    }
-
-    /// Case-insensitive text for matching (cached, zero-cost after first call).
-    pub fn lower(&self) -> &str {
-        &self.lower
     }
 }
 
@@ -96,8 +87,8 @@ pub enum SegmentKind {
 pub struct PathSegment {
     /// What kind of segment this is.
     pub kind: SegmentKind,
-    /// Tokens within this segment.
-    pub tokens: Vec<Token>,
+    /// Range of this segment's tokens in [`TokenStream::tokens`].
+    pub token_range: std::ops::Range<usize>,
     /// Byte offset where this segment starts in the original input.
     pub start: usize,
     /// Byte offset where this segment ends (exclusive) in the original input.
@@ -116,7 +107,7 @@ pub struct PathSegment {
 /// Tracks matched bracket pairs like `[1080p]`, `(2019)`, `{Fr-Eng}`.
 /// Used by Pass 2 extractors for context-aware parsing of bracket content.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct BracketGroup {
+pub struct BracketGroup<'a> {
     /// The bracket type.
     pub kind: BracketKind,
     /// Byte offset of the opening bracket in the original input.
@@ -124,12 +115,12 @@ pub struct BracketGroup {
     /// Byte offset of the closing bracket (inclusive) in the original input.
     pub close: usize,
     /// The raw content between the brackets (excluding the brackets themselves).
-    pub content: String,
+    pub content: &'a str,
     /// Which path segment this bracket group belongs to.
     pub segment_idx: usize,
 }
 
-impl BracketGroup {
+impl BracketGroup<'_> {
     // v2.0.0 (#144): removed unused `span()` and `content_span()` methods.
     // The byte-range fields (`open`, `close`) are still public for direct
     // access — callers that need a `Range<usize>` can construct one
@@ -153,24 +144,27 @@ pub enum BracketKind {
 
 /// Result of tokenizing an input string.
 #[derive(Debug, Clone)]
-pub struct TokenStream {
+pub struct TokenStream<'a> {
     /// The original input string.
-    /// Currently unused by any consumer (matchers receive the raw input
-    /// string directly). Retained because every constructor sets it and
-    /// removal cascades through all tokenizer call-sites. Flagged dead
-    /// under `pub(crate)` after the v2.0.0 module demotion (#144).
     #[allow(dead_code)]
-    pub input: String,
+    pub input: &'a str,
     /// Flattened view of ALL tokens across all segments, ordered by byte position.
-    pub tokens: Vec<Token>,
+    pub tokens: Vec<Token<'a>>,
     /// Structured view by path segment.
     pub segments: Vec<PathSegment>,
     /// Byte offset where the filename starts (after last `/` or `\`).
     pub filename_start: usize,
     /// File extension if detected (lowercase, without the dot).
-    pub extension: Option<String>,
+    pub extension: Option<std::borrow::Cow<'a, str>>,
     /// All matched bracket groups in the input, ordered by position.
-    pub bracket_groups: Vec<BracketGroup>,
+    pub bracket_groups: Vec<BracketGroup<'a>>,
+}
+
+impl<'a> TokenStream<'a> {
+    /// Tokens belonging to one path segment.
+    pub fn segment_tokens(&self, segment: &PathSegment) -> &[Token<'a>] {
+        &self.tokens[segment.token_range.clone()]
+    }
 }
 
 /// Tokenize a media filename/path into a stream of tokens.
@@ -181,13 +175,14 @@ pub struct TokenStream {
 ///
 /// Dot-acronyms like `S.H.I.E.L.D.` are preserved as single tokens.
 /// Bracket groups like `[rarbg]` are marked with `in_brackets: true`.
-pub fn tokenize(input: &str) -> TokenStream {
+pub fn tokenize(input: &str) -> TokenStream<'_> {
     let filename_start = crate::filename_start(input);
 
     // Split input into raw path segments.
     let raw_parts = split_path_segments(input);
 
     let mut segments = Vec::new();
+    let mut tokens = Vec::new();
     let mut extension = None;
     let last_idx = raw_parts.len().saturating_sub(1);
 
@@ -221,29 +216,25 @@ pub fn tokenize(input: &str) -> TokenStream {
         }
 
         let protected = find_dot_acronyms(name_part);
-        let tokens = split_into_tokens(name_part, seg_start, &protected);
+        let segment_tokens = split_into_tokens(name_part, seg_start, &protected);
 
+        let token_start = tokens.len();
+        tokens.extend(segment_tokens);
         let actual_depth = segments.len();
         segments.push(PathSegment {
             kind,
-            tokens,
+            token_range: token_start..tokens.len(),
             start: seg_start,
             end: seg_start + seg_text.len(),
             depth: actual_depth,
         });
     }
 
-    // Flatten all segment tokens into one vec, ordered by byte position.
-    let tokens: Vec<Token> = segments
-        .iter()
-        .flat_map(|seg| seg.tokens.iter().cloned())
-        .collect();
-
     // Extract bracket groups from the full input.
     let bracket_groups = extract_bracket_groups(input, &segments);
 
     TokenStream {
-        input: input.to_string(),
+        input,
         tokens,
         segments,
         filename_start,
@@ -253,7 +244,7 @@ pub fn tokenize(input: &str) -> TokenStream {
 }
 
 /// Extract all matched bracket groups from the input string.
-fn extract_bracket_groups(input: &str, segments: &[PathSegment]) -> Vec<BracketGroup> {
+fn extract_bracket_groups<'a>(input: &'a str, segments: &[PathSegment]) -> Vec<BracketGroup<'a>> {
     let mut groups = Vec::new();
     let bytes = input.as_bytes();
     let mut i = 0;
@@ -285,7 +276,7 @@ fn extract_bracket_groups(input: &str, segments: &[PathSegment]) -> Vec<BracketG
                 kind,
                 open: i,
                 close: close_pos,
-                content: content.to_string(),
+                content,
                 segment_idx,
             });
 
@@ -321,20 +312,39 @@ fn is_drive_letter(seg: &str) -> bool {
 }
 
 /// Split off a file extension if it looks like a media/subtitle/archive extension.
-fn split_extension(filename: &str) -> (&str, Option<String>) {
+fn split_extension(filename: &str) -> (&str, Option<std::borrow::Cow<'_, str>>) {
     if let Some(dot_pos) = filename.rfind('.') {
         let ext = &filename[dot_pos + 1..];
         if !ext.is_empty() && ext.len() <= 7 && is_known_extension(ext) {
-            return (&filename[..dot_pos], Some(ext.to_lowercase()));
+            // Borrow the common already-lowercase case; only non-ASCII case
+            // folding needs an owned string.
+            let ext = if ext.chars().any(char::is_uppercase) {
+                std::borrow::Cow::Owned(ext.to_lowercase())
+            } else {
+                std::borrow::Cow::Borrowed(ext)
+            };
+            return (&filename[..dot_pos], Some(ext));
         }
     }
     (filename, None)
 }
 
 /// Check if a string looks like a known file extension.
+///
+/// Extensions are at most seven bytes, so the ASCII lowercase form lives on
+/// the stack: no allocation per file.
 fn is_known_extension(ext: &str) -> bool {
+    let mut buf = [0u8; 7];
+    if ext.len() > buf.len() || !ext.is_ascii() {
+        return false;
+    }
+    let lower = &mut buf[..ext.len()];
+    for (dst, src) in lower.iter_mut().zip(ext.bytes()) {
+        *dst = src.to_ascii_lowercase();
+    }
+    let lower = std::str::from_utf8(lower).unwrap_or(ext);
     matches!(
-        ext.to_lowercase().as_str(),
+        lower,
         "mkv"
             | "mp4"
             | "avi"
@@ -450,21 +460,25 @@ fn in_protected(pos: usize, protected: &[(usize, usize)]) -> bool {
 }
 
 /// Split a filename (without extension) into tokens at separator boundaries.
-fn split_into_tokens(name: &str, base_offset: usize, protected: &[(usize, usize)]) -> Vec<Token> {
+fn split_into_tokens<'a>(
+    name: &'a str,
+    base_offset: usize,
+    protected: &[(usize, usize)],
+) -> Vec<Token<'a>> {
     split_into_tokens_inner(name, base_offset, protected, 0)
 }
 
-fn split_into_tokens_inner(
-    name: &str,
+fn split_into_tokens_inner<'a>(
+    name: &'a str,
     base_offset: usize,
     protected: &[(usize, usize)],
     depth: u32,
-) -> Vec<Token> {
+) -> Vec<Token<'a>> {
     // Guard against pathological nesting.
     if depth > 3 {
         if !name.is_empty() {
             return vec![Token::new(
-                name.to_string(),
+                name,
                 base_offset,
                 base_offset + name.len(),
                 Separator::None,
@@ -549,7 +563,7 @@ fn split_into_tokens_inner(
         let text = &name[token_start..i];
         if !text.is_empty() {
             tokens.push(Token::new(
-                text.to_string(),
+                text,
                 base_offset + token_start,
                 base_offset + i,
                 current_sep,
@@ -597,29 +611,29 @@ mod tests {
     #[test]
     fn test_basic_dot_separated() {
         let ts = tokenize("The.Walking.Dead.S05E03.720p.mkv");
-        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text.as_str()).collect();
+        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text).collect();
         assert_eq!(texts, vec!["The", "Walking", "Dead", "S05E03", "720p"]);
-        assert_eq!(ts.extension, Some("mkv".to_string()));
+        assert_eq!(ts.extension.as_deref(), Some("mkv"));
     }
 
     #[test]
     fn test_space_separated() {
         let ts = tokenize("The Walking Dead S05E03 720p.mkv");
-        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text.as_str()).collect();
+        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text).collect();
         assert_eq!(texts, vec!["The", "Walking", "Dead", "S05E03", "720p"]);
     }
 
     #[test]
     fn test_underscore_separated() {
         let ts = tokenize("The_Walking_Dead_S05E03_720p.mkv");
-        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text.as_str()).collect();
+        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text).collect();
         assert_eq!(texts, vec!["The", "Walking", "Dead", "S05E03", "720p"]);
     }
 
     #[test]
     fn test_dot_acronym_shield() {
         let ts = tokenize("Marvels.Agents.of.S.H.I.E.L.D.S01E06.720p.mkv");
-        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text.as_str()).collect();
+        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text).collect();
         assert_eq!(
             texts,
             vec!["Marvels", "Agents", "of", "S.H.I.E.L.D", "S01E06", "720p"]
@@ -629,7 +643,7 @@ mod tests {
     #[test]
     fn test_bracket_group() {
         let ts = tokenize("Movie.720p.x264-GROUP[rarbg].mkv");
-        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text.as_str()).collect();
+        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text).collect();
         assert_eq!(texts, vec!["Movie", "720p", "x264", "GROUP", "rarbg"]);
         // "rarbg" should be in_brackets
         assert!(!ts.tokens[3].in_brackets); // GROUP
@@ -639,7 +653,7 @@ mod tests {
     #[test]
     fn test_dash_release_group() {
         let ts = tokenize("Movie.720p.BluRay.x264-DEMAND.mkv");
-        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text.as_str()).collect();
+        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text).collect();
         assert_eq!(texts, vec!["Movie", "720p", "BluRay", "x264", "DEMAND"]);
         assert_eq!(ts.tokens[4].separator, Separator::Dash);
     }
@@ -647,7 +661,7 @@ mod tests {
     #[test]
     fn test_path_with_directory() {
         let ts = tokenize("/media/movies/Movie.720p.mkv");
-        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text.as_str()).collect();
+        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text).collect();
         // Flattened tokens now include directory segments too.
         assert_eq!(texts, vec!["media", "movies", "Movie", "720p"]);
         assert_eq!(ts.filename_start, 14); // after "/media/movies/"
@@ -656,14 +670,14 @@ mod tests {
     #[test]
     fn test_consecutive_separators() {
         let ts = tokenize("Movie..720p.mkv");
-        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text.as_str()).collect();
+        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text).collect();
         assert_eq!(texts, vec!["Movie", "720p"]);
     }
 
     #[test]
     fn test_mixed_separators() {
         let ts = tokenize("Movie.Name - 720p.mkv");
-        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text.as_str()).collect();
+        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text).collect();
         assert_eq!(texts, vec!["Movie", "Name", "720p"]);
         // Space has higher priority than dot, so the separator before "720p" is Space.
         assert_eq!(ts.tokens[2].separator, Separator::Space);
@@ -672,7 +686,7 @@ mod tests {
     #[test]
     fn test_no_extension() {
         let ts = tokenize("Movie.Name.S01E02");
-        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text.as_str()).collect();
+        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text).collect();
         assert_eq!(texts, vec!["Movie", "Name", "S01E02"]);
         assert_eq!(ts.extension, None);
     }
@@ -680,7 +694,7 @@ mod tests {
     #[test]
     fn test_parenthesized_year() {
         let ts = tokenize("Movie Name (2024) 720p.mkv");
-        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text.as_str()).collect();
+        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text).collect();
         assert_eq!(texts, vec!["Movie", "Name", "2024", "720p"]);
         assert!(ts.tokens[2].in_brackets);
     }
@@ -688,7 +702,7 @@ mod tests {
     #[test]
     fn test_anime_brackets() {
         let ts = tokenize("[SubGroup] Series Name - 01 [720p].mkv");
-        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text.as_str()).collect();
+        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text).collect();
         assert_eq!(texts, vec!["SubGroup", "Series", "Name", "01", "720p"]);
         assert!(ts.tokens[0].in_brackets); // SubGroup
         assert!(!ts.tokens[1].in_brackets); // Series
@@ -699,14 +713,14 @@ mod tests {
     fn test_dot_acronym_minimum() {
         // X.Y is NOT an acronym (only 2 letters), X.Y.Z is (3 letters)
         let ts = tokenize("A.B.Movie.mkv");
-        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text.as_str()).collect();
+        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text).collect();
         assert_eq!(texts, vec!["A", "B", "Movie"]);
     }
 
     #[test]
     fn test_dot_acronym_three_letters() {
         let ts = tokenize("A.B.C.Movie.mkv");
-        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text.as_str()).collect();
+        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text).collect();
         assert_eq!(texts, vec!["A.B.C", "Movie"]);
     }
 
@@ -730,9 +744,9 @@ mod tests {
     #[test]
     fn test_extension_only() {
         let ts = tokenize("movie.mkv");
-        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text.as_str()).collect();
+        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text).collect();
         assert_eq!(texts, vec!["movie"]);
-        assert_eq!(ts.extension, Some("mkv".to_string()));
+        assert_eq!(ts.extension.as_deref(), Some("mkv"));
     }
 
     #[test]
@@ -740,14 +754,14 @@ mod tests {
         // DTS-HD.MA should tokenize as ["DTS", "HD", "MA"]
         // The pipeline will handle multi-token matching.
         let ts = tokenize("Movie.DTS-HD.MA.5.1.mkv");
-        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text.as_str()).collect();
+        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text).collect();
         assert_eq!(texts, vec!["Movie", "DTS", "HD", "MA", "5", "1"]);
     }
 
     #[test]
     fn test_web_dl_tokens() {
         let ts = tokenize("Movie.WEB-DL.1080p.mkv");
-        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text.as_str()).collect();
+        let texts: Vec<&str> = ts.tokens.iter().map(|t| t.text).collect();
         assert_eq!(texts, vec!["Movie", "WEB", "DL", "1080p"]);
     }
 
@@ -758,7 +772,7 @@ mod tests {
         let ts = tokenize("Movies/Movie.720p.mkv");
         assert_eq!(ts.segments.len(), 2);
         assert_eq!(ts.segments[0].kind, SegmentKind::Directory);
-        assert_eq!(ts.segments[0].tokens[0].text, "Movies");
+        assert_eq!(ts.segment_tokens(&ts.segments[0])[0].text, "Movies");
         assert_eq!(ts.segments[0].depth, 0);
         assert_eq!(ts.segments[1].kind, SegmentKind::Filename);
         assert_eq!(ts.segments[1].depth, 1);
@@ -788,10 +802,10 @@ mod tests {
     fn test_path_segments_dir_metadata() {
         let ts = tokenize("movies/Movie Name (2009) BRrip 720p/abbreviated.avi");
         assert_eq!(ts.segments.len(), 3);
-        let dir_tokens: Vec<&str> = ts.segments[1]
-            .tokens
+        let dir_tokens: Vec<&str> = ts
+            .segment_tokens(&ts.segments[1])
             .iter()
-            .map(|t| t.text.as_str())
+            .map(|t| t.text)
             .collect();
         assert!(dir_tokens.contains(&"BRrip"));
         assert!(dir_tokens.contains(&"720p"));
@@ -804,12 +818,9 @@ mod tests {
         // Drive letter "D:" should be skipped.
         assert_eq!(ts.segments.last().unwrap().kind, SegmentKind::Filename);
         let filename_tokens: Vec<&str> = ts
-            .segments
-            .last()
-            .unwrap()
-            .tokens
+            .segment_tokens(ts.segments.last().unwrap())
             .iter()
-            .map(|t| t.text.as_str())
+            .map(|t| t.text)
             .collect();
         assert!(filename_tokens.contains(&"Show"));
         assert!(filename_tokens.contains(&"S01E01"));
@@ -819,7 +830,7 @@ mod tests {
     fn test_leading_slash_skips_empty() {
         let ts = tokenize("/movies/Movie.mkv");
         // Leading empty segment from "/" should be skipped.
-        assert!(ts.segments.iter().all(|s| !s.tokens.is_empty()));
+        assert!(ts.segments.iter().all(|s| !ts.segment_tokens(s).is_empty()));
         assert_eq!(ts.segments.last().unwrap().kind, SegmentKind::Filename);
     }
 
@@ -827,10 +838,10 @@ mod tests {
     fn test_dir_no_extension_stripping() {
         // Directory "movie.2009" should NOT have "2009" stripped as extension.
         let ts = tokenize("movie.2009/file.mkv");
-        let dir_tokens: Vec<&str> = ts.segments[0]
-            .tokens
+        let dir_tokens: Vec<&str> = ts
+            .segment_tokens(&ts.segments[0])
             .iter()
-            .map(|t| t.text.as_str())
+            .map(|t| t.text)
             .collect();
         assert!(dir_tokens.contains(&"2009"));
     }

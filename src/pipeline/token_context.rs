@@ -81,10 +81,10 @@ pub fn is_in_title_context(
         Some(s) => s,
         None => return false, // Can't determine context → keep the match.
     };
+    let segment_tokens = token_stream.segment_tokens(segment);
 
     // Find the token(s) that correspond to this match.
-    let match_token_indices: Vec<usize> = segment
-        .tokens
+    let match_token_indices: Vec<usize> = segment_tokens
         .iter()
         .enumerate()
         .filter(|(_, t)| t.start >= m.start && t.end <= m.end)
@@ -100,8 +100,8 @@ pub fn is_in_title_context(
 
     // Check structural signals that override neighbor analysis.
     // A token after " - " is in a metadata slot, not title context.
-    if let Some(token) = segment.tokens.get(first_idx) {
-        if is_after_metadata_separator(token, first_idx, &segment.tokens) {
+    if let Some(token) = segment_tokens.get(first_idx) {
+        if is_after_metadata_separator(token, first_idx, segment_tokens) {
             return false; // Metadata position → keep the match.
         }
         if token.in_brackets {
@@ -119,7 +119,7 @@ pub fn is_in_title_context(
     // Left neighbor(s): look at up to 2 tokens before the match.
     for offset in 1..=2 {
         if first_idx >= offset {
-            let neighbor = &segment.tokens[first_idx - offset];
+            let neighbor = &segment_tokens[first_idx - offset];
             if is_tech_or_peer(neighbor, matches, m.property) {
                 score -= 1;
             } else {
@@ -133,8 +133,8 @@ pub fn is_in_title_context(
     // Right neighbor(s): look at up to 2 tokens after the match.
     for offset in 1..=2 {
         let right_idx = last_idx + offset;
-        if right_idx < segment.tokens.len() {
-            let neighbor = &segment.tokens[right_idx];
+        if right_idx < segment_tokens.len() {
+            let neighbor = &segment_tokens[right_idx];
             if is_tech_or_peer(neighbor, matches, m.property) {
                 score -= 1;
             } else {
@@ -214,9 +214,9 @@ pub fn is_in_tech_context(
         Some(s) => s,
         None => return false,
     };
+    let segment_tokens = token_stream.segment_tokens(segment);
 
-    let match_token_indices: Vec<usize> = segment
-        .tokens
+    let match_token_indices: Vec<usize> = segment_tokens
         .iter()
         .enumerate()
         .filter(|(_, t)| t.start >= m.start && t.end <= m.end)
@@ -235,7 +235,7 @@ pub fn is_in_tech_context(
 
     // Left neighbor.
     if first_idx > 0 {
-        let left = &segment.tokens[first_idx - 1];
+        let left = &segment_tokens[first_idx - 1];
         if !is_claimed_by_tech(left, matches) {
             return false; // Left is a title word → not firmly tech context.
         }
@@ -243,8 +243,8 @@ pub fn is_in_tech_context(
     }
 
     // Right neighbor.
-    if last_idx + 1 < segment.tokens.len() {
-        let right = &segment.tokens[last_idx + 1];
+    if last_idx + 1 < segment_tokens.len() {
+        let right = &segment_tokens[last_idx + 1];
         if !is_claimed_by_tech(right, matches) {
             return false; // Right is a title word → not firmly tech context.
         }

@@ -205,14 +205,14 @@ pub fn build_zone_map(input: &str, token_stream: &TokenStream) -> ZoneMap {
 
     // Tier 2: unambiguous tech vocabulary (token scan)
     for segment in &token_stream.segments {
-        for token in &segment.tokens {
+        for token in token_stream.segment_tokens(segment) {
             if token.start < fn_start {
                 continue;
             }
             if token.start >= tech_zone_start {
                 break; // already found something earlier
             }
-            if is_tier2_token(&token.text) {
+            if is_tier2_token(token.text) {
                 tech_zone_start = token.start;
             }
             // Multi-token: check 2-token compounds (e.g., "WEB" + "DL")
@@ -282,7 +282,8 @@ fn build_dir_zones(input: &str, token_stream: &TokenStream) -> Vec<SegmentZone> 
     let mut zones = Vec::new();
 
     for (idx, segment) in token_stream.segments.iter().enumerate() {
-        if segment.kind != SegmentKind::Directory || segment.tokens.is_empty() {
+        if segment.kind != SegmentKind::Directory || token_stream.segment_tokens(segment).is_empty()
+        {
             continue;
         }
 
@@ -320,11 +321,11 @@ fn build_dir_zones(input: &str, token_stream: &TokenStream) -> Vec<SegmentZone> 
         }
 
         // Tier 2: tech vocabulary.
-        for token in &segment.tokens {
+        for token in token_stream.segment_tokens(segment) {
             if token.start >= tech_start {
                 break;
             }
-            if is_tier2_token(&token.text) {
+            if is_tier2_token(token.text) {
                 tech_start = token.start;
             }
         }

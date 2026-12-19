@@ -497,8 +497,8 @@ fn find_compound_bracket_group_from_tokenstream(
     }
 
     // Extract last non-tech word from each.
-    let name1 = extract_last_non_tech_word(&second_last.content, second_last.open + 1, resolved);
-    let name2 = extract_last_non_tech_word(&last.content, last.open + 1, resolved);
+    let name1 = extract_last_non_tech_word(second_last.content, second_last.open + 1, resolved);
+    let name2 = extract_last_non_tech_word(last.content, last.open + 1, resolved);
 
     match (name1, name2) {
         (Some((n1, _, _)), Some((n2, _, _))) if !n1.is_empty() && !n2.is_empty() => {

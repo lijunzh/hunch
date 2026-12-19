@@ -393,7 +393,7 @@ mod tests {
         zone_map::build_zone_map(input, &ts)
     }
 
-    fn test_ts(input: &str) -> tokenizer::TokenStream {
+    fn test_ts(input: &str) -> tokenizer::TokenStream<'_> {
         tokenizer::tokenize(input)
     }
 

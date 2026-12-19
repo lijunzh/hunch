@@ -317,8 +317,8 @@ fn title_word_before_year(
     let Some(segment) = token_stream.segments.last() else {
         return;
     };
-    let tokens: Vec<_> = segment
-        .tokens
+    let tokens: Vec<_> = token_stream
+        .segment_tokens(segment)
         .iter()
         .filter(|t| t.start >= fn_start && t.end <= year.start)
         .collect();
@@ -414,8 +414,8 @@ fn filename_episode_beats_directory(
             && matches!(m.value.as_ref(), "Sample" | "Proof")
     }) || token_stream.segments.iter().any(|seg| {
         seg.end <= fn_start
-            && seg
-                .tokens
+            && token_stream
+                .segment_tokens(seg)
                 .iter()
                 .any(|t| t.text.eq_ignore_ascii_case("sample"))
     });
