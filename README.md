@@ -11,23 +11,6 @@ season, episode, codec, language, and 53 properties from messy filenames.**
 A Rust rewrite of Python's [guessit](https://github.com/guessit-io/guessit).
 Pure, deterministic, single-binary, linear-time regex only (ReDoS-immune).
 
-## Project status: active
-
-hunch is under active development. The current focus is reading real file
-names right, titles first, rather than matching guessit case for case.
-What to expect:
-
-- **Accuracy** is measured on realistic names as well as on guessit's test
-  suite. Names hunch gets wrong are the most useful thing you can report.
-- **guessit parity** is still checked monthly, as one measure among
-  several. Where hunch's answer is better, it
-  [differs on purpose](https://lijunzh.github.io/hunch/user-guide/compatibility.html#intentional-divergences).
-- **Security fixes** ship as patch releases. A weekly `cargo audit` of the
-  lockfile flags new advisories, and Dependabot applies the fixes.
-- **Dependency updates** land monthly. As a library, hunch picks up
-  compatible fixes in your own `cargo update` without a new hunch release.
-- **Bug reports and pull requests** are welcome. Review may be slow.
-
 The 2.x API is stable, and no breaking release is planned. See
 [SECURITY.md](SECURITY.md) to report a vulnerability.
 
