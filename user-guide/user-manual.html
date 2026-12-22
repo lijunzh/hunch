@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-2b1fd8f2.js";
+            window.path_to_searchindex_js = "../searchindex-0f4fb706.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -338,6 +338,20 @@ fn main() {
     for name in filenames {
         let result = pipeline.run(name);
         println!("{}: {}", name, result.to_json());
+    }
+}</code></pre>
+<h3 id="whole-directories"><a class="header" href="#whole-directories">Whole directories</a></h3>
+<p><code>run_batch</code> parses all files of one directory, each with the others as
+context. The results are the same as calling <code>run_with_context</code> for every
+file, but each file is matched only once, so large directories stay fast:</p>
+<pre class="playground"><code class="language-rust">use hunch::Pipeline;
+
+fn main() {
+    let pipeline = Pipeline::new();
+    let files = ["Show.S01E01.720p.mkv", "Show.S01E02.720p.mkv"];
+
+    for (file, result) in files.iter().zip(pipeline.run_batch(&amp;files, None)) {
+        println!("{file}: {:?}", result.title());
     }
 }</code></pre>
 <h3 id="confidence"><a class="header" href="#confidence">Confidence</a></h3>
