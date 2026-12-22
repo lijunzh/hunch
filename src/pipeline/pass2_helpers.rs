@@ -118,7 +118,7 @@ pub(super) fn apply_invariance_signals(
 /// Compute confidence level based on structural signals and match sources.
 pub(super) fn compute_confidence(
     result: &HunchResult,
-    used_cross_file: bool,
+    siblings_agree_on_title: bool,
     matches: &[MatchSpan],
 ) -> Confidence {
     let tech_properties = [
@@ -142,8 +142,8 @@ pub(super) fn compute_confidence(
     let has_heuristic_only = matches.iter().any(|m| m.source == Source::Heuristic)
         && !matches.iter().any(|m| m.source == Source::Context);
 
-    // High: cross-file context succeeded, or ≥3 anchors with a reasonable title.
-    if used_cross_file && has_title {
+    // High: the sibling files agree on a title, or ≥3 anchors with a reasonable title.
+    if siblings_agree_on_title && has_title {
         return Confidence::High;
     }
     if anchor_count >= 3 && has_title && title_len >= 2 {

@@ -467,7 +467,7 @@ via `--context` and `--batch`.
 
 | Signal | Confidence |
 |---|---|
-| Cross-file context + title found | High |
+| Sibling files agree on the title (a title inherited from a parent folder does not count) | High |
 | ≥3 tech anchors + title ≥2 chars | High |
 | Database id (`{imdb-…}`, `{tmdb-…}`, `{tvdb-…}`) + title ≥2 chars | High |
 | Some anchors, reasonable title | Medium |

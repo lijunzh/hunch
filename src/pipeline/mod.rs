@@ -541,9 +541,11 @@ impl Pipeline {
             result.set(Property::ProperCount, proper_count.to_string());
         }
 
-        // Step 7: Compute confidence.
+        // Step 7: Compute confidence. Only a title the siblings agree on
+        // counts as cross-file evidence; an inherited one is a guess.
+        let siblings_agree_on_title = report.is_some_and(|r| r.title.is_some());
         let confidence =
-            pass2_helpers::compute_confidence(&result, title_hint.is_some(), all_matches);
+            pass2_helpers::compute_confidence(&result, siblings_agree_on_title, all_matches);
         result.set_confidence(confidence);
         debug!("step 7: confidence = {:?}", confidence);
 

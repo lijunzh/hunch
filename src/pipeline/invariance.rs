@@ -653,7 +653,7 @@ fn is_sequential_set(values: &[u32]) -> bool {
     }
     let min = sorted[0];
     let max = sorted[sorted.len() - 1];
-    (max - min + 1) as usize == sorted.len()
+    (max - min) as usize == sorted.len() - 1
 }
 
 #[cfg(test)]
@@ -681,6 +681,11 @@ mod tests {
     fn is_sequential_gaps_not_sequential() {
         assert!(!is_sequential_set(&[1, 3, 5]));
         assert!(!is_sequential_set(&[1, 10]));
+    }
+
+    #[test]
+    fn is_sequential_full_u32_range_does_not_overflow() {
+        assert!(!is_sequential_set(&[0, u32::MAX]));
     }
 
     #[test]

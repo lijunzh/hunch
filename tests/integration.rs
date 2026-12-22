@@ -944,3 +944,21 @@ fn sub_file_extension_still_strips_tech_properties() {
     assert_eq!(r.container(), Some("sub"));
     assert_eq!(r.video_codec(), None);
 }
+
+#[test]
+fn alternative_title_after_a_doubled_separator() {
+    // The empty segment between the two separators used to shift every later
+    // offset by three bytes, which could land inside a multi-byte character.
+    for (name, expected) in [
+        ("Show -  - Les Années.mkv", "Les Années"),
+        ("Сериал -  - Фильм.mkv", "Фильм"),
+        ("Show -  - Plain.mkv", "Plain"),
+    ] {
+        let r = hunch::hunch(name);
+        assert_eq!(
+            r.all(hunch::Property::AlternativeTitle),
+            [expected],
+            "{name}"
+        );
+    }
+}

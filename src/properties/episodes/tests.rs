@@ -486,3 +486,15 @@ fn test_212_full_filename_regression() {
         );
     }
 }
+
+#[test]
+fn concatenated_seasons_accept_the_long_s() {
+    // Case-insensitive `S` also matches `ſ` (U+017F), which is two bytes long.
+    let m = find_matches("Show.S01ſ02ſ03.mkv");
+    let seasons: Vec<&str> = m
+        .iter()
+        .filter(|x| x.property == Property::Season)
+        .map(|x| x.value.as_ref())
+        .collect();
+    assert_eq!(seasons, ["1", "2", "3"]);
+}

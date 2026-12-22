@@ -329,3 +329,17 @@ fn extension_only_with_context_no_panic() {
     let r = hunch_with_context(".mkv", &["sibling.mkv"]);
     let _ = r.title();
 }
+
+#[test]
+fn inherited_title_does_not_raise_confidence() {
+    // A parent folder's title is a guess about this file, unlike a title that
+    // the sibling files agree on.
+    let siblings: [&str; 0] = [];
+    let r = Pipeline::new().run_with_context_and_fallback(
+        "Movies/Misc/clip.mkv",
+        &siblings,
+        Some("Zulu"),
+    );
+    assert_eq!(r.title(), Some("Zulu"));
+    assert_eq!(r.confidence(), Confidence::Low);
+}

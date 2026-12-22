@@ -365,26 +365,16 @@ pub fn extract_alternative_titles(
     let segments = split_on_separators(alt_raw, &separators);
 
     let mut results = Vec::new();
-    let mut offset = sep_end;
-    for segment in &segments {
+    for (offset, segment) in segments {
         let cleaned = clean_title(segment);
         if !cleaned.is_empty() {
+            let start = filename_start + sep_end + offset;
             results.push(MatchSpan::new(
-                filename_start + offset,
-                filename_start + offset + segment.len(),
+                start,
+                start + segment.len(),
                 Property::AlternativeTitle,
                 cleaned,
             ));
-        }
-        // Advance past this segment and the next separator.
-        offset += segment.len();
-        // Skip the separator (find which one is next).
-        let remaining = &raw_title[offset..];
-        for sep in &separators {
-            if remaining.starts_with(sep) {
-                offset += sep.len();
-                break;
-            }
         }
     }
 
@@ -392,9 +382,12 @@ pub fn extract_alternative_titles(
 }
 
 /// Split a string on any of the given separators, preserving order.
-fn split_on_separators<'a>(s: &'a str, separators: &[&str]) -> Vec<&'a str> {
+///
+/// Returns each non-empty segment with its byte offset in `s`.
+fn split_on_separators<'a>(s: &'a str, separators: &[&str]) -> Vec<(usize, &'a str)> {
     let mut result = Vec::new();
     let mut remaining = s;
+    let mut offset = 0;
 
     loop {
         // Find the earliest separator.
@@ -406,13 +399,14 @@ fn split_on_separators<'a>(s: &'a str, separators: &[&str]) -> Vec<&'a str> {
         match earliest {
             Some((pos, sep)) => {
                 if pos > 0 {
-                    result.push(&remaining[..pos]);
+                    result.push((offset, &remaining[..pos]));
                 }
+                offset += pos + sep.len();
                 remaining = &remaining[pos + sep.len()..];
             }
             None => {
                 if !remaining.is_empty() {
-                    result.push(remaining);
+                    result.push((offset, remaining));
                 }
                 break;
             }
