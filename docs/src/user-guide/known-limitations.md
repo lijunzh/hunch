@@ -9,27 +9,23 @@ filename parser.
 These examples illustrate the main categories of remaining failures
 rather than an exhaustive list of every individual filename.
 
-## Bonus content without episode numbers
+## Extras in folders with other names
 
-Files in bonus directories such as `Bonus/` or `特典映像/` that contain
-no numeric episode marker may still be classified as `episode` with no
-episode number. Hunch recognizes these directory names for title
-cleanup but does not currently infer `type=extra` from directory names
-alone.
+Trailers, featurettes and other extras have the type `extra` when they are
+in a folder that media servers use for them (`Trailers/`, `Featurettes/`,
+`Behind The Scenes/`, `Deleted Scenes/`, `Extras/`, `Bonus/`, `特典映像/`), or
+end in `-trailer`, `-featurette` and so on. The title is the film's or show's,
+and the file's own name is the `bonus_title`:
 
 ```text
-tv/Anime/.../特典映像/[DBD-Raws][Natsume Yuujinchou Shichi][声優トークショー][1080P][BDRip][HEVC-10bit][FLAC].mkv
-  → type=episode, episode=None  (expected: type=extra)
-
-tv/English/Power Rangers/17 - Power Rangers RPM/Bonus/Power Rangers RPM - Stuntman Behind The Scenes (Japanese).mp4
-  → type=episode, episode=None  (expected: type=extra)
+Night Ferry (2017)/Featurettes/On the Set.mkv
+  → title=Night Ferry, bonus_title=On the Set, other=Featurette, type=extra
 ```
 
-**Why this remains difficult:** directory names are useful context, but
-using them alone to infer `type=extra` would require an open-ended set
-of library-specific rules (`Extras/`, `Featurettes/`, `Behind the Scenes/`,
-`Making Of/`, etc.), increasing regression risk across other
-collections.
+The list is closed, so a folder with another name (`Making Of/`) is not
+recognized. Some names are also names of collections: `Interviews/`,
+`Scenes/`, `Shorts/`, `Clips/` and `Other/` only count when the folder above
+has a year, a season or tags in its name.
 
 ## Sample / preview clips
 

@@ -19,7 +19,19 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Added
+
+- **Trailers and other extras** have the type `extra`, by their folder
+  (`Film (2017)/Featurettes/On the Set.mkv`) or the end of their name
+  (`Film (2017)-trailer.mkv`), with the names that Jellyfin uses. `other` says
+  which kind, the title is the film's or show's, and the file's own name is
+  the `bonus_title`. Before, most of them were films or episodes, and
+  `-trailer` was a release group.
+
 ### Fixed
+
+- **The extension** is no longer part of the title in
+  `2012 - The Long Night.mkv`.
 
 - **Files in a show's season folder** that have no number:
   `Show/Season 1/Show - Low Tide.mkv` has the episode title "Low Tide", which

@@ -28,6 +28,7 @@ pub mod edition;
 pub mod episode_count;
 pub mod episode_details;
 pub mod episodes;
+pub mod extras;
 pub mod frame_rate;
 pub mod language;
 pub mod media_ids;

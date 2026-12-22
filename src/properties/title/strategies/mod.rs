@@ -97,7 +97,7 @@ pub struct TitleExtraction {
 }
 
 impl TitleExtraction {
-    pub(super) fn new(span: MatchSpan, confidence: TitleConfidence) -> Self {
+    pub(crate) fn new(span: MatchSpan, confidence: TitleConfidence) -> Self {
         Self { span, confidence }
     }
 }

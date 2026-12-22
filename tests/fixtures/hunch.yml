@@ -472,6 +472,10 @@
   year: 2019
   release_group: GRP
 
+? 2012 - The Long Night.mkv
+: title: The Long Night
+  year: 2012
+
 # A number after the dash that starts the second half of the title.
 ? Night Ferry - 10 Years Later (2017).mkv
 ? Night.Ferry.-.10.Years.Later.2017.mkv
@@ -700,6 +704,161 @@
   year: 2015
   season: 1
   episode_title: Low Tide
+
+# --- Extras ---
+
+# Trailers and other extras of a film or show have the type `extra`, and
+# `other` says which kind. The names are the ones media servers use.
+? Night Ferry (2017)-trailer.mkv
+? Night.Ferry.2017.trailer.mkv
+? Night Ferry (2017) - Trailer.mkv
+? Night Ferry (2017)/Night Ferry (2017)-trailer.mkv
+? Night Ferry (2017)/trailer.mkv
+? Night Ferry (2017)/Trailers/Trailer.mkv
+? Night Ferry (2017)/Trailers/Night Ferry (2017) - Trailer.mkv
+: title: Night Ferry
+  year: 2017
+  other: Trailer
+  type: extra
+
+? Night.Ferry.2017.Trailer.1080p.WEB-DL.x264-GRP.mkv
+? Night.Ferry.2017.1080p.WEB-DL.x264-GRP-trailer.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+  other: Trailer
+  type: extra
+
+# The title is the film's, and the file's own name is the bonus title.
+? Night Ferry (2017)/Behind The Scenes/Low Tide.mkv
+? Night Ferry (2017)/Low Tide-behindthescenes.mkv
+: title: Night Ferry
+  year: 2017
+  bonus_title: Low Tide
+  other: Behind the Scenes
+  type: extra
+
+? Night Ferry (2017) - Official Trailer 2.mkv
+? Night Ferry (2017)/Trailers/Official Trailer 2.mkv
+: title: Night Ferry
+  year: 2017
+  bonus_title: Official Trailer 2
+  other: Trailer
+  type: extra
+
+? Night Ferry (2017)/Deleted Scenes/Low Tide.mkv
+? Night Ferry (2017)/Low Tide-deleted.mkv
+: title: Night Ferry
+  year: 2017
+  bonus_title: Low Tide
+  other: Deleted Scene
+  type: extra
+
+? Night Ferry (2017)/Featurettes/Low Tide.mkv
+? Night Ferry (2017)/Featurettes/Night Ferry - Low Tide.mkv
+? Night Ferry (2017)/Low Tide-featurette.mkv
+? Night Ferry (2017)/Featurettes/Low Tide-featurette.mkv
+? Night.Ferry.2017.1080p.BluRay.x264/Featurettes/Low Tide.mkv
+: title: Night Ferry
+  year: 2017
+  bonus_title: Low Tide
+  other: Featurette
+  type: extra
+
+? Night Ferry (2017)/Other/Low Tide - Music Video.mkv
+: title: Night Ferry
+  year: 2017
+  bonus_title: Low Tide - Music Video
+  type: extra
+
+? Dark Harbor - Night Shift (2015)/Featurettes/TV Promo 1.mkv
+? Dark Harbor - Night Shift (2015)/Featurettes/Dark Harbor - Night Shift - TV Promo 1.mkv
+: title: Dark Harbor - Night Shift
+  year: 2015
+  bonus_title: TV Promo 1
+  other: Featurette
+  type: extra
+
+# Its words are not tags, and its number is not an episode.
+? Night Ferry (2017)/Featurettes/The Final French Tide 2.mkv
+: title: Night Ferry
+  year: 2017
+  bonus_title: The Final French Tide 2
+  language: !!null
+  episode_details: !!null
+  type: extra
+
+? Dark Harbor (2015)/Season 1/Extras/Low Tide.mkv
+? Dark Harbor (2015)/Extras/Season 1/Low Tide.mkv
+: title: Dark Harbor
+  year: 2015
+  season: 1
+  bonus_title: Low Tide
+  other: Extras
+  type: extra
+
+? Dark Harbor/Season 01/Dark.Harbor.S01E05-trailer.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  other: Trailer
+  type: extra
+
+# Not extras: words of a title, an episode's title, and folders that hold
+# films instead of belonging to one.
+? Trailer Park Night (2017).mkv
+: title: Trailer Park Night
+  year: 2017
+  other: !!null
+  type: movie
+
+? The Trailer (2017).mkv
+: title: The Trailer
+  year: 2017
+  other: !!null
+  type: movie
+
+? The-Big-Ferry-Short.mkv
+: other: !!null
+  title: The-Big-Ferry-Short
+  type: movie
+
+? Dark Harbor - S01E05 - Behind the Scenes.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Behind the Scenes
+  other: !!null
+  type: episode
+
+? Dark Harbor - S00E05 - Trailer.mkv
+: title: Dark Harbor
+  season: 0
+  episode: 5
+  episode_title: Trailer
+  type: episode
+
+? Dark.Harbor.S01E05.Trailer.Night.1080p.WEB-DL.x264-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Trailer Night
+  release_group: GRP
+  other: !!null
+  type: episode
+
+? Dark Harbor/Extras/Dark Harbor S01E05.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  type: episode
+
+? /media/shorts/Night Ferry (2017).mkv
+? /media/other/Night Ferry (2017)/Night Ferry (2017).mkv
+? /media/Trailers/Night Ferry (2017).mkv
+: title: Night Ferry
+  year: 2017
+  type: movie
 
 # --- Not a season or episode ---
 

@@ -34,6 +34,7 @@ use regex::Regex;
 
 use crate::matcher::span::{MatchSpan, Property};
 use crate::pipeline::zone_rules::{is_in_capitals, words_after_year, year_that_ends_title};
+use crate::properties::extras::ending_after_tags;
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
 use std::sync::LazyLock;
@@ -141,7 +142,9 @@ pub fn find_matches(
     let mut matches = Vec::new();
 
     let filename_start = input.rfind(['/', '\\']).map(|i| i + 1).unwrap_or(0);
-    let filename = &input[filename_start..];
+    // `Film.2017.1080p-GRP-trailer.mkv`: the group is before the ending.
+    let name_end = ending_after_tags(input, resolved).unwrap_or(input.len());
+    let filename = &input[filename_start..name_end];
     let cleaned_filename = strip_trailing_metadata(filename);
 
     // 1. `-by.GROUP[SUFFIX]` pattern (before generic `-GROUP` to avoid conflict).

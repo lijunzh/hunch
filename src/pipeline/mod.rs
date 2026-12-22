@@ -51,6 +51,7 @@ pub(super) fn match_overlaps_any_title_year(
 use log::{debug, trace};
 
 use crate::priority;
+use crate::properties::extras;
 use crate::properties::part;
 use crate::properties::release_group;
 use crate::properties::screen_size;
@@ -511,8 +512,20 @@ impl Pipeline {
         title_hint: Option<TitleHint>,
         report: Option<&invariance::InvarianceReport>,
     ) -> HunchResult {
+        // Step 5: Trailers, featurettes and other extras.
+        let extra = extras::mark(input, zone_map, all_matches);
+        let bonus_title = all_matches
+            .iter()
+            .find(|m| extra.is_some() && m.property == Property::BonusTitle)
+            .map(|m| m.start..m.end);
+
         // Step 5a: Release group (post-resolution — can see claimed positions).
-        let rg_matches = release_group::find_matches(input, all_matches, zone_map, token_stream);
+        let mut rg_matches =
+            release_group::find_matches(input, all_matches, zone_map, token_stream);
+        rg_matches.retain(|m| {
+            let in_name = |name: &std::ops::Range<usize>| m.start < name.end && name.start < m.end;
+            !bonus_title.as_ref().is_some_and(in_name)
+        });
         // Always log — the `debug!` macro lazily evaluates its args only
         // when debug-level logging is enabled, so the empty-list case
         // costs nothing in release builds. Removing the previous
@@ -551,7 +564,17 @@ impl Pipeline {
         //   - Otherwise, hint wins if present.
         //   - Otherwise, weak extraction is used.
         //   - Otherwise, no title.
-        let extraction = title::extract_title(input, all_matches, zone_map, token_stream);
+        let owner_title = extra.as_ref().and_then(|extra| extra.title.clone());
+        let extraction = match owner_title {
+            Some(title) => Some(TitleExtraction::new(
+                MatchSpan::new(0, 0, Property::Title, title),
+                TitleConfidence::Weak,
+            )),
+            None => title::extract_title(input, all_matches, zone_map, token_stream),
+        };
+        // What the names of a film's extras share is not its title.
+        let title_hint =
+            title_hint.filter(|hint| bonus_title.is_none() || hint.source == "fallback");
         if let Some(final_title) = pick_final_title(input, extraction, title_hint.as_ref()) {
             debug!(
                 "step 5b: title → {:?} at {}..{}",
@@ -603,7 +626,11 @@ impl Pipeline {
         title::split_double_titles(all_matches);
         title::split_absolute_number(input, all_matches);
 
-        let media_type = title::infer_media_type(input, all_matches);
+        let media_type = if extra.is_some() {
+            "extra"
+        } else {
+            title::infer_media_type(input, all_matches)
+        };
         let proper_count = proper_count::compute_proper_count(input, all_matches);
 
         // Step 5e: When media_type is "movie", drop heuristic-only episode
