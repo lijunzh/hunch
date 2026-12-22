@@ -31,6 +31,17 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   `Bigger, Longer & Uncut (1999)` stay whole. In folder names, too.
 - **"The" before a cut** no longer stays in the title:
   `Film The Final Cut (1982).mkv`.
+- **"TV" in folders and titles** is no longer a source. `tv/` and `TV Shows/`
+  say where files are kept, and `Reality TV - S01E05.mkv` was titled
+  "Reality". It still is one among the tags: `Show.S01E05.TV.XviD`.
+- **Words in an episode's title**: in names without tags, such as
+  `Show - S02E04 - Ferry Cat.mkv`, "Cat" was read as Catalan, "Pal" as PAL,
+  and `Away From Home.mkv` as a website.
+- **Subtitle flags** (`forced`, `sdh`, `cc`, `default`, `foreign`) are ignored
+  wherever they stand. `Film.forced.srt` had the release group "forced", and
+  `Film.cc.srt` was the Criterion edition.
+- **`Pt 2` and `Part Two`** are taken off an episode's title like `Part 2`, and
+  "Part" without a number stays.
 
 ## [2.6.0] - 2026-12-22
 

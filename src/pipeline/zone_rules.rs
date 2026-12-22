@@ -44,6 +44,8 @@ pub fn apply_zone_rules(
 
     title_word_before_year(fn_start, zone_map, token_stream, matches);
     title_words_that_look_like_cuts(input, fn_start, zone_map, token_stream, matches);
+    tv_is_not_a_source(input, fn_start, zone_map, token_stream, matches);
+    episode_title_words(input, fn_start, matches);
     title_words_before_marker(fn_start, zone_map, token_stream, matches);
     filename_episode_beats_directory(fn_start, token_stream, matches);
 
@@ -521,11 +523,12 @@ fn title_words_that_look_like_cuts(
                 .min();
             let before = unmatched_text(input, start, m.start, matches);
             let after = unmatched_text(input, m.end, next_tag.unwrap_or(input.len()), matches);
-            let capitals = input[m.start..m.end].chars().filter(|c| c.is_uppercase());
             let is_the_whole_title =
                 ends_with_article(&before) && !has_words(before_article(&before));
             is_the_whole_title
-                || (has_words(&after) && !is_group(input, m.end, &after) && capitals.count() < 2)
+                || (has_words(&after)
+                    && !is_group(input, m.end, &after)
+                    && !is_in_capitals(&input[m.start..m.end]))
         } else if m.start >= name_start && year.is_none() && episode.is_none() {
             // Without a year the name may be nothing but the cut, so more of
             // the title must follow, or `The` stand before it.
@@ -557,6 +560,147 @@ fn title_words_that_look_like_cuts(
         index += 1;
         keep
     });
+}
+
+/// `tv_is_not_a_source`: a bare "TV" says how a file was recorded only where
+/// tags stand, as in `Show.S01E05.TV.XviD`.
+///
+/// It doesn't in the title (`Reality TV - S01E05`), nor in a folder such as
+/// `tv/` or `TV Shows/`, which says where files are kept. A release folder,
+/// `Show.S01.TV.XviD/`, has a season, an episode or a codec.
+fn tv_is_not_a_source(
+    input: &str,
+    fn_start: usize,
+    zone_map: &ZoneMap,
+    token_stream: &TokenStream,
+    matches: &mut Vec<MatchSpan>,
+) {
+    let marker = matches
+        .iter()
+        .filter(|m| m.start >= fn_start && m.source != Source::Heuristic)
+        .filter(|m| {
+            matches!(
+                m.property,
+                Property::Season | Property::Episode | Property::Date
+            )
+        })
+        .map(|m| m.start)
+        .min();
+    let title_end = marker
+        .or(year_that_ends_title(zone_map))
+        .unwrap_or(fn_start);
+    let release_folders: Vec<(usize, usize)> = token_stream
+        .segments
+        .iter()
+        .filter(|seg| seg.end <= fn_start)
+        .map(|seg| (seg.start, seg.end))
+        .filter(|&(start, end)| {
+            matches.iter().any(|m| {
+                let is_release = matches!(
+                    m.property,
+                    Property::Season
+                        | Property::Episode
+                        | Property::VideoCodec
+                        | Property::AudioCodec
+                );
+                is_release && start <= m.start && m.end <= end
+            })
+        })
+        .collect();
+    matches.retain(|m| {
+        let is_bare_tv = m.property == Property::Source
+            && input
+                .get(m.start..m.end)
+                .is_some_and(|text| text.eq_ignore_ascii_case("tv"));
+        let is_tag = if m.start < fn_start {
+            let in_folder = |&(start, end): &(usize, usize)| start <= m.start && m.end <= end;
+            release_folders.iter().any(in_folder)
+        } else {
+            m.start >= title_end
+        };
+        !is_bare_tv || is_tag
+    });
+}
+
+/// `episode_title_words`: in `Show - S01E05 - Ferry Cat.mkv` nothing is a tag,
+/// so "Cat" isn't Catalan.
+///
+/// This is how media servers name files. It holds when a dash sets off the
+/// title and the name has no resolution, codec or other source. Words in
+/// capitals (`Low Tide GERMAN`) or in brackets are still tags.
+fn episode_title_words(input: &str, fn_start: usize, matches: &mut Vec<MatchSpan>) {
+    // `Final Cut` is a cut, not a final episode.
+    let cuts: Vec<(usize, usize)> = matches
+        .iter()
+        .filter(|m| m.property == Property::Edition)
+        .map(|m| (m.start, m.end))
+        .collect();
+    matches.retain(|m| {
+        m.property != Property::EpisodeDetails
+            || !cuts
+                .iter()
+                .any(|&(start, end)| start <= m.start && m.end <= end)
+    });
+
+    // A name can't run into the extension: `Away From Home.mkv`.
+    let extension = matches.iter().find(|m| m.is_extension).map(|m| m.start);
+    matches.retain(|m| {
+        m.property != Property::Website || extension.is_none_or(|start| m.end <= start)
+    });
+
+    let in_name = |m: &&MatchSpan| m.start >= fn_start && !m.is_extension;
+    let is_bare_tv = |m: &MatchSpan| input[m.start..m.end].eq_ignore_ascii_case("tv");
+    let has_tags = matches.iter().filter(in_name).any(|m| match m.property {
+        Property::ScreenSize | Property::VideoCodec | Property::AudioCodec => true,
+        // "WEB-DL" is a tag, the "Web" in "Web of Lies" is not.
+        Property::Source => is_in_capitals(&input[m.start..m.end]) && !is_bare_tv(m),
+        _ => false,
+    });
+    let marker = matches
+        .iter()
+        .filter(in_name)
+        .filter(|m| m.source != Source::Heuristic)
+        .filter(|m| {
+            matches!(
+                m.property,
+                Property::Season | Property::Episode | Property::Date
+            )
+        })
+        .map(|m| m.end)
+        .max();
+    let Some(start) = marker.filter(|&end| !has_tags && input[end..].starts_with(" - ")) else {
+        return;
+    };
+    matches.retain(|m| {
+        let is_word_like = matches!(
+            m.property,
+            Property::Language
+                | Property::Other
+                | Property::Edition
+                | Property::Source
+                | Property::Country
+                | Property::StreamingService
+        );
+        if m.start < start || m.is_extension || !is_word_like {
+            return true;
+        }
+        let is_tag = is_in_capitals(&input[m.start..m.end]) && !is_bare_tv(m);
+        is_tag || in_brackets(input, start, m.start)
+    });
+}
+
+/// Whether a word has capitals beyond the first letter, as tags do: `EXTENDED`,
+/// `LiMiTED`, `BluRay`, but not `Final Cut`.
+fn is_in_capitals(text: &str) -> bool {
+    text.split(|c: char| !c.is_alphanumeric())
+        .any(|word| word.chars().filter(|c| c.is_uppercase()).count() >= 2)
+}
+
+/// Whether `position` is inside a bracket that opens after `start`.
+fn in_brackets(input: &str, start: usize, position: usize) -> bool {
+    let before = &input[start..position];
+    let open = before.rfind(['(', '[', '{']);
+    open.is_some_and(|open| !before[open..].contains([')', ']', '}']))
 }
 
 /// Where the text after leading `[Group]` brackets starts.

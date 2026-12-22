@@ -7,9 +7,10 @@ use crate::tokenizer::TokenStream;
 
 use std::sync::LazyLock;
 
-/// Regex to strip trailing "Part N" from episode titles.
+/// Regex to strip trailing "Part N" or "Pt N" from episode titles. The number
+/// has to be there: "The Lost Part" is a whole title.
 static RE_TRAILING_PART: LazyLock<regex::Regex> = LazyLock::new(|| {
-    regex::Regex::new(r"(?i)\s+Part\s*(?:I{1,4}|IV|VI{0,3}|IX|X{0,3}|[0-9]+)\s*$")
+    regex::Regex::new(r"(?i)\s+(?:Part|Pt)[\s.]*\b(?:I{1,4}|IV|VI{0,3}|IX|X{1,3}|[0-9]+|one|two|three|four|five|six|seven|eight|nine|ten)\s*$")
         .expect("RE_TRAILING_PART regex is valid")
 });
 

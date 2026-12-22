@@ -92,15 +92,17 @@ fn ancestor_bluray_preserved_when_filename_has_no_source() {
 }
 
 #[test]
-fn ancestor_tv_preserved_when_filename_has_no_source() {
-    let r = hunch("/media/tv/Show.S01E01.mkv");
-    assert_eq!(
-        r.source(),
-        Some("TV"),
-        "ancestor /tv/ should still produce TV source when filename has \
-         no source marker"
-    );
-    assert_eq!(source_count(&r), 1);
+fn a_tv_folder_is_not_a_source() {
+    // It says where files are kept, not how they were recorded.
+    for name in [
+        "/media/tv/Show.S01E01.mkv",
+        "/media/TV Shows/Show/Show.S01E01.mkv",
+    ] {
+        assert_eq!(hunch(name).source(), None, "{name}");
+    }
+    // A release folder does say so.
+    let r = hunch("/media/tv/Show.S01.TV.XviD-GRP/Show.S01E01.mkv");
+    assert_eq!(r.source(), Some("TV"));
 }
 
 #[test]
