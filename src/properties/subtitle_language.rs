@@ -12,6 +12,7 @@ use regex::Regex;
 
 use crate::matcher::regex_utils::{BoundarySpec, CharClass, check_boundary};
 use crate::matcher::span::{MatchSpan, Property};
+use std::borrow::Cow;
 use std::sync::LazyLock;
 
 static ALPHA_BOUNDARY: BoundarySpec = BoundarySpec {
@@ -20,10 +21,10 @@ static ALPHA_BOUNDARY: BoundarySpec = BoundarySpec {
 };
 
 /// Subtitle file with language code: movie.eng.srt, movie.fr.sub, movie.scjp.ass.
-/// A region may follow the language (`pt-BR`, `zh-Hans`, `es-419`), and the
-/// flags media servers read may stand on either side: `en.forced`, `en.sdh`.
+/// A region may follow the language: `pt-BR`, `zh-Hans`, `es-419`. Flags such as
+/// `forced` are gone by now, see [`without_flags`].
 static SUB_LANG_EXT: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)\.(?P<all>(?:(?:forced|foreign|default|sdh|cc)\.)*(?P<lang>[a-z]{2,4})(?P<region>-(?:[a-z]{2}|hans|hant|latn|cyrl|419))?(?:\.(?:forced|foreign|default|sdh|cc|hi))*)\.(srt|sub|ass|ssa|idx|smi|vtt|sup)$").unwrap()
+    Regex::new(r"(?i)\.(?P<all>(?P<lang>[a-z]{2,4})(?P<region>-(?:[a-z]{2}|hans|hant|latn|cyrl|419))?)\.(srt|sub|ass|ssa|idx|smi|vtt|sup)$").unwrap()
 });
 
 /// SubForced / SUBFORCED
@@ -121,6 +122,60 @@ fn split_languages(s: &str) -> Vec<&str> {
     s.split(|c: char| "-.,+_)(&] ".contains(c))
         .filter(|s| !s.is_empty())
         .collect()
+}
+
+/// What media servers read next to the language of a subtitle file.
+const FLAGS: &[&str] = &["forced", "foreign", "default", "sdh", "cc"];
+
+/// The name of a subtitle file without its flags: `Film.en.forced.srt` →
+/// `Film.en.srt`, `Film.cc.srt` → `Film.srt`.
+///
+/// They describe the subtitles and would only be mistaken for something else:
+/// a release group, an episode's title, or for `cc` the Criterion edition.
+/// `hi` is a flag next to a language (hearing impaired), else it is Hindi.
+pub(crate) fn without_flags(input: &str) -> Cow<'_, str> {
+    let is_subtitle = |ext: &str| {
+        let ext = ext.to_lowercase();
+        matches!(
+            ext.as_str(),
+            "srt" | "sub" | "ass" | "ssa" | "idx" | "smi" | "vtt" | "sup"
+        )
+    };
+    let Some((stem, ext)) = input.rsplit_once('.').filter(|(_, ext)| is_subtitle(ext)) else {
+        return Cow::Borrowed(input);
+    };
+    let is_flag = |tag: &str| FLAGS.contains(&tag.to_lowercase().as_str());
+    let is_language = |tag: &str| {
+        let code = tag.split('-').next().unwrap_or(tag);
+        (2..=3).contains(&code.len()) && normalize_language(code).is_some()
+    };
+
+    let mut rest = stem;
+    let mut tags = Vec::new();
+    while let Some((before, tag)) = rest.rsplit_once('.')
+        && !before.is_empty()
+        && !before.ends_with(['/', '\\'])
+        && (is_flag(tag) || is_language(tag))
+    {
+        tags.push(tag);
+        rest = before;
+    }
+    let is_hearing_impaired = |tag: &str| {
+        tag.eq_ignore_ascii_case("hi") && tags.iter().any(|t| *t != tag && is_language(t))
+    };
+    let kept: Vec<&str> = tags
+        .iter()
+        .rev()
+        .copied()
+        .filter(|tag| !is_flag(tag) && !is_hearing_impaired(tag))
+        .collect();
+    if kept.len() == tags.len() {
+        return Cow::Borrowed(input);
+    }
+    let parts = std::iter::once(rest)
+        .chain(kept)
+        .chain(std::iter::once(ext));
+    Cow::Owned(parts.collect::<Vec<_>>().join("."))
 }
 
 /// Scan for subtitle language markers (e.g., `SRT`, `VOSTFR`, `EngSub`) and return matches.

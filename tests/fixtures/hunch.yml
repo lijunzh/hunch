@@ -132,6 +132,21 @@
   source: Web
 
 # The part of an episode is reported on its own, unlike a film's.
+? Dark Harbor - S03E06 - Long Tide Pt 2.mkv
+? Dark Harbor - S03E06 - Long Tide Part 2.mkv
+? Dark Harbor - S03E06 - Long Tide Part Two.mkv
+: title: Dark Harbor
+  season: 3
+  episode: 6
+  episode_title: Long Tide
+  part: 2
+
+? Dark Harbor - S05E02 - The Lost Part.mkv
+: title: Dark Harbor
+  season: 5
+  episode: 2
+  episode_title: The Lost Part
+
 ? Dark.Harbor.S01E05.Low.Tide.Part.2.1080p.WEB-DL.mkv
 : title: Dark Harbor
   season: 1
@@ -552,6 +567,12 @@
   edition: Final Cut
   release_group: GRP
 
+? Night Ferry (2003) - Final Cut.mkv
+: title: Night Ferry
+  year: 2003
+  edition: Final Cut
+  episode_details: !!null
+
 ? Night.Ferry.2003.Redux.1080p.BluRay-GRP.mkv
 ? Night Ferry Redux (2003) 1080p BluRay-GRP.mkv
 : title: Night Ferry
@@ -695,6 +716,119 @@
   season: 8
   episode: 22
   edition: Extended
+
+# --- Words that look like tags ---
+
+# "TV" says how a file was recorded only where tags stand.
+? tv/Dark Harbor/Season 01/Dark Harbor - S01E05.mkv
+? TV Shows/Dark Harbor/Season 01/Dark Harbor - S01E05.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  source: !!null
+  type: episode
+
+? /media/tv/Dark Harbor (2015)/Dark Harbor - S01E05.mkv
+: title: Dark Harbor
+  year: 2015
+  season: 1
+  episode: 5
+  source: !!null
+
+? Dark.Harbor.S01E05.TV.XviD-GRP.avi
+? Dark.Harbor.S01E05.TVRip.XviD-GRP.avi
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  source: TV
+  release_group: GRP
+
+? Harbor TV - S01E05.mkv
+? Harbor.TV.S01E05.1080p.WEB-DL.mkv
+: title: Harbor TV
+  season: 1
+  episode: 5
+
+# Without any tag in the name, all of it after the dash is the title.
+? Dark Harbor - S02E04 - Ferry Cat.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 4
+  episode_title: Ferry Cat
+  language: !!null
+
+? Dark Harbor - S02E07 - Cat Sleeping.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 7
+  episode_title: Cat Sleeping
+  language: !!null
+
+? Dark Harbor - S01E08 - An Old Pal.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 8
+  episode_title: An Old Pal
+  other: !!null
+
+? Dark Harbor - S01E09 - The Hybrid Boat.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 9
+  episode_title: The Hybrid Boat
+  other: !!null
+
+? Dark Harbor - S01E12 - German Lessons.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 12
+  episode_title: German Lessons
+  language: !!null
+
+? Dark Harbor - S01E21 - Home Away From Home.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 21
+  episode_title: Home Away From Home
+  website: !!null
+
+? Dark Harbor - S01E05 - Final Cut.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Final Cut
+  edition: !!null
+
+? Dark Harbor - S01E05 - Web of Lines.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Web of Lines
+  source: !!null
+
+? Dark Harbor - S01E05 - TV Night.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: TV Night
+  source: !!null
+
+# Tags in capitals, in brackets, or beside other tags are still tags.
+? Dark Harbor - S01E05 - Low Tide DVDRip.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Low Tide
+  source: DVD
+
+? Dark Harbor - S01E05 - Low Tide GERMAN.mkv
+? Dark Harbor - S01E05 - Low Tide [German].mkv
+? Dark Harbor - S01E05 - Low Tide German 1080p BluRay.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Low Tide
+  language: German
 
 # --- Resolutions ---
 
@@ -840,6 +974,10 @@
 ? Dark Harbor - S01E05.en.sdh.srt
 ? Dark Harbor - S01E05.en-US.srt
 ? Dark Harbor - S01E05.forced.en.srt
+? Dark Harbor - S01E05.forced.srt
+? Dark Harbor - S01E05.sdh.srt
+? Dark Harbor - S01E05.en.hi.srt
+? Dark Harbor - S01E05.en.sdh.forced.srt
 ? Dark.Harbor.S01E05.1080p.WEB.eng.srt
 : title: Dark Harbor
   season: 1
@@ -856,6 +994,29 @@
 ? Night Ferry (2017).es-419.forced.srt
 : title: Night Ferry
   year: 2017
+
+# Closed captions, not the Criterion edition.
+? Night Ferry (2017).cc.srt
+? Night Ferry (2017).en.cc.srt
+? Night Ferry (2017).forced.srt
+? Night Ferry (2017).sdh.srt
+: title: Night Ferry
+  year: 2017
+  edition: !!null
+
+# Some programs cut the extension off first.
+? Night.Ferry.2017.1080p.WEB-DL.x264-GRP.forced
+? Night.Ferry.2017.1080p.WEB-DL.x264-GRP.forced.tr
+? Night.Ferry.2017.1080p.WEB-DL.x264-GRP.eng.forced
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+
+# Alone, `hi` is Hindi and not "hearing impaired".
+? Night Ferry (2017).hi.srt
+: title: Night Ferry
+  year: 2017
+  subtitle_language: hi
 
 # Both kinds of Chinese, with a script or a region.
 ? Dark Harbor - S01E05.zh-Hans.ass

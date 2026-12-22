@@ -79,7 +79,7 @@ episode_title,other	episodes.yml	Series/My Name Is Earl/My.Name.Is.Earl.S01Extra
 episode_title,subtitle_language	episodes.yml	series/Freaks And Geeks/Season 1/Episode 4 - Kim Kelly Is My Friend-eng(1).srt
 crc32,episode_title,other,release_group	episodes.yml	Series/Baccano!/Baccano!_-_T1_-_Trailer_-_[Ayu](dae8173e).mkv
 other,part	episodes.yml	/Volumes/data-1/Series/Futurama/Season 3/Futurama_-_S03_DVD_Bonus_-_Deleted_Scenes_Part_3.ogm
-episode_title,part	episodes.yml	/home/disaster/Videos/TV/Merlin/merlin_2008.5x02.arthurs_bane_part_two.repack.720p_hdtv_x264-fov.mkv
+part	episodes.yml	/home/disaster/Videos/TV/Merlin/merlin_2008.5x02.arthurs_bane_part_two.repack.720p_hdtv_x264-fov.mkv
 source,video_codec	episodes.yml	gossip.girl.s01e18.hdtv.xvid-2hd.eng.srt
 title	episodes.yml	M*A*S*H.S01E01.mkv
 title	episodes.yml	1923.S01E01.mkv

@@ -54,6 +54,7 @@ use crate::priority;
 use crate::properties::part;
 use crate::properties::release_group;
 use crate::properties::screen_size;
+use crate::properties::subtitle_language::without_flags;
 use crate::properties::title;
 use crate::properties::title::{TitleConfidence, TitleExtraction};
 
@@ -130,7 +131,7 @@ impl Pipeline {
     /// resolved match positions (no more `is_known_token` exclusion list).
     /// Title, episode_title, alternative_title use all resolved matches.
     pub fn run(&self, input: &str) -> HunchResult {
-        let input = limit_input(input);
+        let input = &*without_flags(limit_input(input));
         let (mut matches, token_stream, zone_map) = self.pass1(input);
         self.pass2(input, &mut matches, &zone_map, &token_stream, None, None)
     }
@@ -220,7 +221,7 @@ impl Pipeline {
         if siblings.is_empty() && fallback_title.is_none() {
             return self.run(input);
         }
-        let input = limit_input(input);
+        let input = &*without_flags(limit_input(input));
 
         // No siblings but a fallback title: skip invariance, run pass1
         // and let pass2 weigh the fallback against the file's own
@@ -236,7 +237,10 @@ impl Pipeline {
         }
 
         let target = self.pass1(input);
-        let siblings: Vec<&str> = siblings.iter().map(|s| limit_input(s)).collect();
+        let siblings: Vec<_> = siblings
+            .iter()
+            .map(|s| without_flags(limit_input(s)))
+            .collect();
         let sibling_passes: Vec<_> = siblings.iter().map(|s| self.pass1(s)).collect();
         let analyses: Vec<_> = siblings
             .iter()
@@ -293,7 +297,10 @@ impl Pipeline {
             return vec![self.run_with_context_and_fallback_inner(input, &[], fallback_title)];
         }
 
-        let inputs: Vec<&str> = inputs.iter().map(|input| limit_input(input)).collect();
+        let inputs: Vec<_> = inputs
+            .iter()
+            .map(|input| without_flags(limit_input(input)))
+            .collect();
         let passes: Vec<_> = inputs.iter().map(|input| self.pass1(input)).collect();
         let analyses: Vec<_> = inputs
             .iter()
@@ -305,7 +312,7 @@ impl Pipeline {
             .map(|i| {
                 let siblings: Vec<_> = analyses[..i].iter().chain(&analyses[i + 1..]).collect();
                 self.finish_with_siblings(
-                    inputs[i],
+                    &inputs[i],
                     &passes[i],
                     &analyses[i],
                     &siblings,
