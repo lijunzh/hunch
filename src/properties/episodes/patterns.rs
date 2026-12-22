@@ -72,6 +72,13 @@ pub(super) static EPISODE_WORD: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
+/// `1of4`, `1 of 4`, with the word before it: `Disc 1 of 2` is no episode.
+pub(super) static EPISODE_OF: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?i)(?:(?P<word>\p{Alphabetic}+)[\s._-]*)?\b(?P<episode>\d{1,3})[\s._]?of[\s._]?(?P<count>\d{1,3})(?![a-z0-9])",
+    )
+});
+
 /// Versioned episode: `07v4`, `312v1`.
 pub(super) static VERSIONED_EPISODE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?<![a-z0-9])(?P<episode>\d{1,4})v\d{1,2}(?![a-z0-9])"));

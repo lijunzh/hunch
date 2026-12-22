@@ -50,7 +50,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
             continue;
         }
         // Skip "1920x1080" resolution patterns.
-        if m.end() < bytes.len() && matches!(bytes[m.end()], b'x' | b'X') {
+        if crate::properties::screen_size::is_width(bytes, m.end()) {
             continue;
         }
 

@@ -19,9 +19,11 @@ static ALPHA_BOUNDARY: BoundarySpec = BoundarySpec {
     right: Some(CharClass::Alpha),
 };
 
-/// Subtitle file with language code: movie.eng.srt, movie.fr.sub, movie.scjp.ass
+/// Subtitle file with language code: movie.eng.srt, movie.fr.sub, movie.scjp.ass.
+/// A region may follow the language (`pt-BR`, `zh-Hans`, `es-419`), and the
+/// flags media servers read may stand on either side: `en.forced`, `en.sdh`.
 static SUB_LANG_EXT: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)\.(?P<lang>[a-z]{2,4})\.(srt|sub|ass|ssa|idx|smi|vtt|sup)$").unwrap()
+    Regex::new(r"(?i)\.(?P<all>(?:(?:forced|foreign|default|sdh|cc)\.)*(?P<lang>[a-z]{2,4})(?P<region>-(?:[a-z]{2}|hans|hant|latn|cyrl|419))?(?:\.(?:forced|foreign|default|sdh|cc|hi))*)\.(srt|sub|ass|ssa|idx|smi|vtt|sup)$").unwrap()
 });
 
 /// SubForced / SUBFORCED
@@ -73,8 +75,8 @@ fn normalize_language(code: &str) -> Option<&'static str> {
         "ja" | "jpn" | "japanese" => Some("ja"),
         "ko" | "kor" | "korean" => Some("ko"),
         "zh" | "chi" | "zho" | "chinese" => Some("zh"),
-        "sc" | "chs" => Some("Simplified Chinese"),
-        "tc" | "cht" | "big5" => Some("Traditional Chinese"),
+        "sc" | "chs" | "zh-hans" | "zh-cn" | "zh-sg" => Some("Simplified Chinese"),
+        "tc" | "cht" | "big5" | "zh-hant" | "zh-tw" | "zh-hk" => Some("Traditional Chinese"),
         "scjp" => Some("Simplified Chinese"),
         "tcjp" => Some("Traditional Chinese"),
         "ru" | "rus" | "russian" => Some("ru"),
@@ -129,13 +131,16 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
 
     // 1. Subtitle file extension: movie.eng.srt
     if let Some(cap) = SUB_LANG_EXT.captures(input)
-        && let Some(lang) = cap.name("lang")
-        && let Some(normalized) = normalize_language(lang.as_str())
+        && let (Some(lang), Some(all)) = (cap.name("lang"), cap.name("all"))
+        && let Some(normalized) = cap
+            .name("region")
+            .and_then(|region| normalize_language(&input[lang.start()..region.end()]))
+            .or_else(|| normalize_language(lang.as_str()))
     {
         matches.push(
             MatchSpan::new(
-                lang.start(),
-                lang.end(),
+                all.start(),
+                all.end(),
                 Property::SubtitleLanguage,
                 normalized,
             )

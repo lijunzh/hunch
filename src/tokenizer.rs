@@ -497,9 +497,13 @@ fn split_into_tokens_inner<'a>(
 
     while i < len {
         // Handle bracket opens.
-        if bytes[i] == b'[' || bytes[i] == b'(' {
+        if matches!(bytes[i], b'[' | b'(' | b'{') {
             bracket_depth += 1;
-            let close_char = if bytes[i] == b'[' { b']' } else { b')' };
+            let close_char = match bytes[i] {
+                b'[' => b']',
+                b'(' => b')',
+                _ => b'}',
+            };
             let content_start = i + 1; // skip the bracket
             let mut j = content_start;
             while j < len && bytes[j] != close_char {
@@ -529,7 +533,7 @@ fn split_into_tokens_inner<'a>(
         }
 
         // Handle bracket closes (unmatched).
-        if bytes[i] == b']' || bytes[i] == b')' {
+        if matches!(bytes[i], b']' | b')' | b'}') {
             bracket_depth = bracket_depth.saturating_sub(1);
             i += 1;
             continue;
@@ -554,10 +558,16 @@ fn split_into_tokens_inner<'a>(
         // Collect a token: run of non-separator, non-bracket chars.
         let token_start = i;
         while i < len && !is_separator(bytes[i]) || in_protected(i, protected) {
-            if bytes[i] == b'[' || bytes[i] == b'(' || bytes[i] == b']' || bytes[i] == b')' {
+            if matches!(bytes[i], b'[' | b'(' | b'{' | b']' | b')' | b'}') {
                 break;
             }
             i += 1;
+        }
+        // Every byte is handled above or collected here. Should one ever be
+        // neither, skip it: a name must not hang the parser.
+        if i == token_start {
+            i += 1;
+            continue;
         }
 
         let text = &name[token_start..i];

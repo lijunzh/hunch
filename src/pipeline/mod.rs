@@ -53,6 +53,7 @@ use log::{debug, trace};
 use crate::priority;
 use crate::properties::part;
 use crate::properties::release_group;
+use crate::properties::screen_size;
 use crate::properties::title;
 use crate::properties::title::{TitleConfidence, TitleExtraction};
 
@@ -430,6 +431,10 @@ impl Pipeline {
                 m.property, m.value, m.start, m.end, m.priority
             );
         }
+
+        // Step 2a: Name cropped pictures by their class, before the zone rules
+        // that look for 2160p.
+        screen_size::classify_dimensions(input, &mut all_matches);
 
         // Step 2b: Year disambiguation using ZoneMap.
         //

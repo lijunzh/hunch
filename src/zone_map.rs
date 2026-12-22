@@ -155,11 +155,12 @@ static YEAR_CANDIDATE: LazyLock<regex::Regex> = LazyLock::new(|| {
     regex::Regex::new(r"(?P<year>(?:19|20)\d{2})").expect("YEAR_CANDIDATE regex is valid")
 });
 
-/// Check that a year candidate has non-digit boundaries.
+/// Check that a year candidate has non-digit boundaries and isn't the width in
+/// `1920x1080`.
 fn year_has_boundaries(input: &[u8], start: usize, end: usize) -> bool {
     let left_ok = start == 0 || !input[start - 1].is_ascii_digit();
     let right_ok = end >= input.len() || !input[end].is_ascii_digit();
-    left_ok && right_ok
+    left_ok && right_ok && !crate::properties::screen_size::is_width(input, end)
 }
 
 static PAREN_YEAR: LazyLock<regex::Regex> = LazyLock::new(|| {
