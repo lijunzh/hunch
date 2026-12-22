@@ -7,6 +7,82 @@
 //! - fps-attached: 1080p25, 720p60
 //! - Bare res + profile: [720.Hi10p] via requires_after
 //! - 4K edition guard: skips "4K Restored/Remastered" via not_before
+//!
+//! [`classify_dimensions`] then turns the height of a cropped picture into
+//! its class: `1920x804` is 1080p.
+
+use crate::matcher::span::{MatchSpan, Property};
+
+/// Heights that are resolutions of their own.
+const STANDARD_HEIGHTS: &[u32] = &[
+    240, 360, 480, 540, 576, 720, 900, 960, 1080, 1440, 2160, 4320,
+];
+
+/// The full picture of each class, by width. SD comes in several widths, and
+/// the widest formats of 1080p and 2160p are those of cinemas.
+const CLASSES: &[(u32, u32)] = &[
+    (640, 480),
+    (720, 480),
+    (854, 480),
+    (1024, 576),
+    (1280, 720),
+    (2048, 1080),
+    (2560, 1440),
+    (4096, 2160),
+    (8192, 4320),
+];
+
+/// The width and height in `1920x804`.
+fn dimensions(text: &str) -> Option<(u32, u32)> {
+    let (width, height) = text.split_once(['x', 'X', '*'])?;
+    Some((width.parse().ok()?, height.parse().ok()?))
+}
+
+/// The class of a picture that lost its black bars, at the top and bottom
+/// (1920x804) or at the sides (1440x1072). `None` keeps the height: it's a
+/// class already, or the picture isn't a cut one (1920x1200).
+fn class_of(width: u32, height: u32) -> Option<u32> {
+    if STANDARD_HEIGHTS.contains(&height) {
+        return None;
+    }
+    // Encoders round up to 8 or 16 lines: 1920x1088.
+    let fits = |&&(w, h): &&(u32, u32)| width <= w && height <= h + 16;
+    let &(full_width, full_height) = CLASSES.iter().find(fits)?;
+    let nearly = |part: u32, full: u32| part * 10 >= full * 9;
+    (nearly(width, full_width) || nearly(height, full_height)).then_some(full_height)
+}
+
+/// Name cropped pictures by their class.
+pub(crate) fn classify_dimensions(input: &str, matches: &mut [MatchSpan]) {
+    for m in matches {
+        if m.property == Property::ScreenSize
+            && let Some((width, height)) = input.get(m.start..m.end).and_then(dimensions)
+        {
+            // A phone's upright video is named by its short side.
+            let (long, short) = (width.max(height), width.min(height));
+            if let Some(class) = class_of(long, short) {
+                m.value = format!("{class}p");
+            } else if height > width {
+                m.value = format!("{width}p");
+            }
+        }
+    }
+}
+
+/// Whether the number that ends at `end` is a width: the 1920 in `1920x1080`
+/// or `1920 x 1080`, not the 2017 in `2017x264`, a year and a codec without a
+/// dot between them.
+pub(crate) fn is_width(input: &[u8], end: usize) -> bool {
+    let rest = input.get(end..).unwrap_or_default();
+    let rest = rest.strip_prefix(b" ").unwrap_or(rest);
+    let Some((b'x' | b'X' | b'*', rest)) = rest.split_first() else {
+        return false;
+    };
+    let rest = rest.strip_prefix(b" ").unwrap_or(rest);
+    let height = rest.iter().take_while(|b| b.is_ascii_digit()).count();
+    let is_codec = matches!(&rest[..height], b"264" | b"265" | b"266");
+    (3..=4).contains(&height) && !is_codec
+}
 
 #[cfg(test)]
 mod tests {

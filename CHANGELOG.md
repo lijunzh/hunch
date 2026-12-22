@@ -19,6 +19,23 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Changed
+
+- **Cropped pictures are named by their class**: `1920x804` is `1080p` and
+  `3840x1600` is `2160p`, not `804p` and `1600p`. Sizes that aren't a cut
+  picture keep their height (`1920x1200` is `1200p`), and upright video is
+  named by its short side (`1080x1920` is `1080p`).
+
+### Fixed
+
+- **A size after the year**: `Film.2017.1920x1080.mkv` was titled "Film 2017"
+  and had no year, because 1920 was taken for a later one.
+- **`1of4` and `1 of 4`** give episode 1, not only the count of 4.
+- **Subtitle files with a region or flags**: `Film.pt-BR.srt`,
+  `Film.en.forced.srt`, `Film.en.sdh.srt`. `zh-Hans` and `zh-Hant` are
+  Simplified and Traditional Chinese.
+- **Plex's `{edition-Extended}`** is read as the edition.
+
 ## [2.5.0] - 2026-12-22
 
 Keeps whole titles, and reads many more episode, season and date forms, such as S01E05-1080p

@@ -11,7 +11,7 @@ title	movies.yml	Movies/Bunker Palace Hôtel (Enki Bilal) (1989)/Enki Bilal - Bu
 language,release_group,type	movies.yml	Movies/The Doors (1991)/09.03.08.The.Doors.(1991).BDRip.720p.AC3.X264-HiS@SiLUHD-English.[sharethefiles.com].mkv
 source	movies.yml	Movies/Ratatouille/video_ts-ratatouille.srt
 release_group,video_codec	movies.yml	Movies/Comme une Image (2004)/Comme.Une.Image.FRENCH.DVDRiP.XViD-NTK.par-www.divx-overnet.com.avi
-audio_channels,audio_profile,video_codec	movies.yml	Movies/Fantastic Mr Fox/Fantastic.Mr.Fox.2009.DVDRip.{x264+LC-AAC.5.1}{Fr-Eng}{Sub.Fr-Eng}-™.[sharethefiles.com].mkv
+audio_profile,video_codec	movies.yml	Movies/Fantastic Mr Fox/Fantastic.Mr.Fox.2009.DVDRip.{x264+LC-AAC.5.1}{Fr-Eng}{Sub.Fr-Eng}-™.[sharethefiles.com].mkv
 film_title,subtitle_language	movies.yml	Fast and Furious F9 2021 BluRay 1080p.H264 Ita Eng AC3 5.1 Sub Ita Eng.mkv
 bonus_title	movies.yml	The_Insider-(1999)-x02-60_Minutes_Interview-1996.mp4
 bonus_title	movies.yml	Rush.._Beyond_The_Lighted_Stage-x09-Between_Sun_and_Moon-2002_Hartford.mkv
@@ -19,7 +19,6 @@ release_group,title,video_profile	movies.yml	movies/La Science des Rêves (2006)
 release_group	movies.yml	The.Kings.Speech.2010.1080p.BluRay.DTS.x264.D Z0N3.mkv
 title,uuid	movies.yml	/share/Download/movie/Dead Man Down (2013) BRRiP XViD DD5_1 Custom NLSubs =-_lt Q_o_Q gt-=_/XD607ebb-BRc59935-5155473f-1c5f49/XD607ebb-BRc59935-5155473f-1c5f49.avi
 language,title	movies.yml	Immersion.French.2011.STV.READNFO.QC.NTSC.DVDR.nfo
-title,year	movies.yml	Pirates de langkasuka.2008.FRENCH.1920X1080.h264.AVC.AsiaRa.mkv
 other,source	movies.yml	Masala (2013) Telugu Movie HD DVDScr XviD - Exclusive.avi
 other,release_group	movies.yml	Hua.Mulan.BRRIP.MP4.x264.720p-HR.avi
 language,other,title,video_codec	movies.yml	Underworld Quadrilogie VO+VFF+VFQ 1080p HDlight.x264~Tonyk~Monde Infernal
@@ -47,11 +46,11 @@ other,source	movies.yml	Some.Title.1983.LDRip.x264-GRP.mkv
 source	movies.yml	Some.Title.1983.Laserdisc.x264-GRP.mkv
 alternative_title,title	movies.yml	劇場版 ペンギン・ハイウェイ Penguin Highway The Movie (BD 1280x720 AVC).mp4
 audio_codec,title	movies.yml	foo.opus.bar.2025.1080p.web-dl.ddp5.1-aoc.mkv
-screen_size,type	movies.yml	Les.Profs.2013.FRENCH.AC3.1080.x264-Ox
+screen_size	movies.yml	Les.Profs.2013.FRENCH.AC3.1080.x264-Ox
 screen_size,type	movies.yml	Movie.Name.2013.720.x264-Ox.mkv
-screen_size,type	movies.yml	Movie.Name.2013.2160.x265-Ox.mkv
-screen_size,type	movies.yml	Movie Name 2013 1080 x265 Ox.mkv
-screen_size,type	movies.yml	Movie.Name.2013.1080-x264-Ox.mkv
+screen_size	movies.yml	Movie.Name.2013.2160.x265-Ox.mkv
+screen_size	movies.yml	Movie Name 2013 1080 x265 Ox.mkv
+screen_size	movies.yml	Movie.Name.2013.1080-x264-Ox.mkv
 title	movies.yml	Ghost.In.The.Shell.2.0.2008.1080p.BluRay.x264-MOOVEE
 title	movies.yml	M3GAN.2.0.2025.UNRATED.1080p.BluRay.x264-ROEN
 audio_channels	movies.yml	Ghost in the Shell 2.0 (2008)/Ghost in the Shell 2.0 (2008).mkv
@@ -98,7 +97,7 @@ episode_title,screen_size,title,type	episodes.yml	[BOIL] Inazuma Eleven - Chouji
 episode,title,type	episodes.yml	[DeadFish] 01 - Tari Tari [BD][720p][AAC].mp4
 episode,title,type	episodes.yml	[NoobSubs] 06 Sword Art Online II (720p 8bit AAC).mp4
 episode,title,type	episodes.yml	[DeadFish] 12 - Tari Tari [BD][720p][AAC].mp4
-episode,episode_title	episodes.yml	Something.Season.2.1of4.Ep.Title.HDTV.torrent
+episode_title	episodes.yml	Something.Season.2.1of4.Ep.Title.HDTV.torrent
 episode,episode_title,season,type	episodes.yml	Something.Season.2of5.3of9.Ep.Title.HDTV.torrent
 season	episodes.yml	Something.Other.Season.3of5.Complete.HDTV.torrent
 season	episodes.yml	Something.Other.Season.1&3-1to12ep.avi
@@ -136,7 +135,6 @@ episode,other,subtitle_language	episodes.yml	[HR] Boku no Hero Academia 87 (S4-2
 release_group	episodes.yml	[0x539] Somali and the Forest Spirit - S01E01 (WEB 1080p test)
 season,year	episodes.yml	Once Upon a Time [S01-07] (2011-2017) WEB-DLRip by Generalfilm
 episode,title	episodes.yml	Show 12 - 24
-year	episodes.yml	Looney Tunes 1940x01 Porky's Last Stand.mkv
 language	episodes.yml	Fear the Walking Dead - 01x02 - So Close, Yet So Far.REPACK-KILLERS.French.C.updated.Addic7ed.com.mkv
 language	episodes.yml	Fear the Walking Dead - 01x02 - En Close, Yet En Far.REPACK-KILLERS.French.C.updated.Addic7ed.com.mkv
 title	episodes.yml	Show Name The Complete Seasons 1 to 5 720p BluRay x265 HEVC-SUJAIDR[UTR]
@@ -174,7 +172,6 @@ audio_channels,audio_profile	episodes.yml	Planet.Earth.II.S01.2160p.UHD.BluRay.H
 audio_codec	episodes.yml	Fear.the.Walking.Dead.S03E07.1080p.AMZN.WEBRip.DD5.1.x264-VLAD[rarbg]/Fear.the.Walking.Dead.S03E07.1080p.AMZN.WEB-DL.DD+5.1.H.264-VLAD.mkv
 language,release_group	episodes.yml	Goof.Troop.1x24.Waste.Makes.Haste.720p.HDTV.x264.CZ-SDTV
 release_group,source	episodes.yml	Marvels.Daredevil.S02E11.German.DL.DUBBED.2160p.WebUHD.x264-UHDTV
-episode,episode_title,type	episodes.yml	BBC The Story of China 1 of 6 - Ancestors CC HDTV x264 AC3 2.0 720p mkv
 streaming_service	episodes.yml	Duck.Dynasty.S09E04.Drone.Survivor.720p.AE.WEBRip.AAC2.0.H264-BTW[rartv]
 release_group	episodes.yml	Second.Chance.S01E02.One.More.Notch.1080p.WEB-DL.DD5.1.H264-SC[rartv]
 episode	episodes.yml	Show Name 445 VOSTFR par Fansub-Resistance (1280*720) - version MQ
@@ -262,7 +259,7 @@ episode_title,type	various.yml	Doctor Who 2005 50th Anniversary Special The Day 
 episode_details	various.yml	Robot Chicken S06-Born Again Virgin Christmas Special HDTV x264.avi
 country	various.yml	The.Voice.UK.S03E12.HDTV.x264-C4TV
 other,screen_size,title	various.yml	HD 720p: Some series.S03E16.Title.Three
-episode,episode_title	various.yml	Something.Season.2.1of4.Ep.Title.HDTV.torrent
+episode_title	various.yml	Something.Season.2.1of4.Ep.Title.HDTV.torrent
 title	various.yml	FlexGet.Apt.1
 screen_size,type	various.yml	Movies/El Bosque Animado (1987)/El.Bosque.Animado.[Jose.Luis.Cuerda.1987].[Xvid-Dvdrip-720 * 432].avi
 screen_size,title	various.yml	Movies/El Bosque Animado (1987)/El.Bosque.Animado.[Jose.Luis.Cuerda.1987].[Xvid-Dvdrip-720x432].avi
@@ -277,7 +274,6 @@ episode_title	various.yml	PutaLocura.15.12.22.Spanish.Luzzy.XXX.720p.MP4-oRo
 alternative_title,title	various.yml	French Maid Services - Lola At Your Service WEB-DL SPLIT SCENES MP4-RARBG
 alternative_title,title	various.yml	French Maid Services - Lola At Your Service - Marc Dorcel WEB-DL SPLIT SCENES MP4-RARBG
 alternative_title,audio_channels,audio_codec,title	various.yml	Katy Perry - Pepsi & Billboard Summer Beats Concert Series 2012 1080i HDTV 20 Mbps DD2.0 MPEG2-TrollHD.ts
-year	various.yml	MotoGP.2016x03.USA.Race.BTSportHD.1080p25
 type	various.yml	Gladiator 23.976 FPS
 audio_channels,release_group	various.yml	Mr Robot - S03E01 - eps3 0 power-saver-mode h (1080p AMZN WEB-DL x265 HEVC 10bit EAC3 6.0 RCVR).mkv
 subtitle_language	various.yml	Panorama.15-05-2018.Web-DL.540p.H264.AAC.Subs.mp4

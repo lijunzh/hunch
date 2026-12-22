@@ -542,6 +542,68 @@
 : title: 24
   season: 2
 
+# --- Resolutions ---
+
+# A film with its black bars cut off is named by its width, like the full
+# picture. The height alone (`804p`) is no resolution anyone uses.
+? Night.Ferry.2017.1920x804.BluRay.x265.mkv
+? Night.Ferry.2017.1918x798.BluRay.x265.mkv
+? Night.Ferry.2017.1920x1040.BluRay.x265.mkv
+? Night.Ferry.2017.1920x1088.BluRay.x265.mkv
+? Night.Ferry.2017.1440x1072.BluRay.x265.mkv
+? Night.Ferry.2017.2048x858.WEB-DL.x265.mkv
+: title: Night Ferry
+  year: 2017
+  screen_size: 1080p
+
+? Night.Ferry.2017.1280x536.BluRay.x264.mkv
+? Night.Ferry.2017.960x716.BluRay.x264.mkv
+? "[Group] Night Ferry (2017) [1280x688 x264].mkv"
+: title: Night Ferry
+  year: 2017
+  screen_size: 720p
+
+? Night.Ferry.2017.3840x1600.BluRay.x265.mkv
+: title: Night Ferry
+  year: 2017
+  screen_size: 2160p
+  source: Ultra HD Blu-ray
+
+? Night.Ferry.2017.1024x436.DVDRip.mkv
+: title: Night Ferry
+  year: 2017
+  screen_size: 576p
+
+? Night.Ferry.2017.640x272.DVDRip.avi
+? Night.Ferry.2017.720x304.DVDRip.avi
+: title: Night Ferry
+  year: 2017
+  screen_size: 480p
+
+# Standard sizes stay what they are.
+? Night.Ferry.2017.1440x1080.BluRay.mkv
+? Night.Ferry.2017.1920x1080.BluRay.mkv
+? Night Ferry 2017 1920x1080.mkv
+: title: Night Ferry
+  year: 2017
+  screen_size: 1080p
+
+# Not a cut picture, so it has no class.
+? Night.Ferry.2017.1920x1200.mkv
+: title: Night Ferry
+  year: 2017
+  screen_size: 1200p
+
+# An upright video from a phone.
+? Night Ferry 1080x1920.mkv
+: title: Night Ferry
+  screen_size: 1080p
+
+? Night.Ferry.2017.720x576.DVDRip.mkv
+: title: Night Ferry
+  year: 2017
+  screen_size: 576p
+
 # --- Media servers, other systems and languages ---
 
 # Database IDs that Plex, Jellyfin and Emby read.
@@ -561,6 +623,7 @@
 
 ? Night Ferry (2017) - Extended Edition.mkv
 ? Night Ferry (2017) {edition-Extended}.mkv
+? Night Ferry (2017) {edition-Extended Edition}.mkv
 : title: Night Ferry
   year: 2017
   edition: Extended
@@ -606,21 +669,61 @@
 
 ? Dark Harbor 1of4 Low Tide.mkv
 ? Dark.Harbor.1of4.Low.Tide.720p.mkv
+? Dark Harbor 1 of 4 Low Tide.mkv
 : title: Dark Harbor
   episode: 1
+  episode_count: 4
   episode_title: Low Tide
+
+# A disc or half of a film is not an episode.
+? Night Ferry (2017) Disc 1 of 2.mkv
+? Night Ferry (2017) 1 of 2.mkv
+: title: Night Ferry
+  year: 2017
 
 ? Dark Harbor - S01E05.en.srt
 ? Dark Harbor - S01E05.en.forced.srt
+? Dark Harbor - S01E05.en.sdh.srt
+? Dark Harbor - S01E05.en-US.srt
+? Dark Harbor - S01E05.forced.en.srt
 ? Dark.Harbor.S01E05.1080p.WEB.eng.srt
 : title: Dark Harbor
   season: 1
   episode: 5
 
-? Night Ferry (2017).en.srt
-? Night Ferry (2017).pt-BR.srt
+# A release group after the language, not a region.
+? Night.Ferry.2017.en-GRP.srt
 : title: Night Ferry
   year: 2017
+  release_group: GRP
+
+? Night Ferry (2017).en.srt
+? Night Ferry (2017).pt-BR.srt
+? Night Ferry (2017).es-419.forced.srt
+: title: Night Ferry
+  year: 2017
+
+# Both kinds of Chinese, with a script or a region.
+? Dark Harbor - S01E05.zh-Hans.ass
+? Dark Harbor - S01E05.zh-CN.srt
+? Dark Harbor - S01E05.chs.ass
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  subtitle_language: Simplified Chinese
+
+? Dark Harbor - S01E05.zh-Hant.ass
+? Dark Harbor - S01E05.zh-TW.srt
+? Dark Harbor - S01E05.cht.ass
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  subtitle_language: Traditional Chinese
+
+? Night Ferry (2017).pt-BR.forced.srt
+: title: Night Ferry
+  year: 2017
+  subtitle_language: pt-BR
 
 # --- Reported by users ---
 

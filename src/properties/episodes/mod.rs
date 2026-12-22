@@ -205,6 +205,12 @@ fn has_property(matches: &[MatchSpan], property: Property) -> bool {
     matches.iter().any(|m| m.property == property)
 }
 
+/// Words before `1 of 2` that count something other than episodes.
+const PARTS_OF_A_WHOLE: &[&str] = &[
+    "disc", "disk", "cd", "dvd", "bd", "part", "pt", "vol", "volume", "season", "saison", "series",
+    "track", "chapter",
+];
+
 /// Most matches the episode runs in one name may expand to.
 ///
 /// Real runs reach a little over 1,000 (`E0001-E1200`). Without a limit, a few
@@ -944,6 +950,36 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
         }
     }
 
+    // `1of4`, `1 of 4`.
+    if !has_property(matches, Property::Episode)
+        && let Some(cap) = EPISODE_OF.captures(input)
+        && let (Some(episode), Some(count)) = (cap.name("episode"), cap.name("count"))
+    {
+        let number = |m: regex::Match| m.as_str().parse::<u32>().unwrap_or(0);
+        let word = cap
+            .name("word")
+            .map_or(String::new(), |w| w.as_str().to_lowercase());
+        let is_other_part = PARTS_OF_A_WHOLE.contains(&word.as_str());
+        // `Film (2017) 1 of 2` is half of a film.
+        let is_half_film =
+            number(count) == 2 && !crate::properties::year::find_matches(input).is_empty();
+        if !is_other_part
+            && !is_half_film
+            && number(count) > 1
+            && (1..=number(count)).contains(&number(episode))
+        {
+            matches.push(
+                MatchSpan::new(
+                    episode.start(),
+                    count.end(),
+                    Property::Episode,
+                    number(episode).to_string(),
+                )
+                .with_priority(crate::priority::KEYWORD),
+            );
+        }
+    }
+
     // Anime-style range: `Show - 01-02`.
     if !has_property(matches, Property::Episode) {
         for cap in ANIME_RANGE.captures_iter(input) {
@@ -1193,6 +1229,14 @@ fn try_digit_decomposition(input: &str, matches: &mut Vec<MatchSpan>) {
             continue;
         }
         if crate::CODEC_NUMBERS.contains(&num) {
+            continue;
+        }
+        // The height in `1920 x 1080`.
+        if matches!(num, 1080 | 2160) {
+            continue;
+        }
+        // `es-419` is Latin American Spanish.
+        if input[..num_m.start()].to_lowercase().ends_with("es-") {
             continue;
         }
 

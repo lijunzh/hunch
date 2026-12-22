@@ -49,3 +49,19 @@ fn ordinary_long_names_are_read_in_full() {
     assert_eq!(name.len(), 255);
     assert_eq!(hunch::hunch(&name).episode(), Some(2));
 }
+
+/// A stray `}` once stopped the tokenizer from moving on.
+#[test]
+fn stray_brackets_do_not_hang() {
+    let brackets = ["[", "]", "(", ")", "{", "}"];
+    for first in brackets {
+        for second in brackets {
+            for name in [
+                format!("Night Ferry (2017) {first}{second}.mkv"),
+                format!("{first}Night{second} Ferry 2017.mkv"),
+            ] {
+                assert_eq!(hunch::hunch(&name).year(), Some(2017), "{name}");
+            }
+        }
+    }
+}
