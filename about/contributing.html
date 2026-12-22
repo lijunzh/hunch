@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-949f57ac.js";
+            window.path_to_searchindex_js = "../searchindex-af7a199e.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -193,9 +193,10 @@ at the root of the repository (single source of truth).</p>
 <li>Select <strong>🎬 Failed Parse Report</strong></li>
 <li>Fill in the filename, expected properties, and (optionally) actual output</li>
 </ol>
-<p>We’ll add your case to the community test suite and fix the parser.</p>
+<p>We’ll add your case to hunch’s own names and fix the parser.</p>
 <h3 id="option-2-submit-a-pr"><a class="header" href="#option-2-submit-a-pr">Option 2: Submit a PR</a></h3>
-<p>Add your test case directly to <code>tests/fixtures/community.yml</code>:</p>
+<p>Add your test case directly to <code>tests/fixtures/hunch.yml</code>, the names that
+decide what hunch should do:</p>
 <pre><code class="language-yaml">? Your.Movie.Title.2024.1080p.BluRay.x264-GROUP.mkv
 : type: movie
   title: Your Movie Title
@@ -210,7 +211,9 @@ at the root of the repository (single source of truth).</p>
 <ul>
 <li><code>?</code> line: the filename (or full path)</li>
 <li><code>:</code> block: expected properties, one per line</li>
-<li>Only include properties you care about</li>
+<li>List every title, year, date, season, episode, episode title, part and
+release group in the name. Reporting one you didn’t list counts as wrong.</li>
+<li>Other properties are only checked when you list them</li>
 <li>Use the same values as <code>hunch</code> output (run <code>hunch "filename"</code> to see)</li>
 <li>List properties are comma-separated: <code>language: english, french</code></li>
 </ul>
@@ -218,8 +221,8 @@ at the root of the repository (single source of truth).</p>
 <pre><code class="language-bash"># See what hunch currently produces
 hunch "Your.Movie.Title.2024.1080p.BluRay.x264-GROUP.mkv"
 
-# Run the community tests
-cargo test community -- --nocapture
+# Run hunch's own names
+cargo test own_names
 </code></pre>
 <h2 id="development"><a class="header" href="#development">Development</a></h2>
 <pre><code class="language-bash"># Run all tests
@@ -235,16 +238,23 @@ HUNCH_UPDATE_WRONG=1 cargo test --test guessit_regression --test labelled_names
 cargo clippy -- -D warnings
 </code></pre>
 <h2 id="when-a-name-gets-better-or-worse"><a class="header" href="#when-a-name-gets-better-or-worse">When a name gets better or worse</a></h2>
-<p>hunch runs on about 6,000 names from guessit and Kinolune on every change.
-It doesn’t try to get them all right, because some follow other rules. The
-ones it gets wrong are listed in <code>tests/fixtures/*-wrong*.tsv</code>, with the
-fields that are wrong, and the tests fail when a list changes:</p>
+<p>Three sets of names run on every change:</p>
+<ul>
+<li><code>hunch.yml</code>, hunch’s own names. They decide what is right, so every wrong
+one is work to do.</li>
+<li>guessit’s test cases and Kinolune’s labelled names. hunch doesn’t try to
+get them all right, because some follow other rules.</li>
+</ul>
+<p>The names hunch gets wrong are listed in <code>tests/fixtures/*-wrong*.tsv</code>, with
+the fields that are wrong, and the tests fail when a list changes:</p>
 <ul>
 <li><strong>A name got worse:</strong> fix it, or say in the PR why the new answer is better.</li>
 <li><strong>A name got better:</strong> update the list, so that it can’t get worse again
 unnoticed.</li>
 </ul>
 <p>The command above rewrites the lists. Check the diff before you commit it.</p>
+<p><code>.github/scripts/exam.py</code> scores a hunch binary on Sonarr’s and Radarr’s own
+test names, which hunch isn’t tuned on. Read its docstring before you use it.</p>
 <h2 id="code-style"><a class="header" href="#code-style">Code Style</a></h2>
 <ul>
 <li><code>cargo fmt</code> before committing</li>
