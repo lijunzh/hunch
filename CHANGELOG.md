@@ -19,6 +19,22 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Changed
+
+- **A `Specials` folder is season 0**, as in Plex and Jellyfin, for files with
+  an episode number and no season: `Show/Specials/02.mkv`.
+
+### Fixed
+
+- **Versions after an episode**: `Show.S02E05v2.mkv` was titled "Show S02E" and
+  had no season. `2x05v2` and `E05v2` work too.
+- **Daily shows**: the day in `Show.2024.03.15.Guest.Name.mkv` was also
+  reported as episode 15.
+- **Numbered files in a season folder**: `Show/Season 2/03.Title.mkv` is
+  episode 3. It had no episode and was titled "03 Title".
+- **Listed episodes**: `S01E29,E35` gives both episodes, not only the first.
+- **Audio channels**: `(x264 2.0x2)` is no longer season 0, episode 2.
+
 ## [2.3.1] - 2026-12-22
 
 Reports one resolution for names like UHD BluRay 1080p
