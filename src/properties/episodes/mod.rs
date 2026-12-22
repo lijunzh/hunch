@@ -790,6 +790,28 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
         }
     }
 
+    // Anime-style range: `Show - 01-02`.
+    if !has_property(matches, Property::Episode) {
+        for cap in ANIME_RANGE.captures_iter(input) {
+            let full = cap.get(0).expect("group 0 always present");
+            let start: u32 = parse_num(&cap, "start").parse().unwrap_or(0);
+            let end: u32 = parse_num(&cap, "end").parse().unwrap_or(0);
+            // `24-7` goes down, and `1999-2003` is a span of years.
+            if end <= start || (1900..=2099).contains(&start) {
+                continue;
+            }
+            let used = matches.len();
+            matches.extend(episode_range(
+                start,
+                end,
+                full.start(),
+                full.end(),
+                crate::priority::VOCABULARY,
+                used,
+            ));
+        }
+    }
+
     // Anime-style: `Show - 03`.
     if !has_property(matches, Property::Episode) {
         match_episode(&ANIME_EPISODE, input, 1, matches);
@@ -883,8 +905,8 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
 
 // ── Group 4b: CJK fansub bracket episode ────────────────────────────
 
-/// CJK fansub: `[Group][Title][01][1080P]...
-/// Detects bare 1-3 digit numbers in brackets between other brackets.
+/// Fansub: `[Group][Title][01][1080P]`, `[Group] Title [01] [1080P]`.
+/// Detects 1-3 digit numbers, or ranges of them, in brackets of their own.
 fn try_cjk_bracket_episode(input: &str, matches: &mut Vec<MatchSpan>) {
     let fn_start = crate::filename_start(input);
     let filename = &input[fn_start..];
@@ -894,22 +916,26 @@ fn try_cjk_bracket_episode(input: &str, matches: &mut Vec<MatchSpan>) {
         return;
     }
 
-    for cap in CJK_BRACKET_EPISODE.captures_iter(filename) {
-        let ep_match = cap.name("episode").unwrap();
-        let ep_num: u32 = match ep_match.as_str().parse() {
-            Ok(n) if n > 0 && n < 1000 => n,
-            _ => continue,
+    for cap in BRACKET_EPISODE.captures_iter(filename) {
+        let Some(first) = cap.name("episode") else {
+            continue;
         };
-        // Skip values that look like resolutions (720, 1080, 480, 2160).
-        if matches!(ep_num, 480 | 720 | 1080 | 2160) {
+        let last = cap.name("end").unwrap_or(first);
+        let start: u32 = first.as_str().parse().unwrap_or(0);
+        let end: u32 = last.as_str().parse().unwrap_or(0);
+        // Skip `[0]`, `[24-7]`, and values that look like resolutions.
+        if start == 0 || end < start || matches!(start, 480 | 720) {
             continue;
         }
-        let abs_start = fn_start + ep_match.start();
-        let abs_end = fn_start + ep_match.end();
-        matches.push(
-            MatchSpan::new(abs_start, abs_end, Property::Episode, ep_num.to_string())
-                .with_priority(crate::priority::VOCABULARY),
-        );
+        let used = matches.len();
+        matches.extend(episode_range(
+            start,
+            end,
+            fn_start + first.start(),
+            fn_start + last.end(),
+            crate::priority::VOCABULARY,
+            used,
+        ));
     }
 }
 

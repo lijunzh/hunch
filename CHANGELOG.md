@@ -36,6 +36,14 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 - **Words before an episode are the series' title, not an edition**:
   `Hellsing Ultimate - 06`.
 
+### Fixed
+
+- **Episode ranges after a dash**: `[Group] Show - 01-02 [720p].mkv` had no
+  episode, and `Show - 88-89` could be read as episode 8. Both numbers, and
+  those between them, are episodes now. `- 01 ~ 12` works too.
+- **Episode numbers in brackets of their own**: `[Group] Show [02] [1080p].mkv`
+  was a film called "Show 02". Ranges, `[01-12]`, work as well.
+
 ## [2.2.0] - 2026-12-22
 
 Parses large folders in seconds instead of minutes, keeps a show's year in batch mode, and bounds the work one name can cause
