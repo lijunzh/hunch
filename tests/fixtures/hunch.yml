@@ -104,6 +104,70 @@
   season: 0
   episode: 2
 
+# A dash and a tag after the marker: not a range either.
+? Dark.Harbor.S01E05-x264.mkv
+? Dark Harbor S01E05-10bit.mkv
+? Dark.Harbor.S01E05-1080.mkv
+? Dark Harbor 1x05-x264.mkv
+? Dark.Harbor.1x05-10bit.mkv
+? Dark Harbor 1x05x264.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+
+? Dark.Harbor.1x05-x265-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  release_group: GRP
+
+? Dark.Harbor.S01E05.1080p.WEB-DL.DDP5.1.H.264-GRP.mkv
+? Dark.Harbor.S01E05.REPACK.1080p.AMZN.WEB-DL.DDP5.1.H.264-GRP.mkv
+? Dark Harbor/Season 1/Dark.Harbor.S01E05.1080p.WEB-DL.DDP5.1.H.264-GRP.mkv
+? Dark.Harbor.S01.1080p.WEB-DL-GRP/Dark.Harbor.S01E05.1080p.WEB-DL-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  release_group: GRP
+  source: Web
+
+# The part of an episode is reported on its own, unlike a film's.
+? Dark.Harbor.S01E05.Low.Tide.Part.2.1080p.WEB-DL.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Low Tide
+  part: 2
+
+? Dark Harbor S01E05 - Night Boat to 1984.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Night Boat to 1984
+
+? Dark Harbor/Season 1/05 - Low Tide.mkv
+? Dark Harbor/Season 1/05. Low Tide.mkv
+? Dark Harbor/Season 1/S01E05 - Low Tide.mkv
+? Dark Harbor/Season 1/Dark Harbor 1x05 Low Tide.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Low Tide
+
+? Dark Harbor/Staffel 1/05.mkv
+? Dark Harbor/Saison 1/05.mkv
+? Dark Harbor - Staffel 1 Folge 5.mkv
+? Dark Harbor Season 1 Episode 5.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+
+? Dark.Harbor.S01-S03.1080p.BluRay
+? Dark Harbor Season 1-3 1080p
+? Dark Harbor Season 1 - 3 1080p
+: title: Dark Harbor
+  season: [1, 2, 3]
+
 # --- Shows: seasons named by year, long-running shows ---
 
 ? Salt Road - S2018E09 - Low Tide.mkv
@@ -124,6 +188,12 @@
   season: 38
   episode: 11204
   date: 2016-02-09
+
+# A codec or a size, not season 2017.
+? Night.Ferry.2017x264.mkv
+? Night Ferry 2017x265 1080p.mkv
+: title: Night Ferry
+  year: 2017
 
 # --- Shows: dates ---
 
@@ -153,6 +223,19 @@
 : title: Late Desk
   date: 2024-03-15
   episode_title: The 240 Thousand Dollar Boat
+
+? Late Desk 2015 - 2024-03-15.mkv
+? Late Desk (2015) - 2024-03-15.mkv
+: title: Late Desk
+  year: 2015
+  date: 2024-03-15
+
+# Not dates: a bit depth, and separators that don't match.
+? Night Ferry 2017 10 10bit.mkv
+? Night_Ferry_2017_12_10bit.mkv
+? Night.Ferry.2017.12.10bit.mkv
+: title: Night Ferry
+  year: 2017
 
 # --- Anime ---
 
@@ -232,6 +315,37 @@
   episode: 24
   release_group: Group
 
+? "[Group] Paper Lantern Club 2nd Season - 05 [1080p].mkv"
+? "[Group] Paper Lantern Club 2nd Season 05 [1080p].mkv"
+? "[Group] Paper Lantern Club S2 05 [1080p].mkv"
+? "[Group] Paper Lantern Club S02E05 [1080p].mkv"
+: title: Paper Lantern Club
+  season: 2
+  episode: 5
+  release_group: Group
+
+? "[Group] Paper Lantern Club - The Long Night - 05 [1080p].mkv"
+? "[Group]_Paper_Lantern_Club_-_The_Long_Night_-_05_[1080p].mkv"
+: title: Paper Lantern Club - The Long Night
+  episode: 5
+  release_group: Group
+
+? "[Group] Paper Lantern Club - 1015 [1080p].mkv"
+: title: Paper Lantern Club
+  episode: 1015
+  release_group: Group
+
+? "[Group] Paper Lantern Club - 05 [1080p][ASS].mkv"
+: title: Paper Lantern Club
+  episode: 5
+  release_group: Group
+  container: mkv
+
+? Paper Lantern Club - 05.ass
+? Paper Lantern Club - 05.en.srt
+: title: Paper Lantern Club
+  episode: 5
+
 # --- Films ---
 
 ? Night.Ferry.2017.1080p.BluRay.x264-GRP.mkv
@@ -270,6 +384,67 @@
   alternative_title: Night Ferry
   year: 2017
 
+# A year that is part of the title, or stands before it.
+? Night Ferry - 2049 (2017).mkv
+: title: Night Ferry - 2049
+  year: 2017
+
+? 2012.2009.1080p.BluRay.mkv
+? 2012 (2009).mkv
+: title: "2012"
+  year: 2009
+
+? 1917.2019.1080p.BluRay.x264-GRP.mkv
+: title: "1917"
+  year: 2019
+  release_group: GRP
+
+# A number after the dash that starts the second half of the title.
+? Night Ferry - 10 Years Later (2017).mkv
+? Night.Ferry.-.10.Years.Later.2017.mkv
+: title: Night Ferry - 10 Years Later
+  year: 2017
+
+? Night Ferry 2 (2019).mkv
+? Night.Ferry.2.2019.1080p.mkv
+: title: Night Ferry 2
+  year: 2019
+
+? Night Ferry II (2019).mkv
+: title: Night Ferry II
+  year: 2019
+
+? Night.Ferry.2017.Extended.Cut.1080p.BluRay.x264-GRP.mkv
+? Night Ferry (2017) Extended Cut 1080p BluRay x264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  edition: Extended
+  release_group: GRP
+
+? Night Ferry (2017)/Night Ferry.mkv
+? Night Ferry (2017)/Night Ferry (2017) 1080p.mkv
+: title: Night Ferry
+  year: 2017
+
+? Night-Ferry-2017-1080p.mkv
+: title: Night-Ferry
+  year: 2017
+
+? Night Ferry (2017) CD1.avi
+: title: Night Ferry
+  year: 2017
+  cd: 1
+
+? The.Night.Ferry.Mr.Hale.2017.1080p.mkv
+? The Night Ferry Mr Hale (2017).mkv
+: title: The Night Ferry Mr Hale
+  year: 2017
+
+# Dots between digits are part of the title when spaces separate the words.
+? Night Ferry 2.0 (2017).mkv
+: title: Night Ferry 2.0
+  year: 2017
+
 # `ass` is a subtitle format, but not in the middle of a name.
 ? Dumb.Ass.2.2013.720p.BluRay.mkv
 : title: Dumb Ass 2
@@ -296,6 +471,42 @@
 ? Night Ferry 1.0 You Are (Not) Alone (2007) [1080p].mkv
 : title: Night Ferry 1.0 You Are (Not) Alone
   year: 2007
+
+# A dash without a year or episode after it.
+? Night Ferry - The Long Night.mkv
+? Night.Ferry.-.The.Long.Night.1080p.BluRay.mkv
+? Night_Ferry_-_The_Long_Night.mkv
+: title: Night Ferry - The Long Night
+
+# Two dashes before a tag: other titles or people.
+? Night Ferry - Nachtfähre - Jane Doe 1080p BluRay.mkv
+: title: Night Ferry
+  alternative_title: [Nachtfähre, Jane Doe]
+
+# In the folder of its show, the part after the dash is the episode's name.
+? Dark Harbor/Season 1/Dark Harbor - Low Tide.mkv
+: title: Dark Harbor
+  season: 1
+  episode_title: Low Tide
+
+? Dark Harbor/Dark Harbor - Low Tide.mkv
+: title: Dark Harbor
+  alternative_title: Low Tide
+
+? Dark Harbor Seasons 1 & 2 - Complete
+: title: Dark Harbor
+  season: [1, 2]
+
+? "[Group] Night Ferry - The Long Night [1080p].mkv"
+: title: Night Ferry - The Long Night
+  release_group: Group
+
+# Brackets with another title or a country are not part of the title.
+? Night Ferry (Nachtfähre) (2017).mkv
+? Night Ferry (Nachtfähre) 2017 1080p.mkv
+: title: Night Ferry
+  alternative_title: Nachtfähre
+  year: 2017
 
 # --- Not a season or episode ---
 
@@ -330,6 +541,86 @@
 ? 24/Season 2/24.Redemption.mkv
 : title: 24
   season: 2
+
+# --- Media servers, other systems and languages ---
+
+# Database IDs that Plex, Jellyfin and Emby read.
+? Night Ferry (2017) {tmdb-12345}.mkv
+? Night Ferry (2017) {imdb-tt1234567}/Night Ferry (2017) {imdb-tt1234567}.mkv
+? Night Ferry (2017) [tmdbid-12345].mkv
+: title: Night Ferry
+  year: 2017
+
+? Dark Harbor (2015) {tvdb-12345}/Season 01/Dark Harbor (2015) - S01E05 - Low Tide.mkv
+? Dark Harbor (2015) [tvdbid-12345]/Season 01/Dark Harbor (2015) - S01E05 - Low Tide.mkv
+: title: Dark Harbor
+  year: 2015
+  season: 1
+  episode: 5
+  episode_title: Low Tide
+
+? Night Ferry (2017) - Extended Edition.mkv
+? Night Ferry (2017) {edition-Extended}.mkv
+: title: Night Ferry
+  year: 2017
+  edition: Extended
+
+? D:\Shows\Dark Harbor\Season 1\05.mkv
+? D:\Shows\Dark Harbor\Season 1\Dark Harbor S01E05.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+
+? Dark.Harbor.S01E05.GERMAN.DL.1080p.WEB.h264-GRP.mkv
+? Dark.Harbor.S01E05.FRENCH.1080p.WEB.h264-GRP.mkv
+? Dark.Harbor.S01E05.iTA.ENG.1080p.WEB.h264-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  release_group: GRP
+
+? Night.Ferry.2017.MULTi.1080p.BluRay.x264-GRP.mkv
+? Night.Ferry.2017.TRUEFRENCH.1080p.BluRay.x264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+
+? Тёмная гавань S01E05.mkv
+? Тёмная гавань/Сезон 1/05 серия.mkv
+: title: Тёмная гавань
+  season: 1
+  episode: 5
+
+? 黑暗港湾 S01E05.mkv
+? 黑暗港湾/第1季/第5集.mkv
+: title: 黑暗港湾
+  season: 1
+  episode: 5
+
+? "[Group][紙燈籠俱樂部][Paper Lantern Club][05][1080p].mkv"
+: title: Paper Lantern Club
+  episode: 5
+  release_group: Group
+
+# --- Miniseries, parts and subtitles ---
+
+? Dark Harbor 1of4 Low Tide.mkv
+? Dark.Harbor.1of4.Low.Tide.720p.mkv
+: title: Dark Harbor
+  episode: 1
+  episode_title: Low Tide
+
+? Dark Harbor - S01E05.en.srt
+? Dark Harbor - S01E05.en.forced.srt
+? Dark.Harbor.S01E05.1080p.WEB.eng.srt
+: title: Dark Harbor
+  season: 1
+  episode: 5
+
+? Night Ferry (2017).en.srt
+? Night Ferry (2017).pt-BR.srt
+: title: Night Ferry
+  year: 2017
 
 # --- Reported by users ---
 

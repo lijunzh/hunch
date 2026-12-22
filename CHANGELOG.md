@@ -19,7 +19,24 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Changed
+
+- **A title keeps a single dash before a tag, too**: `Film - Subtitle
+  [1080p].mkv` was titled "Film", with "Subtitle" as an alternative title.
+  With two or more dashes the title still ends at the first, and so it does in
+  the folder of a show with that name.
+- **`2nd Season` is season 2** and no longer part of the title, like `Season 2`
+  and `S2`.
+
 ### Fixed
+
+- **Brackets and dots inside a title**: `You Are (Not) Alone`, `(300) Nights`
+  and, in names with spaces, `Film 2.0`.
+- **Numbers after a dash that belong to the title**: `Film - 10 Years Later
+  (2017)` and `Film - 2049 (2017)` had an episode.
+- **`S01E05-1080` and `1x05x264`** are one episode, not a run up to the number.
+- **`Season 1 - 3`** gives all three seasons.
+- **`2017.12.10bit`** is not a date.
 
 - **A resolution right after the episode**: `Show.S01E05-1080p.mkv` was a film
   called "Show S01E05". It's season 1, episode 5 now. `1x05-720p` and

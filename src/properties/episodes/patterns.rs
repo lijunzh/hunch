@@ -103,6 +103,12 @@ pub(super) static SPACED_RUN_BEFORE_TAGS: LazyLock<regex::Regex> = LazyLock::new
         .expect("SPACED_RUN_BEFORE_TAGS regex is valid")
 });
 
+/// Words, then the year of a film: ` Years Later (2017)`.
+pub(super) static WORDS_THEN_YEAR: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(r"^[\s_.]+\p{Alphabetic}[^\[/\\]*[\s_.(](?:19|20)\d{2}(?:[)\s_.]|$)")
+        .expect("WORDS_THEN_YEAR regex is valid")
+});
+
 /// Fansub names without a dash: the last number before the tags, or a run of
 /// numbers: `Title 05 [1080p]`, `Title (01-12) [1080p]`, `Title 01 ~ 12 [`.
 pub(super) static NUMBER_BEFORE_TAGS: LazyLock<regex::Regex> = LazyLock::new(|| {
@@ -166,23 +172,28 @@ pub(super) static S_RANGE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)(?<![a-z0-9])S(?P<s1>\d{1,3})[-]S(?P<s2>\d{1,3})(?![a-z0-9])")
 });
 
+/// `2nd Season`.
+pub(super) static ORDINAL_SEASON: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)(?<![a-z0-9])(?P<season>\d{1,2})(?:st|nd|rd|th)[\s._]Season(?![a-z0-9])")
+});
+
 /// `Season 1-3`, `Season 1&3`, `Season 1 - 4`. After a dash with spaces, two
 /// digits are an episode: `Season 2 - 08`.
 pub(super) static SEASON_MULTI: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z])(?:Season|Saison|Temporada|Stagione)\s*\.?\s*(?P<seasons>\d{1,2}(?:\s*[&.,]\s*\d{1,2}|-\s*\d{1,2}|\s+-\s*\d)+)(?![a-z0-9])",
+        r"(?i)(?<![a-z])(?:Seasons?|Saison|Temporada|Stagione)\s*\.?\s*(?P<seasons>\d{1,2}(?:\s*[&.,]\s*\d{1,2}|-\s*\d{1,2}|\s+-\s*\d)+)(?![a-z0-9])",
     )
 });
 
 pub(super) static SEASON_MULTI_RANGE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z])(?:Season|Saison|Temporada|Stagione)\s*\.?\s*(?P<prefix>\d{1,2}(?:[. ]\d{1,2})*)\s*[. ]?\s*(?:~|to)\s*\.?\s*(?P<end>\d{1,2})(?![a-z0-9])",
+        r"(?i)(?<![a-z])(?:Seasons?|Saison|Temporada|Stagione)\s*\.?\s*(?P<prefix>\d{1,2}(?:[. ]\d{1,2})*)\s*[. ]?\s*(?:~|to)\s*\.?\s*(?P<end>\d{1,2})(?![a-z0-9])",
     )
 });
 
 pub(super) static SEASON_RANGE_WORD: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z])(?:Season|Saison|Temporada|Stagione)\s*\.?\s*(?P<s1>\d{1,2})\s*\.?\s*(?:to|~|a|\.\.)\s*\.?\s*(?P<s2>\d{1,2})(?![a-z0-9])",
+        r"(?i)(?<![a-z])(?:Seasons?|Saison|Temporada|Stagione)\s*\.?\s*(?P<s1>\d{1,2})\s*\.?\s*(?:to|~|a|\.\.)\s*\.?\s*(?P<s2>\d{1,2})(?![a-z0-9])",
     )
 });
 
@@ -200,7 +211,7 @@ pub(super) static S_TO_S: LazyLock<Regex> = LazyLock::new(|| {
 
 pub(super) static SEASON_LIST_AND: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z])(?:Season|Saison|Temporada|Stagione)\s*\.?\s*(?P<nums>\d{1,2}(?:[. ]\d{1,2})*)[. ](?:and|&)\s*(?P<last>\d{1,2})(?![a-z0-9])",
+        r"(?i)(?<![a-z])(?:Seasons?|Saison|Temporada|Stagione)\s*\.?\s*(?P<nums>\d{1,2}(?:[. ]\d{1,2})*)[. ](?:and|&)\s*(?P<last>\d{1,2})(?![a-z0-9])",
     )
 });
 

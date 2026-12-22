@@ -83,6 +83,19 @@ static DATE_MONTH_NAME: LazyLock<Regex> = LazyLock::new(|| {
     ).unwrap()
 });
 
+/// Whether YYYY MM DD is a date and not a year before other numbers.
+///
+/// The `10` of `2017 10 10bit` is a bit depth. And with a space or underscore
+/// on one side of the month, the other side needs the same: not `2017 05-06`.
+fn is_whole_date(input: &str, span: std::ops::Range<usize>) -> bool {
+    let bytes = input.as_bytes();
+    let (first, second) = (bytes[span.start + 4], bytes[span.start + 7]);
+    let is_blank = |b: u8| matches!(b, b' ' | b'_');
+    let rest = &input[span.end..];
+    let before_bit = rest.get(..3).is_some_and(|r| r.eq_ignore_ascii_case("bit"));
+    !before_bit && (first == second || !(is_blank(first) || is_blank(second)))
+}
+
 /// Scan for date patterns (e.g., `2024-01-15`, `2024.01.15`) and return matches.
 pub fn find_matches(input: &str) -> Vec<MatchSpan> {
     let bytes = input.as_bytes();
@@ -97,6 +110,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
             cap.name("day"),
         )
         && check_boundary(bytes, full.start(), full.end(), &DIGIT_BOUNDARY)
+        && is_whole_date(input, full.range())
     {
         matches.push(
             MatchSpan::new(

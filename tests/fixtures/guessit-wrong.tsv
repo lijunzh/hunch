@@ -25,6 +25,7 @@ other,release_group	movies.yml	Hua.Mulan.BRRIP.MP4.x264.720p-HR.avi
 language,other,title,video_codec	movies.yml	Underworld Quadrilogie VO+VFF+VFQ 1080p HDlight.x264~Tonyk~Monde Infernal
 language	movies.yml	Movie.2020.VOF.1080p.WEB.H264-GRP
 screen_size	movies.yml	Looney Tunes 1444x866 Porky's Last Stand.mkv
+alternative_title,title	movies.yml	Queen - A Kind of Magic (Alternative Extended Version) 2CD 2014
 language,other,release_group	movies.yml	Zootopia.2016.HDRip.1.46Gb.Dub.MegaPeer
 other,release_group,title	movies.yml	Maze.Runner.The.Scorch.Trials.OM.2015.WEB-DLRip.by.Seven
 other,release_group,title	movies.yml	Maze.Runner.The.Scorch.Trials.OM.2015.WEB-DLRip.by.Seven
@@ -44,7 +45,6 @@ country,title	movies.yml	It.Ends.With.[Us].2019.1080p.mkv
 release_group	movies.yml	[YTS.MX] Movie Name (2019) 1080p BluRay (YIFY)
 other,source	movies.yml	Some.Title.1983.LDRip.x264-GRP.mkv
 source	movies.yml	Some.Title.1983.Laserdisc.x264-GRP.mkv
-title,type	movies.yml	www.1TamilMV.pics - 777 Charlie (2022) 720p x264
 alternative_title,title	movies.yml	劇場版 ペンギン・ハイウェイ Penguin Highway The Movie (BD 1280x720 AVC).mp4
 audio_codec,title	movies.yml	foo.opus.bar.2025.1080p.web-dl.ddp5.1-aoc.mkv
 screen_size,type	movies.yml	Les.Profs.2013.FRENCH.AC3.1080.x264-Ox
@@ -54,10 +54,9 @@ screen_size,type	movies.yml	Movie Name 2013 1080 x265 Ox.mkv
 screen_size,type	movies.yml	Movie.Name.2013.1080-x264-Ox.mkv
 title	movies.yml	Ghost.In.The.Shell.2.0.2008.1080p.BluRay.x264-MOOVEE
 title	movies.yml	M3GAN.2.0.2025.UNRATED.1080p.BluRay.x264-ROEN
-title	movies.yml	M3GAN 2.0 (2025).mkv
-audio_channels,title	movies.yml	Ghost in the Shell 2.0 (2008)/Ghost in the Shell 2.0 (2008).mkv
+audio_channels	movies.yml	Ghost in the Shell 2.0 (2008)/Ghost in the Shell 2.0 (2008).mkv
 title,year	movies.yml	Movie 1994-2004 1080p
-title,type,year	movies.yml	Show 2005 - 2013 Complete
+title,year	movies.yml	Show 2005 - 2013 Complete
 year	movies.yml	Show (2011 to 2017) Complete
 title,year	movies.yml	Show 2005–2013 Complete
 year	movies.yml	Trilogy (1999-2003) 1080p
@@ -95,7 +94,7 @@ year	episodes.yml	Pawn.Stars.S2014E18.720p.HDTV.x264-KILLERS
 language,subtitle_language	episodes.yml	Criminal.Minds.5x03.Reckoner.ENG.-.sub.FR.HDTV.XviD-STi.[tvu.org.ru].avi
 episode,title,type	episodes.yml	03-Criminal.Minds.avi
 episode,title,type	episodes.yml	[Evil-Saizen]_Laughing_Salesman_14_[DVD][1C98686A].mkv
-episode_title,screen_size,type	episodes.yml	[BOIL] Inazuma Eleven - Choujigen Dream Match (DVDrip 1280x720up) [B97A2B39].mkv
+episode_title,screen_size,title,type	episodes.yml	[BOIL] Inazuma Eleven - Choujigen Dream Match (DVDrip 1280x720up) [B97A2B39].mkv
 episode,title,type	episodes.yml	[DeadFish] 01 - Tari Tari [BD][720p][AAC].mp4
 episode,title,type	episodes.yml	[NoobSubs] 06 Sword Art Online II (720p 8bit AAC).mp4
 episode,title,type	episodes.yml	[DeadFish] 12 - Tari Tari [BD][720p][AAC].mp4
@@ -104,7 +103,7 @@ episode,episode_title,season,type	episodes.yml	Something.Season.2of5.3of9.Ep.Tit
 season	episodes.yml	Something.Other.Season.3of5.Complete.HDTV.torrent
 season	episodes.yml	Something.Other.Season.1&3-1to12ep.avi
 episode,title,type	episodes.yml	FooBar.7.PDTV-FlexGet
-other,season,type	episodes.yml	Something Seasons 1 & 2 - Complete
+other	episodes.yml	Something Seasons 1 & 2 - Complete
 other,season,title,type	episodes.yml	Something Seasons 4 Complete
 season,title	episodes.yml	Something.1xAll.Season.Complete-FlexGet
 other,season,title,type	episodes.yml	Something.1xAll-FlexGet
@@ -135,14 +134,12 @@ episode,episode_title,title	episodes.yml	[Deep] Tegami Bachi (REVERSE) - Letter 
 subtitle_language	episodes.yml	[Erai-raws] Granblue Fantasy The Animation Season 2 - 08 [1080p][Multiple Subtitle].mkv
 episode,other,subtitle_language	episodes.yml	[HR] Boku no Hero Academia 87 (S4-24) [1080p HEVC Multi-Subs] HR-GZ
 release_group	episodes.yml	[0x539] Somali and the Forest Spirit - S01E01 (WEB 1080p test)
-season	episodes.yml	Coupling Season 1 - 4 Complete DVDRip - x264 - MKV by RiddlerA
 season,year	episodes.yml	Once Upon a Time [S01-07] (2011-2017) WEB-DLRip by Generalfilm
 episode,title	episodes.yml	Show 12 - 24
-season	episodes.yml	The Wire Season 1 - 5 1080p BluRay
 year	episodes.yml	Looney Tunes 1940x01 Porky's Last Stand.mkv
 language	episodes.yml	Fear the Walking Dead - 01x02 - So Close, Yet So Far.REPACK-KILLERS.French.C.updated.Addic7ed.com.mkv
 language	episodes.yml	Fear the Walking Dead - 01x02 - En Close, Yet En Far.REPACK-KILLERS.French.C.updated.Addic7ed.com.mkv
-season,title	episodes.yml	Show Name The Complete Seasons 1 to 5 720p BluRay x265 HEVC-SUJAIDR[UTR]
+title	episodes.yml	Show Name The Complete Seasons 1 to 5 720p BluRay x265 HEVC-SUJAIDR[UTR]
 episode	episodes.yml	Show.Name.S01.720p.HDTV.DD5.1.x264-Group/show.name.0106.720p-group.mkv
 release_group	episodes.yml	Show Name S01e10[Mux - 1080p - H264 - Ita Eng Ac3 - Sub Ita Eng]DLMux By GiuseppeTnT Littlelinx
 other,source	episodes.yml	Show Name S04e07-08 [H264 - Ita Aac] HDTVMux by Group

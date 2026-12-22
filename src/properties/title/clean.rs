@@ -42,6 +42,11 @@ pub(super) fn clean_title(raw: &str) -> String {
 /// and trims leading separator junk first.
 pub(super) fn clean_episode_title(raw: &str) -> String {
     let trimmed = raw.trim_start_matches(['.', '_', ' ', '-']);
+    // `- 52 (227) Low Tide`: an absolute number, not a title like `(300) Nights`.
+    let trimmed = match trimmed.strip_prefix('(').and_then(|t| t.split_once(')')) {
+        Some((number, rest)) if number.bytes().all(|b| b.is_ascii_digit()) => rest,
+        _ => trimmed,
+    };
     let s = strip_leading_brackets(trimmed);
     let s = strip_paren_year(&s);
     let s = strip_paren_groups(&s);
@@ -136,12 +141,49 @@ pub(super) fn strip_paren_year(s: &str) -> String {
 static RE_PAREN_GROUP: LazyLock<regex::Regex> =
     LazyLock::new(|| regex::Regex::new(r"\s*\([^)]*\)\s*").expect("RE_PAREN_GROUP regex is valid"));
 
-/// Strip all `(...)` groups (alternative titles, country tags, etc.).
+/// One word in brackets with more words after it, which makes it part of the
+/// title: ` (Not) Alone`.
+pub(super) static BRACKET_IN_TITLE: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(r"^[\s._]?\(\p{Alphabetic}{1,12}\)[\s._]+\p{Alphabetic}")
+        .expect("BRACKET_IN_TITLE regex is valid")
+});
+
+/// A bracket with a number at the start of a title: `(300) Nights at Sea`.
+static NUMBER_IN_BRACKETS: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(r"^\(\d+\)[\s._]+\p{Alphabetic}").expect("NUMBER_IN_BRACKETS regex is valid")
+});
+
+/// Stand-ins for brackets that belong to the title, until the separators are
+/// normalized, which drops all others.
+const KEPT_BRACKETS: [(char, char); 2] = [('(', '\u{1}'), (')', '\u{2}')];
+
+/// Strip `(...)` groups (alternative titles, country tags, etc.), except those
+/// inside the title.
 ///
 /// If stripping would empty the string, the original is returned — a title
 /// that is *only* a parenthesized phrase is better than nothing.
 pub(super) fn strip_paren_groups(s: &str) -> String {
-    let stripped = RE_PAREN_GROUP.replace_all(s, " ").into_owned();
+    let mut stripped = String::with_capacity(s.len());
+    let mut last = 0;
+    for group in RE_PAREN_GROUP.find_iter(s) {
+        stripped.push_str(&s[last..group.start()]);
+        last = group.end();
+        let is_title = if group.start() == 0 {
+            NUMBER_IN_BRACKETS.is_match(s)
+        } else {
+            BRACKET_IN_TITLE.is_match(&s[group.start()..])
+        };
+        if is_title {
+            let mut kept = group.as_str().to_string();
+            for (bracket, stand_in) in KEPT_BRACKETS {
+                kept = kept.replace(bracket, &stand_in.to_string());
+            }
+            stripped.push_str(&kept);
+        } else {
+            stripped.push(' ');
+        }
+    }
+    stripped.push_str(&s[last..]);
     if stripped.trim().is_empty() {
         s.to_string()
     } else {
@@ -237,11 +279,21 @@ pub(super) fn normalize_separators(s: &str, dash: DashPolicy) -> String {
                 }
             }
             '.' if in_protected(byte_positions[i]) => out.push('.'),
+            // `Night Ferry 2.0`: spaces separate the words, so this dot doesn't.
+            '.' if s.contains(' ') && between_digits(&chars, i) => out.push('.'),
             ch if SEPS.contains(&ch) || BRACKETS.contains(&ch) || ch == '*' => out.push(' '),
             ch => out.push(ch),
         }
     }
+    for (bracket, stand_in) in KEPT_BRACKETS {
+        out = out.replace(stand_in, &bracket.to_string());
+    }
     collapse_spaces(&out)
+}
+
+fn between_digits(chars: &[char], i: usize) -> bool {
+    let is_digit = |c: Option<&char>| c.is_some_and(char::is_ascii_digit);
+    i > 0 && is_digit(chars.get(i - 1)) && is_digit(chars.get(i + 1))
 }
 
 /// Classification of a `-` character based on the chars immediately
