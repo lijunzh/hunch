@@ -63,7 +63,7 @@ jobs:
           ref: ${{ env.RELEASE_TAG }}
       - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8  # stable
       - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266  # v2
-      - run: cargo test
+      - run: cargo test --locked
 
   build:
     name: Build ${{ matrix.target }}
@@ -98,7 +98,7 @@ jobs:
           key: release-${{ matrix.target }}
 
       - name: Build
-        run: cargo build --release --target ${{ matrix.target }}
+        run: cargo build --release --locked --target ${{ matrix.target }}
 
       - name: Package (unix)
         if: runner.os != 'Windows'
@@ -146,7 +146,7 @@ jobs:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
         run: |
           set -o pipefail
-          if cargo publish 2>&1 | tee /tmp/cargo-publish.log; then
+          if cargo publish --locked 2>&1 | tee /tmp/cargo-publish.log; then
             echo "✅ Published successfully"
             exit 0
           fi
@@ -167,8 +167,15 @@ jobs:
     # Only this job needs write access — it uploads release assets and
     # creates the Release page (#151). All other jobs inherit the
     # workflow-level `contents: read` default.
+    #
+    # `id-token` and `attestations` sign the archives' build provenance. They
+    # are granted here and not in `build`, which runs dependencies' build
+    # scripts. release-tag.yml must grant the same set, or the call to this
+    # workflow fails to start.
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
@@ -180,6 +187,13 @@ jobs:
         with:
           path: artifacts
           merge-multiple: true
+
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2
+        with:
+          subject-path: |
+            artifacts/*.tar.gz
+            artifacts/*.zip
 
       - name: Extract release notes
         id: notes

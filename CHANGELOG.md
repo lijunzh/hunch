@@ -31,6 +31,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 - **`--batch` no longer slows down with the square of the folder size.** A
   folder of 800 files went from 25 seconds to 0.1. Results are unchanged; each
   folder's results are now printed together.
+- Release archives carry a signed build provenance attestation. See
+  [SECURITY.md](SECURITY.md) for how to verify one.
+- The published crate no longer includes `tests/`, whose fixtures are copied
+  from guessit (LGPL-3.0). They stay in the repository.
 
 ## [2.1.2] - 2026-12-22
 

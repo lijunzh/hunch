@@ -1,11 +1,17 @@
 version: 2
 # Maintenance mode: routine version updates monthly. Security updates don't
 # follow this schedule; Dependabot opens them as soon as an advisory lands.
+#
+# The cooldown skips versions younger than a week, so a compromised release
+# has time to be caught before it auto-merges here. It doesn't delay security
+# updates.
 updates:
   - package-ecosystem: cargo
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     commit-message:
       prefix: "chore(deps)"
@@ -23,6 +29,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 3
     commit-message:
       prefix: "ci(deps)"
