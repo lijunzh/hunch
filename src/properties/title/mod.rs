@@ -20,7 +20,7 @@ mod strategies;
 
 pub use secondary::{
     extract_alternative_titles, extract_episode_title, extract_film_title, infer_media_type,
-    split_absolute_number, split_double_titles,
+    split_absolute_number, split_at_show_folder, split_double_titles,
 };
 pub use strategies::{TitleConfidence, TitleExtraction};
 

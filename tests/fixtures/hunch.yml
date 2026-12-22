@@ -154,11 +154,54 @@
   episode_title: Low Tide
   part: 2
 
+# A year that ends an episode's title belongs to it, unless it's in brackets.
 ? Dark Harbor S01E05 - Night Boat to 1984.mkv
+? Dark Harbor - S01E05 - Night Boat to 1984.mkv
 : title: Dark Harbor
   season: 1
   episode: 5
   episode_title: Night Boat to 1984
+
+? Dark Harbor - S01E05 - 1984.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: "1984"
+
+? Dark Harbor - S01E05 - Low Tide (2016).mkv
+: title: Dark Harbor
+  year: 2016
+  season: 1
+  episode: 5
+  episode_title: Low Tide
+
+? Dark Harbor - S01E05 - Low Tide GERMAN 2016.mkv
+: title: Dark Harbor
+  year: 2016
+  season: 1
+  episode: 5
+  episode_title: Low Tide
+  language: German
+
+# The subtitles have the same title as their video.
+? Dark Harbor - S01E05 - Summer 2016.en.srt
+? Dark Harbor - S01E05 - Summer 2016.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Summer 2016
+
+? Dark Harbor - S01 - 2016.mkv
+: title: Dark Harbor
+  year: 2016
+  season: 1
+
+? Dark Harbor 2015 - S01E05 - Low Tide.mkv
+: title: Dark Harbor
+  year: 2015
+  season: 1
+  episode: 5
+  episode_title: Low Tide
 
 ? Dark Harbor/Season 1/05 - Low Tide.mkv
 ? Dark Harbor/Season 1/05. Low Tide.mkv
@@ -241,8 +284,23 @@
 
 ? Late Desk 2015 - 2024-03-15.mkv
 ? Late Desk (2015) - 2024-03-15.mkv
+? Late.Desk.2015.2024.03.15.720p.mkv
+? Late Desk 2015 15.03.2024.mkv
 : title: Late Desk
   year: 2015
+  date: 2024-03-15
+
+# A number that starts the name is the show's title.
+? 2012.2024.03.15.720p.mkv
+: title: "2012"
+  year: 2024
+  date: 2024-03-15
+
+? Late Desk 2015 S2024E05 2024-03-15.mkv
+: title: Late Desk
+  year: 2015
+  season: 2024
+  episode: 5
   date: 2024-03-15
 
 # Not dates: a bit depth, and separators that don't match.
@@ -417,6 +475,7 @@
 # A number after the dash that starts the second half of the title.
 ? Night Ferry - 10 Years Later (2017).mkv
 ? Night.Ferry.-.10.Years.Later.2017.mkv
+? Night.Ferry.-.10.Years.Later.2017.1080p.BluRay.x264.mkv
 : title: Night Ferry - 10 Years Later
   year: 2017
 
@@ -500,17 +559,59 @@
 
 # In the folder of its show, the part after the dash is the episode's name.
 ? Dark Harbor/Season 1/Dark Harbor - Low Tide.mkv
+? Dark Harbor/Season 1/Dark Harbor Low Tide.mkv
+? Dark Harbor/Season 1/Dark Harbor – Low Tide.mkv
+? Dark Harbor/S01/Dark.Harbor.Low.Tide.1080p.mkv
+? Dark Harbor Season 1/Dark Harbor - Low Tide.mkv
 : title: Dark Harbor
   season: 1
   episode_title: Low Tide
+
+? Dark Harbor (2015)/Season 1/Dark Harbor - Low Tide.mkv
+: title: Dark Harbor
+  year: 2015
+  season: 1
+  episode_title: Low Tide
+
+# Only whole words are the show's name, and a numbered file names its own show.
+? Dark Harbor/Season 1/Dark Harbor 2.mkv
+: title: Dark Harbor 2
+  season: 1
+
+? Dark Harbor/Season 1/Dark Harbor II.mkv
+: title: Dark Harbor II
+  season: 1
+
+? Dark Harbor/Season 1/Dark Harbor S1.mkv
+: title: Dark Harbor
+  season: 1
+
+? Harbor/Season 1/Harbormaster.mkv
+: title: Harbormaster
+  season: 1
+
+? Dark Harbor/Season 1/Dark Harbor Nights S01E05.mkv
+: title: Dark Harbor Nights
+  season: 1
+  episode: 5
 
 ? Dark Harbor/Dark Harbor - Low Tide.mkv
 : title: Dark Harbor
   alternative_title: Low Tide
 
 ? Dark Harbor Seasons 1 & 2 - Complete
+? Dark Harbor Seasons 1-2 Complete
+? Dark Harbor S01-S02 Complete Series
+? Dark Harbor S01-S02 [Complete]
 : title: Dark Harbor
   season: [1, 2]
+  other: Complete
+
+? Dark Harbor S01E05 - Complete.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Complete
 
 ? "[Group] Night Ferry - The Long Night [1080p].mkv"
 : title: Night Ferry - The Long Night
@@ -556,6 +657,7 @@
 ? 24/Season 2/24.Redemption.mkv
 : title: 24
   season: 2
+  episode_title: Redemption
 
 # --- Cuts and editions ---
 
@@ -846,10 +948,15 @@
 
 ? Night.Ferry.2017.1280x536.BluRay.x264.mkv
 ? Night.Ferry.2017.960x716.BluRay.x264.mkv
+: title: Night Ferry
+  year: 2017
+  screen_size: 720p
+
 ? "[Group] Night Ferry (2017) [1280x688 x264].mkv"
 : title: Night Ferry
   year: 2017
   screen_size: 720p
+  release_group: Group
 
 ? Night.Ferry.2017.3840x1600.BluRay.x265.mkv
 : title: Night Ferry
@@ -949,6 +1056,7 @@
   episode: 5
 
 ? "[Group][紙燈籠俱樂部][Paper Lantern Club][05][1080p].mkv"
+? "[Group][Paper Lantern Club][紙燈籠俱樂部][05][1080p].mkv"
 : title: Paper Lantern Club
   episode: 5
   release_group: Group
