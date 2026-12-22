@@ -1,6 +1,7 @@
 //! Hunch CLI — parse media filenames from the command line.
 
 use std::collections::BTreeMap;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use clap::Parser;
@@ -116,19 +117,21 @@ fn main() {
     };
 
     for filename in &cli.filename {
+        // Siblings are bare names, but the target may be given as a path.
+        let own_name = filename.rsplit(['/', '\\']).next().unwrap_or(filename);
         let result = if siblings.is_empty() {
             pipeline.run(filename)
         } else {
             // Exclude the target from its own siblings.
             let sibs: Vec<&str> = siblings
                 .iter()
-                .filter(|s| s.as_str() != filename.as_str())
+                .filter(|s| s.as_str() != own_name)
                 .map(|s| s.as_str())
                 .collect();
             pipeline.run_with_context(filename, &sibs)
         };
 
-        print_result(filename, &result, cli.json);
+        print_result(filename, &result, cli.json, false);
 
         // Low-confidence hint (only in non-JSON mode).
         if !cli.json
@@ -136,7 +139,8 @@ fn main() {
             && cli.context_dir.is_none()
             && cli.batch_dir.is_none()
         {
-            eprintln!("\u{26a0} Low confidence result. Try: hunch --context . \"{filename}\"");
+            let file = shell_arg(filename, "<filename>");
+            eprintln!("\u{26a0} Low confidence result. Try: hunch --context . {file}");
             eprintln!("  (sibling files can improve title detection)");
         }
     }
@@ -168,29 +172,22 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
         std::process::exit(1);
     }
 
-    // Build relative paths from the batch root, prefixed with the batch
-    // dir name itself. This ensures extract_title_from_parent can walk
-    // the full directory chain.
-    //
-    // Flat:      batch_dir="Paw Patrol/" → "Paw Patrol/S01E10.mkv"
-    // Recursive: batch_dir="tv/"         → "tv/Paw Patrol/Season 1/01.mkv"
-    let batch_name = batch_dir.file_name().and_then(|n| n.to_str()).unwrap_or("");
-    let rel_paths: Vec<String> = files
-        .iter()
-        .filter_map(|p| {
-            let rel = p.strip_prefix(batch_dir).ok()?.to_str()?;
-            if batch_name.is_empty() {
-                Some(rel.to_string())
-            } else {
-                Some(format!("{batch_name}/{rel}"))
-            }
-        })
-        .collect();
+    let (files, skipped) = name_batch_files(batch_dir, &files, recursive);
+    if let Some(first) = skipped.first() {
+        eprintln!(
+            "warning: skipped {} file{} with a name that is not valid UTF-8, such as {first:?}",
+            skipped.len(),
+            if skipped.len() == 1 { "" } else { "s" },
+        );
+    }
+    if files.is_empty() {
+        std::process::exit(1);
+    }
 
     // Group files by their parent directory (siblings = same parent dir).
     // Key: parent dir relative path (e.g., "Show/Season 1")
-    // Value: indices into rel_paths
-    let groups = group_by_parent(&rel_paths);
+    // Value: indices into files
+    let groups = group_by_parent(&files);
 
     // In recursive mode, process groups top-down and cache titles so child
     // directories can inherit parent context. BTreeMap iteration is already
@@ -198,7 +195,7 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
     let mut dir_titles: BTreeMap<String, String> = BTreeMap::new();
 
     for (parent_key, indices) in &groups {
-        let group_paths: Vec<&str> = indices.iter().map(|&i| rel_paths[i].as_str()).collect();
+        let group_paths: Vec<&str> = indices.iter().map(|&i| files[i].input.as_str()).collect();
 
         // Look up the nearest ancestor's cached title as a fallback hint.
         // This propagates invariance results from parent directories to
@@ -227,23 +224,12 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
 
         let results = pipeline.run_batch(&group_paths, fallback_title);
         for (&idx, result) in indices.iter().zip(results) {
-            let input = &rel_paths[idx];
-
             // Collect titles for parent context caching.
             if let Some(title) = result.title() {
                 group_titles.push(title.to_string());
             }
 
-            // Display filename: bare filename for flat, relative path for recursive.
-            let display_name = if recursive {
-                input.as_str()
-            } else {
-                files[idx]
-                    .file_name()
-                    .and_then(|n| n.to_str())
-                    .unwrap_or(input)
-            };
-            print_result(display_name, &result, json);
+            print_result(&files[idx].name, &result, json, true);
         }
 
         // Cache the title most of this directory group shares so child
@@ -254,14 +240,70 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
     }
 }
 
-/// Group relative paths by their parent directory.
+/// One file to parse in batch mode.
+struct BatchFile {
+    /// What the parser sees: the path from the batch folder, starting with
+    /// that folder's own name, so `extract_title_from_parent` can walk the
+    /// full directory chain.
+    input: String,
+    /// What the output calls it: the bare name in flat mode, and in recursive
+    /// mode the path starting at the folder as the user named it.
+    name: String,
+}
+
+/// Work out the parser input and output name of each file in `paths`.
+///
+/// ```text
+/// flat:      batch_dir="Paw Patrol/" → input "Paw Patrol/S01E10.mkv"
+/// recursive: batch_dir="tv/"         → input "tv/Paw Patrol/Season 1/01.mkv"
+/// ```
+///
+/// Also returns the paths that are not valid UTF-8, which can't be parsed.
+fn name_batch_files<'a>(
+    batch_dir: &Path,
+    paths: &'a [PathBuf],
+    recursive: bool,
+) -> (Vec<BatchFile>, Vec<&'a Path>) {
+    let given_name = batch_dir.file_name().and_then(|n| n.to_str());
+    // `.` and `..` carry no name, but the folder they point to does.
+    let resolved = match given_name {
+        Some(_) => None,
+        None => batch_dir.canonicalize().ok(),
+    };
+    let folder = given_name.or_else(|| resolved.as_deref()?.file_name()?.to_str());
+
+    let mut files = Vec::new();
+    let mut skipped = Vec::new();
+    for path in paths {
+        let relative = path.strip_prefix(batch_dir).unwrap_or(path);
+        let Some(relative) = relative.to_str() else {
+            skipped.push(path.as_path());
+            continue;
+        };
+        let under = |folder: Option<&str>| match folder {
+            Some(folder) => format!("{folder}/{relative}"),
+            None => relative.to_string(),
+        };
+        files.push(BatchFile {
+            input: under(folder),
+            name: if recursive {
+                under(given_name)
+            } else {
+                relative.to_string()
+            },
+        });
+    }
+    (files, skipped)
+}
+
+/// Group files by their parent directory.
 ///
 /// Returns a sorted map of parent dir → indices, so sibling detection
 /// is scoped per-directory.
-fn group_by_parent(rel_paths: &[String]) -> BTreeMap<String, Vec<usize>> {
+fn group_by_parent(files: &[BatchFile]) -> BTreeMap<String, Vec<usize>> {
     let mut groups: BTreeMap<String, Vec<usize>> = BTreeMap::new();
-    for (i, path) in rel_paths.iter().enumerate() {
-        let parent = Path::new(path)
+    for (i, file) in files.iter().enumerate() {
+        let parent = Path::new(&file.input)
             .parent()
             .and_then(|p| p.to_str())
             .unwrap_or("")
@@ -319,13 +361,15 @@ fn majority_title(titles: &[String]) -> Option<String> {
 // ── Output ──────────────────────────────────────────────────────────────
 
 /// Print a parse result as pretty JSON or compact JSON.
-fn print_result(filename: &str, result: &hunch::HunchResult, json: bool) {
-    if json {
-        let mut map = result.to_flat_map();
-        map.insert(
-            "_filename".to_string(),
-            serde_json::Value::String(filename.to_string()),
-        );
+///
+/// `named` adds `_filename` to pretty output, which batch mode needs to tell
+/// the results apart. Compact output always has it.
+fn print_result(filename: &str, result: &hunch::HunchResult, json: bool, named: bool) {
+    let mut map = result.to_flat_map();
+    if json || named {
+        map.insert("_filename".to_string(), filename.into());
+    }
+    let text = if json {
         // Machine-readable form of the low-confidence hint that pretty
         // mode prints to stderr, so scripts and agents can decide when to
         // retry with --context or check the result.
@@ -334,19 +378,54 @@ fn print_result(filename: &str, result: &hunch::HunchResult, json: bool) {
             Confidence::Medium => "medium",
             _ => "low",
         };
-        map.insert(
-            "_confidence".to_string(),
-            serde_json::Value::String(confidence.to_string()),
-        );
-        match serde_json::to_string(&map) {
-            Ok(json) => println!("{json}"),
-            Err(e) => {
-                eprintln!("Error: failed to serialize result: {e}");
-                std::process::exit(1);
-            }
-        }
+        map.insert("_confidence".to_string(), confidence.into());
+        serde_json::to_string(&map)
     } else {
-        println!("{result}");
+        serde_json::to_string_pretty(&map)
+    };
+    match text {
+        Ok(text) => print_line(&text),
+        Err(e) => {
+            eprintln!("Error: failed to serialize result: {e}");
+            std::process::exit(1);
+        }
+    }
+}
+
+/// Print one line to stdout.
+///
+/// `println!` panics when the reader has gone away, as in `hunch … | head -1`.
+/// That is a normal way to stop early, so end quietly instead.
+fn print_line(line: &str) {
+    if let Err(e) = writeln!(std::io::stdout(), "{line}") {
+        if e.kind() == std::io::ErrorKind::BrokenPipe {
+            std::process::exit(0);
+        }
+        eprintln!("Error: cannot write the result: {e}");
+        std::process::exit(1);
+    }
+}
+
+/// Quote `arg` for a suggested command, so that pasting the command passes
+/// `arg` on unchanged and runs nothing hidden in it.
+///
+/// Returns `placeholder` where no quoting is safe: control characters can
+/// change what the terminal shows, and cmd and PowerShell quote differently.
+fn shell_arg(arg: &str, placeholder: &str) -> String {
+    let plain = |c: char| {
+        c.is_alphanumeric() || "/._-+:@,".contains(c) || (cfg!(windows) && "\\~".contains(c))
+    };
+    if !arg.is_empty() && arg.chars().all(plain) {
+        return arg.to_string();
+    }
+    let unquotable = cfg!(windows) && arg.contains(['"', '%', '$', '`', '!', '^', '&']);
+    if unquotable || arg.chars().any(char::is_control) {
+        return placeholder.to_string();
+    }
+    if cfg!(windows) {
+        format!("\"{arg}\"")
+    } else {
+        format!("'{}'", arg.replace('\'', r"'\''"))
     }
 }
 
@@ -495,7 +574,7 @@ fn warn_if_subdirs_have_media(batch_dir: &Path) {
     }
 
     let n = subdirs_with_media.len();
-    let dir_display = batch_dir.display();
+    let dir_display = shell_arg(&batch_dir.to_string_lossy(), "<dir>");
     eprintln!(
         "hint: found media files in {n} subdirector{} being skipped. \
          Use -r to include them\n      \
@@ -567,4 +646,27 @@ fn is_inheritance_blocking_dir(name: &str) -> bool {
             | "specials"
             | "bonus"
     )
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+    use std::ffi::OsStr;
+    use std::os::unix::ffi::OsStrExt;
+
+    #[test]
+    fn a_skipped_name_does_not_shift_the_others() {
+        let dir = Path::new("tv");
+        let paths = [
+            dir.join(OsStr::from_bytes(b"Show.S01E01.\xff.mkv")),
+            dir.join("Show.S01E02.mkv"),
+        ];
+        for (recursive, name) in [(false, "Show.S01E02.mkv"), (true, "tv/Show.S01E02.mkv")] {
+            let (files, skipped) = name_batch_files(dir, &paths, recursive);
+            assert_eq!(skipped, [paths[0].as_path()]);
+            assert_eq!(files.len(), 1);
+            assert_eq!(files[0].input, "tv/Show.S01E02.mkv");
+            assert_eq!(files[0].name, name);
+        }
+    }
 }

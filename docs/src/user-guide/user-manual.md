@@ -105,8 +105,10 @@ properties, it carries two fields that start with an underscore:
 
 | Field | Meaning |
 |---|---|
-| `_filename` | The input exactly as given |
+| `_filename` | The input exactly as given. With `--batch`, the file's name; with `--batch -r`, its path from the folder |
 | `_confidence` | `high`, `medium` or `low`. On `low`, retry with `--context <dir>` or `--batch`, or check the result before acting on it |
+
+Files whose names are not valid UTF-8 are skipped, with a warning on stderr.
 
 ```bash
 $ hunch -j "The Matrix (1999) {imdb-tt0133093}.mkv"

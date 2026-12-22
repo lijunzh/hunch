@@ -1,0 +1,178 @@
+//! What the command line prints, and how it names files.
+
+use std::fs;
+use std::io::{BufRead, BufReader, Read};
+use std::path::Path;
+use std::process::{Command, Output, Stdio};
+use tempfile::TempDir;
+
+fn hunch() -> Command {
+    Command::new(env!("CARGO_BIN_EXE_hunch"))
+}
+
+fn run(args: &[&str], cwd: &Path) -> Output {
+    hunch().args(args).current_dir(cwd).output().unwrap()
+}
+
+/// Every JSON object on stdout, compact or pretty-printed.
+fn results(out: &Output) -> Vec<serde_json::Value> {
+    serde_json::Deserializer::from_slice(&out.stdout)
+        .into_iter()
+        .map(|v| v.unwrap())
+        .collect()
+}
+
+fn touch(root: &Path, files: &[&str]) {
+    for file in files {
+        let path = root.join(file);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, b"").unwrap();
+    }
+}
+
+#[test]
+fn a_closed_pipe_ends_quietly() {
+    // As in `hunch -j … | head -1`. The output is larger than a pipe buffer,
+    // so hunch is still writing when the reader goes away.
+    let mut child = hunch()
+        .arg("-j")
+        .args(vec!["Movie.2024.mkv"; 1500])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut reader = BufReader::new(child.stdout.take().unwrap());
+    reader.read_line(&mut String::new()).unwrap();
+    drop(reader);
+
+    let mut stderr = String::new();
+    child
+        .stderr
+        .take()
+        .unwrap()
+        .read_to_string(&mut stderr)
+        .unwrap();
+    assert!(child.wait().unwrap().success(), "{stderr}");
+    assert_eq!(stderr, "");
+}
+
+#[test]
+fn batch_dot_uses_the_folder_name() {
+    let tmp = TempDir::new().unwrap();
+    touch(tmp.path(), &["Paw Patrol/S01E10.mkv"]);
+
+    for args in [
+        &["--batch", ".", "-j"][..],
+        &["--batch", ".", "-r", "-j"][..],
+    ] {
+        let found = results(&run(args, &tmp.path().join("Paw Patrol")));
+        assert_eq!(found[0]["title"], "Paw Patrol", "{args:?}");
+        // Still relative to the folder that was given.
+        assert_eq!(found[0]["_filename"], "S01E10.mkv", "{args:?}");
+    }
+}
+
+#[test]
+fn context_does_not_count_a_file_given_by_path_as_its_own_sibling() {
+    let tmp = TempDir::new().unwrap();
+    touch(tmp.path(), &["clips/random_clip_final.mkv"]);
+
+    for file in ["random_clip_final.mkv", "clips/random_clip_final.mkv"] {
+        let found = results(&run(&["-j", "--context", "clips", file], tmp.path()));
+        assert_eq!(found[0]["_confidence"], "low", "{file}");
+    }
+}
+
+#[test]
+fn pretty_batch_output_names_each_file() {
+    let tmp = TempDir::new().unwrap();
+    touch(tmp.path(), &["films/Alien.1979.mkv", "films/Zulu.1964.mkv"]);
+
+    let names = |args: &[&str]| -> Vec<String> {
+        results(&run(args, tmp.path()))
+            .iter()
+            .map(|v| v["_filename"].as_str().unwrap_or("missing").to_string())
+            .collect()
+    };
+    assert_eq!(
+        names(&["--batch", "films"]),
+        ["Alien.1979.mkv", "Zulu.1964.mkv"]
+    );
+    assert_eq!(
+        names(&["--batch", "films", "-r"]).len(),
+        2,
+        "recursive output has one result per file"
+    );
+    assert!(!names(&["--batch", "films", "-r"]).contains(&"missing".to_string()));
+}
+
+#[test]
+fn a_single_file_keeps_its_plain_pretty_output() {
+    let out = run(&["Alien.1979.mkv"], Path::new("."));
+    assert!(results(&out)[0].get("_filename").is_none());
+}
+
+#[cfg(unix)]
+#[test]
+fn suggested_commands_are_safe_to_paste() {
+    let tmp = TempDir::new().unwrap();
+    // What a shell makes of the last argument of the suggested command.
+    let pasted = |stderr: &[u8], before: &str, after: &str| -> String {
+        let text = String::from_utf8(stderr.to_vec()).unwrap();
+        let (_, rest) = text.split_once(before).unwrap();
+        let (arg, _) = rest.split_once(after).unwrap();
+        let out = Command::new("sh")
+            .args(["-c", &format!("printf %s {arg}")])
+            .current_dir(tmp.path())
+            .output()
+            .unwrap();
+        String::from_utf8(out.stdout).unwrap()
+    };
+
+    for name in [
+        "clip",
+        "it's a clip",
+        "x$(touch PWNED)\"; echo no; \"",
+        "`id`",
+    ] {
+        let out = run(&[name], tmp.path());
+        assert_eq!(pasted(&out.stderr, "--context . ", "\n"), name);
+    }
+    assert!(!tmp.path().join("PWNED").exists());
+
+    touch(tmp.path(), &["my dir/sub/a.mkv"]);
+    let out = run(&["--batch", "my dir"], tmp.path());
+    assert_eq!(pasted(&out.stderr, "hunch --batch ", " -r -j"), "my dir");
+}
+
+#[test]
+fn suggested_commands_do_not_repeat_control_characters() {
+    let out = run(&["clip\u{1b}[31m"], Path::new("."));
+    let stderr = String::from_utf8(out.stderr).unwrap();
+    assert!(stderr.contains("hunch --context . <filename>"), "{stderr}");
+    assert!(!stderr.contains('\u{1b}'));
+}
+
+/// Only Linux file systems accept such names.
+#[cfg(target_os = "linux")]
+#[test]
+fn names_that_are_not_utf8_are_reported_and_shift_nothing() {
+    use std::ffi::OsStr;
+    use std::os::unix::ffi::OsStrExt;
+
+    let tmp = TempDir::new().unwrap();
+    fs::write(
+        tmp.path().join(OsStr::from_bytes(b"Show.S01E01.\xff.mkv")),
+        b"",
+    )
+    .unwrap();
+    touch(tmp.path(), &["Show.S01E02.mkv"]);
+
+    let out = run(&["--batch", tmp.path().to_str().unwrap(), "-j"], tmp.path());
+    let found = results(&out);
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0]["_filename"], "Show.S01E02.mkv");
+    assert_eq!(found[0]["episode"], 2);
+    let stderr = String::from_utf8(out.stderr).unwrap();
+    assert!(stderr.contains("skipped 1 file"), "{stderr}");
+}
