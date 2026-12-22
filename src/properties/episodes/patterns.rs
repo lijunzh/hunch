@@ -10,18 +10,23 @@ pub(super) type Regex = BoundedRegex;
 // A version may follow the episode in all of these: `S01E02v2`, `1x02v2`,
 // `E02v2`. The version itself is read elsewhere.
 
+// Patterns with a list or range after the first episode end in an `end`
+// group: one character that may follow the marker. It lets the regex try a
+// shorter list, so that `S01E05-1080p` is episode 5. A `(?!…)` can't do that,
+// because it is only checked once the longest match is found.
+
 /// S01E02, S01E02E03, S01E02-E05, S01E02-05, S01E02+E03, S01.E02.E03,
-/// S01E02,E05.
+/// S01E02,E05. The season may be a year: S2018E09.
 pub(super) static SXXEXX: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z0-9])S(?P<season>\d{1,3})[. ]?E(?:P)?(?P<ep_start>\d{1,4})(?P<ep_rest>(?:(?:[-+]E?|[. ]E|, ?E|E)\d{1,4})+)?(?:v\d{1,2})?(?![a-z0-9])",
+        r"(?i)(?<![a-z0-9])S(?P<season>(?:19[3-9]|20[0-3])\d|\d{1,3})[. ]?E(?:P)?(?P<ep_start>\d{1,5})(?P<ep_rest>(?:(?:[-+]E|[. ]E|, ?E|E)\d{1,5}|[-+]\d{1,4})+)?(?:v\d{1,2})?(?P<end>[^a-z0-9]|$)",
     )
 });
 
 /// S03-E01 (dash between S and E).
 pub(super) static SXX_DASH_EXX: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z0-9])S(?P<season>\d{1,3})[-. ]+E(?P<episode>\d{1,4})(?:v\d{1,2})?(?![a-z0-9])",
+        r"(?i)(?<![a-z0-9])S(?P<season>(?:19[3-9]|20[0-3])\d|\d{1,3})[-. ]+E(?P<episode>\d{1,5})(?:v\d{1,2})?(?![a-z0-9])",
     )
 });
 
@@ -44,10 +49,10 @@ pub(super) static SXX_DASH_XXX: LazyLock<Regex> = LazyLock::new(|| {
 
 // ── NxN patterns ──
 
-/// NxN format: 1x03, 5x9, 5x44x45, 4x05-06.
+/// NxN format: 1x03, 5x9, 5x44x45, 4x05-06, 4x05-x06, 2017x118.
 pub(super) static NXN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z0-9])(?P<season>\d{1,2})[xX](?P<ep_start>\d{1,4})(?:[-xX](?P<ep2>\d{1,4}))*(?:v\d{1,2})?(?![a-z0-9])",
+        r"(?i)(?<![a-z0-9])(?P<season>(?:19[3-9]|20[0-3])\d|\d{1,2})[xX](?P<ep_start>\d{1,4})(?:(?:-[xX]?|[xX])(?P<ep2>\d{1,4}))*(?:v\d{1,2})?(?P<end>[^a-z0-9]|$)",
     )
 });
 
@@ -56,7 +61,7 @@ pub(super) static NXN: LazyLock<Regex> = LazyLock::new(|| {
 /// E01, Ep01, E02-03, E02-E03, E01 02 03 (space-separated zero-padded), etc.
 pub(super) static EP_ONLY: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z0-9])(?:E|Ep\.?)\s*(?P<ep_start>\d{1,4})(?P<ep_rest>(?:(?:[-+]E?|[. ]E|E)\d{1,4})+)?(?:v\d{1,2})?(?![a-z0-9])",
+        r"(?i)(?<![a-z0-9])(?:E|Ep\.?)\s*(?P<ep_start>\d{1,5})(?P<ep_rest>(?:(?:[-+]E|[. ]E|E)\d{1,5}|[-+]\d{1,4})+)?(?:v\d{1,2})?(?P<end>[^a-z0-9]|$)",
     )
 });
 
@@ -76,9 +81,36 @@ pub(super) static LEADING_EPISODE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^(?P<episode>0\d{1,3}|\d{1,3})(?:\s*[-.]\s+[A-Za-z])"));
 
 /// Anime episode: `- 01`, `- 001`, and `_-_01_` from releases that write
-/// every space as an underscore.
+/// every space as an underscore. A bracket may follow: `- 01(DVD)`.
 pub(super) static ANIME_EPISODE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?<![a-z0-9])[-][\s_]+(?P<episode>\d{1,4})(?:[\s_]|[.]|$)"));
+    LazyLock::new(|| Regex::new(r"(?<![a-z0-9])[-][\s_]+(?P<episode>\d{1,4})(?:[\s_.(\[]|$)"));
+
+/// The same in names with dots: `.-.01.`. Four digits would be a year.
+pub(super) static DOTTED_ANIME_EPISODE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\.-\.(?P<episode>\d{2,3})(?:[.(\[]|$)"));
+
+/// What follows an episode number that stands alone, unlike the 100 in
+/// `- 100 Nights Walk - 05 [1080p]`.
+pub(super) static STANDS_ALONE: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(r"^[\s_]*(?:-[\s_]|[\[(]|\.[a-zA-Z0-9]{2,4}$|$)")
+        .expect("STANDS_ALONE regex is valid")
+});
+
+/// A run with spaces around the dash: `Title 01 - 12 [1080p]`. The leading
+/// zero tells it from `Title 13 - 24 [1080p]`, episode 24 of "Title 13".
+pub(super) static SPACED_RUN_BEFORE_TAGS: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(r"[\s_](?P<start>0\d{1,3})[\s_]-[\s_](?P<end>\d{2,4})[\s_]*(?:[\[(]|$)")
+        .expect("SPACED_RUN_BEFORE_TAGS regex is valid")
+});
+
+/// Fansub names without a dash: the last number before the tags, or a run of
+/// numbers: `Title 05 [1080p]`, `Title (01-12) [1080p]`, `Title 01 ~ 12 [`.
+pub(super) static NUMBER_BEFORE_TAGS: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(
+        r"[\s_]\(?(?P<start>\d{2,4})(?:(?:-|[\s_]?~[\s_]?)(?P<end>\d{2,4}))?\)?[\s_]*(?:[\[(]|$)",
+    )
+    .expect("NUMBER_BEFORE_TAGS regex is valid")
+});
 
 /// Anime episode range: `- 01-02`, `_-_16-20_`, `- 01 ~ 12`.
 ///
@@ -134,9 +166,11 @@ pub(super) static S_RANGE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)(?<![a-z0-9])S(?P<s1>\d{1,3})[-]S(?P<s2>\d{1,3})(?![a-z0-9])")
 });
 
+/// `Season 1-3`, `Season 1&3`, `Season 1 - 4`. After a dash with spaces, two
+/// digits are an episode: `Season 2 - 08`.
 pub(super) static SEASON_MULTI: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z])(?:Season|Saison|Temporada|Stagione)\s*\.?\s*(?P<seasons>\d{1,2}(?:\s*[-&.,]\s*\d{1,2})+)(?![a-z0-9])",
+        r"(?i)(?<![a-z])(?:Season|Saison|Temporada|Stagione)\s*\.?\s*(?P<seasons>\d{1,2}(?:\s*[&.,]\s*\d{1,2}|-\s*\d{1,2}|\s+-\s*\d)+)(?![a-z0-9])",
     )
 });
 

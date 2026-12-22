@@ -12,11 +12,12 @@ The easiest way to contribute is reporting filenames that hunch gets wrong.
 2. Select **🎬 Failed Parse Report**
 3. Fill in the filename, expected properties, and (optionally) actual output
 
-We'll add your case to the community test suite and fix the parser.
+We'll add your case to hunch's own names and fix the parser.
 
 ### Option 2: Submit a PR
 
-Add your test case directly to `tests/fixtures/community.yml`:
+Add your test case directly to `tests/fixtures/hunch.yml`, the names that
+decide what hunch should do:
 
 ```yaml
 ? Your.Movie.Title.2024.1080p.BluRay.x264-GROUP.mkv
@@ -33,7 +34,9 @@ Add your test case directly to `tests/fixtures/community.yml`:
 **Format rules:**
 - `?` line: the filename (or full path)
 - `:` block: expected properties, one per line
-- Only include properties you care about
+- List every title, year, date, season, episode, episode title, part and
+  release group in the name. Reporting one you didn't list counts as wrong.
+- Other properties are only checked when you list them
 - Use the same values as `hunch` output (run `hunch "filename"` to see)
 - List properties are comma-separated: `language: english, french`
 
@@ -43,8 +46,8 @@ Add your test case directly to `tests/fixtures/community.yml`:
 # See what hunch currently produces
 hunch "Your.Movie.Title.2024.1080p.BluRay.x264-GROUP.mkv"
 
-# Run the community tests
-cargo test community -- --nocapture
+# Run hunch's own names
+cargo test own_names
 ```
 
 ## Development
@@ -65,16 +68,24 @@ cargo clippy -- -D warnings
 
 ## When a name gets better or worse
 
-hunch runs on about 6,000 names from guessit and Kinolune on every change.
-It doesn't try to get them all right, because some follow other rules. The
-ones it gets wrong are listed in `tests/fixtures/*-wrong*.tsv`, with the
-fields that are wrong, and the tests fail when a list changes:
+Three sets of names run on every change:
+
+- `hunch.yml`, hunch's own names. They decide what is right, so every wrong
+  one is work to do.
+- guessit's test cases and Kinolune's labelled names. hunch doesn't try to
+  get them all right, because some follow other rules.
+
+The names hunch gets wrong are listed in `tests/fixtures/*-wrong*.tsv`, with
+the fields that are wrong, and the tests fail when a list changes:
 
 - **A name got worse:** fix it, or say in the PR why the new answer is better.
 - **A name got better:** update the list, so that it can't get worse again
   unnoticed.
 
 The command above rewrites the lists. Check the diff before you commit it.
+
+`.github/scripts/exam.py` scores a hunch binary on Sonarr's and Radarr's own
+test names, which hunch isn't tuned on. Read its docstring before you use it.
 
 ## Code Style
 

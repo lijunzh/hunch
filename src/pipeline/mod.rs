@@ -586,6 +586,7 @@ impl Pipeline {
             all_matches.push(alt_title);
         }
         title::split_double_titles(all_matches);
+        title::split_absolute_number(input, all_matches);
 
         let media_type = title::infer_media_type(input, all_matches);
         let proper_count = proper_count::compute_proper_count(input, all_matches);

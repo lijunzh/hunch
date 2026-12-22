@@ -10,7 +10,7 @@ monthly *guessit Drift* workflow reports when a newer release adds cases.
 
 hunch-specific cases (not in guessit) sit at the end of `episodes.yml` and
 `rules/website.yml` under a `hunch-specific cases` comment, and in
-`community.yml`. Keep them when refreshing.
+`hunch.yml`. Keep them when refreshing.
 
 ## Files included
 

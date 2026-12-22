@@ -89,6 +89,81 @@ fn match_episode(re: &Regex, input: &str, priority: i32, matches: &mut Vec<Match
     }
 }
 
+/// The span of a marker without the character its `end` group matched.
+fn marker_span(cap: &regex::Captures) -> std::ops::Range<usize> {
+    let full = cap.get(0).expect("group 0 always present");
+    full.start()..cap.name("end").map_or(full.end(), |end| end.start())
+}
+
+/// Whether a match overlaps a date.
+fn in_date(input: &str, span: &std::ops::Range<usize>) -> bool {
+    let dates = crate::properties::date::find_matches(input);
+    dates
+        .iter()
+        .any(|date| date.start < span.end && span.start < date.end)
+}
+
+/// Whether a match is a whole checksum: `[E52832E9]`.
+fn is_checksum(input: &str, span: &std::ops::Range<usize>) -> bool {
+    span.len() == 8
+        && input[..span.start].ends_with(['[', '('])
+        && input[span.end..].starts_with([']', ')'])
+}
+
+/// `Show - 05`. When several numbers follow a dash, the ones that stand alone
+/// count: not the 100 in `Show - 100 Nights Walk - 05`.
+fn match_anime_episode(input: &str, matches: &mut Vec<MatchSpan>) {
+    let stands_alone = |cap: &regex::Captures| {
+        cap.name("episode")
+            .is_some_and(|number| STANDS_ALONE.is_match(&input[number.end()..]))
+    };
+    let mut caps = ANIME_EPISODE.captures_iter(input);
+    if caps.len() > 1 && caps.iter().any(stands_alone) {
+        caps.retain(stands_alone);
+    }
+    for cap in caps {
+        let full = cap.get(0).expect("group 0 always present");
+        let episode = parse_num(&cap, "episode");
+        matches.push(
+            MatchSpan::new(full.start(), full.end(), Property::Episode, episode)
+                .with_priority(crate::priority::KEYWORD),
+        );
+    }
+}
+
+/// `[Group] Show 05 [1080p]`, `[Group] Show (01-12) [1080p]`.
+///
+/// Only for names that start with a group. A single number needs a leading
+/// zero, because titles end in numbers too: `[Group] Apollo 13 [1080p]`.
+fn match_number_before_tags(re: &regex::Regex, input: &str, matches: &mut Vec<MatchSpan>) {
+    let fn_start = crate::filename_start(input);
+    let filename = &input[fn_start..];
+    let Some(title_start) = filename.strip_prefix('[').and_then(|f| f.find(']')) else {
+        return;
+    };
+    let offset = fn_start + title_start + 2;
+    let Some(cap) = re.captures(&input[offset..]) else {
+        return;
+    };
+    let first = cap.name("start").expect("start always present");
+    let last = cap.name("end").unwrap_or(first);
+    let start: u32 = first.as_str().parse().unwrap_or(0);
+    let end: u32 = last.as_str().parse().unwrap_or(0);
+    let is_run = end > start && !(1900..=2099).contains(&start);
+    let is_padded = start == end && start > 0 && first.as_str().starts_with('0');
+    if is_run || is_padded {
+        let used = matches.len();
+        matches.extend(episode_range(
+            start,
+            end,
+            offset + first.start(),
+            offset + last.end(),
+            crate::priority::VOCABULARY,
+            used,
+        ));
+    }
+}
+
 fn has_property(matches: &[MatchSpan], property: Property) -> bool {
     matches.iter().any(|m| m.property == property)
 }
@@ -254,7 +329,11 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
     }
 
     // Low confidence: digit decomposition (only if nothing found)
-    if !has_property(&matches, Property::Season) && !has_property(&matches, Property::Episode) {
+    // Dated shows don't number their episodes that way: `2024.03.15.The.240.Boats`.
+    if !has_property(&matches, Property::Season)
+        && !has_property(&matches, Property::Episode)
+        && crate::properties::date::find_matches(input).is_empty()
+    {
         try_digit_decomposition(input, &mut matches);
     }
 
@@ -310,7 +389,7 @@ fn try_sxxexx_family(input: &str, matches: &mut Vec<MatchSpan>) {
 
     // S01E02 (highest priority, with multi-episode support).
     for cap in SXXEXX.captures_iter(input) {
-        let full = cap.get(0).expect("group 0 always present");
+        let full = marker_span(&cap);
         let season: u32 = cap
             .name("season")
             .expect("season group always present")
@@ -325,21 +404,16 @@ fn try_sxxexx_family(input: &str, matches: &mut Vec<MatchSpan>) {
             .unwrap_or(0);
 
         matches.push(
-            MatchSpan::new(
-                full.start(),
-                full.end(),
-                Property::Season,
-                season.to_string(),
-            )
-            .with_priority(crate::priority::HEURISTIC),
+            MatchSpan::new(full.start, full.end, Property::Season, season.to_string())
+                .with_priority(crate::priority::HEURISTIC),
         );
 
         let ep_rest = cap.name("ep_rest").map(|m| m.as_str()).unwrap_or("");
         if ep_rest.is_empty() {
             matches.push(
                 MatchSpan::new(
-                    full.start(),
-                    full.end(),
+                    full.start,
+                    full.end,
                     Property::Episode,
                     ep_start.to_string(),
                 )
@@ -348,7 +422,7 @@ fn try_sxxexx_family(input: &str, matches: &mut Vec<MatchSpan>) {
         } else {
             for ep in &parse_multi_episodes(ep_start, ep_rest, matches.len()) {
                 matches.push(
-                    MatchSpan::new(full.start(), full.end(), Property::Episode, ep.to_string())
+                    MatchSpan::new(full.start, full.end, Property::Episode, ep.to_string())
                         .with_priority(crate::priority::STRUCTURAL),
                 );
             }
@@ -384,7 +458,7 @@ fn try_sxxexx_family(input: &str, matches: &mut Vec<MatchSpan>) {
 /// 1x03, 5x44x45, 4x05-06.
 fn try_nxn(input: &str, matches: &mut Vec<MatchSpan>) {
     for cap in NXN.captures_iter(input) {
-        let full = cap.get(0).expect("group 0 always present");
+        let full = marker_span(&cap);
         let season: u32 = cap
             .name("season")
             .expect("season group always present")
@@ -398,10 +472,16 @@ fn try_nxn(input: &str, matches: &mut Vec<MatchSpan>) {
             .parse()
             .unwrap_or(0);
 
+        // `1998x1080` is a resolution, because a year has at most 366 episodes,
+        // and `2008x12.13` is a date.
+        if season > 99 && (ep_start > 366 || in_date(input, &full)) {
+            continue;
+        }
+
         // `2.0x2`, `5.1x2`: audio channels, and how many times.
         if full.len() == 3
             && CHANNELS_BEFORE
-                .captures(&input[..full.start()])
+                .captures(&input[..full.start])
                 .is_some_and(|c| {
                     matches!(
                         (&c["main"], season),
@@ -413,48 +493,36 @@ fn try_nxn(input: &str, matches: &mut Vec<MatchSpan>) {
         }
 
         matches.push(
-            MatchSpan::new(
-                full.start(),
-                full.end(),
-                Property::Season,
-                season.to_string(),
-            )
-            .with_priority(crate::priority::PATTERN),
+            MatchSpan::new(full.start, full.end, Property::Season, season.to_string())
+                .with_priority(crate::priority::PATTERN),
         );
 
         let ep_end = cap.name("ep2").and_then(|m| m.as_str().parse::<u32>().ok());
         match ep_end {
             Some(end) if end > ep_start => {
                 let used = matches.len();
-                matches.extend(episode_range(
-                    ep_start,
-                    end,
-                    full.start(),
-                    full.end(),
-                    3,
-                    used,
-                ));
+                matches.extend(episode_range(ep_start, end, full.start, full.end, 3, used));
             }
             Some(end) => {
                 matches.push(
                     MatchSpan::new(
-                        full.start(),
-                        full.end(),
+                        full.start,
+                        full.end,
                         Property::Episode,
                         ep_start.to_string(),
                     )
                     .with_priority(crate::priority::PATTERN),
                 );
                 matches.push(
-                    MatchSpan::new(full.start(), full.end(), Property::Episode, end.to_string())
+                    MatchSpan::new(full.start, full.end, Property::Episode, end.to_string())
                         .with_priority(crate::priority::PATTERN),
                 );
             }
             None => {
                 matches.push(
                     MatchSpan::new(
-                        full.start(),
-                        full.end(),
+                        full.start,
+                        full.end,
                         Property::Episode,
                         ep_start.to_string(),
                     )
@@ -718,15 +786,18 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
     // E01, Ep01, E02-E03.
     if !has_property(matches, Property::Episode) {
         for cap in EP_ONLY.captures_iter(input) {
-            let full = cap.get(0).expect("group 0 always present");
+            let full = marker_span(&cap);
+            if is_checksum(input, &full) {
+                continue;
+            }
             let ep_start: u32 = parse_num(&cap, "ep_start").parse().unwrap_or(0);
             let ep_rest = cap.name("ep_rest").map(|m| m.as_str()).unwrap_or("");
 
             // Extend match end for space-separated zero-padded episodes:
             // E01 02 03 → episodes [1, 2, 3]
-            let mut extended_end = full.end();
+            let mut extended_end = full.end;
             let mut extra_eps: Vec<u32> = Vec::new();
-            let remaining = &input[full.end()..];
+            let remaining = &input[full.end..];
             let mut pos = 0;
             while pos < remaining.len() && remaining.as_bytes()[pos] == b' ' {
                 let num_start = pos + 1;
@@ -739,7 +810,7 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
                         && let Ok(n) = remaining[num_start..num_end].parse::<u32>()
                     {
                         extra_eps.push(n);
-                        extended_end = full.end() + num_end;
+                        extended_end = full.end + num_end;
                         pos = num_end;
                         continue;
                     }
@@ -750,8 +821,8 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
             if ep_rest.is_empty() && extra_eps.is_empty() {
                 matches.push(
                     MatchSpan::new(
-                        full.start(),
-                        full.end(),
+                        full.start,
+                        full.end,
                         Property::Episode,
                         ep_start.to_string(),
                     )
@@ -761,7 +832,7 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
                 // Space-separated zero-padded episodes: E01 02 03
                 matches.push(
                     MatchSpan::new(
-                        full.start(),
+                        full.start,
                         extended_end,
                         Property::Episode,
                         ep_start.to_string(),
@@ -770,19 +841,14 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
                 );
                 for ep in &extra_eps {
                     matches.push(
-                        MatchSpan::new(
-                            full.start(),
-                            extended_end,
-                            Property::Episode,
-                            ep.to_string(),
-                        )
-                        .with_priority(crate::priority::KEYWORD),
+                        MatchSpan::new(full.start, extended_end, Property::Episode, ep.to_string())
+                            .with_priority(crate::priority::KEYWORD),
                     );
                 }
             } else {
                 for ep in &parse_multi_episodes(ep_start, ep_rest, matches.len()) {
                     matches.push(
-                        MatchSpan::new(full.start(), full.end(), Property::Episode, ep.to_string())
+                        MatchSpan::new(full.start, full.end, Property::Episode, ep.to_string())
                             .with_priority(crate::priority::KEYWORD),
                     );
                 }
@@ -848,7 +914,16 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
 
     // Anime-style: `Show - 03`.
     if !has_property(matches, Property::Episode) {
-        match_episode(&ANIME_EPISODE, input, 1, matches);
+        match_number_before_tags(&SPACED_RUN_BEFORE_TAGS, input, matches);
+    }
+    if !has_property(matches, Property::Episode) {
+        match_anime_episode(input, matches);
+    }
+    if !has_property(matches, Property::Episode) {
+        match_episode(&DOTTED_ANIME_EPISODE, input, 1, matches);
+    }
+    if !has_property(matches, Property::Episode) {
+        match_number_before_tags(&NUMBER_BEFORE_TAGS, input, matches);
     }
 
     // Bare episode after dots: `Show.05.Title`.
@@ -856,9 +931,7 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
     if !has_property(matches, Property::Episode)
         && let Some(cap) = BARE_EPISODE.captures(input)
         && let full = cap.get(0).expect("group 0 always present")
-        && !crate::properties::date::find_matches(input)
-            .iter()
-            .any(|date| date.start < full.end() && full.start() < date.end)
+        && !in_date(input, &full.range())
     {
         let episode = parse_num(&cap, "episode");
         matches.push(

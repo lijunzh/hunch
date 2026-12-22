@@ -46,8 +46,8 @@ mk3d  = "mk3d"
 # ── Subtitle containers ─────────────────────────────────────────────────────
 # `sub` is deliberately absent: mid-name `SUB` is a release tag (hardcoded
 # subs), not a container. `.sub` as a file extension is handled by PATH A.
+# `ass` is absent too, because it's a word in titles.
 srt   = "srt"
-ass   = "ass"
 ssa   = "ssa"
 sup   = "sup"
 idx   = "idx"

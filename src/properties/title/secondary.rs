@@ -389,6 +389,53 @@ pub fn extract_alternative_titles(
     results
 }
 
+/// Take an absolute number off the end of a title that a season and episode
+/// follow: `Show - 17 (S02E05)`, `Show - 17 - S02E05`. Without a bracket or
+/// dash between them, the number is part of the title: `Route - 66 S02E05`.
+pub fn split_absolute_number(input: &str, matches: &mut Vec<MatchSpan>) {
+    let marker = matches.iter().find(|m| m.property == Property::Season);
+    let is_set_off = marker
+        .and_then(|m| input.get(..m.start))
+        .is_some_and(|before| {
+            before
+                .trim_end_matches([' ', '_', '.'])
+                .ends_with(['(', '[', '-'])
+        });
+    if !is_set_off {
+        return;
+    }
+    let numbered = |property| {
+        matches
+            .iter()
+            .find(|m| m.property == property)
+            .map(|m| m.value.clone())
+    };
+    let (Some(_), Some(episode)) = (numbered(Property::Season), numbered(Property::Episode)) else {
+        return;
+    };
+    let has_absolute = numbered(Property::AbsoluteEpisode).is_some();
+    let Some(title) = matches.iter_mut().find(|m| m.property == Property::Title) else {
+        return;
+    };
+    let Some((name, number)) = title.value.rsplit_once(" - ") else {
+        return;
+    };
+    let is_number = (2..=4).contains(&number.len()) && number.bytes().all(|b| b.is_ascii_digit());
+    let Some(absolute) = number.parse::<u32>().ok().filter(|_| is_number) else {
+        return;
+    };
+    let (start, end) = (title.start, title.end);
+    title.value = name.to_string();
+    if !has_absolute && absolute.to_string() != episode {
+        matches.push(MatchSpan::new(
+            start,
+            end,
+            Property::AbsoluteEpisode,
+            absolute.to_string(),
+        ));
+    }
+}
+
 /// Characters that set titles apart when they stand alone between spaces:
 /// `Гавань | Harbor`. `/` can't be in a file name, so look-alikes replace it.
 const TITLE_BARS: &[&str] = &["|", "｜", "∕", "⁄", "／", "⧸"];

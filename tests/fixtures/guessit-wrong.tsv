@@ -91,13 +91,11 @@ title,year	episodes.yml	Movies/1923 (2022)/Season 1/1923.S01E01.mkv
 season,title,type	episodes.yml	Dexter Saison sept FRENCH.BDRip.XviD-MiND.nfo
 episode_title,language	episodes.yml	Lupin.S04E07.VOF.1080p.WEB.EAC3.Atmos.5.1.H265-SUPPLY
 episode_details	episodes.yml	Battlestar.Galactica.S00.Pilot.FRENCH.DVDRip.XviD-NOTAG.avi
-episode,season,title,type,year	episodes.yml	Pawn.Stars.S2014E18.720p.HDTV.x264-KILLERS
+year	episodes.yml	Pawn.Stars.S2014E18.720p.HDTV.x264-KILLERS
 language,subtitle_language	episodes.yml	Criminal.Minds.5x03.Reckoner.ENG.-.sub.FR.HDTV.XviD-STi.[tvu.org.ru].avi
 episode,title,type	episodes.yml	03-Criminal.Minds.avi
 episode,title,type	episodes.yml	[Evil-Saizen]_Laughing_Salesman_14_[DVD][1C98686A].mkv
 episode_title,screen_size,type	episodes.yml	[BOIL] Inazuma Eleven - Choujigen Dream Match (DVDrip 1280x720up) [B97A2B39].mkv
-episode,title,type	episodes.yml	[aprm-Diogo4D] [BD][1080p] Nagi no Asukara 08 [4D102B7C].mkv
-episode,title,type	episodes.yml	[NoobSubs] Sword Art Online II 06 (720p 8bit AAC).mp4
 episode,title,type	episodes.yml	[DeadFish] 01 - Tari Tari [BD][720p][AAC].mp4
 episode,title,type	episodes.yml	[NoobSubs] 06 Sword Art Online II (720p 8bit AAC).mp4
 episode,title,type	episodes.yml	[DeadFish] 12 - Tari Tari [BD][720p][AAC].mp4
@@ -110,7 +108,7 @@ other,season,type	episodes.yml	Something Seasons 1 & 2 - Complete
 other,season,title,type	episodes.yml	Something Seasons 4 Complete
 season,title	episodes.yml	Something.1xAll.Season.Complete-FlexGet
 other,season,title,type	episodes.yml	Something.1xAll-FlexGet
-episode,episode_title,season,type,year	episodes.yml	FlexGet.US.S2013E14.Title.Here.720p.HDTV.AAC5.1.x264-NOGRP
+year	episodes.yml	FlexGet.US.S2013E14.Title.Here.720p.HDTV.AAC5.1.x264-NOGRP
 season	episodes.yml	FlexGet.Series.2013.14.of.21.Title.Here.720p.HDTV.AAC5.1.x264-NOGRP
 episode,episode_count,title	episodes.yml	Show.Name.Episodul.5.din.12.HDTV
 episode,title,type	episodes.yml	[Ignored] Test 12
@@ -131,23 +129,21 @@ episode,episode_title,title,type	episodes.yml	003-004. Show Name - Ep Name.avi
 episode,season	episodes.yml	One Piece - 102
 absolute_episode	episodes.yml	[Hatsuyuki-Kaitou]_Fairy_Tail_2_-_16-20_(191-195)_[720p][10bit].torrent
 episode_title,season	episodes.yml	[Golumpa] Star Blazers 2202 - 22 (a.k.a. Yamato 2022) whatever
-alternative_title,episode	episodes.yml	[SubsPlease] Fairy Tail - 100 Years Quest - 05 (1080p)
+alternative_title,title	episodes.yml	[SubsPlease] Fairy Tail - 100 Years Quest - 05 (1080p)
 season	episodes.yml	[Hatsuyuki] Dragon Ball Kai (2014) - 002 (100) test
 episode,episode_title,title	episodes.yml	[Deep] Tegami Bachi (REVERSE) - Letter Bee - 29 (04) test
-season	episodes.yml	[SCY] Attack on Titan Season 3 - 11 (BD 1080p Hi10 FLAC) [1FA13150].mkv
-season,subtitle_language	episodes.yml	[Erai-raws] Granblue Fantasy The Animation Season 2 - 08 [1080p][Multiple Subtitle].mkv
+subtitle_language	episodes.yml	[Erai-raws] Granblue Fantasy The Animation Season 2 - 08 [1080p][Multiple Subtitle].mkv
 episode,other,subtitle_language	episodes.yml	[HR] Boku no Hero Academia 87 (S4-24) [1080p HEVC Multi-Subs] HR-GZ
 release_group	episodes.yml	[0x539] Somali and the Forest Spirit - S01E01 (WEB 1080p test)
 season	episodes.yml	Coupling Season 1 - 4 Complete DVDRip - x264 - MKV by RiddlerA
 season,year	episodes.yml	Once Upon a Time [S01-07] (2011-2017) WEB-DLRip by Generalfilm
 episode,title	episodes.yml	Show 12 - 24
 season	episodes.yml	The Wire Season 1 - 5 1080p BluRay
-episode,episode_title,season,title,type,year	episodes.yml	Looney Tunes 1940x01 Porky's Last Stand.mkv
+year	episodes.yml	Looney Tunes 1940x01 Porky's Last Stand.mkv
 language	episodes.yml	Fear the Walking Dead - 01x02 - So Close, Yet So Far.REPACK-KILLERS.French.C.updated.Addic7ed.com.mkv
 language	episodes.yml	Fear the Walking Dead - 01x02 - En Close, Yet En Far.REPACK-KILLERS.French.C.updated.Addic7ed.com.mkv
 season,title	episodes.yml	Show Name The Complete Seasons 1 to 5 720p BluRay x265 HEVC-SUJAIDR[UTR]
 episode	episodes.yml	Show.Name.S01.720p.HDTV.DD5.1.x264-Group/show.name.0106.720p-group.mkv
-episode,episode_title,season,title,type	episodes.yml	frasier.s8e6-768660.srt
 release_group	episodes.yml	Show Name S01e10[Mux - 1080p - H264 - Ita Eng Ac3 - Sub Ita Eng]DLMux By GiuseppeTnT Littlelinx
 other,source	episodes.yml	Show Name S04e07-08 [H264 - Ita Aac] HDTVMux by Group
 episode_title,language,other,source	episodes.yml	Show Name 3x18 Un Tuffo Nel Passato ITA HDTVMux x264 Group
@@ -184,11 +180,8 @@ release_group,source	episodes.yml	Marvels.Daredevil.S02E11.German.DL.DUBBED.2160
 episode,episode_title,type	episodes.yml	BBC The Story of China 1 of 6 - Ancestors CC HDTV x264 AC3 2.0 720p mkv
 streaming_service	episodes.yml	Duck.Dynasty.S09E04.Drone.Survivor.720p.AE.WEBRip.AAC2.0.H264-BTW[rartv]
 release_group	episodes.yml	Second.Chance.S01E02.One.More.Notch.1080p.WEB-DL.DD5.1.H264-SC[rartv]
-episode,episode_title,season,title,type	episodes.yml	Panorama.S2013E25.Broken.by.Battle.1080p.DM.AAC2.0.x264-BTN
-episode,episode_title,season,title,type	episodes.yml	Our.World.S2014E11.Chinas.Model.Army.720p.DM.AAC2.0.x264-BTN
-episode,episode_title,season,title,type	episodes.yml	Storyville.S2016E08.My.Nazi.Legacy.1080p.DM.x264-BTN
 episode	episodes.yml	Show Name 445 VOSTFR par Fansub-Resistance (1280*720) - version MQ
-episode,episode_details,type	episodes.yml	[GroupName].Show.Name.-.02.5.(Special).[BD.1080p]
+episode_details	episodes.yml	[GroupName].Show.Name.-.02.5.(Special).[BD.1080p]
 alternative_title,title	episodes.yml	[SuperGroup].Show.Name.-.Still.Name.-.11.[1080p]
 episode,title,type	episodes.yml	Show.Name.10.720p
 episode,episode_title,title,type	episodes.yml	003-005. Show Name - Ep Name.mkv
@@ -229,7 +222,6 @@ other,type	episodes.yml	[EveTaku] Kyouso Giga ONA v2 [540p][128BAC43].mkv
 subtitle_language	episodes.yml	[Erai-raws] Fumetsu no Anata e - 03 [720p][Multiple Subtitle].mkv
 episode_title,title	episodes.yml	/mydatapool/mydata/Videos/Shows/C/Caprica (2008)/Season 1/Apotheosis_1920x1080.mp4
 title	episodes.yml	Show.Name.Season.2025.1080p.WEB-DL.x264-GRP.mkv
-episode,season,title,type	episodes.yml	Show.Name.S2013E14.1080p.HDTV.x264-GRP.mkv
 release_group	episodes.yml	[SSA] Uma Musume Pretty Derby - 01.mkv
 season,title,type	episodes.yml	Title 2期.mkv
 episode,season,title,type	episodes.yml	La casa del dragón 2×7.mkv
@@ -246,7 +238,7 @@ episode_title	episodes.yml	Total.Forgiveness.S00E01.REPACK.Grant.OBrien.Its.All.
 episode_title	episodes.yml	Total.Forgiveness.S00E01.INTERNAL.Grant.OBrien.1080p.x265-NOXXUS.mkv
 episode_title,source	episodes.yml	Show.S01E01.Cam.mkv
 other,title	episodes.yml	Westworld.S02E03.720p.WEB-DL/sample/sample-westworld.s01e01.mkv
-date,episode,episode_title,season,streaming_service,title,type	episodes.yml	A.Place.in.the.Sun.S2025E01.Thu.2.Jan.2025.Mar.Menor.Spain.1080p.ALL4.WEB-DL.AAC2.0.H.264-TBN
+date,episode_title,streaming_service	episodes.yml	A.Place.in.the.Sun.S2025E01.Thu.2.Jan.2025.Mar.Menor.Spain.1080p.ALL4.WEB-DL.AAC2.0.H.264-TBN
 episode,season,type	episodes.yml	My Little Pony - T02E22.mp4
 episode,season,type	episodes.yml	30 M0N3D4S ESP T01XE08.mkv
 episode,season	episodes.yml	Sorozat 2. évad 5. rész
@@ -287,10 +279,8 @@ episode_title,release_group,source,video_codec	various.yml	Duck.Dynasty.S09E09.V
 episode_title	various.yml	PutaLocura.15.12.22.Spanish.Luzzy.XXX.720p.MP4-oRo
 alternative_title,title	various.yml	French Maid Services - Lola At Your Service WEB-DL SPLIT SCENES MP4-RARBG
 alternative_title,title	various.yml	French Maid Services - Lola At Your Service - Marc Dorcel WEB-DL SPLIT SCENES MP4-RARBG
-alternative_title,container	various.yml	TeenPornoPass - Anna - Beautiful Ass Deep Penetrated 720p mp4
-container,title	various.yml	SexInJeans.Gina.Gerson.Super.Nasty.Asshole.Pounding.With.Gina.In.Jeans.A.Devil.In.Denim.The.Finest.Ass.Fuck.Frolicking.mp4
 alternative_title,audio_channels,audio_codec,title	various.yml	Katy Perry - Pepsi & Billboard Summer Beats Concert Series 2012 1080i HDTV 20 Mbps DD2.0 MPEG2-TrollHD.ts
-episode,season,title,type,year	various.yml	MotoGP.2016x03.USA.Race.BTSportHD.1080p25
+year	various.yml	MotoGP.2016x03.USA.Race.BTSportHD.1080p25
 type	various.yml	Gladiator 23.976 FPS
 audio_channels,release_group	various.yml	Mr Robot - S03E01 - eps3 0 power-saver-mode h (1080p AMZN WEB-DL x265 HEVC 10bit EAC3 6.0 RCVR).mkv
 subtitle_language	various.yml	Panorama.15-05-2018.Web-DL.540p.H264.AAC.Subs.mp4

@@ -25,9 +25,10 @@ pub fn check(path: &str, wrong: &[String]) {
     for line in known.lines() {
         *balance.entry(line).or_default() -= 1;
     }
-    let list = |sign: i32| -> Vec<&str> {
+    // nextest drops tabs from what a test prints.
+    let list = |sign: i32| -> Vec<String> {
         let changed = balance.iter().filter(|(_, n)| n.signum() == sign);
-        changed.map(|(line, _)| *line).collect()
+        changed.map(|(line, _)| line.replace('\t', "  ")).collect()
     };
     let (worse, better) = (list(1), list(-1));
     assert!(
