@@ -1126,9 +1126,14 @@ fn try_digit_decomposition(input: &str, matches: &mut Vec<MatchSpan>) {
 /// Detect absolute episode numbers when both S/E markers and standalone
 /// number ranges coexist.
 fn detect_absolute_episodes(input: &str, matches: &mut Vec<MatchSpan>) {
-    let has_season = has_property(matches, Property::Season);
-    let has_episode = has_property(matches, Property::Episode);
-    if !has_season || !has_episode {
+    // A season and episode guessed from digits (`2049` as S20E49) say nothing
+    // about the other numbers in the name.
+    let is_marked = |property| {
+        matches
+            .iter()
+            .any(|m| m.property == property && m.source != Source::Heuristic)
+    };
+    if !is_marked(Property::Season) || !is_marked(Property::Episode) {
         return;
     }
 
