@@ -117,7 +117,7 @@ value = "und"
 [[patterns]]
 # NORDiC: subtitles in several Nordic languages. The word in a title is not
 # written like that.
-match = '^NORDi?C$'
+match = '^NORD[iI]C$'
 value = "und"
 
 [[patterns]]

@@ -52,6 +52,7 @@ const KINDS: &[&[Tag]] = &[
         ("VOSTFR", &[(SubtitleLanguage, "fr")]),
         ("SUBBED", &[(SubtitleLanguage, "und")]),
         ("NORDiC", &[(SubtitleLanguage, "und")]),
+        ("NORDIC", &[(SubtitleLanguage, "und")]),
         ("DUBBED", &[(Other, "Dubbed")]),
     ],
     &[
