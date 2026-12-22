@@ -1,13 +1,17 @@
 name: Tag Release
 
 # Merging a `release/vX.Y.Z` PR (normally opened by release-pr.yml) tags
-# the merge commit and runs the Release workflow on it.
+# the merge commit and starts the Release workflow for that tag.
 #
-# A tag pushed with GITHUB_TOKEN does not trigger `on: push: tags`, so the
-# release runs here through `workflow_call` instead; there is no double
-# release. Tags made here are annotated but not GPG-signed. Pushing a
-# signed tag by hand still works as before (release.yml's tag trigger);
-# do that instead of merging a release/ branch if you want a signed tag.
+# A tag pushed with GITHUB_TOKEN does not trigger `on: push: tags`, so this
+# job starts release.yml itself. It runs on `main`, not as part of this run:
+# GitHub checks the `crates-io` environment's branch rule against this run's
+# `refs/pull/N/merge`, which the rule doesn't allow (it failed the v2.2.0
+# publish).
+#
+# Tags made here are annotated but not GPG-signed. Pushing a signed tag by
+# hand still works as before (release.yml's tag trigger); do that instead of
+# merging a release/ branch if you want a signed tag.
 on:
   pull_request:
     types: [closed]
@@ -26,8 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    outputs:
-      tag: ${{ steps.tag.outputs.tag }}
+      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
         with:
@@ -54,14 +57,10 @@ jobs:
           git push origin "$TAG"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-  release:
-    name: Release
-    needs: tag
-    uses: ./.github/workflows/release.yml
-    with:
-      tag: ${{ needs.tag.outputs.tag }}
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
-    secrets: inherit
+      - name: Start the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          gh workflow run release.yml --ref main -f tag="$TAG"
+          echo "Started the Release workflow for $TAG." >> "$GITHUB_STEP_SUMMARY"

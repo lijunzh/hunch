@@ -3,15 +3,8 @@ name: Release
 on:
   push:
     tags: ["v*"]
-  # Called by release-tag.yml after a release/ PR merges (a tag pushed with
-  # GITHUB_TOKEN can't trigger the push event above).
-  workflow_call:
-    inputs:
-      tag:
-        description: Tag to release, e.g. v2.0.5
-        type: string
-        required: true
-  # Re-run a release for an existing tag (e.g. after a failed publish).
+  # Started by release-tag.yml after a release/ PR merges, or by hand to retry
+  # a release for an existing tag. Run it from `main`.
   workflow_dispatch:
     inputs:
       tag:
@@ -146,10 +139,9 @@ jobs:
           ref: ${{ env.RELEASE_TAG }}
       - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8  # stable
       # Trusted publishing: crates.io exchanges this job's identity for a token
-      # that lasts 30 minutes. It trusts the workflow that started the run, so
-      # hunch's crates.io settings list both release-tag.yml (a merged release
-      # PR) and release.yml (a pushed tag or a manual run). Renaming either
-      # file, or the environment, needs the same change there.
+      # that lasts 30 minutes. hunch's crates.io settings trust this workflow
+      # file in the `crates-io` environment; renaming either needs the same
+      # change there.
       - name: Get a short-lived crates.io token
         id: auth
         continue-on-error: true
@@ -188,8 +180,7 @@ jobs:
     #
     # `id-token` and `attestations` sign the archives' build provenance. They
     # are granted here and not in `build`, which runs dependencies' build
-    # scripts. release-tag.yml must grant the same set, or the call to this
-    # workflow fails to start.
+    # scripts.
     permissions:
       contents: write
       id-token: write
