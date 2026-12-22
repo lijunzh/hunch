@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-22
+
+Recognizes more film cuts (Final Cut, Redux, Rogue Cut, Assembly Cut), and stops reading words in titles, subtitle flags and tv/ folders as tags. Files below a tv/ folder no longer report the source TV.
+
 ### Added
 
 - **More cuts**: `Final Cut`, `Redux`, `Rogue Cut` and `Assembly Cut`.
@@ -1572,6 +1576,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.7.0]: https://github.com/lijunzh/hunch/releases/tag/v2.7.0
 [2.6.0]: https://github.com/lijunzh/hunch/releases/tag/v2.6.0
 [2.5.0]: https://github.com/lijunzh/hunch/releases/tag/v2.5.0
 [2.4.0]: https://github.com/lijunzh/hunch/releases/tag/v2.4.0
