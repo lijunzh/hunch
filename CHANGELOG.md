@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-22
+
+Splits names that give two titles, and reads six episode forms that apps had to correct themselves
+
 ### Changed
 
 - **A `Specials` folder is season 0**, as in Plex and Jellyfin, for files with
@@ -1484,6 +1488,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.4.0]: https://github.com/lijunzh/hunch/releases/tag/v2.4.0
 [2.3.1]: https://github.com/lijunzh/hunch/releases/tag/v2.3.1
 [2.3.0]: https://github.com/lijunzh/hunch/releases/tag/v2.3.0
 [2.2.0]: https://github.com/lijunzh/hunch/releases/tag/v2.2.0
