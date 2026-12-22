@@ -19,6 +19,24 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- **Files in a show's season folder** that have no number:
+  `Show/Season 1/Show - Low Tide.mkv` has the episode title "Low Tide", which
+  was an alternative title. Without the dash it was part of the show's title.
+- **A year at the end of an episode's title** stays there:
+  `Show - S01E05 - Night Boat to 1984.mkv`. In brackets, or beside tags, it
+  still is the year.
+- **A show's year before an air date**: `Late Desk 2015 - 2024-03-15.mkv` is a
+  show from 2015.
+- **"Complete" after a season** is a tag also when it is the only one, and not
+  an episode's title: `Show Seasons 1 & 2 - Complete`.
+- **Two titles in brackets**: `[Group][紙燈籠][Paper Lantern][05].mkv` takes
+  the Latin one, and the other is no longer added to the release group.
+- **`Film.-.10.Years.Later.2017.mkv`** is a film, like the same name with
+  spaces, and not episode 10.
+- **`BT2020`** is no longer taken for the year 2020 when it comes after it.
+
 ## [2.7.0] - 2026-12-22
 
 Recognizes more film cuts (Final Cut, Redux, Rogue Cut, Assembly Cut), and stops reading words in titles, subtitle flags and tv/ folders as tags. Files below a tv/ folder no longer report the source TV.

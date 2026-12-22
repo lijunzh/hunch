@@ -20,6 +20,7 @@
 //! | `other_release_group_adjacency` | Pass 2 | Adjacency to release group |
 
 use log::trace;
+use std::sync::LazyLock;
 
 use crate::matcher::span::{MatchSpan, Property, Source};
 use crate::tokenizer::TokenStream;
@@ -46,6 +47,7 @@ pub fn apply_zone_rules(
     title_words_that_look_like_cuts(input, fn_start, zone_map, token_stream, matches);
     tv_is_not_a_source(input, fn_start, zone_map, token_stream, matches);
     episode_title_words(input, fn_start, matches);
+    complete_seasons(input, token_stream, matches);
     title_words_before_marker(fn_start, zone_map, token_stream, matches);
     filename_episode_beats_directory(fn_start, token_stream, matches);
 
@@ -687,6 +689,78 @@ fn episode_title_words(input: &str, fn_start: usize, matches: &mut Vec<MatchSpan
         let is_tag = is_in_capitals(&input[m.start..m.end]) && !is_bare_tv(m);
         is_tag || in_brackets(input, start, m.start)
     });
+
+    // A year that ends the title belongs to it: `Night Boat to 1984`, but not
+    // `2015 - Low Tide`, `Low Tide (2016)` or `Low Tide GERMAN 2016`.
+    let in_title = |m: &&MatchSpan| m.start >= start && !m.is_extension;
+    let is_after_episode = matches
+        .iter()
+        .filter(in_name)
+        .any(|m| matches!(m.property, Property::Episode | Property::Date));
+    let has_other_tags = matches.iter().filter(in_title).any(|m| {
+        !matches!(
+            m.property,
+            Property::Year | Property::SubtitleLanguage | Property::EpisodeDetails | Property::Part
+        )
+    });
+    if !is_after_episode || has_other_tags {
+        return;
+    }
+    let name_end = matches
+        .iter()
+        .filter(in_title)
+        .filter(|m| m.property == Property::SubtitleLanguage)
+        .map(|m| m.start)
+        .chain(extension)
+        .min()
+        .unwrap_or(input.len());
+    matches.retain(|m| {
+        let ends_name = |end| input[end..name_end].trim_matches(['.', ' ']).is_empty();
+        m.property != Property::Year || m.start < start || m.end > name_end || !ends_name(m.end)
+    });
+}
+
+/// `complete_seasons`: "Complete" right after a season is a tag, even in a name
+/// without others: `Show Seasons 1 & 2 - Complete`.
+fn complete_seasons(input: &str, token_stream: &TokenStream, matches: &mut Vec<MatchSpan>) {
+    static COMPLETE: LazyLock<regex::Regex> = LazyLock::new(|| {
+        regex::Regex::new(
+            r"(?i)^[\s._-]+[\[(]?(?P<tag>complete(?:[\s._-]+(?:series|seasons?|collection|pack))?)[\s._-]*(?:$|[\[\])(])",
+        )
+        .expect("COMPLETE regex is valid")
+    });
+    for segment in &token_stream.segments {
+        let extension = matches.iter().find(|m| m.is_extension).map(|m| m.start);
+        let end = extension.map_or(segment.end, |start| start.min(segment.end));
+        let in_segment = |m: &&MatchSpan| segment.start <= m.start && m.end <= end;
+        let has_episode = matches
+            .iter()
+            .filter(in_segment)
+            .any(|m| m.property == Property::Episode);
+        let season_end = matches
+            .iter()
+            .filter(in_segment)
+            .filter(|m| m.property == Property::Season)
+            .map(|m| m.end)
+            .max();
+        let Some(start) = season_end.filter(|_| !has_episode) else {
+            continue;
+        };
+        let Some(tag) = COMPLETE
+            .captures(&input[start..end])
+            .and_then(|c| c.name("tag"))
+        else {
+            continue;
+        };
+        let (tag_start, tag_end) = (start + tag.start(), start + tag.end());
+        matches.retain(|m| m.start < tag_start || tag_end < m.end || m.property != Property::Other);
+        matches.push(MatchSpan::new(
+            tag_start,
+            tag_end,
+            Property::Other,
+            "Complete",
+        ));
+    }
 }
 
 /// Whether a word has capitals beyond the first letter, as tags do: `EXTENDED`,

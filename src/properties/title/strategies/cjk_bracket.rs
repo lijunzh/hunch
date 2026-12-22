@@ -64,23 +64,40 @@ impl TitleStrategy for CjkBracket {
         let abs_start = filename_start + second_open + 1;
         let abs_end = filename_start + second_open + 1 + content.len();
 
-        // Check if this bracket content is already claimed by a tech match.
+        // Check if a bracket's content is already claimed by a tech match.
         //
         // Season/Episode matches inside the title bracket (e.g., `S2` in
         // `[Re Zero ... Seikatsu S2]`) do NOT disqualify the bracket from
         // being the title — they're inline metadata that lives ALONGSIDE
         // the title, not a competing claim on it. Trailing `S2`/`Season N`
         // is then stripped by `clean_title` via `RE_TRAILING_SEASON`. (#244)
-        let is_claimed = matches.iter().any(|m| {
-            !matches!(
-                m.property,
-                Property::ReleaseGroup | Property::Title | Property::Season | Property::Episode
-            ) && m.start < abs_end
-                && m.end > abs_start
-        });
-        if is_claimed {
+        let is_claimed = |start: usize, end: usize| {
+            matches.iter().any(|m| {
+                !matches!(
+                    m.property,
+                    Property::ReleaseGroup | Property::Title | Property::Season | Property::Episode
+                ) && m.start < end
+                    && m.end > start
+            })
+        };
+        if is_claimed(abs_start, abs_end) {
             return None;
         }
+        let has_episode_in = |start: usize, end: usize| {
+            matches
+                .iter()
+                .any(|m| m.property == Property::Episode && m.start < end && m.end > start)
+        };
+
+        // `[Group][紙燈籠俱樂部][Paper Lantern Club][05]` gives the title twice,
+        // and the Latin one is the title whichever comes first.
+        let latin = rest[second_close + 1..]
+            .strip_prefix('[')
+            .and_then(|third| Some(&third[..third.find(']')?]))
+            .filter(|title| !has_latin_word(content) && has_latin_word(title))
+            .map(|title| (title, abs_end + 2, abs_end + 2 + title.len()))
+            .filter(|&(_, start, end)| !is_claimed(start, end) && !has_episode_in(start, end));
+        let (content, abs_start, abs_end) = latin.unwrap_or((content, abs_start, abs_end));
 
         // Run the bracket content through the standard title-cleaning
         // pipeline. This strips trailing `S2` / `Season N` / `Part N` /
@@ -93,4 +110,11 @@ impl TitleStrategy for CjkBracket {
 
         Some(MatchSpan::new(abs_start, abs_end, Property::Title, cleaned))
     }
+}
+
+/// Whether `text` has a word in Latin letters. Tags such as `GB` or `BIG5`
+/// are all capitals.
+fn has_latin_word(text: &str) -> bool {
+    text.split(|c: char| !c.is_ascii_alphabetic())
+        .any(|word| word.len() >= 3 && word.contains(|c: char| c.is_ascii_lowercase()))
 }

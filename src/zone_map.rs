@@ -460,12 +460,26 @@ fn disambiguate_years(input: &str, fn_start: usize, _tech_zone_start: usize) -> 
     }
 
     // No parenthesized: last candidate is the year, earlier ones are title.
+    // The year of an air date only counts when there is no other: the show in
+    // `Late Desk 2015 - 2024-03-15` is from 2015. A number that starts the
+    // name is its title, and the one in `S2024E05` is a season.
     // Safety: we return early above when candidates.is_empty() or len() == 1.
+    let dates = crate::properties::date::find_matches(filename);
+    let is_own_year = |c: &&YearCandidate| {
+        let in_date = dates
+            .iter()
+            .any(|d| fn_start + d.start < c.end && c.start < fn_start + d.end);
+        let after_letter = c.start > 0 && bytes[c.start - 1].is_ascii_alphabetic();
+        !in_date && !after_letter && c.start > fn_start
+    };
     let last = candidates
-        .last()
-        .expect("candidates is non-empty after earlier checks");
-    let title_years: Vec<TitleYear> = candidates[..candidates.len() - 1]
         .iter()
+        .rfind(is_own_year)
+        .or(candidates.last())
+        .expect("candidates is non-empty after earlier checks");
+    let title_years: Vec<TitleYear> = candidates
+        .iter()
+        .filter(|c| c.start != last.start)
         .map(|c| TitleYear {
             value: c.value,
             start: c.start,

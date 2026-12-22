@@ -2,6 +2,7 @@
 
 use super::clean::{clean_episode_title, clean_title};
 use super::find_first_structural_separator;
+use super::strategies::{self, StrategyContext, TitleStrategy};
 use crate::matcher::span::{MatchSpan, Property};
 use crate::tokenizer::TokenStream;
 
@@ -435,6 +436,85 @@ pub fn split_absolute_number(input: &str, matches: &mut Vec<MatchSpan>) {
             absolute.to_string(),
         ));
     }
+}
+
+/// In a season's folder, take the show's name from its folder and read the rest
+/// of the file's name as the episode's: `Show/Season 1/Show - Low Tide.mkv`.
+///
+/// Only for names without an episode, which start with the whole name of the
+/// show. `Show/Season 1/Show Nights S01E05.mkv` names its own show.
+pub fn split_at_show_folder(input: &str, matches: &mut Vec<MatchSpan>) {
+    let fn_start = crate::filename_start(input);
+    let in_season_folder = matches
+        .iter()
+        .any(|m| m.property == Property::Season && m.end <= fn_start);
+    let has_own_name = matches.iter().any(|m| {
+        matches!(
+            m.property,
+            Property::Episode | Property::Date | Property::EpisodeTitle | Property::FilmTitle
+        ) || (m.property == Property::Season && m.start >= fn_start)
+    });
+    if !in_season_folder || has_own_name {
+        return;
+    }
+    let show = strategies::ParentDir.try_extract(&StrategyContext {
+        input,
+        matches,
+        filename_start: fn_start,
+    });
+    let Some(show) = show.map(|show| show.value.to_lowercase()) else {
+        return;
+    };
+    let is_title = |m: &MatchSpan| {
+        m.start >= fn_start && matches!(m.property, Property::Title | Property::AlternativeTitle)
+    };
+    let Some(title) = matches
+        .iter()
+        .position(|m| m.property == Property::Title && is_title(m))
+    else {
+        return;
+    };
+    let start = matches[title].start;
+    let end = matches
+        .iter()
+        .filter(|m| is_title(m))
+        .map(|m| m.end)
+        .max()
+        .unwrap_or(start);
+
+    // The shortest beginning, up to a separator, that is the show's name.
+    // Without the season that may follow it, the name can be all there is.
+    let Some(name) = input.get(start..end) else {
+        return;
+    };
+    if clean_title(name).to_lowercase() == show {
+        return;
+    }
+    let Some((split, value)) = name
+        .match_indices([' ', '.', '_', '-'])
+        .map(|(at, _)| at)
+        .take_while(|&at| at <= show.len() + 8)
+        .map(|at| (at, clean_title(&name[..at])))
+        .find(|(_, value)| value.to_lowercase() == show)
+    else {
+        return;
+    };
+    let rest = name[split..].trim_start_matches([' ', '.', '_', '-', '–', '—']);
+    let episode_title = clean_episode_title(rest);
+    // `Dark Harbor 2` and `Dark Harbor II` are not names of episodes.
+    let is_number = |c: char| c.is_numeric() || matches!(c, 'I' | 'V' | 'X' | ' ');
+    if episode_title.chars().all(is_number) {
+        return;
+    }
+    matches[title].value = value;
+    matches[title].end = start + split;
+    matches.retain(|m| m.property != Property::AlternativeTitle || m.start < fn_start);
+    matches.push(MatchSpan::new(
+        start + split,
+        end,
+        Property::EpisodeTitle,
+        episode_title,
+    ));
 }
 
 /// Characters that set titles apart when they stand alone between spaces:

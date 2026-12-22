@@ -12,7 +12,8 @@ use std::fs;
 /// With `HUNCH_UPDATE_WRONG=1` the list is rewritten instead.
 pub fn check(path: &str, wrong: &[String]) {
     if std::env::var_os("HUNCH_UPDATE_WRONG").is_some() {
-        fs::write(path, wrong.join("\n") + "\n").unwrap_or_else(|e| panic!("{path}: {e}"));
+        let lines: String = wrong.iter().map(|line| format!("{line}\n")).collect();
+        fs::write(path, lines).unwrap_or_else(|e| panic!("{path}: {e}"));
         return;
     }
     let known = fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"));

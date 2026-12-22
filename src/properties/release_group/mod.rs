@@ -453,7 +453,8 @@ pub fn find_matches(
                 }
                 // CJK fansub guard: if the very next bracket after this candidate
                 // contains a claimed match (e.g., an episode), this candidate is
-                // a title — not a release-group suffix.
+                // a title — not a release-group suffix. So it is when a second
+                // title stands between them: `[Group][Titel][Title][05]`.
                 let next_bg_is_claimed = fn_bracket_groups.iter().any(|nbg| {
                     nbg.open > bg.close
                         && nbg.open <= bg.close + 1
@@ -461,7 +462,7 @@ pub fn find_matches(
                             .iter()
                             .any(|m| m.start >= nbg.open && m.end <= nbg.close + 1)
                 });
-                if next_bg_is_claimed {
+                if next_bg_is_claimed || leads_to_episode(token_stream, bg.close, resolved) {
                     break;
                 }
                 let merged = format!("{} [{}]", rg.value, bracket_content);
@@ -473,6 +474,23 @@ pub fn find_matches(
     }
 
     matches
+}
+
+/// Whether the brackets right after `close` run up to one with the episode.
+fn leads_to_episode(token_stream: &TokenStream, mut close: usize, resolved: &[MatchSpan]) -> bool {
+    for bracket in &token_stream.bracket_groups {
+        if bracket.open != close + 1 {
+            continue;
+        }
+        let holds_episode = resolved.iter().any(|m| {
+            m.property == Property::Episode && bracket.open <= m.start && m.end <= bracket.close + 1
+        });
+        if holds_episode {
+            return true;
+        }
+        close = bracket.close;
+    }
+    false
 }
 
 /// Detect compound bracket groups using the tokenizer's bracket model.

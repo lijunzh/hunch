@@ -1009,7 +1009,12 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
     if !has_property(matches, Property::Episode) {
         match_anime_episode(input, matches);
     }
-    if !has_property(matches, Property::Episode) {
+    // Not the number in `.-.10.Years.Later.2017`, which is part of a title.
+    let is_title = DOTTED_ANIME_EPISODE.captures(input).is_some_and(|cap| {
+        let number = cap.name("episode").expect("episode always present");
+        !number.as_str().starts_with('0') && WORDS_THEN_YEAR.is_match(&input[number.end()..])
+    });
+    if !is_title && !has_property(matches, Property::Episode) {
         match_episode(&DOTTED_ANIME_EPISODE, input, 1, matches);
     }
     if !has_property(matches, Property::Episode) {
@@ -1018,7 +1023,8 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
 
     // Bare episode after dots: `Show.05.Title`.
     // The day in `Show.2024.03.15.Guest` is not one.
-    if !has_property(matches, Property::Episode)
+    if !is_title
+        && !has_property(matches, Property::Episode)
         && let Some(cap) = BARE_EPISODE.captures(input)
         && let full = cap.get(0).expect("group 0 always present")
         && !in_date(input, &full.range())
