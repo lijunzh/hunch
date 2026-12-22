@@ -95,6 +95,26 @@ fn marker_span(cap: &regex::Captures) -> std::ops::Range<usize> {
     full.start()..cap.name("end").map_or(full.end(), |end| end.start())
 }
 
+/// Whether a number after a dash or an `x` belongs to a tag or a year, and
+/// can't end a run of episodes: `S01E05-1080`, `1x05-x264`.
+fn is_tag_number(n: u32) -> bool {
+    matches!(n, 264..=266 | 480 | 540 | 576 | 720 | 1080 | 1440 | 2160)
+        || (1900..=2099).contains(&n)
+}
+
+/// A list of episodes without a last number that belongs to a tag:
+/// `-E06-1080` → `-E06`.
+fn without_tag_number(list: &str) -> &str {
+    let number_start = list.trim_end_matches(|c: char| c.is_ascii_digit()).len();
+    let is_bare = list[..number_start].ends_with(['-', '+']);
+    let number: u32 = list[number_start..].parse().unwrap_or(0);
+    if is_bare && is_tag_number(number) {
+        &list[..number_start - 1]
+    } else {
+        list
+    }
+}
+
 /// Whether a match overlaps a date.
 fn in_date(input: &str, span: &std::ops::Range<usize>) -> bool {
     let dates = crate::properties::date::find_matches(input);
@@ -117,7 +137,24 @@ fn match_anime_episode(input: &str, matches: &mut Vec<MatchSpan>) {
         cap.name("episode")
             .is_some_and(|number| STANDS_ALONE.is_match(&input[number.end()..]))
     };
+    // `Season 1 - 4` is a run of seasons, `- 2049 (2017)` is part of a title,
+    // and so is the number in `- 10 Years Later (2017)`: a number without a
+    // leading zero, then words, then the year of a film.
+    let in_season = |start: usize| {
+        let mut seasons = matches.iter().filter(|m| m.property == Property::Season);
+        seasons.any(|m| m.start <= start && start < m.end)
+    };
+    let is_title = |cap: &regex::Captures| {
+        cap.name("episode").is_some_and(|number| {
+            let n: u32 = number.as_str().parse().unwrap_or(0);
+            let rest = &input[number.end()..];
+            (1900..=2099).contains(&n)
+                || in_season(number.start())
+                || (!number.as_str().starts_with('0') && WORDS_THEN_YEAR.is_match(rest))
+        })
+    };
     let mut caps = ANIME_EPISODE.captures_iter(input);
+    caps.retain(|cap| !is_title(cap));
     if caps.len() > 1 && caps.iter().any(stands_alone) {
         caps.retain(stands_alone);
     }
@@ -390,6 +427,7 @@ fn try_sxxexx_family(input: &str, matches: &mut Vec<MatchSpan>) {
     // S01E02 (highest priority, with multi-episode support).
     for cap in SXXEXX.captures_iter(input) {
         let full = marker_span(&cap);
+        let ep_rest = without_tag_number(cap.name("ep_rest").map_or("", |m| m.as_str()));
         let season: u32 = cap
             .name("season")
             .expect("season group always present")
@@ -408,7 +446,6 @@ fn try_sxxexx_family(input: &str, matches: &mut Vec<MatchSpan>) {
                 .with_priority(crate::priority::HEURISTIC),
         );
 
-        let ep_rest = cap.name("ep_rest").map(|m| m.as_str()).unwrap_or("");
         if ep_rest.is_empty() {
             matches.push(
                 MatchSpan::new(
@@ -458,7 +495,7 @@ fn try_sxxexx_family(input: &str, matches: &mut Vec<MatchSpan>) {
 /// 1x03, 5x44x45, 4x05-06.
 fn try_nxn(input: &str, matches: &mut Vec<MatchSpan>) {
     for cap in NXN.captures_iter(input) {
-        let full = marker_span(&cap);
+        let mut full = marker_span(&cap);
         let season: u32 = cap
             .name("season")
             .expect("season group always present")
@@ -473,8 +510,8 @@ fn try_nxn(input: &str, matches: &mut Vec<MatchSpan>) {
             .unwrap_or(0);
 
         // `1998x1080` is a resolution, because a year has at most 366 episodes,
-        // and `2008x12.13` is a date.
-        if season > 99 && (ep_start > 366 || in_date(input, &full)) {
+        // `2017x264` is a codec, and `2008x12.13` is a date.
+        if season > 99 && (ep_start > 366 || is_tag_number(ep_start) || in_date(input, &full)) {
             continue;
         }
 
@@ -492,12 +529,21 @@ fn try_nxn(input: &str, matches: &mut Vec<MatchSpan>) {
             continue;
         }
 
+        let mut ep_end = cap.name("ep2").and_then(|m| m.as_str().parse::<u32>().ok());
+        if ep_end.is_some_and(is_tag_number) {
+            ep_end = None;
+            // `-x264` is a tag of its own, which others need to see.
+            let first_end = cap.name("ep_start").map_or(full.end, |m| m.end());
+            if input[first_end..].starts_with(['-']) {
+                full.end = first_end;
+            }
+        }
+
         matches.push(
             MatchSpan::new(full.start, full.end, Property::Season, season.to_string())
                 .with_priority(crate::priority::PATTERN),
         );
 
-        let ep_end = cap.name("ep2").and_then(|m| m.as_str().parse::<u32>().ok());
         match ep_end {
             Some(end) if end > ep_start => {
                 let used = matches.len();
@@ -724,10 +770,12 @@ fn try_season_words(input: &str, matches: &mut Vec<MatchSpan>) {
             .filter(|s| !s.is_empty())
             .filter_map(|s| s.parse().ok())
             .collect();
-        let last_sep_is_range = seasons_str
-            .rfind(|c: char| !c.is_ascii_digit())
-            .map(|i| matches!(seasons_str[i..].chars().next().unwrap_or(' '), '-' | '~'))
-            .unwrap_or(false);
+        // The separator between the last two numbers.
+        let before_last = seasons_str.trim_end_matches(|c: char| c.is_ascii_digit());
+        let last_sep = before_last
+            .trim_end_matches(|c: char| !c.is_ascii_digit())
+            .len();
+        let last_sep_is_range = before_last[last_sep..].contains(['-', '~']);
 
         if last_sep_is_range && nums.len() >= 2 {
             let range_start = nums[nums.len() - 2];
@@ -754,6 +802,12 @@ fn try_season_words(input: &str, matches: &mut Vec<MatchSpan>) {
                 );
             }
         }
+        return;
+    }
+
+    // `2nd Season`, before the words that expect the number after them.
+    match_season(&ORDINAL_SEASON, input, 2, matches);
+    if has_property(matches, Property::Season) {
         return;
     }
 

@@ -133,10 +133,17 @@ pub fn extract_title(
     let raw_title = &input[filename_start..title_end_abs];
 
     // Truncate at structural separators (" - ", "--", "("). A dash before an
-    // episode, date or year marker is part of the title instead.
-    let dashed_end = first_match_in_filename
-        .filter(|m| ends_title(m.property))
-        .and_then(|_| dashed_title_end(raw_title));
+    // episode, date or year marker is part of the title instead, and so is a
+    // single dash before anything else. The exception is a show's folder,
+    // where the text after the dash is the episode's name.
+    let ends_at_marker = first_match_in_filename.is_some_and(|m| ends_title(m.property));
+    let dashed_end = if ends_at_marker {
+        dashed_title_end(raw_title)
+    } else if in_folder_of_show(input, matches, filename_start, raw_title) {
+        None
+    } else {
+        single_dash_title_end(raw_title)
+    };
     let structural_sep_offset = dashed_end.or_else(|| find_first_structural_separator(raw_title));
     let title_end_abs = structural_sep_offset
         .map(|offset| filename_start + offset)
@@ -404,8 +411,17 @@ fn first_of(raw: &str, separators: &[&str]) -> Option<usize> {
 
     separators
         .iter()
-        .filter_map(|sep| raw.find(sep).filter(|&pos| pos >= MIN_TITLE_LEN))
+        .filter_map(|sep| {
+            let mut found = raw.match_indices(sep).map(|(pos, _)| pos);
+            found.find(|&pos| pos >= MIN_TITLE_LEN && !words_follow_bracket(&raw[pos..]))
+        })
         .min()
+}
+
+/// Whether a bracket is inside a title: `You Are (Not) Alone`. Another title or
+/// a country comes last: `Night Ferry (Nachtfähre)`.
+fn words_follow_bracket(raw: &str) -> bool {
+    clean::BRACKET_IN_TITLE.is_match(raw)
 }
 
 /// Whether everything before a match of this property is the title.
@@ -432,6 +448,35 @@ fn dashed_title_end(raw: &str) -> Option<usize> {
     // The dash before the marker itself is not inside the title.
     let title = raw[..end].trim_end_matches([' ', '.', '_', '-']);
     first_of(title, DASHES).map(|_| title.len())
+}
+
+/// [`dashed_title_end`] for a title with exactly one dash. Without an episode
+/// or year after it, one dash sets off a subtitle: `Film - Subtitle 1080p`.
+/// More list other titles or people: `Echec et Mort - Hard to Kill - Steven
+/// Seagal 1080p`.
+fn single_dash_title_end(raw: &str) -> Option<usize> {
+    let end = dashed_title_end(raw)?;
+    let dashes: usize = DASHES.iter().map(|d| raw[..end].matches(d).count()).sum();
+    (dashes == 1).then_some(end)
+}
+
+/// Whether the file is in a season's folder, or in a folder named like the
+/// text before the first dash: `Show/Show - Low Tide.mkv`.
+fn in_folder_of_show(
+    input: &str,
+    matches: &[MatchSpan],
+    filename_start: usize,
+    raw_title: &str,
+) -> bool {
+    let in_season_folder = matches
+        .iter()
+        .any(|m| m.property == Property::Season && m.start < filename_start);
+    let Some(dash) = first_of(raw_title, DASHES).filter(|_| filename_start > 0) else {
+        return in_season_folder;
+    };
+    let folder = &input[crate::filename_start(&input[..filename_start - 1])..filename_start - 1];
+    let show = clean_title(&raw_title[..dash]).to_lowercase();
+    in_season_folder || clean_title(folder).to_lowercase() == show
 }
 
 #[cfg(test)]

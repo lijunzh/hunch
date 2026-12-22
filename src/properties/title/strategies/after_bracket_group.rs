@@ -9,7 +9,7 @@ use crate::FILENAME_SEPS as SEPS;
 use crate::matcher::span::{MatchSpan, Property};
 
 use super::super::clean::{clean_title, clean_title_before_year, clean_title_preserve_dashes};
-use super::super::find_first_structural_separator;
+use super::super::{dashed_title_end, find_first_structural_separator, single_dash_title_end};
 use super::{StrategyContext, TitleConfidence, TitleStrategy};
 
 pub(crate) struct AfterBracketGroup;
@@ -100,13 +100,21 @@ impl TitleStrategy for AfterBracketGroup {
             let trimmed = raw.trim_end_matches([' ', '.', '_', '-']);
             title_start_abs + trimmed.len()
         } else {
-            find_first_structural_separator(raw)
+            let is_year = next_match.is_some_and(|m| m.property == Property::Year);
+            let dashed_end = if is_year {
+                dashed_title_end(raw)
+            } else {
+                single_dash_title_end(raw)
+            };
+            dashed_end
+                .or_else(|| find_first_structural_separator(raw))
                 .map(|offset| title_start_abs + offset)
                 .unwrap_or(title_end_abs)
         };
         let raw = &input[title_start_abs..title_end_abs];
 
-        let cleaned = if is_anime_episode_boundary {
+        let has_dash = dashed_title_end(raw).is_some();
+        let cleaned = if is_anime_episode_boundary || has_dash {
             clean_title_preserve_dashes(raw)
         } else if next_match.is_some_and(|m| m.property == Property::Year) {
             clean_title_before_year(raw)
