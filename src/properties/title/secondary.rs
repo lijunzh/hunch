@@ -62,9 +62,23 @@ pub fn extract_episode_title(
     // Deepest first: prefer closer-to-leaf segments.
     anchor_segments.sort_by_key(|s| std::cmp::Reverse(s.0));
 
+    let fn_start = crate::filename_start(input);
     for (seg_start, seg_end) in &anchor_segments {
         if let Some(result) = extract_episode_title_in_segment(input, matches, *seg_start, *seg_end)
         {
+            // Not words of the folder that are tags in the file's name.
+            let is_tag = |word: &str| {
+                matches.iter().any(|m| {
+                    m.start >= fn_start
+                        && input
+                            .get(m.start..m.end)
+                            .is_some_and(|text| text.eq_ignore_ascii_case(word))
+                })
+            };
+            let is_tag = result.value.split(' ').all(is_tag);
+            if *seg_start < fn_start && is_tag {
+                continue;
+            }
             return Some(result);
         }
     }
@@ -835,7 +849,7 @@ fn is_episode_directory(component: &str) -> bool {
 /// Only a curated set of Other values can be title content. Words like
 /// "Proper", "Proof", "Line" are common English words that appear in titles.
 /// Words like "REPACK", "Remux", "XXX" are never title content.
-fn is_suspicious_other(other_match: &MatchSpan, input: &str, _matches: &[MatchSpan]) -> bool {
+fn is_suspicious_other(other_match: &MatchSpan, input: &str, matches: &[MatchSpan]) -> bool {
     // Only these Other values could plausibly be title words.
     const TITLE_AMBIGUOUS_OTHER: &[&str] = &[
         "Proper", // "Proper Pigs", "A Proper Lady"
@@ -870,6 +884,11 @@ fn is_suspicious_other(other_match: &MatchSpan, input: &str, _matches: &[MatchSp
     // Check that the next word after the match is NOT a tech token.
     let after_pos = other_match.end;
     if after_pos >= input.len() {
+        return false;
+    }
+
+    // Nor a tag of another kind: `PROPER.FRENCH`, `PROPER.4K`.
+    if matches.iter().any(|m| m.start == after_pos + 1) {
         return false;
     }
 

@@ -162,7 +162,8 @@ pub fn apply_zone_rules(
     });
     if has_uhd_signal {
         for m in matches.iter_mut() {
-            if m.start >= fn_start && m.property == Property::Source && m.value == "Blu-ray" {
+            // In the folder too, which says the same as the file.
+            if m.property == Property::Source && m.value == "Blu-ray" {
                 m.value = "Ultra HD Blu-ray".into();
             }
         }

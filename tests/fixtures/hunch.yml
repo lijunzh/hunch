@@ -628,6 +628,116 @@
   alternative_title: Nachtfähre
   year: 2017
 
+# --- Tags beside each other ---
+
+# "5.1.H" is no abbreviation.
+? Night.Ferry.2017.1080p.BluRay.DTS-HD.MA.5.1.H.264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  audio_codec: DTS-HD
+  audio_channels: "5.1"
+  video_codec: H.264
+  release_group: GRP
+
+? Night.Ferry.2017.2160p.BluRay.TrueHD.Atmos.7.1.H.265-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  audio_channels: "7.1"
+  video_codec: H.265
+  release_group: GRP
+
+? S.H.A.R.K.2017.1080p.WEB-DL.DD.5.1.H.264-GRP.mkv
+: title: S.H.A.R.K.
+  year: 2017
+  audio_channels: "5.1"
+  video_codec: H.264
+  release_group: GRP
+
+# Dots become spaces or underscores on the way.
+? Night Ferry 2017 1080p WEB-DL DDP5 1 H 264-GRP.mkv
+? Night_Ferry_2017_1080p_WEB-DL_DDP5_1_H_264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  audio_codec: Dolby Digital Plus
+  audio_channels: "5.1"
+  video_codec: H.264
+  release_group: GRP
+
+? Night_Ferry_2017_Final_Cut_1080p_BluRay_DTS-HD_MA_5_1_x264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  edition: Final Cut
+  audio_profile: Master Audio
+  release_group: GRP
+
+? Night Ferry 2017 1080p WEB-DL DDP5 1 60fps x264-GRP.mkv
+? Night.Ferry.2017.1080p.WEB-DL.DDP5.1.60fps.x264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  frame_rate: 60fps
+  release_group: GRP
+
+# PROPER before a language, and tags that name no single language.
+? Dark.Harbor.S01E05.PROPER.FRENCH.1080p.WEB-DL.x264-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  other: Proper
+  language: French
+  release_group: GRP
+
+? Dark.Harbor.S01E05.Low.Tide.PROPER.FRENCH.1080p.WEB-DL.x264-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Low Tide
+  other: Proper
+  language: French
+  release_group: GRP
+
+? Dark.Harbor.S01E05.A.Proper.Night.1080p.WEB-DL.x264-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: A Proper Night
+  release_group: GRP
+
+? Dark.Harbor.S01E05.NORDiC.1080p.WEB-DL.x264-GRP.mkv
+? Dark.Harbor.S01E05.NORDIC.1080p.WEB-DL.x264-GRP.mkv
+? Dark.Harbor.S01E05.1080p.WEB-DL.x264.NORDiC-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  release_group: GRP
+
+? Dark.Harbor.S01E05.Nordic.Night.1080p.WEB-DL.x264-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Nordic Night
+  release_group: GRP
+
+? Night.Ferry.2017.SUBBED.1080p.BluRay.Hi10P.x264-GRP.mkv
+? Night.Ferry.2017.SUBBED.BluRay.Hi10P.x264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  subtitle_language: und
+  release_group: GRP
+
+# A release's folder and its file say the same.
+? Night.Ferry.2017.2160p.BluRay.x265-GRP/Night.Ferry.2017.2160p.BluRay.x265-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  source: Ultra HD Blu-ray
+  release_group: GRP
+
+? Dark.Harbor.S01E05.VOSTFR.720p.WEB-DL.H.264-GRP/Dark.Harbor.S01E05.VOSTFR.720p.WEB-DL.H.264-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  subtitle_language: fr
+  release_group: GRP
+
 # --- Hyphens in titles ---
 
 # Without a year, an episode or tags, nothing says that the name is a release,

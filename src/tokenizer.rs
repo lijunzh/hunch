@@ -403,7 +403,8 @@ fn is_split_rar_volume(ext: &str) -> bool {
 }
 
 /// Find byte ranges of dot-acronyms (e.g., `S.H.I.E.L.D.`) that should
-/// be preserved as single tokens.
+/// be preserved as single tokens. Letters and digits don't mix in one, or the
+/// "5.1.H" of `DTS-HD.MA.5.1.H.264` would be one.
 fn find_dot_acronyms(s: &str) -> Vec<(usize, usize)> {
     let mut ranges = Vec::new();
     let bytes = s.as_bytes();
@@ -422,12 +423,14 @@ fn find_dot_acronyms(s: &str) -> Vec<(usize, usize)> {
         {
             let start = i;
             let mut end = i + 1; // after first char
+            let is_digit = bytes[i].is_ascii_digit();
 
             // Consume .X pairs (dot + single alphanumeric).
             while end < len
                 && bytes[end] == b'.'
                 && end + 1 < len
                 && bytes[end + 1].is_ascii_alphanumeric()
+                && bytes[end + 1].is_ascii_digit() == is_digit
             {
                 end += 2; // skip dot + char
             }
