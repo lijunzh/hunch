@@ -9,7 +9,7 @@ Cargo.lock with `cargo update --workspace` afterwards.
 
 Dependency bumps since the last tag are always listed under
 "Dependencies". Other commit subjects fill the section only when
-[Unreleased] is empty (the usual case in maintenance mode).
+[Unreleased] is empty.
 """
 
 import datetime
