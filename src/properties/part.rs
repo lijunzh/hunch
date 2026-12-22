@@ -210,8 +210,15 @@ pub(crate) fn mark_reclaimable_when_episode_present(matches: &mut [MatchSpan]) {
     }
 }
 
+/// Most discs one range may name. Without a limit, a date after the disc
+/// number (`Disc 1-20241222`) expands into millions of entries.
+const MAX_DISC_RANGE: u32 = 100;
+
 /// Parse disc number string with ranges and separators.
 /// "2" → [2], "2.3-5" → [2, 3, 4, 5], "2&4-6&8" → [2, 4, 5, 6, 8]
+///
+/// A range of more than [`MAX_DISC_RANGE`] discs is not a disc range and is
+/// skipped.
 fn parse_disc_nums(s: &str) -> Vec<u32> {
     let mut result = Vec::new();
     // Split by & or . to get segments, each segment can be a range "3-5" or single "2".
@@ -219,7 +226,7 @@ fn parse_disc_nums(s: &str) -> Vec<u32> {
         if let Some((start, end)) = segment.split_once('-') {
             let s: u32 = start.parse().unwrap_or(0);
             let e: u32 = end.parse().unwrap_or(0);
-            if s > 0 && e >= s {
+            if s > 0 && e >= s && e - s < MAX_DISC_RANGE {
                 result.extend(s..=e);
             }
         } else if let Ok(n) = segment.parse::<u32>()
@@ -236,6 +243,17 @@ fn parse_disc_nums(s: &str) -> Vec<u32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn disc_ranges_expand_up_to_the_limit() {
+        assert_eq!(parse_disc_nums("2&4-6&8"), vec![2, 4, 5, 6, 8]);
+        assert_eq!(parse_disc_nums("1-100").len(), 100);
+        // A date after the disc number is not a range. Expanding it used to
+        // exhaust memory: `Movie Disc 1-20241222.mkv`.
+        assert!(parse_disc_nums("1-101").is_empty());
+        assert!(parse_disc_nums("1-20241222").is_empty());
+        assert_eq!(parse_disc_nums("3&5-20241222"), vec![3]);
+    }
 
     #[test]
     fn test_part() {

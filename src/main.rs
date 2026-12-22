@@ -253,9 +253,9 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
             print_result(display_name, &result, json);
         }
 
-        // Cache the most common title from this directory group so child
+        // Cache the title most of this directory group shares so child
         // directories can inherit it as fallback context. (#94)
-        if recursive && let Some(title) = most_common_title(&group_titles) {
+        if recursive && let Some(title) = majority_title(&group_titles) {
             dir_titles.insert(parent_key.clone(), title);
         }
     }
@@ -307,22 +307,19 @@ fn find_ancestor_title<'a>(
     None
 }
 
-/// Find the most common title in a group of results.
+/// Find the title that most of a group's results share.
 ///
-/// Returns the title that appears most frequently, breaking ties by
-/// first occurrence. Used to cache a representative title for parent
-/// context propagation.
-fn most_common_title(titles: &[String]) -> Option<String> {
-    if titles.is_empty() {
-        return None;
-    }
+/// Returns `None` when no title has a majority: a folder of unrelated films
+/// says nothing about its subfolders. Used to cache a representative title
+/// for parent context propagation.
+fn majority_title(titles: &[String]) -> Option<String> {
     let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
     for title in titles {
         *counts.entry(title.as_str()).or_default() += 1;
     }
     counts
         .into_iter()
-        .max_by_key(|(_, count)| *count)
+        .find(|(_, count)| count * 2 > titles.len())
         .map(|(title, _)| title.to_string())
 }
 

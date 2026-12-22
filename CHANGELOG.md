@@ -19,6 +19,23 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- **Memory exhaustion from a disc range**: a number after a disc, as in
+  `Movie Disc 1-20241222.mkv`, was expanded into millions of discs. A range of
+  more than 100 discs is now ignored.
+- **Crash on `ſ` in a list of seasons**, as in `Show.S01ſ02.mkv`.
+- **Crash on a doubled separator before an accented or non-Latin title**, as
+  in `Show -  - Les Années.mkv`.
+- **Overflow when sibling files are numbered 0 and 4294967295**, which
+  panicked in debug builds.
+- **Inherited titles no longer count as high confidence.** A title taken from
+  a parent folder is a guess, so `_confidence` and `confidence()` now reflect
+  the file name itself.
+- **`--batch -r` passes a folder's title to its subfolders only when most of
+  the folder's files share it.** A stray clip in a folder of unrelated films
+  used to get one of their titles.
+
 ## [2.1.1] - 2026-12-19
 
 Fixes crashes on Unicode lookalikes in a file name and parses about 20% faster

@@ -501,9 +501,8 @@ fn try_s_prefix_ranges(input: &str, matches: &mut Vec<MatchSpan>) {
     if let Some(cap) = S_CONCAT.captures(input) {
         let full = cap.get(0).expect("group 0 always present");
         let text = &input[full.start()..full.end()];
-        for num_cap in S_NUM_RE.find_iter(text) {
-            let num_str = &num_cap.as_str()[1..];
-            if let Ok(s) = num_str.parse::<u32>() {
+        for num_cap in S_NUM_RE.captures_iter(text) {
+            if let Ok(s) = num_cap[1].parse::<u32>() {
                 matches.push(
                     MatchSpan::new(full.start(), full.end(), Property::Season, s.to_string())
                         .with_priority(crate::priority::VOCABULARY),
