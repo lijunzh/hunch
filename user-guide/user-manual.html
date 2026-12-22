@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-2368e842.js";
+            window.path_to_searchindex_js = "../searchindex-d7e50e0a.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -558,8 +558,9 @@ a guess. Use <code>--context</code> to provide sibling files for structural evid
 the parser full path context. See <a href="#cross-file-context">Cross-file context</a>.</p>
 <h3 id="why-is-the-year-detected-as-title-content"><a class="header" href="#why-is-the-year-detected-as-title-content">Why is the year detected as title content?</a></h3>
 <p>Year-like numbers (e.g., “2001” in “2001.A.Space.Odyssey.1968”) are
-ambiguous. With <code>--context</code>, siblings reveal which numbers are invariant
-(title) vs variant (metadata).</p>
+ambiguous. With <code>--context</code> or <code>--batch</code>, a year that opens the name and is
+the same in every sibling is read as title. Anywhere else, as in
+<code>Show (2008) - S01E01</code>, a shared year stays the year.</p>
 <h3 id="how-fast-is-it"><a class="header" href="#how-fast-is-it">How fast is it?</a></h3>
 <p>Single-file parsing: ~50–150µs. Batch mode with 100 files: ~5–15ms.
 All regex is linear-time (Thompson NFA). No backtracking, ever.</p>
