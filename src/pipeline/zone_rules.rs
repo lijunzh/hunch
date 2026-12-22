@@ -765,7 +765,7 @@ fn complete_seasons(input: &str, token_stream: &TokenStream, matches: &mut Vec<M
 
 /// Whether a word has capitals beyond the first letter, as tags do: `EXTENDED`,
 /// `LiMiTED`, `BluRay`, but not `Final Cut`.
-fn is_in_capitals(text: &str) -> bool {
+pub(crate) fn is_in_capitals(text: &str) -> bool {
     text.split(|c: char| !c.is_alphanumeric())
         .any(|word| word.chars().filter(|c| c.is_uppercase()).count() >= 2)
 }
@@ -809,7 +809,7 @@ fn ends_with_article(text: &str) -> bool {
 }
 
 /// `Film The` without its last `The`.
-fn before_article(text: &str) -> &str {
+pub(crate) fn before_article(text: &str) -> &str {
     let last = text.rsplit([' ', '.', '_']).next().unwrap_or_default();
     if last.eq_ignore_ascii_case("the") {
         &text[..text.len() - last.len()]
@@ -837,6 +837,32 @@ pub(crate) fn year_that_ends_title(zone_map: &ZoneMap) -> Option<usize> {
         .as_ref()
         .map(|year| year.start)
         .filter(|&start| start == zone_map.title_zone.end)
+}
+
+/// Where the words start that a dash sets off from a film's year, as in
+/// `Film (2017) - The Long Night`: another title, or a version of the film.
+/// Brackets may stand between them: `Film (2017) {imdb-tt1234567} - Words`.
+pub(crate) fn words_after_year(
+    input: &str,
+    zone_map: &ZoneMap,
+    matches: &[MatchSpan],
+) -> Option<usize> {
+    static DASH: LazyLock<regex::Regex> = LazyLock::new(|| {
+        regex::Regex::new(r"^[)\]]?(?:[\s._]*[\[({][^\[\](){}/\\]*[\])}])*[\s._][-–—][\s._]")
+            .expect("DASH regex is valid")
+    });
+    let fn_start = crate::filename_start(input);
+    year_that_ends_title(zone_map).filter(|&start| start > fn_start)?;
+    let is_show = matches.iter().any(|m| {
+        m.start >= fn_start
+            && matches!(
+                m.property,
+                Property::Season | Property::Episode | Property::Date
+            )
+    });
+    let year_end = zone_map.year.as_ref()?.end;
+    let dash = DASH.find(input.get(year_end..)?).filter(|_| !is_show)?;
+    Some(year_end + dash.end())
 }
 
 /// `filename_episode_beats_directory`: one season/episode, not a merge.

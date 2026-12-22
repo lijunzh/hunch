@@ -35,6 +35,12 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   the Latin one, and the other is no longer added to the release group.
 - **`Film.-.10.Years.Later.2017.mkv`** is a film, like the same name with
   spaces, and not episode 10.
+- **Words after a film's year**: `Film (2017) - The Long Night.mkv` had the
+  release group "Night". The words are an alternative title now, or the
+  episode's title in the season folder of a show. One word in capitals
+  (`Film (2017) - GRP.mkv`) still is a group.
+- **The part of a film's file**: `Film Part II (1974) - part1.mkv` has part 1,
+  not the release group "part1".
 - **`BT2020`** is no longer taken for the year 2020 when it comes after it.
 
 ## [2.7.0] - 2026-12-22

@@ -4,7 +4,9 @@ use super::clean::{clean_episode_title, clean_title};
 use super::find_first_structural_separator;
 use super::strategies::{self, StrategyContext, TitleStrategy};
 use crate::matcher::span::{MatchSpan, Property};
+use crate::pipeline::zone_rules::{before_article, words_after_year};
 use crate::tokenizer::TokenStream;
+use crate::zone_map::ZoneMap;
 
 use std::sync::LazyLock;
 
@@ -438,6 +440,40 @@ pub fn split_absolute_number(input: &str, matches: &mut Vec<MatchSpan>) {
     }
 }
 
+/// The words after a film's year and a dash, up to the first tag or bracket:
+/// `Film (2017) - The Long Night [1080p].mkv`.
+pub fn titles_after_year(input: &str, matches: &[MatchSpan], zone_map: &ZoneMap) -> Vec<MatchSpan> {
+    let Some(start) = words_after_year(input, zone_map, matches) else {
+        return Vec::new();
+    };
+    let next = matches
+        .iter()
+        .filter(|m| m.start >= start)
+        .filter(|m| m.property != Property::Other || !is_suspicious_other(m, input, matches))
+        .min_by_key(|m| m.start);
+    let words = &input[start..next.map_or(input.len(), |m| m.start)];
+    let words = words.split(['(', '[', '{']).next().unwrap_or_default();
+    // "The" belongs to the cut in `Film (2017) - The Extended Cut`.
+    let words = match next {
+        Some(m) if m.property == Property::Edition => before_article(words.trim_end()),
+        _ => words,
+    };
+    split_on_separators(words, &[" - ", "_-_", ".-."])
+        .into_iter()
+        .map(|(offset, title)| (start + offset, title))
+        .map(|(at, title)| {
+            let value = clean_title(title);
+            MatchSpan::new(at, at + title.len(), Property::AlternativeTitle, value)
+        })
+        .filter(|m| {
+            let value = m.value.to_lowercase();
+            let is_title =
+                |t: &MatchSpan| t.property == Property::Title && t.value.to_lowercase() == value;
+            !matches!(value.as_str(), "" | "a" | "an" | "the") && !matches.iter().any(is_title)
+        })
+        .collect()
+}
+
 /// In a season's folder, take the show's name from its folder and read the rest
 /// of the file's name as the episode's: `Show/Season 1/Show - Low Tide.mkv`.
 ///
@@ -490,13 +526,21 @@ pub fn split_at_show_folder(input: &str, matches: &mut Vec<MatchSpan>) {
     if clean_title(name).to_lowercase() == show {
         return;
     }
-    let Some((split, value)) = name
-        .match_indices([' ', '.', '_', '-'])
-        .map(|(at, _)| at)
-        .take_while(|&at| at <= show.len() + 8)
-        .map(|at| (at, clean_title(&name[..at])))
-        .find(|(_, value)| value.to_lowercase() == show)
-    else {
+    // A year can stand between them: `Show (2015) - Low Tide`.
+    let next_title = matches
+        .iter()
+        .filter(|m| m.property == Property::AlternativeTitle && is_title(m))
+        .filter_map(|m| m.start.checked_sub(start))
+        .min()
+        .filter(|_| matches[title].value.to_lowercase() == show)
+        .map(|at| (at, matches[title].value.clone()));
+    let Some((split, value)) = next_title.or_else(|| {
+        name.match_indices([' ', '.', '_', '-'])
+            .map(|(at, _)| at)
+            .take_while(|&at| at <= show.len() + 8)
+            .map(|at| (at, clean_title(&name[..at])))
+            .find(|(_, value)| value.to_lowercase() == show)
+    }) else {
         return;
     };
     let rest = name[split..].trim_start_matches([' ', '.', '_', '-', '–', '—']);
@@ -507,7 +551,7 @@ pub fn split_at_show_folder(input: &str, matches: &mut Vec<MatchSpan>) {
         return;
     }
     matches[title].value = value;
-    matches[title].end = start + split;
+    matches[title].end = matches[title].end.min(start + split);
     matches.retain(|m| m.property != Property::AlternativeTitle || m.start < fn_start);
     matches.push(MatchSpan::new(
         start + split,

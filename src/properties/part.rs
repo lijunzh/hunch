@@ -34,6 +34,13 @@ static PART_PATTERN: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap()
 });
 
+/// The part of a film's file, right after the year: `Film Part II (1974) - part1`.
+/// [`PART_PATTERN`] stops at the "Part II" of the title.
+static PART_AFTER_YEAR: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)(?:19|20)\d{2}[)\]]?(?:[\s._]*[\[({][^\[\](){}/\\]*[\])}])*[\s._-]+(?P<part>(?:Part|Pt)[-. ]?(?P<num>[0-9]{1,2}))(?:[^a-zA-Z0-9]|$)")
+        .unwrap()
+});
+
 /// Apt (apartado) pattern: Apt.1, Apt 2
 static APT_PATTERN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)Apt[-. ]?(?P<num>[0-9]+)").unwrap());
@@ -113,6 +120,17 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
                 );
             }
         }
+    }
+
+    if let Some(cap) = PART_AFTER_YEAR.captures(input)
+        && let (Some(part), Some(num)) = (cap.name("part"), cap.name("num"))
+        && !matches.iter().any(|m| m.start == part.start())
+        && let Ok(n) = num.as_str().parse::<u32>()
+    {
+        matches.push(
+            MatchSpan::new(part.start(), part.end(), Property::Part, n.to_string())
+                .with_priority(crate::priority::VOCABULARY),
+        );
     }
 
     if let Some(cap) = DISC_PATTERN.captures(input)
