@@ -55,6 +55,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 - **Long inputs no longer take seconds.** At most 4,096 bytes are read, and the
   slowest step, checking repeated language names, no longer grows with the cube
   of the length. The documentation promised linear time, which wasn't true.
+- **`--batch` and `--context` no longer drop a show's year.** In
+  `Show (2008) - S01E01.mkv`, a year that every file shares was taken for part
+  of the title and came back as `alternative_title: "2008"`. Only a year that
+  opens the name (`2001.A.Space.Odyssey`) is now read that way.
 
 ## [2.1.2] - 2026-12-22
 

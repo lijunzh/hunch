@@ -156,8 +156,8 @@ pub(crate) fn analyze_invariance(
     let mut episode_signals = classify_episode_signals(target, siblings);
 
     // 3. Also check Year matches claimed by Pass 1 — they're not in unclaimed
-    //    gaps, so classify_year_signals misses them. If a Year match has the
-    //    same value across all siblings, it's invariant (title content).
+    //    gaps, so classify_year_signals misses them. If a Year match opens the
+    //    name and has the same value across all siblings, it's title content.
     let claimed_year_signals = classify_claimed_year_signals(target, siblings);
     year_signals.extend(claimed_year_signals);
 
@@ -420,7 +420,11 @@ fn classify_year_signals(
 ///
 /// This catches year-like numbers that Pass 1 already claimed (e.g., "2001"
 /// matched as Year by the year matcher). If every sibling has a Year match
-/// with the same value, this year is title content, not release metadata.
+/// with the same value, and the year opens the name (`2001.A.Space.Odyssey`),
+/// it is title content, not release metadata.
+///
+/// A shared year anywhere else is no such sign: every episode of
+/// `Show (2008)` carries the show's year.
 fn classify_claimed_year_signals(
     target: &FileAnalysis<'_>,
     siblings: &[&FileAnalysis<'_>],
@@ -428,10 +432,11 @@ fn classify_claimed_year_signals(
     use crate::matcher::span::Property;
 
     let mut signals = Vec::new();
+    let name_start = crate::filename_start(target.input);
 
-    // Find all Year matches in the target.
+    // Find a Year match that opens the target's name.
     for tm in target.matches {
-        if tm.property != Property::Year {
+        if tm.property != Property::Year || tm.start != name_start {
             continue;
         }
         let target_value: u32 = match tm.value.parse() {
