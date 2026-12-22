@@ -498,3 +498,45 @@ fn concatenated_seasons_accept_the_long_s() {
         .collect();
     assert_eq!(seasons, ["1", "2", "3"]);
 }
+
+/// Episode values in `input`, in order.
+fn episodes(input: &str) -> Vec<String> {
+    find_matches(input)
+        .into_iter()
+        .filter(|m| m.property == Property::Episode)
+        .map(|m| m.value.to_string())
+        .collect()
+}
+
+#[test]
+fn long_real_episode_runs_expand_in_full() {
+    for name in ["Show.S01E0001-E1200.mkv", "Show.1x01-1200.mkv"] {
+        assert_eq!(episodes(name).len(), 1200, "{name}");
+    }
+}
+
+#[test]
+fn an_implausible_episode_run_keeps_only_its_ends() {
+    for name in [
+        "Show.S01E01-E9999.mkv",
+        "Show.S01E01-S01E9999.mkv",
+        "Show.1x01-9999.mkv",
+        "Show.E01-E9999.mkv",
+        "Show Episodes 1-9999.mkv",
+    ] {
+        // Two patterns can match one run; the duplicates are merged later.
+        let found: std::collections::BTreeSet<String> = episodes(name).into_iter().collect();
+        assert_eq!(Vec::from_iter(found), ["1", "9999"], "{name}");
+    }
+}
+
+#[test]
+fn repeated_episode_runs_share_one_limit() {
+    // Each run is plausible; 23 of them made 20,700 matches from 255 bytes.
+    let many_markers = "S01E1-900.".repeat(23);
+    let one_marker = format!("S01{}", "E1-900".repeat(23));
+    for name in [many_markers, one_marker] {
+        let count = episodes(&name).len();
+        assert!((900..2200).contains(&count), "{count} matches in {name}");
+    }
+}

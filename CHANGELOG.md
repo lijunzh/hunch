@@ -49,6 +49,12 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 - `--context` no longer counts a file given by path as its own sibling, which
   raised its confidence.
 - Suggested commands quote file and folder names, so they are safe to paste.
+- **Names that expand to many episodes no longer take seconds.** `E1-9999`
+  repeated in a 255-byte name took about 4 seconds. One name now expands to at
+  most 2,000 episodes; a longer run keeps its first and last.
+- **Long inputs no longer take seconds.** At most 4,096 bytes are read, and the
+  slowest step, checking repeated language names, no longer grows with the cube
+  of the length. The documentation promised linear time, which wasn't true.
 
 ## [2.1.2] - 2026-12-22
 

@@ -160,9 +160,9 @@ pub use pipeline::Pipeline;
 ///
 /// `input` is expected to be a single media filename (or release name),
 /// typically well under 255 bytes — the POSIX `NAME_MAX` for a path
-/// component. There is no hard upper bound; parsing is linear-time and
-/// allocation-bounded, but supplying multi-kilobyte strings is outside
-/// the intended use case.
+/// component. Paths work too. At most 4,096 bytes are read, so the cost of
+/// a call is bounded: a longer path loses its outermost folders, and a file
+/// name that is longer by itself loses its end.
 ///
 /// # Performance
 ///

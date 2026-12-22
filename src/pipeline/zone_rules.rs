@@ -66,12 +66,14 @@ pub fn apply_zone_rules(
     //   - Duplicate exists in tech context? → drop (redundant)
     //   - After a " - " separator or in brackets? → keep (metadata slot)
     {
+        let in_tech =
+            token_context::values_in_tech_context(Property::Language, matches, token_stream);
         let drop_positions: Vec<usize> = matches
             .iter()
             .filter(|m| m.property == Property::Language)
             .filter(|m| {
                 token_context::is_in_title_context(m, matches, token_stream)
-                    || token_context::has_duplicate_in_tech_context(m, matches, token_stream)
+                    || token_context::has_duplicate_in_tech_context(m, &in_tech)
             })
             .map(|m| m.start)
             .collect();

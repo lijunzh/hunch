@@ -129,6 +129,7 @@ impl Pipeline {
     /// resolved match positions (no more `is_known_token` exclusion list).
     /// Title, episode_title, alternative_title use all resolved matches.
     pub fn run(&self, input: &str) -> HunchResult {
+        let input = limit_input(input);
         let (mut matches, token_stream, zone_map) = self.pass1(input);
         self.pass2(input, &mut matches, &zone_map, &token_stream, None, None)
     }
@@ -218,6 +219,7 @@ impl Pipeline {
         if siblings.is_empty() && fallback_title.is_none() {
             return self.run(input);
         }
+        let input = limit_input(input);
 
         // No siblings but a fallback title: skip invariance, run pass1
         // and let pass2 weigh the fallback against the file's own
@@ -233,6 +235,7 @@ impl Pipeline {
         }
 
         let target = self.pass1(input);
+        let siblings: Vec<&str> = siblings.iter().map(|s| limit_input(s)).collect();
         let sibling_passes: Vec<_> = siblings.iter().map(|s| self.pass1(s)).collect();
         let analyses: Vec<_> = siblings
             .iter()
@@ -289,6 +292,7 @@ impl Pipeline {
             return vec![self.run_with_context_and_fallback_inner(input, &[], fallback_title)];
         }
 
+        let inputs: Vec<&str> = inputs.iter().map(|input| limit_input(input)).collect();
         let passes: Vec<_> = inputs.iter().map(|input| self.pass1(input)).collect();
         let analyses: Vec<_> = inputs
             .iter()
@@ -691,6 +695,38 @@ impl Pipeline {
     }
 }
 
+/// Longest input that is read, in bytes: the longest path Linux accepts.
+///
+/// Some steps compare matches with each other, so without a limit the time
+/// for one input would grow with the square of its length.
+const MAX_INPUT_BYTES: usize = 4096;
+
+/// Cut an input longer than [`MAX_INPUT_BYTES`].
+///
+/// A path keeps its end: the file name and as many of its closest folders as
+/// fit. A file name that is too long by itself keeps its beginning, where the
+/// title is.
+fn limit_input(input: &str) -> &str {
+    let Some(excess) = input.len().checked_sub(MAX_INPUT_BYTES + 1) else {
+        return input;
+    };
+    let name = &input[crate::filename_start(input)..];
+    if name.len() > MAX_INPUT_BYTES {
+        let mut end = MAX_INPUT_BYTES;
+        while !name.is_char_boundary(end) {
+            end -= 1;
+        }
+        return &name[..end];
+    }
+    // The first separator from here on leaves a rest that fits. There is one:
+    // the separator before the file name.
+    let bytes = &input.as_bytes()[excess..];
+    match bytes.iter().position(|b| matches!(b, b'/' | b'\\')) {
+        Some(i) => &input[excess + i + 1..],
+        None => name,
+    }
+}
+
 /// Pick the final title from the file's own extraction and an optional
 /// cross-file [`TitleHint`].
 ///
@@ -772,6 +808,26 @@ fn hint_to_match(input: &str, hint: &TitleHint) -> crate::matcher::span::MatchSp
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn limit_input_keeps_what_fits() {
+        let fits = format!("{}/x.mkv", "a".repeat(MAX_INPUT_BYTES - 6));
+        assert_eq!(fits.len(), MAX_INPUT_BYTES);
+        assert_eq!(limit_input(&fits), fits);
+
+        // One byte too many costs the first folder, whichever separator ends it.
+        for sep in ["/", "\\"] {
+            let rest = format!("{}/x.mkv", "a".repeat(MAX_INPUT_BYTES - 6));
+            assert_eq!(limit_input(&format!("é{sep}{rest}")), rest);
+        }
+        let folder = "a".repeat(MAX_INPUT_BYTES);
+        assert_eq!(limit_input(&format!("{folder}/x.mkv")), "x.mkv");
+
+        let name = "話".repeat(MAX_INPUT_BYTES);
+        let cut = limit_input(&name);
+        assert_eq!(cut.len(), MAX_INPUT_BYTES / 3 * 3);
+        assert!(name.starts_with(cut));
+    }
 
     // ---- match_overlaps_any_title_year ----
     //
