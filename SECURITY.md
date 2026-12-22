@@ -27,21 +27,22 @@ for breaking changes.
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 2.0.x   | :white_check_mark: |
-| 1.x     | :x:                |
-| < 1.0   | :x:                |
+| Latest 2.x | :white_check_mark: |
+| Older 2.x  | :x:                |
+| 1.x and older | :x:             |
 
 ## Reporting a Vulnerability
 
 **Please do not report security vulnerabilities through public GitHub
 issues.**
 
-Instead, use one of these private channels:
+Instead:
 
 1. **GitHub private vulnerability reporting** (preferred):
    <https://github.com/lijunzh/hunch/security/advisories/new>
-2. **Email**: open an issue tagged `security` requesting a private
-   contact, and a maintainer will reach out.
+2. If you can't use that, open an issue tagged `security` that only asks
+   for a private contact, without any details, and a maintainer will reach
+   out.
 
 Please include:
 
@@ -49,6 +50,16 @@ Please include:
 - Steps to reproduce (a minimal filename / directory layout is ideal)
 - The version of `hunch` affected (`hunch --version`)
 - Your assessment of severity, if you have one
+
+## Verifying a Download
+
+Archives of releases after v2.1.2 carry a signed build provenance
+attestation. To check that an archive was built by this repository's
+release workflow:
+
+```bash
+gh attestation verify hunch-aarch64-apple-darwin.tar.gz --repo lijunzh/hunch
+```
 
 ## Response Timeline
 

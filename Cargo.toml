@@ -10,6 +10,9 @@ homepage = "https://lijunzh.github.io/hunch/"
 keywords = ["media", "parser", "filename", "movies", "episodes"]
 categories = ["multimedia", "parser-implementations", "command-line-utilities", "text-processing"]
 readme = "README.md"
+# The fixtures in tests/ are copied from guessit (LGPL-3.0). They stay in the
+# repository, but the published crate is MIT only.
+exclude = ["/tests"]
 
 [dependencies]
 aho-corasick = "1"

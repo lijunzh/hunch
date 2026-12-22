@@ -62,4 +62,6 @@ jobs:
       tag: ${{ needs.tag.outputs.tag }}
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     secrets: inherit

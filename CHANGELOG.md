@@ -19,6 +19,13 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Changed
+
+- Release archives carry a signed build provenance attestation. See
+  [SECURITY.md](SECURITY.md) for how to verify one.
+- The published crate no longer includes `tests/`, whose fixtures are copied
+  from guessit (LGPL-3.0). They stay in the repository.
+
 ## [2.1.2] - 2026-12-22
 
 Fixes memory exhaustion and crashes on some file names, and stops reporting inherited titles as high confidence

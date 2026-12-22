@@ -5,9 +5,11 @@ name: Release PR
 # and opens a `release/vX.Y.Z` PR. Merging that PR tags the release and
 # publishes everything (see release-tag.yml → release.yml).
 #
-# PRs opened with GITHUB_TOKEN don't trigger `pull_request` workflows, so
-# this job dispatches CI on the release branch itself; the required
-# checks then report on the PR's head commit.
+# GitHub holds the `pull_request` runs of a PR opened with GITHUB_TOKEN until
+# someone with write access clicks "Approve workflows to run" on the PR. The
+# required checks come from those runs, so the PR can't merge before that.
+# This job also dispatches CI on the release branch, which shows the result
+# earlier but doesn't count towards the PR.
 #
 # Requires: Settings → Actions → General → "Allow GitHub Actions to create
 # and approve pull requests". Without it the branch is still pushed and the
