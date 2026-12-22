@@ -191,6 +191,37 @@ const SUBTITLE_STRIP_PROPERTIES: &[Property] = &[
     Property::FrameRate,
 ];
 
+/// Drop a resolution word (`UHD`, `4K`) when a resolution is written in
+/// numbers (`1080p`, `1920x1080`).
+///
+/// In `UHD.BluRay.1080p` the word names the disc, and the number names the
+/// file. A word in the file name is only dropped for a number in the file
+/// name, not for one in a folder.
+///
+/// This runs after the title and release group are found, so that the word
+/// can't become part of either.
+pub(super) fn drop_resolution_words(input: &str, matches: &mut Vec<MatchSpan>) {
+    let fn_start = crate::filename_start(input);
+    let is_written = |m: &MatchSpan| {
+        input
+            .get(m.start..m.end)
+            .is_some_and(|raw| raw.bytes().filter(u8::is_ascii_digit).count() >= 3)
+    };
+    let Some(last_written) = matches
+        .iter()
+        .filter(|m| m.property == Property::ScreenSize && is_written(m))
+        .map(|m| m.start)
+        .max()
+    else {
+        return;
+    };
+    matches.retain(|m| {
+        m.property != Property::ScreenSize
+            || is_written(m)
+            || (m.start >= fn_start && last_written < fn_start)
+    });
+}
+
 /// Strip video/audio tech properties from subtitle containers.
 ///
 /// Only the file extension counts: a mid-name token like the `SUB`

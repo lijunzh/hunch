@@ -602,6 +602,9 @@ impl Pipeline {
         // Files like .ass, .srt, .sub should not carry video_codec, color_depth, etc.
         pass2_helpers::strip_tech_from_subtitle_containers(all_matches);
 
+        // Step 5g: `UHD.BluRay.1080p` is a 1080p file from a UHD disc.
+        pass2_helpers::drop_resolution_words(input, all_matches);
+
         // Step 6: Build result.
         debug!(
             "step 6: building result from {} final match(es), media_type={}",

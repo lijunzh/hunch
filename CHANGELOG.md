@@ -19,6 +19,13 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- **One resolution for `UHD BluRay 1080p`**: `UHD` or `4K` beside a written
+  resolution gave two (`["2160p", "1080p"]`). The word names the disc there,
+  so only the written one, `1080p`, is reported. The source stays
+  "Ultra HD Blu-ray". A word on its own still means 2160p.
+
 ## [2.3.0] - 2026-12-22
 
 Reads titles in full, with their dashes, numbers and parts, and finds anime episode ranges
