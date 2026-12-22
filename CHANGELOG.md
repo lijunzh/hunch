@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-22
+
+Keeps whole titles, and reads many more episode, season and date forms, such as S01E05-1080p
+
 ### Changed
 
 - **A title keeps a single dash before a tag, too**: `Film - Subtitle
@@ -1522,6 +1526,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.5.0]: https://github.com/lijunzh/hunch/releases/tag/v2.5.0
 [2.4.0]: https://github.com/lijunzh/hunch/releases/tag/v2.4.0
 [2.3.1]: https://github.com/lijunzh/hunch/releases/tag/v2.3.1
 [2.3.0]: https://github.com/lijunzh/hunch/releases/tag/v2.3.0
