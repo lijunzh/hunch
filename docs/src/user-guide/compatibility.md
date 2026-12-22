@@ -23,9 +23,9 @@ cargo test compatibility_report --release -- --ignored --nocapture
 Results against guessit **v4.5.5**'s suites (1,631 cases, about 300 more
 than the February 2026 copy):
 
-- **1,276 / 1,631** cases passed
-- **78.2%** overall compatibility (71.6% before the November 2026 fixes)
-- **1 intentional divergence** (below)
+- **1,273 / 1,631** cases passed
+- **78.1%** overall compatibility (71.6% before the November 2026 fixes)
+- **2 intentional divergences** (below)
 
 The refresh added harder cases, so the rate is lower than the 81.8% the
 old, smaller suite gave in April. On the old copy the new code passes
@@ -92,6 +92,7 @@ that property for that case, and here with its reason.
 | Case | Property | guessit | hunch | Why |
 |---|---|---|---|---|
 | `mpeg4-AVC` | `video_profile` | Advanced Video Codec High Definition | (none) | AVC is the H.264 codec name, not the AVCHD camcorder format (#237) |
+| `Star Wars: Episode IV - A New Hope (2004)`, `Show Name - Other Name - 02`, `Justin Timberlake - MTV Video Music Awards 2013` | `title`, `alternative_title` | Title ends at the dash; the rest is an alternative title | The whole name is the title | Before an episode, date or year, the text after a dash is nearly always part of the name (`Demon Slayer - Kimetsu no Yaiba - S01E01`), and the short title finds the wrong work in a lookup |
 
 If you find another, please file an issue: divergences should be
 deliberate and documented, not accidental.

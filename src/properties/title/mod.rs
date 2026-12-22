@@ -27,7 +27,9 @@ use crate::FILENAME_SEPS as SEPS;
 use crate::matcher::span::{MatchSpan, Property};
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
-use clean::{clean_title, is_abbreviated, is_likely_extension, pick_better_casing};
+use clean::{
+    clean_dashed_title, clean_title, is_abbreviated, is_likely_extension, pick_better_casing,
+};
 use strategies::{StrategyContext, TitleStrategy};
 
 /// Characters we strip from title boundaries.
@@ -128,8 +130,12 @@ pub fn extract_title(
 
     let raw_title = &input[filename_start..title_end_abs];
 
-    // Truncate at structural separators (" - ", "--", "(").
-    let structural_sep_offset = find_first_structural_separator(raw_title);
+    // Truncate at structural separators (" - ", "--", "("). A dash before an
+    // episode, date or year marker is part of the title instead.
+    let dashed_end = first_match_in_filename
+        .filter(|m| ends_title(m.property))
+        .and_then(|_| dashed_title_end(raw_title));
+    let structural_sep_offset = dashed_end.or_else(|| find_first_structural_separator(raw_title));
     let title_end_abs = structural_sep_offset
         .map(|offset| filename_start + offset)
         .unwrap_or(title_end_abs);
@@ -155,7 +161,11 @@ pub fn extract_title(
         }
     };
 
-    let cleaned = clean_title(raw_title);
+    let cleaned = if dashed_end.is_some() {
+        clean_dashed_title(raw_title)
+    } else {
+        clean_title(raw_title)
+    };
 
     if cleaned.is_empty() {
         let ctx = StrategyContext {
@@ -364,22 +374,59 @@ fn has_parent_dir(input: &str) -> bool {
 /// In those cases the caller already knows the boundary structurally
 /// (e.g. an Episode `MatchSpan` after the title) and should compute the
 /// trim point directly rather than asking this function. See
-/// `strategies::AfterBracketGroup` for the canonical example: it skips
-/// `find_first_structural_separator` on the anime-episode branch and
-/// trims trailing separators by hand instead. See also #124 / #127.
+/// [`dashed_title_end`] and `strategies::AfterBracketGroup`, which trims
+/// trailing separators by hand instead. See also #124 / #127.
 pub(super) fn find_first_structural_separator(raw: &str) -> Option<usize> {
+    // The earliest hit across any separator wins.
+    [first_of(raw, DASHES), first_of(raw, OTHER_SEPARATORS)]
+        .into_iter()
+        .flatten()
+        .min()
+}
+
+/// Dashes that may split a title from what follows, or sit inside it.
+const DASHES: &[&str] = &[" - ", "_-_", ".-."];
+
+/// Structural separators that are never part of a title.
+const OTHER_SEPARATORS: &[&str] = &[" (", "_(", ".(", "--"];
+
+/// The first of `separators` in `raw` with a real title before it.
+fn first_of(raw: &str, separators: &[&str]) -> Option<usize> {
     /// Minimum length the title prefix must have for a separator to count.
     /// Guards against pathological inputs like `"a - b"` where `" - "`
     /// at offset 1 would yield an empty title.
     const MIN_TITLE_LEN: usize = 3;
 
-    // The earliest hit across any separator wins.
-    const SEPARATORS: &[&str] = &[" (", "_(", ".(", " - ", "_-_", ".-.", "--"];
-
-    SEPARATORS
+    separators
         .iter()
         .filter_map(|sep| raw.find(sep).filter(|&pos| pos >= MIN_TITLE_LEN))
         .min()
+}
+
+/// Whether everything before a match of this property is the title.
+///
+/// `Show - Subtitle - S01E01` and `Film - Subtitle (2002)` name the whole
+/// work before the marker. Before a technical tag the text can be anything:
+/// `Echec et Mort - Hard to Kill - Steven Seagal 1080p` lists another title
+/// and an actor.
+fn ends_title(p: Property) -> bool {
+    matches!(
+        p,
+        Property::Season
+            | Property::Episode
+            | Property::AbsoluteEpisode
+            | Property::Date
+            | Property::Year
+    )
+}
+
+/// Where a title with a dash inside it ends, or `None` if `raw` has no such
+/// dash. `raw` is the text before a match that [`ends_title`].
+fn dashed_title_end(raw: &str) -> Option<usize> {
+    let end = first_of(raw, OTHER_SEPARATORS).unwrap_or(raw.len());
+    // The dash before the marker itself is not inside the title.
+    let title = raw[..end].trim_end_matches([' ', '.', '_', '-']);
+    first_of(title, DASHES).map(|_| title.len())
 }
 
 #[cfg(test)]

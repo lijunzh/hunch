@@ -97,8 +97,8 @@ assert_eq!(result.episode(), Some(3));
 
 ## Accuracy
 
-hunch passes **78.2%** of guessit v4.5.5's 1,631 test cases (November
-2026); per-property rates and the one intentional divergence are in the
+hunch passes **78.1%** of guessit v4.5.5's 1,631 test cases (December
+2026); per-property rates and the intentional divergences are in the
 [compatibility report](https://lijunzh.github.io/hunch/user-guide/compatibility.html).
 A monthly workflow compares that copy with guessit's latest release, and
 `cargo test compatibility_report --release -- --ignored --nocapture`

@@ -19,6 +19,16 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Changed
+
+- **Titles keep a dash that is part of the name** when an episode, date or
+  year follows: `Demon Slayer - Kimetsu no Yaiba - S01E01.mkv` is titled
+  "Demon Slayer - Kimetsu no Yaiba", and `The Lord of the Rings - The Two
+  Towers (2002).mkv` is no longer "The Lord of the Rings". The text after the
+  dash used to come back as `alternative_title`. Names in brackets,
+  `[Group] Show - Subtitle - 01`, already worked this way. Without an episode,
+  date or year, the title still ends at the dash.
+
 ## [2.2.0] - 2026-12-22
 
 Parses large folders in seconds instead of minutes, keeps a show's year in batch mode, and bounds the work one name can cause
