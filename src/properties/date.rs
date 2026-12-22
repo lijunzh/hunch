@@ -28,12 +28,18 @@ static ALPHA_DIGIT_BOUNDARY: BoundarySpec = BoundarySpec {
     right: Some(CharClass::AlphaDigit),
 };
 
-/// YYYY.MM.DD or YYYY-MM-DD format.
+/// YYYY.MM.DD, YYYY-MM-DD, `YYYY MM DD` or YYYY_MM_DD.
 static DATE_YMD: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?P<date>(?:19|20)\d{2})[.-](?P<month>0[1-9]|1[0-2])[.-](?P<day>0[1-9]|[12]\d|3[01])",
+        r"(?P<date>(?:19|20)\d{2})[. _-](?P<month>0[1-9]|1[0-2])[. _-](?P<day>0[1-9]|[12]\d|3[01])",
     )
     .unwrap()
+});
+
+/// YYYY.DD.MM, only when the day can't be a month: 2012.16.02.
+static DATE_YDM: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?P<date>(?:19|20)\d{2})[.-](?P<day>1[3-9]|2\d|3[01])[.-](?P<month>0[1-9]|1[0-2])")
+        .unwrap()
 });
 
 /// YYYY with non-standard separator: 2008x12.13
@@ -52,10 +58,10 @@ static DATE_DMY: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 
-/// MM-DD-YYYY format (US style).
+/// MM-DD-YYYY or MM.DD.YYYY format (US style). DD.MM.YYYY is tried first.
 static DATE_MDY: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?P<month>0[1-9]|1[0-2])[-](?P<day>0[1-9]|[12]\d|3[01])[-](?P<year>(?:19|20)\d{2})",
+        r"(?P<month>0[1-9]|1[0-2])[.-](?P<day>0[1-9]|[12]\d|3[01])[.-](?P<year>(?:19|20)\d{2})",
     )
     .unwrap()
 });
@@ -84,6 +90,28 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
 
     // 1. YYYY.MM.DD
     if let Some(cap) = DATE_YMD.captures(input)
+        && let (Some(full), Some(year), Some(month), Some(day)) = (
+            cap.get(0),
+            cap.name("date"),
+            cap.name("month"),
+            cap.name("day"),
+        )
+        && check_boundary(bytes, full.start(), full.end(), &DIGIT_BOUNDARY)
+    {
+        matches.push(
+            MatchSpan::new(
+                full.start(),
+                full.end(),
+                Property::Date,
+                format!("{}-{}-{}", year.as_str(), month.as_str(), day.as_str()),
+            )
+            .with_priority(crate::priority::KEYWORD),
+        );
+    }
+
+    // 1b. YYYY.DD.MM
+    if matches.is_empty()
+        && let Some(cap) = DATE_YDM.captures(input)
         && let (Some(full), Some(year), Some(month), Some(day)) = (
             cap.get(0),
             cap.name("date"),

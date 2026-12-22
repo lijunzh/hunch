@@ -255,47 +255,46 @@ fn names_wrong_are_the_known_ones() {
     known_wrong::check("tests/fixtures/guessit-wrong.tsv", &wrong);
 }
 
-// Community-reported cases (beyond guessit's test suite).
-// Gracefully skips when no cases are present yet.
-mod community {
-    use super::*;
+// ── hunch's own names ───────────────────────────────────────────────
 
-    #[test]
-    fn passing() {
-        let cases = load_test_cases("tests/fixtures/community.yml");
-        if cases.is_empty() {
-            eprintln!("[community.yml] No test cases yet — skipping");
-            return;
-        }
+/// Properties for which an answer in hunch.yml is complete: reporting one that
+/// the answer doesn't list is wrong too.
+const COMPLETE: &[&str] = &[
+    "title",
+    "alternative_title",
+    "year",
+    "date",
+    "season",
+    "episode",
+    "absolute_episode",
+    "episode_title",
+    "part",
+    "release_group",
+];
 
-        let mut passed = 0;
-        let mut failed_cases: Vec<(&str, Vec<String>)> = Vec::new();
-
-        for tc in &cases {
-            let (_prop_results, failures) = check(tc);
-            if failures.is_empty() {
-                passed += 1;
-            } else {
-                failed_cases.push((&tc.filename, failures));
+/// hunch's own names decide what is right. The list of wrong ones is work to
+/// do, not a difference of opinion.
+#[test]
+fn own_names_wrong_are_the_known_ones() {
+    let mut wrong = Vec::new();
+    for case in load_test_cases("tests/fixtures/hunch.yml") {
+        let (properties, _) = check(&case);
+        let failed = properties.into_iter().filter(|p| !p.passed);
+        let mut names: Vec<String> = failed.map(|p| p.property).collect();
+        let got = hunch(&case.filename).to_flat_map();
+        for property in COMPLETE {
+            let is_extra = got.contains_key(*property) && !case.expected.contains_key(*property);
+            let year_of_date = *property == "year" && case.expected.contains_key("date");
+            if is_extra && !year_of_date {
+                names.push(format!("+{property}"));
             }
         }
-
-        let total = cases.len();
-        let rate = (passed as f64 / total as f64) * 100.0;
-        eprintln!("[community.yml] {passed}/{total} passed ({rate:.1}%)");
-
-        // Community cases are our targets — all must pass.
-        assert!(
-            failed_cases.is_empty(),
-            "{} community test case(s) failed:\n{}",
-            failed_cases.len(),
-            failed_cases
-                .iter()
-                .map(|(name, fails)| format!("  {}\n    {}", name, fails.join("\n    ")))
-                .collect::<Vec<_>>()
-                .join("\n")
-        );
+        if !names.is_empty() {
+            names.sort();
+            wrong.push(format!("{}\t{}", names.join(","), case.filename));
+        }
     }
+    known_wrong::check("tests/fixtures/hunch-wrong.tsv", &wrong);
 }
 
 // ── Full compatibility report ───────────────────────────────────────
@@ -304,7 +303,6 @@ const ALL_FIXTURES: &[(&str, &str)] = &[
     ("movies.yml", "tests/fixtures/movies.yml"),
     ("episodes.yml", "tests/fixtures/episodes.yml"),
     ("various.yml", "tests/fixtures/various.yml"),
-    ("community.yml", "tests/fixtures/community.yml"),
     (
         "rules/audio_codec.yml",
         "tests/fixtures/rules/audio_codec.yml",

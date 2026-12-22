@@ -7,7 +7,7 @@ Run from the hunch repo root. For each fixture file hunch carries
 (`movies.yml`, `episodes.yml`, `various.yml`, `rules/*.yml`), the
 upstream file replaces the local one, and everything from the local
 "hunch-specific cases" marker to the end of the file is appended again.
-`community.yml` is hunch's own and is not touched. ATTRIBUTION.md gets
+`hunch.yml` is hunch's own and is not touched. ATTRIBUTION.md gets
 the new tag.
 
 Used by .github/workflows/guessit-drift.yml and by hand when refreshing.

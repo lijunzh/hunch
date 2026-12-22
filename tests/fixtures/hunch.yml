@@ -1,20 +1,337 @@
-# Community-reported test cases
+# hunch's own names. They decide what is right.
 #
-# Format: same as guessit's YAML fixtures.
-#   ? filename
+# One or two names per naming pattern, with the answers hunch should give.
+# Titles are made up. Several `?` lines share the answer below them.
+#
+#   ? filename or path
 #   : property: value
 #
-# To add a case: open an issue with the "Failed Parse Report" template,
-# or submit a PR adding entries here.
+# The answer is complete for title, alternative_title, year, date, season,
+# episode, absolute_episode, episode_title, part and release_group: anything
+# hunch reports there and the answer doesn't list is wrong. (A date may come
+# with its year.) Other properties are only checked when listed.
 #
-# These cases go beyond guessit's test suite — real-world filenames
-# reported by hunch users.
+# Names hunch still gets wrong are in hunch-wrong.tsv. Fixing a bug? Add its
+# name here.
 
-# --- Movies ---
+# --- Shows: SxxEyy ---
 
-# (add community-reported movie cases here)
+? Dark.Harbor.S01E05.720p.BluRay.x264-GRP.mkv
+? Dark Harbor S01E05 720p BluRay x264-GRP.mkv
+? Dark_Harbor_S01E05_720p_BluRay_x264-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  release_group: GRP
+  screen_size: 720p
+  source: Blu-ray
+  type: episode
 
-# --- Episodes ---
+# A dash and a number after the marker: a resolution, not a range.
+? Dark.Harbor.S01E05-1080p.mkv
+? Dark Harbor S01E05-720p.mkv
+? DarkHarbor/Dark.Harbor.S01E05-2160p.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  type: episode
+
+? dark-harbor-s01e05-720p.mkv
+: title: dark-harbor
+  season: 1
+  episode: 5
+  screen_size: 720p
+
+? Dark.Harbor.S01E05.Low.Tide.1080p.WEB-DL.mkv
+? Dark Harbor - S01E05 - Low Tide.mkv
+? Dark Harbor - S01E05 - Low Tide [1080p].mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Low Tide
+
+? Dark.Harbor.S01E05E06.720p.mkv
+? Dark.Harbor.S01E05-E06.720p.mkv
+? Dark.Harbor.S01E05-06.720p.mkv
+? Dark.Harbor.S01E05,E06.720p.mkv
+? Dark Harbor - 1x05-06.mkv
+? Dark Harbor - [01x05-x06].mkv
+? Dark.Harbor.S01E05-E06-1080p.mkv
+? Dark.Harbor.S01E05-06-1080p.mkv
+: title: Dark Harbor
+  season: 1
+  episode: [5, 6]
+
+? Dark.Harbor.S01E05-08.720p.mkv
+? Dark.Harbor.S01E05-E08.720p.mkv
+: title: Dark Harbor
+  season: 1
+  episode: [5, 6, 7, 8]
+
+? Dark.Harbor.S01E05v2.720p.mkv
+? Dark Harbor - 1x05v2.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  version: 2
+
+? Dark Harbor 1x05.mkv
+? Dark.Harbor.1x05.720p.mkv
+? Dark Harbor/Season 1/05.mkv
+? Dark Harbor/Season 01/Dark Harbor - E05.mkv
+? Dark Harbor/Season 1/Episode 5.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+
+? Dark.Harbor.S01.1080p.BluRay.x264-GRP
+? Dark Harbor Season 1 1080p BluRay x264-GRP
+: title: Dark Harbor
+  season: 1
+  release_group: GRP
+
+? Dark Harbor (2015) - S01E05.mkv
+? Dark.Harbor.2015.S01E05.720p.mkv
+? Dark Harbor (2015)/Season 1/05.mkv
+: title: Dark Harbor
+  year: 2015
+  season: 1
+  episode: 5
+
+? Dark Harbor/Specials/02.mkv
+? Dark Harbor S00E02.mkv
+: title: Dark Harbor
+  season: 0
+  episode: 2
+
+# --- Shows: seasons named by year, long-running shows ---
+
+? Salt Road - S2018E09 - Low Tide.mkv
+? Salt.Road.S2018E09.Low.Tide.720p.mkv
+: title: Salt Road
+  season: 2018
+  episode: 9
+  episode_title: Low Tide
+
+? Salt Road - 2017x118.mkv
+: title: Salt Road
+  season: 2017
+  episode: 118
+
+? Salt Road - S38 E11204 - 2016-02-09.mkv
+? Salt.Road.S38E11204.2016-02-09.mkv
+: title: Salt Road
+  season: 38
+  episode: 11204
+  date: 2016-02-09
+
+# --- Shows: dates ---
+
+? Late.Desk.2024.03.15.720p.WEB.h264-GRP.mkv
+? Late_Desk_2024_03_15_720p_WEB_h264-GRP.mkv
+? Late Desk 2024 03 15 720p WEB h264-GRP.mkv
+? Late.Desk.2024-03-15.720p.WEB.h264-GRP.mkv
+: title: Late Desk
+  date: 2024-03-15
+  release_group: GRP
+  type: episode
+
+? Late.Desk.2024.03.15.Guest.Name.720p.mkv
+? Late Desk 2024 03 15 Guest Name 720p.mkv
+? Late Desk - 2024-03-15 - Guest Name.mkv
+? Late.Desk.2024.15.03.Guest.Name.720p.mkv
+: title: Late Desk
+  date: 2024-03-15
+  episode_title: Guest Name
+
+? Late_Desk_03.15.2024_hdtv.x264.mkv
+: title: Late Desk
+  date: 2024-03-15
+
+# A number in the title of a dated episode.
+? Late.Desk.2024.03.15.The.240.Thousand.Dollar.Boat.1080p.mkv
+: title: Late Desk
+  date: 2024-03-15
+  episode_title: The 240 Thousand Dollar Boat
+
+# --- Anime ---
+
+? "[Group] Paper Lantern Club - 05 [1080p].mkv"
+? "[Group] Paper Lantern Club - 05 (1080p) [4D5E6F70].mkv"
+? "[Group]_Paper_Lantern_Club_-_05_[1080p].mkv"
+? "[Group] Paper Lantern Club - 05v2 [1080p].mkv"
+? "[Group] Paper Lantern Club [05] [1080p].mkv"
+? "[Group][Paper Lantern Club][05][1080p].mkv"
+? "[Group].Paper.Lantern.Club.-.05.1280x720.AAC.mkv"
+? "[Group] Paper_Lantern_Club_-_05(DVD)[4D5E6F70].mkv"
+: title: Paper Lantern Club
+  episode: 5
+  release_group: Group
+  type: episode
+
+? "[Group] Paper Lantern Club 05 [1080p].mkv"
+? "[Group]_Paper_Lantern_Club_05_(1280x720_x264)_[4D5E6F70].mkv"
+: title: Paper Lantern Club
+  episode: 5
+  release_group: Group
+
+? "[Group] Paper Lantern Club - 01-03 [1080p].mkv"
+? "[Group] Paper Lantern Club - 01 ~ 03 [1080p].mkv"
+? "[Group] Paper Lantern Club [01-03] [1080p]"
+? "[Group] Paper Lantern Club (01-03) [1080p] (Batch)"
+? "[Group] Paper Lantern Club 01-03 [1080p]"
+? "[Group] Paper Lantern Club 01 - 03 [1080p] [Batch]"
+: title: Paper Lantern Club
+  episode: [1, 2, 3]
+  release_group: Group
+
+? "[Group] Paper Lantern Club S2 - 05 [1080p].mkv"
+? "[Group] Paper Lantern Club Season 2 - 05 [1080p].mkv"
+? "[Group] Paper Lantern Club - S02E05 [1080p].mkv"
+: title: Paper Lantern Club
+  season: 2
+  episode: 5
+  release_group: Group
+
+? Paper Lantern Club Season 2 - 22 [1080p].mkv
+: title: Paper Lantern Club
+  season: 2
+  episode: 22
+
+# The number starts the second part of the title.
+? "[Group] Paper Lantern Club - 100 Nights Walk - 05 [1080p].mkv"
+: title: Paper Lantern Club - 100 Nights Walk
+  episode: 5
+  release_group: Group
+
+? Paper Lantern Club - 05 - 24 Lamps.mkv
+: title: Paper Lantern Club
+  episode: 5
+  episode_title: 24 Lamps
+
+# Absolute number, then season and episode.
+? "[Group] Paper Lantern Club - 17 (S02E05) [1080p].mkv"
+: title: Paper Lantern Club
+  season: 2
+  episode: 5
+  absolute_episode: 17
+  release_group: Group
+
+? Route - 66 S02E05.mkv
+: title: Route - 66
+  season: 2
+  episode: 5
+
+# Without a leading zero, the number may be part of the title.
+? "[Group] Night Ferry 13 [1080p].mkv"
+: title: Night Ferry 13
+  release_group: Group
+
+? "[Group] Night Ferry 13 - 24 [1080p].mkv"
+: title: Night Ferry 13
+  episode: 24
+  release_group: Group
+
+# --- Films ---
+
+? Night.Ferry.2017.1080p.BluRay.x264-GRP.mkv
+? Night Ferry (2017) 1080p BluRay x264-GRP.mkv
+? Night Ferry (2017)/Night.Ferry.2017.1080p.BluRay.x264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+  type: movie
+
+? Night Ferry (2017).mkv
+? Night Ferry [2017].mkv
+? Night Ferry (2017)/movie.mkv
+: title: Night Ferry
+  year: 2017
+  type: movie
+
+? Night Ferry 2049 (2017).mkv
+? Night.Ferry.2049.2017.1080p.mkv
+: title: Night Ferry 2049
+  year: 2017
+  type: movie
+
+? Night Ferry Part Two (2024).mkv
+? Night.Ferry.Part.Two.2024.1080p.mkv
+: title: Night Ferry Part Two
+  year: 2024
+
+? Night Ferry - The Return (2004).mkv
+: title: Night Ferry - The Return
+  year: 2004
+
+? Ночной паром | Night Ferry (2017).mkv
+? Ночной паром ∕ Night Ferry (2017) 1080p.mkv
+: title: Ночной паром
+  alternative_title: Night Ferry
+  year: 2017
+
+# `ass` is a subtitle format, but not in the middle of a name.
+? Dumb.Ass.2.2013.720p.BluRay.mkv
+: title: Dumb Ass 2
+  year: 2013
+  container: mkv
+
+? (300).Nights.at.Sea.(2009).1080p.mkv
+? (300) Nights at Sea (2009).mkv
+: title: (300) Nights at Sea
+  year: 2009
+
+? 1408 (2007).mkv
+? 1408.2007.1080p.BluRay.mkv
+: title: 1408
+  year: 2007
+
+? 2046 [2004] [720p].mkv
+: title: 2046
+  year: 2004
+
+? Night Ferry - Memories of Nobody [1080p].mkv
+: title: Night Ferry - Memories of Nobody
+
+? Night Ferry 1.0 You Are (Not) Alone (2007) [1080p].mkv
+: title: Night Ferry 1.0 You Are (Not) Alone
+  year: 2007
+
+# --- Not a season or episode ---
+
+# A checksum that looks like episodes 52832 and 9.
+? "[Group] Paper Lantern Club - 31 (720p) [E52832E9].mkv"
+: title: Paper Lantern Club
+  episode: 31
+  release_group: Group
+
+? Late.Desk.2024x03.15.mkv
+: title: Late Desk
+  date: 2024-03-15
+
+? Night.Ferry.2017.UHD.BluRay.1080p.x265-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+  screen_size: 1080p
+  source: Ultra HD Blu-ray
+
+? Night Ferry (2017) (x264 2.0x2).mkv
+? Night Ferry (2017) 1998x1080.mkv
+? Night Ferry (2017) 1920x1080.mkv
+: title: Night Ferry
+  year: 2017
+
+? 9-1-1 - S01E05.mkv
+: title: 9-1-1
+  season: 1
+  episode: 5
+
+? 24/Season 2/24.Redemption.mkv
+: title: 24
+  season: 2
+
+# --- Reported by users ---
 
 # Regression: #237 — bare "AVC" token must NOT produce video_profile=AVCHD.
 # AVC is the codec name (= H.264), not the AVCHD camcorder delivery format.
@@ -46,7 +363,3 @@
   crc32: 4D5E6F70
   container: mkv
   type: episode
-
-# --- Edge Cases ---
-
-# (add community-reported edge cases here)

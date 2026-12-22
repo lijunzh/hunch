@@ -19,6 +19,23 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- **A resolution right after the episode**: `Show.S01E05-1080p.mkv` was a film
+  called "Show S01E05". It's season 1, episode 5 now. `1x05-720p` and
+  `S01E05-E06-1080p` work too.
+- **Seasons named by year and long episode numbers**: `S2018E09`, `2017x118`,
+  `S38E11204`.
+- **`Season 2 - 22`** gave seasons 2 and 22. It's season 2, episode 22. A
+  single digit, `Season 1 - 4`, is still a run of seasons.
+- **More dates**: `2024 03 15`, `2024_03_15`, `03.15.2024` and `2024.15.03`. A
+  number in the title of a dated show is no longer an episode.
+- **More anime episodes**: `[Group] Show 05 [1080p]`, `[Group] Show (01-12)`,
+  `[Group] Show 01 - 12 [1080p]`, `.-.05.` and `- 05(DVD)`. In
+  `Show - 100 Nights Walk - 05`, only the 5 is an episode.
+- **`Show - 17 (S02E05)`** is titled "Show", with 17 as the absolute episode.
+- **"Ass" in a title** is no longer read as a subtitle format.
+
 ## [2.4.0] - 2026-12-22
 
 Splits names that give two titles, and reads six episode forms that apps had to correct themselves
