@@ -35,6 +35,20 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   [SECURITY.md](SECURITY.md) for how to verify one.
 - The published crate no longer includes `tests/`, whose fixtures are copied
   from guessit (LGPL-3.0). They stay in the repository.
+- `--batch` without `-j` includes `_filename` in each result, so you can tell
+  which file it belongs to.
+
+### Fixed
+
+- **`--batch` could print results under the wrong file names** when it skipped
+  a file whose name is not valid UTF-8. Skipped files are now reported on
+  stderr.
+- `hunch … | head` no longer panics when the reader closes the pipe.
+- `--batch .` and `--batch ..` use the folder's real name as context, like
+  naming the folder does.
+- `--context` no longer counts a file given by path as its own sibling, which
+  raised its confidence.
+- Suggested commands quote file and folder names, so they are safe to paste.
 
 ## [2.1.2] - 2026-12-22
 
