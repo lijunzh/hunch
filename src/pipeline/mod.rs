@@ -232,30 +232,99 @@ impl Pipeline {
             return self.pass2(input, &mut matches, &zm, &ts, hint, None);
         }
 
-        // 1. Run Pass 1 on target + all siblings.
-        let (target_matches, target_ts, target_zm) = self.pass1(input);
-        let sibling_results: Vec<_> = siblings.iter().map(|s| self.pass1(s)).collect();
-
-        // 2. Unified invariance analysis (title + year + episode signals).
-        //    Invariance gaps are filename-scoped (see
-        //    `find_unclaimed_gaps`), so any title produced here came
-        //    from actual filename content shared across siblings — not
-        //    from path-prefix accidents.
-        let sibling_analyses: Vec<_> = siblings
+        let target = self.pass1(input);
+        let sibling_passes: Vec<_> = siblings.iter().map(|s| self.pass1(s)).collect();
+        let analyses: Vec<_> = siblings
             .iter()
-            .zip(&sibling_results)
-            .map(|(s, (matches, _, _))| invariance::FileAnalysis {
-                input: s,
-                matches: matches.as_slice(),
-            })
+            .zip(&sibling_passes)
+            .map(|(s, (matches, _, _))| invariance::FileAnalysis::new(s, matches))
             .collect();
-        let report = invariance::analyze_invariance(
-            &invariance::FileAnalysis {
-                input,
-                matches: &target_matches,
-            },
-            &sibling_analyses,
-        );
+        self.finish_with_siblings(
+            input,
+            &target,
+            &invariance::FileAnalysis::new(input, &target.0),
+            &analyses.iter().collect::<Vec<_>>(),
+            fallback_title,
+        )
+    }
+
+    /// Parse all files of one directory, each with the others as context.
+    ///
+    /// Returns one result per input, in the same order. Each result is the
+    /// same as [`run_with_context_and_fallback`] with every other input as a
+    /// sibling, but each file is matched only once instead of once per
+    /// sibling, so prefer this when you need results for the whole directory.
+    ///
+    /// `inputs` should be files from the **same directory**. See
+    /// [`run_with_context_and_fallback`] for `fallback_title`.
+    ///
+    /// # Example
+    ///
+    /// ```rust
+    /// use hunch::Pipeline;
+    ///
+    /// let pipeline = Pipeline::new();
+    /// let results = pipeline.run_batch(
+    ///     &["Show.S01E01.720p.mkv", "Show.S01E02.720p.mkv"],
+    ///     None,
+    /// );
+    /// assert_eq!(results.len(), 2);
+    /// assert_eq!(results[1].title(), Some("Show"));
+    /// assert_eq!(results[1].episode(), Some(2));
+    /// ```
+    ///
+    /// [`run_with_context_and_fallback`]: Self::run_with_context_and_fallback
+    pub fn run_batch<S: AsRef<str>>(
+        &self,
+        inputs: &[S],
+        fallback_title: Option<&str>,
+    ) -> Vec<HunchResult> {
+        let inputs: Vec<&str> = inputs.iter().map(|s| s.as_ref()).collect();
+        self.run_batch_inner(&inputs, fallback_title)
+    }
+
+    /// Inner implementation of [`Self::run_batch`].
+    fn run_batch_inner(&self, inputs: &[&str], fallback_title: Option<&str>) -> Vec<HunchResult> {
+        if let [input] = inputs {
+            return vec![self.run_with_context_and_fallback_inner(input, &[], fallback_title)];
+        }
+
+        let passes: Vec<_> = inputs.iter().map(|input| self.pass1(input)).collect();
+        let analyses: Vec<_> = inputs
+            .iter()
+            .zip(&passes)
+            .map(|(input, (matches, _, _))| invariance::FileAnalysis::new(input, matches))
+            .collect();
+
+        (0..inputs.len())
+            .map(|i| {
+                let siblings: Vec<_> = analyses[..i].iter().chain(&analyses[i + 1..]).collect();
+                self.finish_with_siblings(
+                    inputs[i],
+                    &passes[i],
+                    &analyses[i],
+                    &siblings,
+                    fallback_title,
+                )
+            })
+            .collect()
+    }
+
+    /// Compare a file with its siblings, then run Pass 2 on it.
+    ///
+    /// The analysis covers title, year and episode signals. Invariance gaps
+    /// are filename-scoped (see `find_unclaimed_gaps`), so any title found
+    /// here came from actual filename content shared across siblings, not
+    /// from path-prefix accidents.
+    fn finish_with_siblings(
+        &self,
+        input: &str,
+        (matches, token_stream, zone_map): &(Vec<MatchSpan>, TokenStream<'_>, ZoneMap),
+        target: &invariance::FileAnalysis<'_>,
+        siblings: &[&invariance::FileAnalysis<'_>],
+        fallback_title: Option<&str>,
+    ) -> HunchResult {
+        let report = invariance::analyze_invariance(target, siblings);
 
         debug!(
             "cross-file context: {} sibling(s), title={:?}, {} year signal(s), {} episode signal(s)",
@@ -277,7 +346,7 @@ impl Pipeline {
             );
         }
 
-        // 3. Pick the title hint to pass to pass2.
+        // Pick the title hint to pass to pass2.
         //
         //    Two cross-file signals exist; both can potentially override
         //    a Weak extraction. Invariance (sibling consensus on actual
@@ -305,12 +374,12 @@ impl Pipeline {
             (None, None) => None,
         };
 
-        let mut matches = target_matches;
+        let mut matches = matches.clone();
         self.pass2(
             input,
             &mut matches,
-            &target_zm,
-            &target_ts,
+            zone_map,
+            token_stream,
             title_hint,
             Some(&report),
         )
