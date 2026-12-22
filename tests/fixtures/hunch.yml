@@ -624,6 +624,83 @@
   alternative_title: Nachtfähre
   year: 2017
 
+# --- Words after a film's year ---
+
+# Another title, or a version of the film. Not a release group.
+? Night Ferry (2017) - The Long Night.mkv
+? Night Ferry 2017 - The Long Night.mkv
+? Night Ferry (2017) – The Long Night.mkv
+? Night.Ferry.2017.-.The.Long.Night.mkv
+? Night_Ferry_(2017)_-_The_Long_Night.mkv
+? Night Ferry (2017) - The Long Night.en.srt
+? Night Ferry (2017) {imdb-tt1234567} - The Long Night.mkv
+? Night Ferry (2017)/Night Ferry (2017) - The Long Night.mkv
+? Night Ferry (2017) - The Long Night 1080p.mkv
+? Night Ferry (2017) - The Long Night [1080p].mkv
+: title: Night Ferry
+  alternative_title: The Long Night
+  year: 2017
+
+? Ночной паром (2017) - Night Ferry.mkv
+: title: Ночной паром
+  alternative_title: Night Ferry
+  year: 2017
+
+# A group stands behind a dash without spaces, in brackets, or behind tags.
+? Night Ferry (2017) - The Long Night-GRP.mkv
+? Night Ferry (2017) - The Long Night [GRP].mkv
+: title: Night Ferry
+  alternative_title: The Long Night
+  year: 2017
+  release_group: GRP
+
+? Night Ferry (2017) - 1080p BluRay x264 GRP.mkv
+? Night Ferry (2017)-GRP.mkv
+? Night Ferry (2017) - GRP.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+
+? Night Ferry (2017) - Night Ferry.mkv
+: title: Night Ferry
+  year: 2017
+
+? Night Ferry (2017) - A Proper Night.mkv
+: title: Night Ferry
+  alternative_title: A Proper Night
+  year: 2017
+
+# Known words keep their meaning.
+? Night Ferry (2017) - The Extended Cut.mkv
+: title: Night Ferry
+  year: 2017
+  edition: Extended
+
+? Night Ferry (2017) - Open Matte.mkv
+: title: Night Ferry
+  year: 2017
+  other: Open Matte
+
+? Night Ferry (2017) - French Version.mkv
+: title: Night Ferry
+  year: 2017
+  language: French
+
+# The part of the file, not the one in the title.
+? Night Ferry Part II (1974) - part1.mkv
+? Night Ferry Part II (1974)/Night Ferry Part II (1974) - pt1.mkv
+? Night Ferry Part II (1974) {imdb-tt1234567} - part1.mkv
+: title: Night Ferry Part II
+  year: 1974
+  part: 1
+
+# In the folder of its show they are the episode's title.
+? Dark Harbor (2015)/Season 1/Dark Harbor (2015) - Low Tide.mkv
+: title: Dark Harbor
+  year: 2015
+  season: 1
+  episode_title: Low Tide
+
 # --- Not a season or episode ---
 
 # A checksum that looks like episodes 52832 and 9.

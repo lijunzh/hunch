@@ -597,6 +597,8 @@ impl Pipeline {
         for alt_title in alt_titles {
             all_matches.push(alt_title);
         }
+        let after_year = title::titles_after_year(input, all_matches, zone_map);
+        all_matches.extend(after_year);
         title::split_at_show_folder(input, all_matches);
         title::split_double_titles(all_matches);
         title::split_absolute_number(input, all_matches);

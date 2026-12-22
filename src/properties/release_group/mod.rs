@@ -33,7 +33,7 @@ mod validation;
 use regex::Regex;
 
 use crate::matcher::span::{MatchSpan, Property};
-use crate::pipeline::zone_rules::year_that_ends_title;
+use crate::pipeline::zone_rules::{is_in_capitals, words_after_year, year_that_ends_title};
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
 use std::sync::LazyLock;
@@ -313,6 +313,25 @@ pub fn find_matches(
         }
     }
 
+    // `Film (2017) - The Long Night` ends in a word, not in a group. A group
+    // follows tags, or is a single word in capitals.
+    let words = words_after_year(input, zone_map, resolved);
+    let is_word = |start: usize, value: &str| {
+        words.filter(|&words| words <= start).is_some_and(|words| {
+            let has_tags = resolved.iter().any(|m| {
+                let is_tag = matches!(
+                    m.property,
+                    Property::ScreenSize
+                        | Property::Source
+                        | Property::VideoCodec
+                        | Property::AudioCodec
+                );
+                is_tag && words <= m.start && m.end <= start
+            });
+            !has_tags && !(words == start && is_in_capitals(value))
+        })
+    };
+
     // 6. Space-separated at end (requires tech zone anchors).
     if matches.is_empty()
         && zone_map.has_anchors
@@ -322,7 +341,10 @@ pub fn find_matches(
         let value = group.as_str();
         let abs_start = filename_start + group.start();
         let abs_end = filename_start + group.end();
-        if !is_rejected_group(value, abs_start, abs_end, resolved) && value.len() >= 3 {
+        if !is_rejected_group(value, abs_start, abs_end, resolved)
+            && value.len() >= 3
+            && !is_word(abs_start, value)
+        {
             matches.push(
                 MatchSpan::new(abs_start, abs_end, Property::ReleaseGroup, value)
                     .with_priority(crate::priority::POSITIONAL - 2),
@@ -340,7 +362,7 @@ pub fn find_matches(
         let value = group.as_str();
         let abs_start = filename_start + group.start();
         let abs_end = filename_start + group.end();
-        if !is_rejected_group(value, abs_start, abs_end, resolved) {
+        if !is_rejected_group(value, abs_start, abs_end, resolved) && !is_word(abs_start, value) {
             // Try merging backwards: check if preceding dot-segment is also
             // unclaimed and non-tech (e.g., `YTS.LT` → "YTS.LT").
             let mut merged_value = value.to_string();

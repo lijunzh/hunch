@@ -74,10 +74,6 @@ pub struct YearInfo {
     /// Byte offset start of the year in the input.
     pub start: usize,
     /// Byte offset end (exclusive) of the year in the input.
-    /// Currently unused; retained for symmetry with `start` and to allow
-    /// future range-based callers without breaking the field shape.
-    /// Flagged dead under `pub(crate)` after the v2.0.0 module demotion (#144).
-    #[allow(dead_code)]
     pub end: usize,
     /// Year candidates that were classified as title content (not metadata).
     pub title_years: Vec<TitleYear>,
