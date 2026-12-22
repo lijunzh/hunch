@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-22
+
+Reads titles in full, with their dashes, numbers and parts, and finds anime episode ranges
+
 ### Changed
 
 - **Titles keep a dash that is part of the name** when an episode, date or
@@ -1447,6 +1451,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.3.0]: https://github.com/lijunzh/hunch/releases/tag/v2.3.0
 [2.2.0]: https://github.com/lijunzh/hunch/releases/tag/v2.2.0
 [2.1.2]: https://github.com/lijunzh/hunch/releases/tag/v2.1.2
 [2.1.1]: https://github.com/lijunzh/hunch/releases/tag/v2.1.1
