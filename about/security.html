@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-0f4fb706.js";
+            window.path_to_searchindex_js = "../searchindex-4f70b061.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -211,21 +211,22 @@ for breaking changes.</p>
 <tr><th>Version</th><th>Supported</th></tr>
 </thead>
 <tbody>
-<tr><td>2.0.x</td><td>:white_check_mark:</td></tr>
-<tr><td>1.x</td><td>:x:</td></tr>
-<tr><td>&lt; 1.0</td><td>:x:</td></tr>
+<tr><td>Latest 2.x</td><td>:white_check_mark:</td></tr>
+<tr><td>Older 2.x</td><td>:x:</td></tr>
+<tr><td>1.x and older</td><td>:x:</td></tr>
 </tbody>
 </table>
 </div>
 <h2 id="reporting-a-vulnerability"><a class="header" href="#reporting-a-vulnerability">Reporting a Vulnerability</a></h2>
 <p><strong>Please do not report security vulnerabilities through public GitHub
 issues.</strong></p>
-<p>Instead, use one of these private channels:</p>
+<p>Instead:</p>
 <ol>
 <li><strong>GitHub private vulnerability reporting</strong> (preferred):
 <a href="https://github.com/lijunzh/hunch/security/advisories/new">https://github.com/lijunzh/hunch/security/advisories/new</a></li>
-<li><strong>Email</strong>: open an issue tagged <code>security</code> requesting a private
-contact, and a maintainer will reach out.</li>
+<li>If you can’t use that, open an issue tagged <code>security</code> that only asks
+for a private contact, without any details, and a maintainer will reach
+out.</li>
 </ol>
 <p>Please include:</p>
 <ul>
@@ -234,6 +235,12 @@ contact, and a maintainer will reach out.</li>
 <li>The version of <code>hunch</code> affected (<code>hunch --version</code>)</li>
 <li>Your assessment of severity, if you have one</li>
 </ul>
+<h2 id="verifying-a-download"><a class="header" href="#verifying-a-download">Verifying a Download</a></h2>
+<p>Archives of releases after v2.1.2 carry a signed build provenance
+attestation. To check that an archive was built by this repository’s
+release workflow:</p>
+<pre><code class="language-bash">gh attestation verify hunch-aarch64-apple-darwin.tar.gz --repo lijunzh/hunch
+</code></pre>
 <h2 id="response-timeline"><a class="header" href="#response-timeline">Response Timeline</a></h2>
 <p>As an open-source project maintained by volunteers:</p>
 <ul>

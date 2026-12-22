@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-0f4fb706.js";
+            window.path_to_searchindex_js = "../searchindex-4f70b061.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -267,11 +267,12 @@ properties, it carries two fields that start with an underscore:</p>
 <tr><th>Field</th><th>Meaning</th></tr>
 </thead>
 <tbody>
-<tr><td><code>_filename</code></td><td>The input exactly as given</td></tr>
+<tr><td><code>_filename</code></td><td>The input exactly as given. With <code>--batch</code>, the file’s name; with <code>--batch -r</code>, its path from the folder</td></tr>
 <tr><td><code>_confidence</code></td><td><code>high</code>, <code>medium</code> or <code>low</code>. On <code>low</code>, retry with <code>--context &lt;dir&gt;</code> or <code>--batch</code>, or check the result before acting on it</td></tr>
 </tbody>
 </table>
 </div>
+<p>Files whose names are not valid UTF-8 are skipped, with a warning on stderr.</p>
 <pre><code class="language-bash">$ hunch -j "The Matrix (1999) {imdb-tt0133093}.mkv"
 {"_confidence":"high","_filename":"The Matrix (1999) {imdb-tt0133093}.mkv","container":"mkv","imdb_id":"tt0133093","mimetype":"video/x-matroska","title":"The Matrix","type":"movie","year":1999}
 </code></pre>
