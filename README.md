@@ -80,7 +80,11 @@ assert_eq!(result.episode(), Some(3));
 hunch passes **78.4%** of guessit v4.5.5's 1,631 test cases (December
 2026); per-property rates and the intentional divergences are in the
 [compatibility report](https://lijunzh.github.io/hunch/user-guide/compatibility.html).
-A monthly workflow compares that copy with guessit's latest release, and
+Every change is also checked against 4,404 generated names from
+[Kinolune](https://github.com/DenisHumen/kinolune), and fails if any name
+from either set gets worse unnoticed.
+
+A monthly workflow compares the guessit copy with its latest release, and
 `cargo test compatibility_report --release -- --ignored --nocapture`
 reproduces the numbers. Edge cases that remain difficult are documented
 under

@@ -60,10 +60,13 @@ pass rate on the new cases and the first failures. To refresh:
 git clone --depth 1 --branch <tag> https://github.com/guessit-io/guessit.git /tmp/guessit
 python3 .github/scripts/refresh-guessit-fixtures.py /tmp/guessit <tag>
 HUNCH_RESULTS=/tmp/after.tsv cargo test compatibility_report --release -- --ignored --nocapture
+HUNCH_UPDATE_WRONG=1 cargo test --test guessit_regression
 ```
 
 `HUNCH_RESULTS` writes one line per case (`PASS`/`FAIL`, file, filename,
-failures), so two runs can be diffed case by case.
+failures), so two runs can be diffed case by case. `HUNCH_UPDATE_WRONG`
+rewrites `tests/fixtures/guessit-wrong.tsv`, the list of cases hunch gets
+wrong. CI fails when a case gets better or worse without a change there.
 
 ---
 
@@ -118,6 +121,6 @@ That is the benchmark we optimize for first.
 # Full compatibility snapshot
 cargo test compatibility_report --release -- --ignored --nocapture
 
-# Include sampled failure details
-HUNCH_DUMP_FAILURES=50 cargo test compatibility_report --release -- --ignored --nocapture
+# Every case with what was expected and what hunch gave
+HUNCH_RESULTS=/tmp/results.tsv cargo test compatibility_report --release -- --ignored
 ```

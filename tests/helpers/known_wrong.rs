@@ -1,0 +1,60 @@
+//! Exact lists of the names hunch gets wrong.
+//!
+//! A pass rate can stay the same while one name breaks and another is fixed.
+//! These lists can't: a test fails when any name gets worse, and also when
+//! one gets better, so that the gain is written down and can't be lost.
+
+use std::collections::BTreeMap;
+use std::fs;
+
+/// Compare `wrong` with the list at `path`, one name per line.
+///
+/// With `HUNCH_UPDATE_WRONG=1` the list is rewritten instead.
+pub fn check(path: &str, wrong: &[String]) {
+    if std::env::var_os("HUNCH_UPDATE_WRONG").is_some() {
+        fs::write(path, wrong.join("\n") + "\n").unwrap_or_else(|e| panic!("{path}: {e}"));
+        return;
+    }
+    let known = fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"));
+
+    // A suite can hold the same name twice, so count the lines.
+    let mut balance: BTreeMap<&str, i32> = BTreeMap::new();
+    for line in wrong {
+        *balance.entry(line).or_default() += 1;
+    }
+    for line in known.lines() {
+        *balance.entry(line).or_default() -= 1;
+    }
+    let list = |sign: i32| -> Vec<&str> {
+        let changed = balance.iter().filter(|(_, n)| n.signum() == sign);
+        changed.map(|(line, _)| *line).collect()
+    };
+    let (worse, better) = (list(1), list(-1));
+    assert!(
+        worse.is_empty() && better.is_empty(),
+        "\n{} now wrong, or wrong in other fields:\n  {}\n\n{} no longer wrong that way:\n  {}\n\n\
+         If this is what you want, update the list and check its diff:\n  \
+         HUNCH_UPDATE_WRONG=1 cargo test --test guessit_regression --test labelled_names\n",
+        worse.len(),
+        worse.join("\n  "),
+        better.len(),
+        better.join("\n  "),
+    );
+}
+
+/// `items.map(f)` on all cores, in order.
+pub fn parallel<'a, T: Sync, R: Send>(items: &'a [T], f: impl Fn(&'a T) -> R + Sync) -> Vec<R> {
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let size = items.len().div_ceil(threads).max(1);
+    let f = &f;
+    std::thread::scope(|scope| {
+        let workers: Vec<_> = items
+            .chunks(size)
+            .map(|chunk| scope.spawn(move || chunk.iter().map(f).collect::<Vec<R>>()))
+            .collect();
+        let results = workers.into_iter();
+        results
+            .flat_map(|w| w.join().expect("worker panicked"))
+            .collect()
+    })
+}

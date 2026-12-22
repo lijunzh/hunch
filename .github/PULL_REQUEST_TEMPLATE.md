@@ -26,4 +26,4 @@
 ## Checklist
 - [ ] No `unwrap()` in non-test code (use `?` or `.unwrap_or`)
 - [ ] CHANGELOG.md updated (if user-facing)
-- [ ] Guessit regression floors maintained (run `cargo test compatibility_report -- --ignored`)
+- [ ] No name got worse in `tests/fixtures/*-wrong*.tsv`, or the PR says why
