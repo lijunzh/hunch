@@ -23,6 +23,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 - **A `Specials` folder is season 0**, as in Plex and Jellyfin, for files with
   an episode number and no season: `Show/Specials/02.mkv`.
+- **Names with two titles**: `Гавань | Harbor (2013).mkv` was titled
+  "Гавань | Harbor". The first is the title now, and the others are
+  alternative titles. Works for `|` and for the characters that replace `/` in
+  file names (`∕`, `⧸`, `／`, `⁄`, `｜`), with a space on each side.
 
 ### Fixed
 
@@ -34,6 +38,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   episode 3. It had no episode and was titled "03 Title".
 - **Listed episodes**: `S01E29,E35` gives both episodes, not only the first.
 - **Audio channels**: `(x264 2.0x2)` is no longer season 0, episode 2.
+- **The same number twice**: `2049 ∕ Harbor 2049 (2017).mkv` keeps the second
+  2049, which was taken for an absolute episode.
 
 ## [2.3.1] - 2026-12-22
 

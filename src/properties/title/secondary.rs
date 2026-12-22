@@ -389,6 +389,67 @@ pub fn extract_alternative_titles(
     results
 }
 
+/// Characters that set titles apart when they stand alone between spaces:
+/// `Гавань | Harbor`. `/` can't be in a file name, so look-alikes replace it.
+const TITLE_BARS: &[&str] = &["|", "｜", "∕", "⁄", "／", "⧸"];
+
+/// The titles in `Гавань | Harbor`, or `None` if `value` has no bar.
+fn split_at_bars(value: &str) -> Option<Vec<String>> {
+    let words: Vec<&str> = value.split_whitespace().collect();
+    if !words.iter().any(|w| TITLE_BARS.contains(w)) {
+        return None;
+    }
+    let titles = words
+        .split(|w| TITLE_BARS.contains(w))
+        .filter(|title| !title.is_empty())
+        .map(|title| title.join(" "))
+        .collect();
+    Some(titles)
+}
+
+/// Split a title that gives two names, usually a translation and the original.
+/// The first is the title and the others are alternative titles.
+///
+/// This runs on the final title, wherever it came from: the file name, a
+/// folder, or the other files in a batch.
+pub fn split_double_titles(matches: &mut Vec<MatchSpan>) {
+    let mut others: Vec<MatchSpan> = Vec::new();
+    matches.retain_mut(|m| {
+        if m.property == Property::EpisodeTitle {
+            // Two stories in one episode stay together. Only the bar that sets
+            // off the title goes: `S01E05 | Low Tide`.
+            let bar = |c: char| c == ' ' || TITLE_BARS.contains(&c.to_string().as_str());
+            if split_at_bars(&m.value).is_some() {
+                m.value = m.value.trim_matches(bar).to_string();
+            }
+            return !m.value.is_empty();
+        }
+        if !matches!(m.property, Property::Title | Property::AlternativeTitle) {
+            return true;
+        }
+        let Some(mut titles) = split_at_bars(&m.value) else {
+            return true;
+        };
+        if titles.is_empty() {
+            return false;
+        }
+        m.value = titles.remove(0);
+        for title in titles {
+            let is_new = title.to_lowercase() != m.value.to_lowercase();
+            if is_new && !others.iter().any(|other| other.value == title) {
+                others.push(MatchSpan::new(
+                    m.start,
+                    m.end,
+                    Property::AlternativeTitle,
+                    title,
+                ));
+            }
+        }
+        true
+    });
+    matches.extend(others);
+}
+
 /// Split a string on any of the given separators, preserving order.
 ///
 /// Returns each non-empty segment with its byte offset in `s`.
