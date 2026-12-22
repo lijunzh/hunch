@@ -720,6 +720,21 @@
   episode: 5
   subtitle_language: Traditional Chinese
 
+# The group stands before the language and flags.
+? Night.Ferry.2017.1080p.WEB-DL.x265-GRP.eng.forced.srt
+? Night.Ferry.2017.1080p.WEB-DL.x265-GRP.en.sdh.srt
+? Night.Ferry.2017.1080p.WEB-DL.x265-GRP.forced.en.srt
+? Night.Ferry.2017.1080p.WEB-DL.x265-GRP.pt-BR.srt
+? Night.Ferry.2017.1080p.WEB-DL.x265-GRP.zh-Hans.default.ass
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+
+? Night.Ferry.2017.1080p.WEB-DL.pt-BR.srt
+? Night.Ferry.2017.1080p.WEB-DL.en.forced.srt
+: title: Night Ferry
+  year: 2017
+
 ? Night Ferry (2017).pt-BR.forced.srt
 : title: Night Ferry
   year: 2017

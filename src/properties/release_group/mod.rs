@@ -41,9 +41,10 @@ use validation::{expand_group_backwards, is_hex_crc, is_rejected_group, strip_tr
 
 // ── Regex patterns ────────────────────────────────────────────────────────
 
-/// Matches `-GROUP` at the end with optional bracket suffix.
+/// Matches `-GROUP` at the end with optional bracket suffix. A subtitle file
+/// may name its language and flags after it: `-GROUP.pt-BR.forced.srt`.
 static RELEASE_GROUP_END: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)-(?P<group>[A-Za-z0-9@µ!]+)(?:\[(?P<suffix>[A-Za-z0-9]+)\])?(?:\.(?:sample|proof|nfo|srt|sub|subs|proper|repack|real|dubbed|hebsubs|nlsubs|swesub|hardcoded|[a-z]{2,3}))*(?:\.[a-z0-9]{2,5})?$")
+    Regex::new(r"(?i)-(?P<group>[A-Za-z0-9@µ!]+)(?:\[(?P<suffix>[A-Za-z0-9]+)\])?(?:\.(?:sample|proof|nfo|srt|sub|subs|proper|repack|real|dubbed|hebsubs|nlsubs|swesub|hardcoded|forced|foreign|default|[a-z]{2,3}(?:-(?:[a-z]{2}|hans|hant|latn|cyrl|419))?))*(?:\.[a-z0-9]{2,5})?$")
         .unwrap()
 });
 

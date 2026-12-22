@@ -33,7 +33,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 - **`1of4` and `1 of 4`** give episode 1, not only the count of 4.
 - **Subtitle files with a region or flags**: `Film.pt-BR.srt`,
   `Film.en.forced.srt`, `Film.en.sdh.srt`. `zh-Hans` and `zh-Hant` are
-  Simplified and Traditional Chinese.
+  Simplified and Traditional Chinese. The release group before them is found
+  too: `Film.x265-GRP.eng.forced.srt`.
 - **Plex's `{edition-Extended}`** is read as the edition.
 
 ## [2.5.0] - 2026-12-22
