@@ -343,3 +343,44 @@ fn inherited_title_does_not_raise_confidence() {
     assert_eq!(r.title(), Some("Zulu"));
     assert_eq!(r.confidence(), Confidence::Low);
 }
+
+/// The year of a show is the same in every file of its folder, so sharing it
+/// says nothing about the title.
+#[test]
+fn a_year_shared_by_all_episodes_is_still_the_year() {
+    let pipeline = Pipeline::new();
+    for (pattern, title) in [
+        ("Some Show (2008) - S01E0{}.mkv", "Some Show"),
+        ("Some Show (2008) - S01E0{} - Pilot.mkv", "Some Show"),
+        ("Some.Show.2008.S01E0{}.720p.mkv", "Some Show"),
+        (
+            "tv/Some Show (2008)/Season 01/Some Show (2008) - S01E0{}.mkv",
+            "Some Show",
+        ),
+        ("[Group] Some Show (2008) - 0{} [1080p].mkv", "Some Show"),
+    ] {
+        let files: Vec<String> = (1..=3)
+            .map(|n| pattern.replace("{}", &n.to_string()))
+            .collect();
+        for (file, r) in files.iter().zip(pipeline.run_batch(&files, None)) {
+            assert_eq!(r.year(), Some(2008), "{file}");
+            assert_eq!(r.title(), Some(title), "{file}");
+            assert!(
+                r.all(hunch::Property::AlternativeTitle).is_empty(),
+                "{file}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_shared_year_that_opens_the_name_is_the_title() {
+    let films = [
+        "2001.A.Space.Odyssey.1080p.mkv",
+        "2001.A.Space.Odyssey.720p.mkv",
+    ];
+    for r in Pipeline::new().run_batch(&films, None) {
+        assert_eq!(r.title(), Some("2001 A Space Odyssey"));
+        assert_eq!(r.year(), None);
+    }
+}

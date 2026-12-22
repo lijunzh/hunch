@@ -402,8 +402,9 @@ the parser full path context. See [Cross-file context](#cross-file-context).
 ### Why is the year detected as title content?
 
 Year-like numbers (e.g., "2001" in "2001.A.Space.Odyssey.1968") are
-ambiguous. With `--context`, siblings reveal which numbers are invariant
-(title) vs variant (metadata).
+ambiguous. With `--context` or `--batch`, a year that opens the name and is
+the same in every sibling is read as title. Anywhere else, as in
+`Show (2008) - S01E01`, a shared year stays the year.
 
 ### How fast is it?
 
