@@ -130,6 +130,10 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     environment: crates-io
+    # `id-token` lets this job prove to crates.io which workflow it belongs to.
+    permissions:
+      contents: read
+      id-token: write
     # NOTE: `continue-on-error` was previously `true` to silently absorb the
     # "already uploaded" error on re-runs. We now detect that case explicitly
     # and fail loudly on any other publish error (#152). Genuine network /
@@ -141,9 +145,23 @@ jobs:
         with:
           ref: ${{ env.RELEASE_TAG }}
       - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8  # stable
+      # Trusted publishing: crates.io exchanges this job's identity for a token
+      # that lasts 30 minutes. It trusts the workflow that started the run, so
+      # hunch's crates.io settings list both release-tag.yml (a merged release
+      # PR) and release.yml (a pushed tag or a manual run). Renaming either
+      # file, or the environment, needs the same change there.
+      - name: Get a short-lived crates.io token
+        id: auth
+        continue-on-error: true
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9  # v1.0.6
+      # Remove this step and the stored secret once a release has published
+      # without the warning.
+      - name: Warn about falling back to the stored token
+        if: steps.auth.outcome != 'success'
+        run: echo "::warning::Trusted publishing failed; publishing with the stored token, which expires on 2027-01-25."
       - name: Publish (idempotent on "already uploaded")
         env:
-          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token || secrets.CARGO_REGISTRY_TOKEN }}
         run: |
           set -o pipefail
           if cargo publish --locked 2>&1 | tee /tmp/cargo-publish.log; then
