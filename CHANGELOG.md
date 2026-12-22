@@ -19,6 +19,17 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- **`MULTi` in `WEB-DL` releases**: `Film.2020.MULTi.FRENCH.1080p.WEB-DL…`
+  gave only French, and in `Show.S01E05.MULTi.1080p.WEB-DL…` the tag was the
+  episode's title. The "DL" of `WEB-DL` was taken for a second "dual
+  language", and both were dropped as duplicates. The same goes for
+  `German.DL`.
+- **A language that is named twice** among the tags is reported once, and no
+  longer dropped.
+- **`MULTiAUDIO`** as one word sets the language `mul`, like `MULTi`.
+
 ## [2.8.0] - 2026-12-22
 
 Recognizes trailers, featurettes and other extras (type extra), and keeps titles such as Spider-Man whole. Files in folders for extras change their type and title.

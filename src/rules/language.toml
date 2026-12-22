@@ -130,8 +130,8 @@ match = '(?i)^portugu[eê]s$'
 value = "Portuguese"
 
 [[patterns]]
-# MULTI / MULTiLANG / MULTiLANGUAGE
-match = '(?i)^multi(?:lang(?:uage)?)?$'
+# MULTI / MULTiLANG / MULTiLANGUAGE / MULTiAUDIO
+match = '(?i)^multi(?:lang(?:uage)?|audio)?$'
 value = "mul"
 
 [[patterns]]

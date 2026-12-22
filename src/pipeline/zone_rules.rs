@@ -10,11 +10,11 @@
 //! | Rule | Phase | Context signal |
 //! |------|-------|----------------|
 //! | `title_words_before_marker` | Pass 1 | Position before the year or episode that ends the title |
+//! | `language_inside_tech_span` | Pass 1 | Byte-range containment |
 //! | `language_disambiguation` | Pass 1 | Neighbor roles + duplicate detection |
 //! | `source_in_title_context` | Pass 1 | Neighbor roles (title words vs tech) |
 //! | `uhd_bluray_promotion` | Pass 1 | Co-occurrence (semantic) |
 //! | `subtitle_source_conflict` | Pass 1 | Same-span priority comparison |
-//! | `language_inside_tech_span` | Pass 1 | Byte-range containment |
 //! | `language_inside_subtitle_span` | Pass 1 | Byte-range containment |
 //! | `source_subsumption` | Pass 1 | Subsumption table (semantic) |
 //! | `other_release_group_adjacency` | Pass 2 | Adjacency to release group |
@@ -65,6 +65,10 @@ pub fn apply_zone_rules(
                 && vr_spans.iter().any(|(s, e)| m.start >= *s && m.end <= *e))
         });
     }
+
+    // Before `language_disambiguation`, which would take the "DL" for a second
+    // mention of the language and drop the real one: `MULTi.1080p.WEB-DL`.
+    language_inside_tech_span(matches, Property::Language);
 
     // ── language_disambiguation ────────────────────────────────────────
     // Check each language match's actual neighbor context:
@@ -207,8 +211,6 @@ pub fn apply_zone_rules(
         });
     }
 
-    // ── language_inside_tech_span ─────────────────────────────────────
-
     // ── language_inside_subtitle_span ─────────────────────────────────
     // When a short language token (e.g., "FR", "SWE") falls inside a wider
     // subtitle_language span (e.g., "FR Sub", "SWE Sub"), drop the language
@@ -263,6 +265,16 @@ pub fn apply_zone_rules(
             }
         }
     }
+
+    // After `subtitle_source_conflict`, which decides whether "TC" is telecine
+    // or Traditional Chinese subtitles.
+    language_inside_tech_span(matches, Property::SubtitleLanguage);
+}
+
+/// `language_inside_tech_span`: the "DL" in `WEB-DL` is not "dual language".
+///
+/// It drops matches of `property` that lie inside a tag.
+fn language_inside_tech_span(matches: &mut Vec<MatchSpan>, property: Property) {
     let tech_spans: Vec<(usize, usize)> = matches
         .iter()
         .filter(|m| {
@@ -277,17 +289,12 @@ pub fn apply_zone_rules(
         })
         .map(|m| (m.start, m.end))
         .collect();
-
-    if !tech_spans.is_empty() {
-        matches.retain(|m| {
-            if !matches!(m.property, Property::Language | Property::SubtitleLanguage) {
-                return true;
-            }
-            !tech_spans
+    matches.retain(|m| {
+        m.property != property
+            || !tech_spans
                 .iter()
                 .any(|(ts, te)| m.start >= *ts && m.end <= *te)
-        });
-    }
+    });
 }
 
 /// Leading articles that can't be a whole title on their own.
