@@ -34,8 +34,7 @@ fn movie_with_path() {
 #[test]
 fn movie_4k_hdr() {
     let r = hunch("Blade.Runner.2049.2017.2160p.UHD.BluRay.REMUX.HDR.HEVC.Atmos-EPSiLON.mkv");
-    // Known limitation: title stops at "2049" because it looks like a year.
-    assert_eq!(r.title(), Some("Blade Runner"));
+    assert_eq!(r.title(), Some("Blade Runner 2049"));
     assert_eq!(r.year(), Some(2017));
     assert_eq!(r.screen_size(), Some("2160p"));
     assert_eq!(r.source(), Some("Ultra HD Blu-ray"));
@@ -58,8 +57,7 @@ fn movie_dvdrip() {
 #[test]
 fn movie_web_dl() {
     let r = hunch("Dune.Part.Two.2024.WEB-DL.1080p.DDP5.1.Atmos.H.264-FLUX.mkv");
-    assert_eq!(r.title(), Some("Dune"));
-    assert_eq!(r.part(), Some(2));
+    assert_eq!(r.title(), Some("Dune Part Two"));
     assert_eq!(r.year(), Some(2024));
     assert_eq!(r.source(), Some("Web"));
     assert_eq!(r.screen_size(), Some("1080p"));

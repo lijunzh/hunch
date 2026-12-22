@@ -28,6 +28,13 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   dash used to come back as `alternative_title`. Names in brackets,
   `[Group] Show - Subtitle - 01`, already worked this way. Without an episode,
   date or year, the title still ends at the dash.
+- **Words before a film's year are its title**, however technical they look:
+  `Blade.Runner.2049.2017` is no longer season 20, episode 49 of "Blade
+  Runner", `Dune Part Two (2024)` keeps "Part Two" and has no `part`, and
+  `T-34 [2018]` has no release group "34". `AAC2.0` before the year is still
+  audio.
+- **Words before an episode are the series' title, not an edition**:
+  `Hellsing Ultimate - 06`.
 
 ## [2.2.0] - 2026-12-22
 

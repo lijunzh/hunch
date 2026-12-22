@@ -1,10 +1,9 @@
 name: Scheduled Audit
 
-# hunch is in maintenance mode (see README), so weeks can pass without a
-# PR, and the `Security Audit` job in ci.yml only runs on PRs. This job
-# checks main's Cargo.lock against the RustSec database every week and
-# keeps one open `security` issue while an advisory applies. The issue
-# closes itself once the audit passes again.
+# Weeks can pass without a PR, and the `Security Audit` job in ci.yml only
+# runs on PRs. This job checks main's Cargo.lock against the RustSec database
+# every week and keeps one open `security` issue while an advisory applies.
+# The issue closes itself once the audit passes again.
 #
 # Note: GitHub disables scheduled workflows in public repos after 60 days
 # without activity. Monthly Dependabot merges keep the repo active.
