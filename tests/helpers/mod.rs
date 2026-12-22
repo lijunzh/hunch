@@ -5,6 +5,9 @@
 //! - Multi-key syntax (`? key1 \n ? key2 \n : value`)
 //! - Special prefixes: `+` (name_only), `-` (negated)
 
+#[allow(dead_code)] // Not every test uses it.
+pub mod known_wrong;
+
 use std::collections::HashMap;
 use std::fs;
 

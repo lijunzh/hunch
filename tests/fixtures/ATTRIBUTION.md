@@ -22,3 +22,19 @@ hunch-specific cases (not in guessit) sit at the end of `episodes.yml` and
 
 Copyright (c) guessit contributors. Licensed under LGPL-3.0.
 See https://github.com/guessit-io/guessit/blob/develop/LICENSE
+
+# Kinolune's labelled names
+
+`kinolune.jsonl` is a reduced copy of the test corpus of
+[Kinolune](https://github.com/DenisHumen/kinolune) (MPL-2.0), from
+`tools/recognition-eval/corpus/v0/` at commit
+`89a38e490154366c91a32cd17342365184a57e32` (2026-12-14). It keeps each
+group's file names and the labelled title, year, season and episode;
+`.github/scripts/refresh-kinolune-fixture.py` rebuilds it.
+
+The file, and the names from it in `kinolune-wrong-*.tsv`, are subject to the
+terms of the Mozilla Public License, v. 2.0. A copy of the MPL is at
+https://mozilla.org/MPL/2.0/.
+
+The names are generated from templates over a list of real titles, so a score
+on them says little about real libraries.

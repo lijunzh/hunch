@@ -3,16 +3,15 @@
 //! Test vectors are copied from guessit (LGPL-3.0) — see tests/fixtures/ATTRIBUTION.md.
 //! Each YAML file is parsed and every test case is run through `hunch()`.
 //!
-//! Each fixture file has a minimum pass-rate floor (ratchet pattern).
-//! Tests assert we don't regress below that floor. As accuracy improves,
-//! ratchet the floors up — never lower them.
+//! The names hunch gets wrong are listed in tests/fixtures/guessit-wrong.tsv,
+//! and the test fails when that list changes, for better or worse.
 //!
 //! Run the full compatibility report:
 //!     cargo test compatibility_report -- --ignored --nocapture
 
 mod helpers;
 
-use helpers::{TestCase, load_test_cases};
+use helpers::{TestCase, known_wrong, load_test_cases};
 use hunch::hunch;
 use std::collections::HashMap;
 
@@ -231,150 +230,30 @@ fn parse_value_list(s: &str) -> Vec<String> {
     }
 }
 
-// ── Per-file regression tests (ratchet pattern) ─────────────────────
+// ── The names hunch gets wrong ──────────────────────────────────────
 
-macro_rules! guessit_test_file {
-    ($mod_name:ident, $path:expr) => {
-        mod $mod_name {
-            use super::*;
-
-            #[test]
-            fn passing() {
-                let cases = load_test_cases($path);
-                assert!(!cases.is_empty(), "No test cases loaded from {}", $path);
-
-                let mut passed = 0;
-                let mut failed_cases: Vec<(&str, Vec<String>)> = Vec::new();
-                let mut prop_fail_counts: HashMap<String, usize> = HashMap::new();
-
-                for tc in &cases {
-                    let (prop_results, failures) = check(tc);
-                    if failures.is_empty() {
-                        passed += 1;
-                    } else {
-                        // Count per-property failures.
-                        for pr in &prop_results {
-                            if !pr.passed {
-                                *prop_fail_counts.entry(pr.property.clone()).or_insert(0) += 1;
-                            }
-                        }
-                        failed_cases.push((&tc.filename, failures));
-                    }
-                }
-
-                let total = cases.len();
-                let fail_count = failed_cases.len();
-                let rate = (passed as f64 / total as f64) * 100.0;
-
-                eprintln!(
-                    "[{}] {passed}/{total} passed ({rate:.1}%), {fail_count} failed",
-                    $path
-                );
-
-                // Always show property-level breakdown (compact, top 10).
-                if !prop_fail_counts.is_empty() {
-                    let mut sorted: Vec<_> = prop_fail_counts.iter().collect();
-                    sorted.sort_by(|a, b| b.1.cmp(a.1));
-                    let top: Vec<String> = sorted
-                        .iter()
-                        .take(10)
-                        .map(|(k, v)| format!("{}:{}", k, v))
-                        .collect();
-                    let suffix = if sorted.len() > 10 {
-                        format!(" (+{} more)", sorted.len() - 10)
-                    } else {
-                        String::new()
-                    };
-                    eprintln!("  failing props: {}{}", top.join(", "), suffix);
-                }
-
-                // Show individual failures when HUNCH_DUMP_FAILURES=1.
-                let dump_limit = std::env::var("HUNCH_DUMP_FAILURES")
-                    .ok()
-                    .and_then(|v| v.parse::<usize>().ok())
-                    .unwrap_or(0);
-                if dump_limit > 0 {
-                    for (name, fails) in failed_cases.iter().take(dump_limit) {
-                        eprintln!("  FAIL: {}", name);
-                        for f in fails {
-                            eprintln!("    {}", f);
-                        }
-                    }
-                }
-
-                let min = min_pass_rate($path);
-                assert!(
-                    rate >= min,
-                    "Pass rate {rate:.1}% dropped below minimum {min}% for {}",
-                    $path
-                );
-            }
-        }
-    };
-}
-
-/// Minimum pass rates per fixture file — ratchet up, never down.
-/// Set to (actual - 2%). Last calibrated: 2026-11-23, on the guessit v4.5.5
-/// fixtures. That refresh added ~300 harder cases, so the floors of the
-/// files whose cases changed were recalibrated from scratch then (date and
-/// language went down because their denominators changed, not because
-/// hunch regressed on the old cases).
-fn min_pass_rate(path: &str) -> f64 {
-    match path {
-        "tests/fixtures/rules/screen_size.yml" => 98.0,
-        "tests/fixtures/rules/size.yml" => 98.0,
-        "tests/fixtures/rules/edition.yml" => 98.0,
-        "tests/fixtures/rules/source.yml" => 98.0,
-        "tests/fixtures/rules/audio_codec.yml" => 98.0,
-        "tests/fixtures/rules/video_codec.yml" => 98.0,
-        "tests/fixtures/rules/part.yml" => 98.0,
-        "tests/fixtures/rules/common_words.yml" => 97.0,
-        "tests/fixtures/rules/other.yml" => 94.0,
-        "tests/fixtures/rules/episodes.yml" => 92.0,
-        "tests/fixtures/rules/release_group.yml" => 76.0,
-        "tests/fixtures/rules/title.yml" => 75.0,
-        "tests/fixtures/rules/language.yml" => 85.0,
-        "tests/fixtures/rules/date.yml" => 64.0,
-        "tests/fixtures/rules/bonus.yml" => 64.0,
-        "tests/fixtures/rules/country.yml" => 64.0,
-        "tests/fixtures/rules/film.yml" => 64.0,
-        "tests/fixtures/rules/cd.yml" => 48.0,
-        "tests/fixtures/rules/website.yml" => 98.0,
-        "tests/fixtures/movies.yml" => 71.0,
-        "tests/fixtures/episodes.yml" => 67.0,
-        "tests/fixtures/various.yml" => 64.0,
-        _ => 0.0,
+/// guessit's suites are an alarm, not a goal: hunch doesn't try to match every
+/// answer, but a change should never break a name unnoticed.
+#[test]
+fn names_wrong_are_the_known_ones() {
+    let mut cases: Vec<(&str, TestCase)> = Vec::new();
+    for (label, path) in ALL_FIXTURES {
+        let suite = load_test_cases(path);
+        assert!(!suite.is_empty(), "No test cases loaded from {path}");
+        cases.extend(suite.into_iter().map(|case| (*label, case)));
     }
+    let wrong = known_wrong::parallel(&cases, |(label, case)| {
+        let (properties, _) = check(case);
+        let failed = properties.into_iter().filter(|p| !p.passed);
+        let mut names: Vec<String> = failed.map(|p| p.property).collect();
+        names.sort();
+        names.dedup();
+        let name = case.filename.replace(['\t', '\n'], " ");
+        (!names.is_empty()).then(|| format!("{}\t{label}\t{name}", names.join(",")))
+    });
+    let wrong: Vec<String> = wrong.into_iter().flatten().collect();
+    known_wrong::check("tests/fixtures/guessit-wrong.tsv", &wrong);
 }
-
-// Rule files (isolated property tests).
-guessit_test_file!(rules_edition, "tests/fixtures/rules/edition.yml");
-guessit_test_file!(rules_other, "tests/fixtures/rules/other.yml");
-guessit_test_file!(rules_audio_codec, "tests/fixtures/rules/audio_codec.yml");
-guessit_test_file!(rules_video_codec, "tests/fixtures/rules/video_codec.yml");
-guessit_test_file!(rules_source, "tests/fixtures/rules/source.yml");
-guessit_test_file!(rules_screen_size, "tests/fixtures/rules/screen_size.yml");
-guessit_test_file!(
-    rules_release_group,
-    "tests/fixtures/rules/release_group.yml"
-);
-guessit_test_file!(rules_episodes, "tests/fixtures/rules/episodes.yml");
-guessit_test_file!(rules_title, "tests/fixtures/rules/title.yml");
-guessit_test_file!(rules_bonus, "tests/fixtures/rules/bonus.yml");
-guessit_test_file!(rules_cd, "tests/fixtures/rules/cd.yml");
-guessit_test_file!(rules_common_words, "tests/fixtures/rules/common_words.yml");
-guessit_test_file!(rules_country, "tests/fixtures/rules/country.yml");
-guessit_test_file!(rules_date, "tests/fixtures/rules/date.yml");
-guessit_test_file!(rules_film, "tests/fixtures/rules/film.yml");
-guessit_test_file!(rules_language, "tests/fixtures/rules/language.yml");
-guessit_test_file!(rules_part, "tests/fixtures/rules/part.yml");
-guessit_test_file!(rules_size, "tests/fixtures/rules/size.yml");
-guessit_test_file!(rules_website, "tests/fixtures/rules/website.yml");
-
-// Full-filename tests (all properties must match).
-guessit_test_file!(movies, "tests/fixtures/movies.yml");
-guessit_test_file!(episodes, "tests/fixtures/episodes.yml");
-guessit_test_file!(various, "tests/fixtures/various.yml");
 
 // Community-reported cases (beyond guessit's test suite).
 // Gracefully skips when no cases are present yet.

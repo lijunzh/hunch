@@ -56,9 +56,25 @@ cargo test
 # Run guessit compatibility report
 cargo test compatibility_report -- --ignored --nocapture
 
+# Accept changes in the lists of names hunch gets wrong (see below)
+HUNCH_UPDATE_WRONG=1 cargo test --test guessit_regression --test labelled_names
+
 # Run clippy
 cargo clippy -- -D warnings
 ```
+
+## When a name gets better or worse
+
+hunch runs on about 6,000 names from guessit and Kinolune on every change.
+It doesn't try to get them all right, because some follow other rules. The
+ones it gets wrong are listed in `tests/fixtures/*-wrong*.tsv`, with the
+fields that are wrong, and the tests fail when a list changes:
+
+- **A name got worse:** fix it, or say in the PR why the new answer is better.
+- **A name got better:** update the list, so that it can't get worse again
+  unnoticed.
+
+The command above rewrites the lists. Check the diff before you commit it.
 
 ## Code Style
 
