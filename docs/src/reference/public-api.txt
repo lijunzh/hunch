@@ -194,6 +194,7 @@ pub struct hunch::Pipeline
 impl hunch::Pipeline
 pub fn hunch::Pipeline::new() -> Self
 pub fn hunch::Pipeline::run(&self, input: &str) -> hunch::HunchResult
+pub fn hunch::Pipeline::run_batch<S: core::convert::AsRef<str>>(&self, inputs: &[S], fallback_title: core::option::Option<&str>) -> alloc::vec::Vec<hunch::HunchResult>
 pub fn hunch::Pipeline::run_with_context<S: core::convert::AsRef<str>>(&self, input: &str, siblings: &[S]) -> hunch::HunchResult
 pub fn hunch::Pipeline::run_with_context_and_fallback<S: core::convert::AsRef<str>>(&self, input: &str, siblings: &[S], fallback_title: core::option::Option<&str>) -> hunch::HunchResult
 impl core::default::Default for hunch::Pipeline

@@ -19,8 +19,18 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Added
+
+- **`Pipeline::run_batch`** parses all files of one directory, each with the
+  others as context. Results are the same as calling
+  `run_with_context_and_fallback` for every file, but each file is matched
+  only once.
+
 ### Changed
 
+- **`--batch` no longer slows down with the square of the folder size.** A
+  folder of 800 files went from 25 seconds to 0.1. Results are unchanged; each
+  folder's results are now printed together.
 - Release archives carry a signed build provenance attestation. See
   [SECURITY.md](SECURITY.md) for how to verify one.
 - The published crate no longer includes `tests/`, whose fixtures are copied

@@ -225,16 +225,9 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
 
         let mut group_titles: Vec<String> = Vec::new();
 
-        for (pos, &idx) in indices.iter().enumerate() {
+        let results = pipeline.run_batch(&group_paths, fallback_title);
+        for (&idx, result) in indices.iter().zip(results) {
             let input = &rel_paths[idx];
-            let siblings: Vec<&str> = group_paths
-                .iter()
-                .enumerate()
-                .filter(|(j, _)| *j != pos)
-                .map(|(_, s)| *s)
-                .collect();
-
-            let result = pipeline.run_with_context_and_fallback(input, &siblings, fallback_title);
 
             // Collect titles for parent context caching.
             if let Some(title) = result.title() {

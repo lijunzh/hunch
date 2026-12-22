@@ -192,6 +192,25 @@ fn main() {
 }
 ```
 
+### Whole directories
+
+`run_batch` parses all files of one directory, each with the others as
+context. The results are the same as calling `run_with_context` for every
+file, but each file is matched only once, so large directories stay fast:
+
+```rust
+use hunch::Pipeline;
+
+fn main() {
+    let pipeline = Pipeline::new();
+    let files = ["Show.S01E01.720p.mkv", "Show.S01E02.720p.mkv"];
+
+    for (file, result) in files.iter().zip(pipeline.run_batch(&files, None)) {
+        println!("{file}: {:?}", result.title());
+    }
+}
+```
+
 ### Confidence
 
 ```rust
