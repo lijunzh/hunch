@@ -93,43 +93,50 @@ fn has_property(matches: &[MatchSpan], property: Property) -> bool {
     matches.iter().any(|m| m.property == property)
 }
 
+/// Most matches the episode runs in one name may expand to.
+///
+/// Real runs reach a little over 1,000 (`E0001-E1200`). Without a limit, a few
+/// dozen bytes such as `E1-9999E1-9999` cost seconds, because later steps
+/// compare the matches with each other.
+const MAX_EXPANDED_EPISODES: usize = 2_000;
+
+/// The episodes from `start` to `end`, or only those two when the whole run
+/// would take the name past [`MAX_EXPANDED_EPISODES`]. `used` is the number of
+/// matches the name already has.
+fn expand_run(start: u32, end: u32, used: usize) -> Vec<u32> {
+    let len = end.saturating_sub(start) as usize + 1;
+    if used + len <= MAX_EXPANDED_EPISODES {
+        (start..=end).collect()
+    } else {
+        vec![start, end]
+    }
+}
+
 /// Parse multi-episode suffixes like "-E05", "+E06", "E07".
-fn parse_multi_episodes(first_ep: u32, rest: &str) -> Vec<u32> {
+///
+/// `used` is the number of matches the name already has.
+fn parse_multi_episodes(first_ep: u32, rest: &str, used: usize) -> Vec<u32> {
     let mut episodes = vec![first_ep];
-    let mut num_buf = String::new();
     let mut last_ep = first_ep;
     let mut pending_range = false;
 
-    for c in rest.chars() {
-        if c.is_ascii_digit() {
-            num_buf.push(c);
-        } else {
-            if !num_buf.is_empty() {
-                let n: u32 = num_buf.parse().unwrap_or(0);
-                if pending_range && n > last_ep {
-                    for ep in (last_ep + 1)..=n {
-                        episodes.push(ep);
-                    }
-                } else {
-                    episodes.push(n);
-                }
-                last_ep = n;
-                num_buf.clear();
-                pending_range = false;
+    // Each piece is one number, or the characters between two numbers.
+    for piece in rest.split_inclusive(|c: char| !c.is_ascii_digit()) {
+        let number = piece.trim_end_matches(|c: char| !c.is_ascii_digit());
+        if !number.is_empty() {
+            let n: u32 = number.parse().unwrap_or(0);
+            if pending_range && n > last_ep {
+                // The run's first episode is already in the list.
+                let run = expand_run(last_ep, n, used + episodes.len());
+                episodes.extend(&run[1..]);
+            } else {
+                episodes.push(n);
             }
-            if c == '-' {
-                pending_range = true;
-            }
+            last_ep = n;
+            pending_range = false;
         }
-    }
-    if !num_buf.is_empty() {
-        let n: u32 = num_buf.parse().unwrap_or(0);
-        if pending_range && n > last_ep {
-            for ep in (last_ep + 1)..=n {
-                episodes.push(ep);
-            }
-        } else {
-            episodes.push(n);
+        if piece.ends_with('-') {
+            pending_range = true;
         }
     }
     episodes
@@ -141,8 +148,10 @@ fn episode_range(
     span_start: usize,
     span_end: usize,
     priority: i32,
+    used: usize,
 ) -> Vec<MatchSpan> {
-    (start..=end)
+    expand_run(start, end, used)
+        .into_iter()
         .map(|ep| {
             MatchSpan::new(span_start, span_end, Property::Episode, ep.to_string())
                 .with_priority(priority)
@@ -274,7 +283,8 @@ fn try_sxxexx_family(input: &str, matches: &mut Vec<MatchSpan>) {
                 MatchSpan::new(full.start(), full.end(), Property::Season, s1.to_string())
                     .with_priority(crate::priority::STRUCTURAL),
             );
-            matches.extend(episode_range(e1, e2, full.start(), full.end(), 5));
+            let used = matches.len();
+            matches.extend(episode_range(e1, e2, full.start(), full.end(), 5, used));
         }
     }
 
@@ -316,7 +326,7 @@ fn try_sxxexx_family(input: &str, matches: &mut Vec<MatchSpan>) {
                 .with_priority(crate::priority::STRUCTURAL),
             );
         } else {
-            for ep in &parse_multi_episodes(ep_start, ep_rest) {
+            for ep in &parse_multi_episodes(ep_start, ep_rest, matches.len()) {
                 matches.push(
                     MatchSpan::new(full.start(), full.end(), Property::Episode, ep.to_string())
                         .with_priority(crate::priority::STRUCTURAL),
@@ -381,7 +391,15 @@ fn try_nxn(input: &str, matches: &mut Vec<MatchSpan>) {
         let ep_end = cap.name("ep2").and_then(|m| m.as_str().parse::<u32>().ok());
         match ep_end {
             Some(end) if end > ep_start => {
-                matches.extend(episode_range(ep_start, end, full.start(), full.end(), 3));
+                let used = matches.len();
+                matches.extend(episode_range(
+                    ep_start,
+                    end,
+                    full.start(),
+                    full.end(),
+                    3,
+                    used,
+                ));
             }
             Some(end) => {
                 matches.push(
@@ -728,7 +746,7 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
                     );
                 }
             } else {
-                for ep in &parse_multi_episodes(ep_start, ep_rest) {
+                for ep in &parse_multi_episodes(ep_start, ep_rest, matches.len()) {
                     matches.push(
                         MatchSpan::new(full.start(), full.end(), Property::Episode, ep.to_string())
                             .with_priority(crate::priority::KEYWORD),
@@ -748,7 +766,15 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
                 .and_then(|m| m.as_str().parse::<u32>().ok());
             if let Some(end) = ep_end {
                 if end > ep_start {
-                    matches.extend(episode_range(ep_start, end, full.start(), full.end(), 2));
+                    let used = matches.len();
+                    matches.extend(episode_range(
+                        ep_start,
+                        end,
+                        full.start(),
+                        full.end(),
+                        2,
+                        used,
+                    ));
                 }
             } else {
                 matches.push(
@@ -832,7 +858,8 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
                 let num2: u32 = num2_match.as_str().parse().unwrap_or(0);
                 let ep2 = num2 % 100;
                 if ep2 > ep1 {
-                    matches.extend(episode_range(ep1, ep2, full.start(), full.end(), 3));
+                    let used = matches.len();
+                    matches.extend(episode_range(ep1, ep2, full.start(), full.end(), 3, used));
                 } else {
                     matches.push(
                         MatchSpan::new(

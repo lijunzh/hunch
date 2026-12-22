@@ -410,6 +410,10 @@ ambiguous. With `--context`, siblings reveal which numbers are invariant
 Single-file parsing: ~50–150µs. Batch mode with 100 files: ~5–15ms.
 All regex is linear-time (Thompson NFA). No backtracking, ever.
 
+At most 4,096 bytes of an input are read, the longest path Linux accepts, so
+one name costs tens of milliseconds at worst. See
+[Known Limitations](known-limitations.md#very-long-inputs).
+
 ### Does it work with non-Latin scripts?
 
 Yes. CJK, Cyrillic, Arabic filenames all work. Cross-file context

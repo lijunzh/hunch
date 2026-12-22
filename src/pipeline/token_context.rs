@@ -328,20 +328,28 @@ fn is_after_metadata_separator(
     false
 }
 
-/// Check whether the same property+value appears in a clearly technical
-/// position elsewhere in the path.
+/// The matches of `property` that stand in a clearly technical position, as
+/// (start, lowercase value).
+pub fn values_in_tech_context(
+    property: Property,
+    matches: &[MatchSpan],
+    token_stream: &TokenStream,
+) -> Vec<(usize, String)> {
+    matches
+        .iter()
+        .filter(|m| m.property == property && is_in_tech_context(m, matches, token_stream))
+        .map(|m| (m.start, m.value.to_lowercase()))
+        .collect()
+}
+
+/// Check whether the same value appears in a clearly technical position
+/// elsewhere in the path, given [`values_in_tech_context`] for the property.
 ///
 /// When "French" appears both in the title zone and the tech zone,
 /// the title-zone instance is a title word (redundant with the tech one).
-pub fn has_duplicate_in_tech_context(
-    m: &MatchSpan,
-    matches: &[MatchSpan],
-    token_stream: &TokenStream,
-) -> bool {
-    matches.iter().any(|other| {
-        other.property == m.property
-            && other.value.to_lowercase() == m.value.to_lowercase()
-            && other.start != m.start
-            && is_in_tech_context(other, matches, token_stream)
-    })
+pub fn has_duplicate_in_tech_context(m: &MatchSpan, in_tech: &[(usize, String)]) -> bool {
+    let value = m.value.to_lowercase();
+    in_tech
+        .iter()
+        .any(|(start, other)| *start != m.start && *other == value)
 }

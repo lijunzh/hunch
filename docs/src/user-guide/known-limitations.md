@@ -69,3 +69,14 @@ poor results.
 **Why this is not prioritized:** hunch assumes filenames contain at
 least some recoverable structure. Severely malformed input is treated
 as garbage-in, garbage-out.
+
+## Very long inputs
+
+Two limits keep the cost of one name bounded, whatever it contains. Real
+files don't reach either.
+
+- **Length:** at most 4,096 bytes are read. A longer path loses its outermost
+  folders; a file name that is longer by itself loses its end.
+- **Episode runs:** the episodes in one name expand to at most 2,000 numbers.
+  A run that would go past that keeps only its first and last episode, so
+  `Show.S01E01-E9999.mkv` gives `[1, 9999]`.
