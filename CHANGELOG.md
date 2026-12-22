@@ -27,7 +27,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   language", and both were dropped as duplicates. The same goes for
   `German.DL`.
 - **A language that is named twice** among the tags is reported once, and no
-  longer dropped.
+  longer dropped. That hit every release whose folder and file both name it:
+  `Film.2017.FRENCH.1080p-GRP/Film.2017.FRENCH.1080p-GRP.mkv`.
 - **`MULTiAUDIO`** as one word sets the language `mul`, like `MULTi`.
 
 ## [2.8.0] - 2026-12-22
