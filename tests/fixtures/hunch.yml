@@ -628,6 +628,72 @@
   alternative_title: Nachtfähre
   year: 2017
 
+# --- Hyphens in titles ---
+
+# Without a year, an episode or tags, nothing says that the name is a release,
+# so the last word belongs to the title.
+? Night-Ferry.mkv
+? Night-Ferry.en.srt
+? Movies/Night-Ferry/Night-Ferry.mkv
+: title: Night-Ferry
+
+? The Old Night-Ferry.mkv
+? The.Old.Night-Ferry.mkv
+: title: The Old Night-Ferry
+
+? The Old Night-Ferry [1080p].mkv
+: title: The Old Night-Ferry
+  screen_size: 1080p
+
+? "[Group] The Old Night-Ferry [1080p].mkv"
+: title: The Old Night-Ferry
+  release_group: Group
+
+? www.example.com-Night-Ferry.mkv
+: title: Night-Ferry
+  website: www.example.com
+
+? NIGHT-FERRY.mkv
+: title: NIGHT-FERRY
+
+? N-34.mkv
+: title: N-34
+
+? Ferr-E.mkv
+: title: Ferr-E
+
+# Capitals beside other words are a group.
+? Night Ferry-GRP.mkv
+? Night.Ferry-GRP.mkv
+: title: Night Ferry
+  release_group: GRP
+
+? Night-Ferry-GRP.mkv
+: title: Night-Ferry
+  release_group: GRP
+
+? Night.Ferry.2017-Group.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: Group
+
+? Night-Ferry (2017).mkv
+? Night-Ferry.2017.mkv
+: title: Night-Ferry
+  year: 2017
+
+? Night-Ferry 2.mkv
+: title: Night-Ferry 2
+
+? Dark Harbor/Season 1/Peek-a-Boo.mkv
+: title: Peek-a-Boo
+  season: 1
+
+? Dark Harbor/Season 1/Dark Harbor - Peek-a-Boo.mkv
+: title: Dark Harbor
+  season: 1
+  episode_title: Peek-a-Boo
+
 # --- Words after a film's year ---
 
 # Another title, or a version of the film. Not a release group.

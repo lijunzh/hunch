@@ -30,6 +30,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- **Hyphens in titles**: `Spider-Man.mkv` was titled "Spider" with the release
+  group "Man". The word after a hyphen is a group only behind a year, an
+  episode or a tag, or when it stands out in capitals: `Film-GRP.mkv`.
 - **The extension** is no longer part of the title in
   `2012 - The Long Night.mkv`.
 

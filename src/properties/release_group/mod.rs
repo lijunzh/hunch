@@ -147,6 +147,18 @@ pub fn find_matches(
     let filename = &input[filename_start..name_end];
     let cleaned_filename = strip_trailing_metadata(filename);
 
+    // A group follows something that marks a release: a year, an episode or a
+    // tag. Without any of them, the word after a hyphen is title, `Spider-Man`,
+    // unless it stands out in capitals: `Night Ferry-GRP`.
+    let ends_title = |name_start: usize, group_start: usize, value: &str| {
+        let is_marked = resolved.iter().any(|m| {
+            m.property != Property::Website && name_start <= m.start && m.end <= group_start
+        });
+        let before = input.get(name_start..group_start).unwrap_or_default();
+        let stands_out = is_in_capitals(value) && before.contains(char::is_lowercase);
+        !is_marked && !stands_out
+    };
+
     // 1. `-by.GROUP[SUFFIX]` pattern (before generic `-GROUP` to avoid conflict).
     if let Some(cap) = RELEASE_GROUP_BY.captures(filename)
         && let Some(group) = cap.name("group")
@@ -199,7 +211,9 @@ pub fn find_matches(
                     .map(|s| filename_start + s.end() + 1)
                     .unwrap_or(filename_start + group.end());
 
-                if !is_rejected_group(&value, abs_start, abs_end, resolved) {
+                if !is_rejected_group(&value, abs_start, abs_end, resolved)
+                    && !ends_title(filename_start, abs_start, group.as_str())
+                {
                     matches.push(
                         MatchSpan::new(abs_start, abs_end, Property::ReleaseGroup, value)
                             .with_priority(crate::priority::HEURISTIC),
@@ -218,6 +232,11 @@ pub fn find_matches(
         && let Some(cap) = RELEASE_GROUP_BEFORE_BRACKET.captures(filename)
         && let Some(group) = cap.name("group")
         && !in_title(group.end())
+        && !ends_title(
+            filename_start,
+            filename_start + group.start(),
+            group.as_str(),
+        )
     {
         let value = group.as_str();
         let abs_start = filename_start + group.start();
@@ -430,7 +449,10 @@ pub fn find_matches(
             let value = group.as_str();
             let abs_start = parent.len() - parent_name.len() + group.start();
             let abs_end = parent.len() - parent_name.len() + group.end();
-            if !is_rejected_group(value, abs_start, abs_end, resolved) {
+            let parent_start = parent.len() - parent_name.len();
+            if !is_rejected_group(value, abs_start, abs_end, resolved)
+                && !ends_title(parent_start, abs_start, value)
+            {
                 let filename_is_abbreviated = !zone_map.has_anchors && filename.len() < 20;
 
                 if matches.is_empty() || filename_is_abbreviated {
