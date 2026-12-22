@@ -3,6 +3,10 @@ name: CI
 on:
   pull_request:
     branches: [main]
+  # PRs don't have to be up to date before merging, so two that pass alone
+  # can still break together. The README badge also shows this run.
+  push:
+    branches: [main]
   workflow_call:
   # release-pr.yml dispatches CI on release/ branches, because PRs opened
   # with GITHUB_TOKEN don't trigger `pull_request`.

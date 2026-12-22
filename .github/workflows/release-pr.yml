@@ -1,6 +1,6 @@
 name: Release PR
 
-# One-tap release prep for maintenance mode. Run it from the Actions tab
+# One-tap release prep. Run it from the Actions tab
 # (or the GitHub mobile app): it bumps the version, dates the changelog,
 # and opens a `release/vX.Y.Z` PR. Merging that PR tags the release and
 # publishes everything (see release-tag.yml → release.yml).
