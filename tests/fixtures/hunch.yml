@@ -1339,7 +1339,76 @@
   episode: 5
   release_group: GRP
 
+# The "DL" of WEB-DL is no language, and doesn't stand for the one before it.
 ? Night.Ferry.2017.MULTi.1080p.BluRay.x264-GRP.mkv
+? Night.Ferry.2017.MULTi.1080p.WEB-DL.x264-GRP.mkv
+? Night.Ferry.2017.MULTiLANG.1080p.WEB-DL.x264-GRP.mkv
+? Night.Ferry.2017.MULTiAUDIO.1080p.WEB-DL.x264-GRP.mkv
+? Night.Ferry.2017.MULTi-AUDiO.1080p.BluRay.x264-GRP.mkv
+? Night.Ferry.2017.DL.1080p.WEB-DL.x264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+  language: mul
+
+? Night.Ferry.2017.MULTi.FRENCH.1080p.WEB-DL.x264-GRP.mkv
+? Night.Ferry.2017.MULTi.FRENCH.1080p.BluRay.x264-GRP.mkv
+? Night.Ferry.2017.MULTi.FRENCH.1080p.BluRay.x264-GRP/Night.Ferry.2017.MULTi.FRENCH.1080p.BluRay.x264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+  language: [mul, French]
+
+? Night.Ferry.2017.German.DL.1080p.WEB-DL.x264-GRP.mkv
+? Night.Ferry.2017.German.DL.1080p.BluRay.x264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+  language: [German, mul]
+
+# Said twice, it counts once.
+? Night.Ferry.2017.FRENCH.1080p.WEB-DL.FRENCH.x264-GRP.mkv
+? Night.Ferry.2017.FRENCH.1080p.BluRay.FRENCH.x264-GRP.mkv
+? Night.Ferry.2017.FRENCH.1080p.BluRay.x264-GRP/Night.Ferry.2017.FRENCH.1080p.BluRay.x264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+  language: French
+
+? French.Ferry.2017.FRENCH.1080p.WEB-DL.x264-GRP.mkv
+: title: French Ferry
+  year: 2017
+  release_group: GRP
+  language: French
+
+? Night.Ferry.2017.1080p.WEB-DL.x264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+  language: !!null
+
+? Dark.Harbor.S01E05.MULTi.1080p.WEB-DL.x264-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  release_group: GRP
+  language: mul
+
+? Dark.Harbor.S01E05.Low.Tide.MULTi.1080p.WEB-DL.x264-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Low Tide
+  release_group: GRP
+  language: mul
+
+# Subtitles in several languages say nothing about the sound.
+? Night.Ferry.2017.MULTiSUBS.1080p.WEB-DL.x264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+  language: !!null
+
 ? Night.Ferry.2017.TRUEFRENCH.1080p.BluRay.x264-GRP.mkv
 : title: Night Ferry
   year: 2017

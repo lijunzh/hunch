@@ -349,7 +349,7 @@ pub fn values_in_tech_context(
 /// the title-zone instance is a title word (redundant with the tech one).
 pub fn has_duplicate_in_tech_context(m: &MatchSpan, in_tech: &[(usize, String)]) -> bool {
     let value = m.value.to_lowercase();
-    in_tech
-        .iter()
-        .any(|(start, other)| *start != m.start && *other == value)
+    // Of two that both stand among tags, one has to stay.
+    let is_in_tech = in_tech.iter().any(|(start, _)| *start == m.start);
+    !is_in_tech && in_tech.iter().any(|(_, other)| *other == value)
 }
