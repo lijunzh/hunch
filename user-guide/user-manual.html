@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-4f70b061.js";
+            window.path_to_searchindex_js = "../searchindex-2368e842.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -563,6 +563,9 @@ ambiguous. With <code>--context</code>, siblings reveal which numbers are invari
 <h3 id="how-fast-is-it"><a class="header" href="#how-fast-is-it">How fast is it?</a></h3>
 <p>Single-file parsing: ~50–150µs. Batch mode with 100 files: ~5–15ms.
 All regex is linear-time (Thompson NFA). No backtracking, ever.</p>
+<p>At most 4,096 bytes of an input are read, the longest path Linux accepts, so
+one name costs tens of milliseconds at worst. See
+<a href="known-limitations.html#very-long-inputs">Known Limitations</a>.</p>
 <h3 id="does-it-work-with-non-latin-scripts"><a class="header" href="#does-it-work-with-non-latin-scripts">Does it work with non-Latin scripts?</a></h3>
 <p>Yes. CJK, Cyrillic, Arabic filenames all work. Cross-file context
 (<code>--context</code> / <code>--batch</code>) significantly improves CJK title extraction.</p>

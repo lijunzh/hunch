@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-4f70b061.js";
+            window.path_to_searchindex_js = "../searchindex-2368e842.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -231,6 +231,16 @@ poor results.</p>
 <p><strong>Why this is not prioritized:</strong> hunch assumes filenames contain at
 least some recoverable structure. Severely malformed input is treated
 as garbage-in, garbage-out.</p>
+<h2 id="very-long-inputs"><a class="header" href="#very-long-inputs">Very long inputs</a></h2>
+<p>Two limits keep the cost of one name bounded, whatever it contains. Real
+files don’t reach either.</p>
+<ul>
+<li><strong>Length:</strong> at most 4,096 bytes are read. A longer path loses its outermost
+folders; a file name that is longer by itself loses its end.</li>
+<li><strong>Episode runs:</strong> the episodes in one name expand to at most 2,000 numbers.
+A run that would go past that keeps only its first and last episode, so
+<code>Show.S01E01-E9999.mkv</code> gives <code>[1, 9999]</code>.</li>
+</ul>
 
                     </main>
 

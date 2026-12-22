@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-4f70b061.js";
+            window.path_to_searchindex_js = "../searchindex-2368e842.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -232,6 +232,12 @@ naming the folder does.</li>
 <li><code>--context</code> no longer counts a file given by path as its own sibling, which
 raised its confidence.</li>
 <li>Suggested commands quote file and folder names, so they are safe to paste.</li>
+<li><strong>Names that expand to many episodes no longer take seconds.</strong> <code>E1-9999</code>
+repeated in a 255-byte name took about 4 seconds. One name now expands to at
+most 2,000 episodes; a longer run keeps its first and last.</li>
+<li><strong>Long inputs no longer take seconds.</strong> At most 4,096 bytes are read, and the
+slowest step, checking repeated language names, no longer grows with the cube
+of the length. The documentation promised linear time, which wasn’t true.</li>
 </ul>
 <h2 id="212---2026-12-22"><a class="header" href="#212---2026-12-22"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.1.2">2.1.2</a> - 2026-12-22</a></h2>
 <p>Fixes memory exhaustion and crashes on some file names, and stops reporting inherited titles as high confidence</p>
