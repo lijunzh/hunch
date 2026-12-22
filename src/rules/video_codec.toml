@@ -30,22 +30,22 @@ avchd = "H.264"
 # HEVC with suffix: hevc10, HEVC_YUV420P10, etc.
 # Use word chars only (no dots/dashes) to avoid matching compound tokens
 # like "HEVC.Atmos-GROUP" or "HEVC-MZABI" in multi-token windows.
-match = '(?i)^hevc[a-zA-Z0-9_]+$'
+match = '(?i)^hevc(?:\d+|_?(?:yuv|main|10bit)[a-zA-Z0-9_]*)$'
 value = "H.265"
 
 [[patterns]]
-# H.264 with optional dot/dash separator: h.264, x-264, etc.
-match = '(?i)^[xh][.-]?264$'
+# H.264 with an optional separator: h.264, x-264, `H 264`.
+match = '(?i)^[xh][-. ]?264$'
 value = "H.264"
 
 [[patterns]]
 # H.265 with optional dot/dash separator.
-match = '(?i)^[xh][.-]?265$'
+match = '(?i)^[xh][-. ]?265$'
 value = "H.265"
 
 [[patterns]]
 # H.263
-match = '(?i)^[xh][.-]?263$'
+match = '(?i)^[xh][-. ]?263$'
 value = "H.263"
 
 [[patterns]]

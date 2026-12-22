@@ -77,7 +77,13 @@ pub(crate) fn match_tokens_in_segment(ctx: &MatchContext, matches: &mut Vec<Matc
                 &ctx.input[win_start..win_end]
             };
 
-            if let Some(token_match) = ctx.rule_set.match_token(compound) {
+            // The rules spell compounds with a dot, a hyphen or a space. An
+            // underscore stands for a space: `Final_Cut`, `H_264`.
+            let token_match = ctx.rule_set.match_token(compound).or_else(|| {
+                let spaced = compound.contains('_').then(|| compound.replace('_', " "));
+                ctx.rule_set.match_token(&spaced?)
+            });
+            if let Some(token_match) = token_match {
                 // ── Neighbor constraint checks ──────────────────
                 let last_idx = i + window_size - 1;
                 if let Some(ref blocked) = token_match.not_before

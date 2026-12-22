@@ -30,6 +30,17 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   longer dropped. That hit every release whose folder and file both name it:
   `Film.2017.FRENCH.1080p-GRP/Film.2017.FRENCH.1080p-GRP.mkv`.
 - **`MULTiAUDIO`** as one word sets the language `mul`, like `MULTi`.
+- **Codec and channels in `DTS-HD.MA.5.1.H.264`**, `TrueHD.Atmos.7.1.H.265`
+  and every other name with a dot before the channels: "5.1.H" was taken for
+  an abbreviation like `S.H.I.E.L.D`, and both were lost.
+- **`H 264` and `H 265`** with a space are read, as in names whose dots have
+  become spaces. Tags of two words are also read with underscores:
+  `Final_Cut`, `DTS-HD_MA`.
+- **`PROPER` and `NORDiC`** before other tags are no longer the title of an
+  episode: `Show.S01E05.PROPER.FRENCH.1080p…`. `NORDiC` stands for subtitles.
+- **`DDP5.1.60fps`** runs at 60 and not at 1.60 fps, and `Hi10P` after
+  `SUBBED` doesn't mean Hindi subtitles.
+- **A 2160p Blu-ray whose folder has the same name** has one source.
 
 ## [2.8.0] - 2026-12-22
 

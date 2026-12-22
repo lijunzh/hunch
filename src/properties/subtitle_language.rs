@@ -40,7 +40,7 @@ static LANG_SUBFORCED: LazyLock<Regex> = LazyLock::new(|| {
 /// Explicit: Sub.French, sub FR, ST(Fr-Eng), Sub_ITA
 static SUB_LANG: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-    r"(?i)(?:(?:sub(?:s|titled|titles)?|Soft[-. ]?sub)[-. _({\[]?|ST[-. _({\[])(?P<langs>[a-z]{2,}(?:[-. _+,]+[a-z]{2,})*)"
+    r"(?i)(?:(?:sub(?:s|bed|titled|titles)?|Soft[-. ]?sub)[-. _({\[]?|ST[-. _({\[])(?P<langs>[a-z]{2,}(?:[-. _+,]+[a-z]{2,})*)"
     ).unwrap()
 });
 
@@ -269,19 +269,20 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
                 ))
             })
         {
-            let parts = split_languages(langs.as_str());
-            for part in parts {
-                if let Some(normalized) = normalize_language(part) {
-                    matches.push(
-                        MatchSpan::new(
-                            full.start(),
-                            full.end(),
-                            Property::SubtitleLanguage,
-                            normalized,
-                        )
-                        .with_priority(crate::priority::VOCABULARY),
-                    );
-                }
+            // The languages follow at once: not the "Hi" in `SUBBED.BluRay.Hi10P`.
+            for normalized in split_languages(langs.as_str())
+                .into_iter()
+                .map_while(normalize_language)
+            {
+                matches.push(
+                    MatchSpan::new(
+                        full.start(),
+                        full.end(),
+                        Property::SubtitleLanguage,
+                        normalized,
+                    )
+                    .with_priority(crate::priority::VOCABULARY),
+                );
             }
         }
     }

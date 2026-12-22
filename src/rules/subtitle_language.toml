@@ -115,6 +115,12 @@ match = '(?i)^multi[-. ]?subs?$'
 value = "und"
 
 [[patterns]]
+# NORDiC: subtitles in several Nordic languages. The word in a title is not
+# written like that.
+match = '^NORDi?C$'
+value = "und"
+
+[[patterns]]
 # HC (hard-coded subtitles)
 match = '(?i)^hc$'
 value = "und"
