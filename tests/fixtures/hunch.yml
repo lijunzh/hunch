@@ -542,6 +542,160 @@
 : title: 24
   season: 2
 
+# --- Cuts and editions ---
+
+? Night.Ferry.2003.Final.Cut.1080p.BluRay-GRP.mkv
+? Night.Ferry.2003.The.Final.Cut.1080p.BluRay-GRP.mkv
+? Night.Ferry.The.Final.Cut.2003.1080p.BluRay-GRP.mkv
+: title: Night Ferry
+  year: 2003
+  edition: Final Cut
+  release_group: GRP
+
+? Night.Ferry.2003.Redux.1080p.BluRay-GRP.mkv
+? Night Ferry Redux (2003) 1080p BluRay-GRP.mkv
+: title: Night Ferry
+  year: 2003
+  edition: Redux
+  release_group: GRP
+
+? Night.Ferry.2003.Rogue.Cut.1080p.BluRay.mkv
+? Night Ferry The Rogue Cut (2003).mkv
+: title: Night Ferry
+  year: 2003
+  edition: Rogue Cut
+
+? Night.Ferry.2003.Assembly.Cut.1080p.BluRay.mkv
+: title: Night Ferry
+  year: 2003
+  edition: Assembly Cut
+
+? Night.Ferry.2003.Ultimate.Cut.1080p.BluRay.mkv
+? Night.Ferry.2003.Ultimate.Edition.1080p.BluRay.mkv
+: title: Night Ferry
+  year: 2003
+  edition: Ultimate
+
+# Two cuts in one name.
+? Night.Ferry.2003.IMAX.Extended.2160p.WEB-DL.mkv
+: title: Night Ferry
+  year: 2003
+  edition: [IMAX, Extended]
+
+# Right before the year, the word is a cut.
+? Night.Ferry.EXTENDED.2003.1080p.BluRay.mkv
+? Night Ferry Extended (2003).mkv
+? Night Ferry [Extended Edition] (2003).mkv
+? Night.Ferry.EXTENDED.GERMAN.2003.1080p.BluRay.mkv
+: title: Night Ferry
+  year: 2003
+  edition: Extended
+
+# With more of the title after it, or nothing before it, it's a title word.
+? The Ultimate Ferry (2003).mkv
+? The.Ultimate.Ferry.2003.1080p.BluRay.mkv
+: title: The Ultimate Ferry
+  year: 2003
+  edition: !!null
+
+? Uncut Ropes (2019).mkv
+? Uncut.Ropes.2019.1080p.BluRay.mkv
+: title: Uncut Ropes
+  year: 2019
+  edition: !!null
+
+? Final Cut (2022).mkv
+? Final.Cut.2022.1080p.BluRay.mkv
+: title: Final Cut
+  year: 2022
+  edition: !!null
+
+? The Final Cut (2004).mkv
+: title: The Final Cut
+  year: 2004
+  edition: !!null
+
+? "Night Ferry - Longer, Louder & Uncut (1999).mkv"
+: title: Night Ferry - Longer, Louder & Uncut
+  year: 1999
+  edition: !!null
+
+# A tag in capitals between the words of a title is still a cut.
+? Night.Ferry.2003.UNRATED.DC.1080p.BluRay.mkv
+: title: Night Ferry
+  year: 2003
+  edition: [Unrated, "Director's Cut"]
+
+# The same in a folder.
+? Uncut Ropes (2019)/Uncut Ropes (2019).mkv
+? Uncut Ropes (2019)/movie.mkv
+: title: Uncut Ropes
+  year: 2019
+  edition: !!null
+
+? Night Ferry Extended (2003)/Night.Ferry.2003.1080p.mkv
+: title: Night Ferry
+  year: 2003
+  edition: Extended
+
+# Without a year, more of the title must follow.
+? Uncut Ropes 1080p BluRay.mkv
+: title: Uncut Ropes
+  edition: !!null
+
+? Night Ferry Extended 1080p BluRay.mkv
+: title: Night Ferry
+  edition: Extended
+
+# In the title of an episode, the same.
+? Dark Harbor - S05E20 - The Final Cut.mkv
+: title: Dark Harbor
+  season: 5
+  episode: 20
+  episode_title: The Final Cut
+  edition: !!null
+
+? Dark.Harbor.S05E20.Extended-GRP.mkv
+: title: Dark Harbor
+  season: 5
+  episode: 20
+  edition: Extended
+  release_group: GRP
+
+? Late.Desk.2024.03.15.The.Ultimate.Guest.720p.WEB.mkv
+: title: Late Desk
+  date: 2024-03-15
+  episode_title: The Ultimate Guest
+  edition: !!null
+
+? Dark Harbor - S05E20 - Ultimate Rescue - Boats at Sea.mkv
+: title: Dark Harbor
+  season: 5
+  episode: 20
+  episode_title: Ultimate Rescue Boats at Sea
+  edition: !!null
+
+? Dark.Harbor.S05E20.The.Ultimate.Rescue.1080p.WEB-DL.mkv
+: title: Dark Harbor
+  season: 5
+  episode: 20
+  episode_title: The Ultimate Rescue
+  edition: !!null
+
+? Dark Harbor - S08E22 - Swan Song (Extended).mkv
+? Dark.Harbor.S08E22.Swan.Song.EXTENDED.1080p.WEB-DL.mkv
+: title: Dark Harbor
+  season: 8
+  episode: 22
+  episode_title: Swan Song
+  edition: Extended
+
+? Dark.Harbor.S08E22.EXTENDED.1080p.WEB-DL.mkv
+: title: Dark Harbor
+  season: 8
+  episode: 22
+  edition: Extended
+
 # --- Resolutions ---
 
 # A film with its black bars cut off is named by its width, like the full

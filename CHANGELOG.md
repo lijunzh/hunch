@@ -19,6 +19,19 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Added
+
+- **More cuts**: `Final Cut`, `Redux`, `Rogue Cut` and `Assembly Cut`.
+
+### Fixed
+
+- **Title words that look like a cut**: `Uncut Gems (2019).mkv` was titled
+  "Gems" with the edition "Uncut". A cut now has to come last, before the year
+  or at the end of an episode's title, so `The Ultimate Rescue` and
+  `Bigger, Longer & Uncut (1999)` stay whole. In folder names, too.
+- **"The" before a cut** no longer stays in the title:
+  `Film The Final Cut (1982).mkv`.
+
 ## [2.6.0] - 2026-12-22
 
 Names cropped pictures by their resolution, keeps the year before a size, and reads more subtitle file names

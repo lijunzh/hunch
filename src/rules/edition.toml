@@ -28,6 +28,7 @@ restored     = "Restored"
 restore      = "Restored"
 uncensored   = "Uncensored"
 uncut        = "Uncut"
+redux        = "Redux"
 festival     = "Festival"
 anniversary  = "Anniversary Edition"
 
@@ -42,6 +43,19 @@ value = "Director's Cut"
 # Extended Cut / Extended Edition
 match = '(?i)^extended[- .]?(?:cut|edition)$'
 value = "Extended"
+
+[[patterns]]
+# Final Cut. A film can be called that too; the zone rules tell them apart.
+match = '(?i)^final[- .]?cut$'
+value = "Final Cut"
+
+[[patterns]]
+match = '(?i)^rogue[- .]?cut$'
+value = "Rogue Cut"
+
+[[patterns]]
+match = '(?i)^assembly[- .]?cut$'
+value = "Assembly Cut"
 
 [[patterns]]
 # Unrated Cut / Unrated Edition
@@ -74,8 +88,8 @@ match = '(?i)^edition[- .]?special$'
 value = "Special"
 
 [[patterns]]
-# Ultimate Edition
-match = '(?i)^ultimate[- .]?edition$'
+# Ultimate Cut / Ultimate Edition
+match = '(?i)^ultimate[- .]?(?:cut|edition)$'
 value = "Ultimate"
 
 [[patterns]]
