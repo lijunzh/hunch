@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-047fc372.js";
+            window.path_to_searchindex_js = "../searchindex-d9eb3ebd.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -188,23 +188,19 @@ that are difficult to solve reliably with a deterministic, offline
 filename parser.</p>
 <p>These examples illustrate the main categories of remaining failures
 rather than an exhaustive list of every individual filename.</p>
-<h2 id="bonus-content-without-episode-numbers"><a class="header" href="#bonus-content-without-episode-numbers">Bonus content without episode numbers</a></h2>
-<p>Files in bonus directories such as <code>Bonus/</code> or <code>特典映像/</code> that contain
-no numeric episode marker may still be classified as <code>episode</code> with no
-episode number. Hunch recognizes these directory names for title
-cleanup but does not currently infer <code>type=extra</code> from directory names
-alone.</p>
-<pre><code class="language-text">tv/Anime/.../特典映像/[DBD-Raws][Natsume Yuujinchou Shichi][声優トークショー][1080P][BDRip][HEVC-10bit][FLAC].mkv
-  → type=episode, episode=None  (expected: type=extra)
-
-tv/English/Power Rangers/17 - Power Rangers RPM/Bonus/Power Rangers RPM - Stuntman Behind The Scenes (Japanese).mp4
-  → type=episode, episode=None  (expected: type=extra)
+<h2 id="extras-in-folders-with-other-names"><a class="header" href="#extras-in-folders-with-other-names">Extras in folders with other names</a></h2>
+<p>Trailers, featurettes and other extras have the type <code>extra</code> when they are
+in a folder that media servers use for them (<code>Trailers/</code>, <code>Featurettes/</code>,
+<code>Behind The Scenes/</code>, <code>Deleted Scenes/</code>, <code>Extras/</code>, <code>Bonus/</code>, <code>特典映像/</code>), or
+end in <code>-trailer</code>, <code>-featurette</code> and so on. The title is the film’s or show’s,
+and the file’s own name is the <code>bonus_title</code>:</p>
+<pre><code class="language-text">Night Ferry (2017)/Featurettes/On the Set.mkv
+  → title=Night Ferry, bonus_title=On the Set, other=Featurette, type=extra
 </code></pre>
-<p><strong>Why this remains difficult:</strong> directory names are useful context, but
-using them alone to infer <code>type=extra</code> would require an open-ended set
-of library-specific rules (<code>Extras/</code>, <code>Featurettes/</code>, <code>Behind the Scenes/</code>,
-<code>Making Of/</code>, etc.), increasing regression risk across other
-collections.</p>
+<p>The list is closed, so a folder with another name (<code>Making Of/</code>) is not
+recognized. Some names are also names of collections: <code>Interviews/</code>,
+<code>Scenes/</code>, <code>Shorts/</code>, <code>Clips/</code> and <code>Other/</code> only count when the folder above
+has a year, a season or tags in its name.</p>
 <h2 id="sample--preview-clips"><a class="header" href="#sample--preview-clips">Sample / preview clips</a></h2>
 <p>Verification clips such as <code>Sample1.mkv</code> inside <code>Samples/</code> directories
 may have their digits interpreted as episode numbers.</p>

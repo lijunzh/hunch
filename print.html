@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-047fc372.js";
+            window.path_to_searchindex_js = "searchindex-d9eb3ebd.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-8a688177.js"></script>
@@ -287,9 +287,9 @@ paths like <code>tv/Anime/Show/Extra/Menu.mkv</code>, which gives the parser
 critical context from directory names (<code>tv/</code>, <code>Anime/</code>, <code>Season 1/</code>)
 for accurate type detection and title extraction.</p>
 <p>Without <code>-r</code>, files in deep subdirectories lose their path context.
-For example, <code>Extra/Menu 1-1.mkv</code> would be classified as a movie,
-but <code>tv/Anime/Show/Extra/Menu 1-1.mkv</code> is correctly classified as
-an episode because the parser sees the <code>tv/</code> and <code>Anime/</code> components.</p>
+For example, <code>Extras/On the Set.mkv</code> would be classified as a movie,
+but <code>tv/Anime/Show/Extras/On the Set.mkv</code> is an extra of “Show”, because
+the parser sees the folder it belongs to.</p>
 </blockquote>
 <h3 id="options"><a class="header" href="#options">Options</a></h3>
 <div class="table-wrapper">
@@ -735,23 +735,19 @@ that are difficult to solve reliably with a deterministic, offline
 filename parser.</p>
 <p>These examples illustrate the main categories of remaining failures
 rather than an exhaustive list of every individual filename.</p>
-<h2 id="bonus-content-without-episode-numbers"><a class="header" href="#bonus-content-without-episode-numbers">Bonus content without episode numbers</a></h2>
-<p>Files in bonus directories such as <code>Bonus/</code> or <code>特典映像/</code> that contain
-no numeric episode marker may still be classified as <code>episode</code> with no
-episode number. Hunch recognizes these directory names for title
-cleanup but does not currently infer <code>type=extra</code> from directory names
-alone.</p>
-<pre><code class="language-text">tv/Anime/.../特典映像/[DBD-Raws][Natsume Yuujinchou Shichi][声優トークショー][1080P][BDRip][HEVC-10bit][FLAC].mkv
-  → type=episode, episode=None  (expected: type=extra)
-
-tv/English/Power Rangers/17 - Power Rangers RPM/Bonus/Power Rangers RPM - Stuntman Behind The Scenes (Japanese).mp4
-  → type=episode, episode=None  (expected: type=extra)
+<h2 id="extras-in-folders-with-other-names"><a class="header" href="#extras-in-folders-with-other-names">Extras in folders with other names</a></h2>
+<p>Trailers, featurettes and other extras have the type <code>extra</code> when they are
+in a folder that media servers use for them (<code>Trailers/</code>, <code>Featurettes/</code>,
+<code>Behind The Scenes/</code>, <code>Deleted Scenes/</code>, <code>Extras/</code>, <code>Bonus/</code>, <code>特典映像/</code>), or
+end in <code>-trailer</code>, <code>-featurette</code> and so on. The title is the film’s or show’s,
+and the file’s own name is the <code>bonus_title</code>:</p>
+<pre><code class="language-text">Night Ferry (2017)/Featurettes/On the Set.mkv
+  → title=Night Ferry, bonus_title=On the Set, other=Featurette, type=extra
 </code></pre>
-<p><strong>Why this remains difficult:</strong> directory names are useful context, but
-using them alone to infer <code>type=extra</code> would require an open-ended set
-of library-specific rules (<code>Extras/</code>, <code>Featurettes/</code>, <code>Behind the Scenes/</code>,
-<code>Making Of/</code>, etc.), increasing regression risk across other
-collections.</p>
+<p>The list is closed, so a folder with another name (<code>Making Of/</code>) is not
+recognized. Some names are also names of collections: <code>Interviews/</code>,
+<code>Scenes/</code>, <code>Shorts/</code>, <code>Clips/</code> and <code>Other/</code> only count when the folder above
+has a year, a season or tags in its name.</p>
 <h2 id="sample--preview-clips"><a class="header" href="#sample--preview-clips">Sample / preview clips</a></h2>
 <p>Verification clips such as <code>Sample1.mkv</code> inside <code>Samples/</code> directories
 may have their digits interpreted as episode numbers.</p>
@@ -2088,27 +2084,64 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 `git tag -s vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`.
 -->
 <h2 id="unreleased"><a class="header" href="#unreleased">[Unreleased]</a></h2>
+<h3 id="added"><a class="header" href="#added">Added</a></h3>
+<ul>
+<li><strong>Trailers and other extras</strong> have the type <code>extra</code>, by their folder
+(<code>Film (2017)/Featurettes/On the Set.mkv</code>) or the end of their name
+(<code>Film (2017)-trailer.mkv</code>), with the names that Jellyfin uses. <code>other</code> says
+which kind, the title is the film’s or show’s, and the file’s own name is
+the <code>bonus_title</code>. Before, most of them were films or episodes, and
+<code>-trailer</code> was a release group.</li>
+</ul>
 <h3 id="fixed"><a class="header" href="#fixed">Fixed</a></h3>
 <ul>
-<li><strong>Files in a show’s season folder</strong> that have no number:
+<li>
+<p><strong>The extension</strong> is no longer part of the title in
+<code>2012 - The Long Night.mkv</code>.</p>
+</li>
+<li>
+<p><strong>Files in a show’s season folder</strong> that have no number:
 <code>Show/Season 1/Show - Low Tide.mkv</code> has the episode title “Low Tide”, which
-was an alternative title. Without the dash it was part of the show’s title.</li>
-<li><strong>A year at the end of an episode’s title</strong> stays there:
+was an alternative title. Without the dash it was part of the show’s title.</p>
+</li>
+<li>
+<p><strong>A year at the end of an episode’s title</strong> stays there:
 <code>Show - S01E05 - Night Boat to 1984.mkv</code>. In brackets, or beside tags, it
-still is the year.</li>
-<li><strong>A show’s year before an air date</strong>: <code>Late Desk 2015 - 2024-03-15.mkv</code> is a
-show from 2015.</li>
-<li><strong>“Complete” after a season</strong> is a tag also when it is the only one, and not
-an episode’s title: <code>Show Seasons 1 &amp; 2 - Complete</code>.</li>
-<li><strong>Two titles in brackets</strong>: <code>[Group][紙燈籠][Paper Lantern][05].mkv</code> takes
-the Latin one, and the other is no longer added to the release group.</li>
-<li><strong><code>Film.-.10.Years.Later.2017.mkv</code></strong> is a film, like the same name with
-spaces, and not episode 10.</li>
-<li><strong><code>BT2020</code></strong> is no longer taken for the year 2020 when it comes after it.</li>
+still is the year.</p>
+</li>
+<li>
+<p><strong>A show’s year before an air date</strong>: <code>Late Desk 2015 - 2024-03-15.mkv</code> is a
+show from 2015.</p>
+</li>
+<li>
+<p><strong>“Complete” after a season</strong> is a tag also when it is the only one, and not
+an episode’s title: <code>Show Seasons 1 &amp; 2 - Complete</code>.</p>
+</li>
+<li>
+<p><strong>Two titles in brackets</strong>: <code>[Group][紙燈籠][Paper Lantern][05].mkv</code> takes
+the Latin one, and the other is no longer added to the release group.</p>
+</li>
+<li>
+<p><strong><code>Film.-.10.Years.Later.2017.mkv</code></strong> is a film, like the same name with
+spaces, and not episode 10.</p>
+</li>
+<li>
+<p><strong>Words after a film’s year</strong>: <code>Film (2017) - The Long Night.mkv</code> had the
+release group “Night”. The words are an alternative title now, or the
+episode’s title in the season folder of a show. One word in capitals
+(<code>Film (2017) - GRP.mkv</code>) still is a group.</p>
+</li>
+<li>
+<p><strong>The part of a film’s file</strong>: <code>Film Part II (1974) - part1.mkv</code> has part 1,
+not the release group “part1”.</p>
+</li>
+<li>
+<p><strong><code>BT2020</code></strong> is no longer taken for the year 2020 when it comes after it.</p>
+</li>
 </ul>
 <h2 id="270---2026-12-22"><a class="header" href="#270---2026-12-22"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.7.0">2.7.0</a> - 2026-12-22</a></h2>
 <p>Recognizes more film cuts (Final Cut, Redux, Rogue Cut, Assembly Cut), and stops reading words in titles, subtitle flags and tv/ folders as tags. Files below a tv/ folder no longer report the source TV.</p>
-<h3 id="added"><a class="header" href="#added">Added</a></h3>
+<h3 id="added-1"><a class="header" href="#added-1">Added</a></h3>
 <ul>
 <li><strong>More cuts</strong>: <code>Final Cut</code>, <code>Redux</code>, <code>Rogue Cut</code> and <code>Assembly Cut</code>.</li>
 </ul>
@@ -2270,7 +2303,7 @@ was a film called “Show 02”. Ranges, <code>[01-12]</code>, work as well.</li
 </ul>
 <h2 id="220---2026-12-22"><a class="header" href="#220---2026-12-22"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.2.0">2.2.0</a> - 2026-12-22</a></h2>
 <p>Parses large folders in seconds instead of minutes, keeps a show’s year in batch mode, and bounds the work one name can cause</p>
-<h3 id="added-1"><a class="header" href="#added-1">Added</a></h3>
+<h3 id="added-2"><a class="header" href="#added-2">Added</a></h3>
 <ul>
 <li><strong><code>Pipeline::run_batch</code></strong> parses all files of one directory, each with the
 others as context. Results are the same as calling
@@ -2362,7 +2395,7 @@ panics.</li>
 </ul>
 <h2 id="210---2026-11-23"><a class="header" href="#210---2026-11-23"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.1.0">2.1.0</a> - 2026-11-23</a></h2>
 <p>Catches up with guessit v4.5.5 and adds Plex/Jellyfin database ids; hunch is now in maintenance mode.</p>
-<h3 id="added-2"><a class="header" href="#added-2">Added</a></h3>
+<h3 id="added-3"><a class="header" href="#added-3">Added</a></h3>
 <ul>
 <li><strong>New properties <code>imdb_id</code>, <code>tmdb_id</code>, <code>tvdb_id</code>, <code>volume</code></strong>, with
 accessors on <code>HunchResult</code>. Plex/Jellyfin tags (<code>{tmdb-12345}</code>,
@@ -2725,7 +2758,7 @@ only reads basenames (not file contents), so the impact was low — but
 matching <code>walk_dir</code>’s defense story keeps both CLI entry points
 consistent. (#209)</li>
 </ul>
-<h3 id="added-3"><a class="header" href="#added-3">Added</a></h3>
+<h3 id="added-4"><a class="header" href="#added-4">Added</a></h3>
 <ul>
 <li><strong><code>HunchResult::is_movie()</code>, <code>is_episode()</code>, <code>is_extra()</code> convenience
 methods.</strong> Pure derived getters over the existing <code>media_type()</code> typed
@@ -3017,7 +3050,7 @@ as <code>title</code> when it looks like natural language instead of a release g
 edge-case categories and their tradeoffs. (#103)</li>
 </ul>
 <h2 id="116---2026-03-22"><a class="header" href="#116---2026-03-22"><a href="https://github.com/lijunzh/hunch/releases/tag/v1.1.6">1.1.6</a> - 2026-03-22</a></h2>
-<h3 id="added-4"><a class="header" href="#added-4">Added</a></h3>
+<h3 id="added-5"><a class="header" href="#added-5">Added</a></h3>
 <ul>
 <li><strong><code>MediaType::Extra</code></strong> — new media type variant for supplementary content
 (NCED, NCOP, OP, ED, SP, PV, CM, OVA, OAD, ONA, Menu, Tokuten). Files
@@ -3079,7 +3112,7 @@ into distinct sections. (#77, #78)</li>
 <li>Added CLI integration tests for the flat-batch subdirectory warning. (#75)</li>
 </ul>
 <h2 id="115---2026-03-20"><a class="header" href="#115---2026-03-20"><a href="https://github.com/lijunzh/hunch/releases/tag/v1.1.5">1.1.5</a> - 2026-03-20</a></h2>
-<h3 id="added-5"><a class="header" href="#added-5">Added</a></h3>
+<h3 id="added-6"><a class="header" href="#added-6">Added</a></h3>
 <ul>
 <li><strong>CJK episode markers</strong> (<code>第N話</code>, <code>第N集</code>, <code>第N回</code>, <code>第N话</code>) — structural
 pattern recognition for Japanese and Chinese episode numbering. Full-width
@@ -3125,7 +3158,7 @@ duplicated checks in <code>invariance.rs</code> and <code>episodes/mod.rs</code>
 <li><code>.unwrap()</code> → <code>.expect()</code> on CJK regex capture groups.</li>
 </ul>
 <h2 id="114---2026-03-20"><a class="header" href="#114---2026-03-20"><a href="https://github.com/lijunzh/hunch/releases/tag/v1.1.4">1.1.4</a> - 2026-03-20</a></h2>
-<h3 id="added-6"><a class="header" href="#added-6">Added</a></h3>
+<h3 id="added-7"><a class="header" href="#added-7">Added</a></h3>
 <ul>
 <li><strong>Cross-file context for title extraction</strong> (<code>run_with_context</code>, <code>hunch_with_context</code>) —
 when sibling filenames are provided, hunch identifies the invariant text across
@@ -3235,7 +3268,7 @@ Versions 1.0.0–1.1.1 failed to build on docs.rs for this reason.</li>
 No logic changes; line wrapping only.</li>
 </ul>
 <h2 id="110---2026-02-28"><a class="header" href="#110---2026-02-28"><a href="https://github.com/lijunzh/hunch/releases/tag/v1.1.0">1.1.0</a> - 2026-02-28</a></h2>
-<h3 id="added-7"><a class="header" href="#added-7">Added</a></h3>
+<h3 id="added-8"><a class="header" href="#added-8">Added</a></h3>
 <ul>
 <li><strong>Structured logging</strong> — integrated the <code>log</code> crate with <code>debug!</code> and
 <code>trace!</code> instrumentation across the full pipeline. Each stage (tokenize,
@@ -3347,7 +3380,7 @@ with spaces are now detected.</li>
 <li><strong>Compound bracket groups</strong> — Tokenizer model improvements.</li>
 </ul>
 <h2 id="030---2026-02-26"><a class="header" href="#030---2026-02-26"><a href="https://github.com/lijunzh/hunch/releases/tag/v0.3.0">0.3.0</a> - 2026-02-26</a></h2>
-<h3 id="added-8"><a class="header" href="#added-8">Added</a></h3>
+<h3 id="added-9"><a class="header" href="#added-9">Added</a></h3>
 <ul>
 <li><strong>Two-pass pipeline</strong> — Release group extraction runs after conflict
 resolution (Pass 2), using resolved match positions instead of a
@@ -3407,7 +3440,7 @@ the Other match value, to distinguish metadata from title content.</li>
 position-based overlap detection + 20-token curated non-group list.</li>
 </ul>
 <h2 id="022---2026-02-26"><a class="header" href="#022---2026-02-26"><a href="https://github.com/lijunzh/hunch/releases/tag/v0.2.2">0.2.2</a> - 2026-02-26</a></h2>
-<h3 id="added-9"><a class="header" href="#added-9">Added</a></h3>
+<h3 id="added-10"><a class="header" href="#added-10">Added</a></h3>
 <ul>
 <li><strong><code>requires_before</code> constraint</strong> in TOML rule engine — symmetric with
 <code>requires_after</code>. A match is rejected unless the previous token
@@ -3458,7 +3491,7 @@ number, source) to avoid false-positive matching on title words.</li>
 <li><strong>Zone Rule 5</strong> extended with adjacency gap and Fan Subtitled value.</li>
 </ul>
 <h2 id="021---2026-02-26"><a class="header" href="#021---2026-02-26"><a href="https://github.com/lijunzh/hunch/releases/tag/v0.2.1">0.2.1</a> - 2026-02-26</a></h2>
-<h3 id="added-10"><a class="header" href="#added-10">Added</a></h3>
+<h3 id="added-11"><a class="header" href="#added-11">Added</a></h3>
 <ul>
 <li><strong><code>bit_rate</code> property</strong> — detects audio/video bit rates from filename
 patterns (<code>320Kbps</code>, <code>19.1Mbps</code>, <code>1.5Mbps</code>). Emitted as a single
@@ -3531,7 +3564,7 @@ structural handling (e.g., “2001.A.Space.Odyssey.1968”).</li>
 <li><strong><code>mimetype</code></strong>: trivially derived from <code>container</code>; redundant.</li>
 </ul>
 <h2 id="020---2026-02-25"><a class="header" href="#020---2026-02-25"><a href="https://github.com/lijunzh/hunch/releases/tag/v0.2.0">0.2.0</a> - 2026-02-25</a></h2>
-<h3 id="added-11"><a class="header" href="#added-11">Added</a></h3>
+<h3 id="added-12"><a class="header" href="#added-12">Added</a></h3>
 <ul>
 <li><strong>TOML side effects</strong> — one pattern match can emit multiple properties
 (e.g., <code>DVDRip</code> → Source:DVD + Other:Rip). Declarative, no callbacks.</li>
@@ -3604,7 +3637,7 @@ deepest-first (closest to filename preferred).</li>
 <li>All regex matching is now guaranteed linear-time via <code>regex</code> crate</li>
 </ul>
 <h2 id="012---2026-02-24"><a class="header" href="#012---2026-02-24"><a href="https://github.com/lijunzh/hunch/releases/tag/v0.1.2">0.1.2</a> - 2026-02-24</a></h2>
-<h3 id="added-12"><a class="header" href="#added-12">Added</a></h3>
+<h3 id="added-13"><a class="header" href="#added-13">Added</a></h3>
 <ul>
 <li><strong>ARCHITECTURE.md</strong> — layered architecture design document with decision
 log (D001–D005) covering TOML rules, regex-only, tokenizer, and
@@ -3626,7 +3659,7 @@ in the technical zone (prevents false positives on titles like
 <li>Updated README.md with current compatibility stats.</li>
 </ul>
 <h2 id="011---2026-02-22"><a class="header" href="#011---2026-02-22"><a href="https://github.com/lijunzh/hunch/releases/tag/v0.1.1">0.1.1</a> - 2026-02-22</a></h2>
-<h3 id="added-13"><a class="header" href="#added-13">Added</a></h3>
+<h3 id="added-14"><a class="header" href="#added-14">Added</a></h3>
 <ul>
 <li>Pre-built binaries for 5 platforms in GitHub Releases.</li>
 <li><code>cargo-binstall</code> support — install without compiling.</li>
@@ -3638,7 +3671,7 @@ in the technical zone (prevents false positives on titles like
 <li>CI workflow now callable as reusable workflow.</li>
 </ul>
 <h2 id="010---2026-02-22"><a class="header" href="#010---2026-02-22"><a href="https://github.com/lijunzh/hunch/releases/tag/v0.1.0">0.1.0</a> - 2026-02-22</a></h2>
-<h3 id="added-14"><a class="header" href="#added-14">Added</a></h3>
+<h3 id="added-15"><a class="header" href="#added-15">Added</a></h3>
 <ul>
 <li>Initial release — Rust port of Python’s guessit.</li>
 <li>27 property matchers covering all 49 guessit properties.</li>

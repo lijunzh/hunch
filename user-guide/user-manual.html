@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-047fc372.js";
+            window.path_to_searchindex_js = "../searchindex-d9eb3ebd.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -239,9 +239,9 @@ paths like <code>tv/Anime/Show/Extra/Menu.mkv</code>, which gives the parser
 critical context from directory names (<code>tv/</code>, <code>Anime/</code>, <code>Season 1/</code>)
 for accurate type detection and title extraction.</p>
 <p>Without <code>-r</code>, files in deep subdirectories lose their path context.
-For example, <code>Extra/Menu 1-1.mkv</code> would be classified as a movie,
-but <code>tv/Anime/Show/Extra/Menu 1-1.mkv</code> is correctly classified as
-an episode because the parser sees the <code>tv/</code> and <code>Anime/</code> components.</p>
+For example, <code>Extras/On the Set.mkv</code> would be classified as a movie,
+but <code>tv/Anime/Show/Extras/On the Set.mkv</code> is an extra of “Show”, because
+the parser sees the folder it belongs to.</p>
 </blockquote>
 <h3 id="options"><a class="header" href="#options">Options</a></h3>
 <div class="table-wrapper">
