@@ -81,12 +81,32 @@ struct NumberInGap {
     idx_within_gap: usize,
 }
 
-/// Input bundle for a single file's Pass 1 results.
+/// One file's Pass 1 results plus everything cross-file analysis derives from
+/// them alone.
+///
+/// Derived once per file, so a batch can compare each file with all the
+/// others without repeating this work for every pair.
 pub(crate) struct FileAnalysis<'a> {
     /// The raw input string.
-    pub input: &'a str,
+    input: &'a str,
     /// Resolved matches from Pass 1.
-    pub matches: &'a [MatchSpan],
+    matches: &'a [MatchSpan],
+    /// The gaps that may hold the title (see [`title_candidate_gaps`]).
+    title_gaps: Vec<UnclaimedGap>,
+    /// Bare numbers in any unclaimed gap.
+    numbers: Vec<NumberInGap>,
+}
+
+impl<'a> FileAnalysis<'a> {
+    pub(crate) fn new(input: &'a str, matches: &'a [MatchSpan]) -> Self {
+        let gaps = find_unclaimed_gaps(input, matches);
+        Self {
+            input,
+            matches,
+            title_gaps: title_candidate_gaps(&gaps, input, matches),
+            numbers: extract_numbers_from_gaps(input, &gaps),
+        }
+    }
 }
 
 /// Regex for finding bare numbers in gap text.
@@ -103,20 +123,13 @@ static GAP_NUMBER: LazyLock<regex::Regex> =
 /// Falls back gracefully: if no siblings, returns an empty report.
 pub(crate) fn analyze_invariance(
     target: &FileAnalysis<'_>,
-    siblings: &[FileAnalysis<'_>],
+    siblings: &[&FileAnalysis<'_>],
 ) -> InvarianceReport {
     if siblings.is_empty() {
         return InvarianceReport::default();
     }
 
-    // 1. Compute unclaimed gaps for all files.
-    let target_gaps = find_unclaimed_gaps(target.input, target.matches);
-    let sibling_gaps: Vec<Vec<UnclaimedGap>> = siblings
-        .iter()
-        .map(|s| find_unclaimed_gaps(s.input, s.matches))
-        .collect();
-
-    // 2. Title: invariant text in *pre-anchor* gaps only.
+    // 1. Title: invariant text in *pre-anchor* gaps only.
     //
     //    A gap qualifies as a title candidate only when it precedes the
     //    first content anchor (Season/Episode/Year) in the filename.
@@ -129,46 +142,33 @@ pub(crate) fn analyze_invariance(
     //    invariance title of `"Pups"` (the common prefix of two
     //    episode-title strings) and clobber the correct `"Show"` from
     //    the parent directory. (#244 follow-up bug A)
-    let target_pre = title_candidate_gaps(&target_gaps, target.input, target.matches);
-    let sibling_pre: Vec<Vec<UnclaimedGap>> = siblings
-        .iter()
-        .zip(&sibling_gaps)
-        .map(|(s, gaps)| title_candidate_gaps(gaps, s.input, s.matches))
-        .collect();
-    let all_gap_refs: Vec<&[UnclaimedGap]> = std::iter::once(target_pre.as_slice())
-        .chain(sibling_pre.iter().map(|v| v.as_slice()))
+    let all_gap_refs: Vec<&[UnclaimedGap]> = std::iter::once(target)
+        .chain(siblings.iter().copied())
+        .map(|f| f.title_gaps.as_slice())
         .collect();
     let (title, title_start) = match find_invariant_text(&all_gap_refs) {
         Some((start, text)) => (Some(text), Some(start)),
         None => (None, None),
     };
 
-    // 3. Extract bare numbers from unclaimed gaps for each file.
-    let target_numbers = extract_numbers_from_gaps(target.input, &target_gaps);
-    let sibling_numbers: Vec<Vec<NumberInGap>> = siblings
-        .iter()
-        .zip(&sibling_gaps)
-        .map(|(s, gaps)| extract_numbers_from_gaps(s.input, gaps))
-        .collect();
+    // 2. Classify bare numbers by cross-file comparison.
+    let mut year_signals = classify_year_signals(target, siblings);
+    let mut episode_signals = classify_episode_signals(target, siblings);
 
-    // 4. Classify numbers by cross-file comparison.
-    let mut year_signals = classify_year_signals(&target_numbers, &sibling_numbers);
-    let mut episode_signals = classify_episode_signals(&target_numbers, &sibling_numbers);
-
-    // 5. Also check Year matches claimed by Pass 1 — they're not in unclaimed
+    // 3. Also check Year matches claimed by Pass 1 — they're not in unclaimed
     //    gaps, so classify_year_signals misses them. If a Year match has the
     //    same value across all siblings, it's invariant (title content).
     let claimed_year_signals = classify_claimed_year_signals(target, siblings);
     year_signals.extend(claimed_year_signals);
 
-    // 5b. Also check Season+Episode from digit decomposition.
+    // 3b. Also check Season+Episode from digit decomposition.
     //     Pass 1 may decompose "501" → S5E01, claiming the span.
     //     If raw values (501, 502, 503) form a sequence across siblings,
     //     create an episode signal with the raw (undecomposed) value.
     let claimed_ep_signals = classify_claimed_decomposed_episodes(target, siblings);
     episode_signals.extend(claimed_ep_signals);
 
-    // 6. Expand title to include adjacent invariant years.
+    // 4. Expand title to include adjacent invariant years.
     //    E.g., "2001.A.Space.Odyssey" → title="A Space Odyssey", but "2001" is
     //    an invariant year at position 0..4. If it's immediately before the
     //    title position in the input, prepend it.
@@ -372,12 +372,12 @@ fn find_gap_end_in_input(input: &str, gap: &UnclaimedGap) -> usize {
 
 /// Classify year-like numbers as invariant (title) or variant (metadata).
 fn classify_year_signals(
-    target_numbers: &[NumberInGap],
-    sibling_numbers: &[Vec<NumberInGap>],
+    target: &FileAnalysis<'_>,
+    siblings: &[&FileAnalysis<'_>],
 ) -> Vec<YearSignal> {
     let mut signals = Vec::new();
 
-    for tn in target_numbers {
+    for tn in &target.numbers {
         if tn.digit_count != 4 || !(1920..=2039).contains(&tn.value) {
             continue;
         }
@@ -385,8 +385,9 @@ fn classify_year_signals(
         let mut all_same = true;
         let mut found_in_all = true;
 
-        for sib_nums in sibling_numbers {
-            let aligned = sib_nums
+        for sib in siblings {
+            let aligned = sib
+                .numbers
                 .iter()
                 .find(|sn| sn.gap_idx == tn.gap_idx && sn.idx_within_gap == tn.idx_within_gap);
             match aligned {
@@ -422,7 +423,7 @@ fn classify_year_signals(
 /// with the same value, this year is title content, not release metadata.
 fn classify_claimed_year_signals(
     target: &FileAnalysis<'_>,
-    siblings: &[FileAnalysis<'_>],
+    siblings: &[&FileAnalysis<'_>],
 ) -> Vec<YearSignal> {
     use crate::matcher::span::Property;
 
@@ -482,7 +483,7 @@ fn classify_claimed_year_signals(
 /// absolute episode, not a season+episode decomposition.
 fn classify_claimed_decomposed_episodes(
     target: &FileAnalysis<'_>,
-    siblings: &[FileAnalysis<'_>],
+    siblings: &[&FileAnalysis<'_>],
 ) -> Vec<EpisodeSignal> {
     use crate::matcher::span::Property;
 
@@ -591,12 +592,12 @@ fn classify_claimed_decomposed_episodes(
 
 /// Classify bare numbers as episode signals based on cross-file patterns.
 fn classify_episode_signals(
-    target_numbers: &[NumberInGap],
-    sibling_numbers: &[Vec<NumberInGap>],
+    target: &FileAnalysis<'_>,
+    siblings: &[&FileAnalysis<'_>],
 ) -> Vec<EpisodeSignal> {
     let mut signals = Vec::new();
 
-    for tn in target_numbers {
+    for tn in &target.numbers {
         if tn.digit_count == 4 && (1920..=2039).contains(&tn.value) {
             continue;
         }
@@ -604,8 +605,9 @@ fn classify_episode_signals(
         let mut values: Vec<u32> = vec![tn.value];
         let mut found_in_all = true;
 
-        for sib_nums in sibling_numbers {
-            let aligned = sib_nums
+        for sib in siblings {
+            let aligned = sib
+                .numbers
                 .iter()
                 .find(|sn| sn.gap_idx == tn.gap_idx && sn.idx_within_gap == tn.idx_within_gap);
             match aligned {
@@ -707,14 +709,8 @@ mod tests {
         let sib_matches = vec![make_match_at(21, 25, Property::ScreenSize, "720p")];
 
         let report = analyze_invariance(
-            &FileAnalysis {
-                input: target_input,
-                matches: &target_matches,
-            },
-            &[FileAnalysis {
-                input: sib_input,
-                matches: &sib_matches,
-            }],
+            &FileAnalysis::new(target_input, &target_matches),
+            &[&FileAnalysis::new(sib_input, &sib_matches)],
         );
 
         let year_2001: Vec<_> = report
@@ -738,14 +734,8 @@ mod tests {
         let sib_matches = vec![make_match_at(11, 16, Property::ScreenSize, "1080p")];
 
         let report = analyze_invariance(
-            &FileAnalysis {
-                input: target_input,
-                matches: &target_matches,
-            },
-            &[FileAnalysis {
-                input: sib_input,
-                matches: &sib_matches,
-            }],
+            &FileAnalysis::new(target_input, &target_matches),
+            &[&FileAnalysis::new(sib_input, &sib_matches)],
         );
 
         let year_signals: Vec<_> = report
@@ -769,14 +759,8 @@ mod tests {
         let sib_matches = vec![make_match_at(9, 13, Property::ScreenSize, "720p")];
 
         let report = analyze_invariance(
-            &FileAnalysis {
-                input: target,
-                matches: &target_matches,
-            },
-            &[FileAnalysis {
-                input: sib,
-                matches: &sib_matches,
-            }],
+            &FileAnalysis::new(target, &target_matches),
+            &[&FileAnalysis::new(sib, &sib_matches)],
         );
 
         assert!(
@@ -800,19 +784,10 @@ mod tests {
         let sib2_matches = vec![make_match_at(9, 13, Property::ScreenSize, "720p")];
 
         let report = analyze_invariance(
-            &FileAnalysis {
-                input: target,
-                matches: &target_matches,
-            },
+            &FileAnalysis::new(target, &target_matches),
             &[
-                FileAnalysis {
-                    input: sib1,
-                    matches: &sib1_matches,
-                },
-                FileAnalysis {
-                    input: sib2,
-                    matches: &sib2_matches,
-                },
+                &FileAnalysis::new(sib1, &sib1_matches),
+                &FileAnalysis::new(sib2, &sib2_matches),
             ],
         );
 
@@ -831,13 +806,7 @@ mod tests {
         let target = "Movie.2024.1080p.mkv";
         let matches = vec![make_match_at(11, 16, Property::ScreenSize, "1080p")];
 
-        let report = analyze_invariance(
-            &FileAnalysis {
-                input: target,
-                matches: &matches,
-            },
-            &[],
-        );
+        let report = analyze_invariance(&FileAnalysis::new(target, &matches), &[]);
 
         assert!(report.title.is_none());
         assert!(report.year_signals.is_empty());
@@ -853,14 +822,8 @@ mod tests {
         let sib_matches = vec![make_match_at(8, 13, Property::ScreenSize, "1080p")];
 
         let report = analyze_invariance(
-            &FileAnalysis {
-                input: target,
-                matches: &target_matches,
-            },
-            &[FileAnalysis {
-                input: sib,
-                matches: &sib_matches,
-            }],
+            &FileAnalysis::new(target, &target_matches),
+            &[&FileAnalysis::new(sib, &sib_matches)],
         );
 
         assert!(
