@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-22
+
+Names cropped pictures by their resolution, keeps the year before a size, and reads more subtitle file names
+
 ### Changed
 
 - **Cropped pictures are named by their class**: `1920x804` is `1080p` and
@@ -1544,6 +1548,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.6.0]: https://github.com/lijunzh/hunch/releases/tag/v2.6.0
 [2.5.0]: https://github.com/lijunzh/hunch/releases/tag/v2.5.0
 [2.4.0]: https://github.com/lijunzh/hunch/releases/tag/v2.4.0
 [2.3.1]: https://github.com/lijunzh/hunch/releases/tag/v2.3.1
