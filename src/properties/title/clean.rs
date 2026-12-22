@@ -68,6 +68,14 @@ pub(super) fn clean_title_preserve_dashes(raw: &str) -> String {
     trim_trailing_punct(&s)
 }
 
+/// Clean a title that has a dash inside it, like [`clean_title`] but keeping
+/// the dash: `Star_Trek_-_Picard` → `Star Trek - Picard`.
+pub(super) fn clean_dashed_title(raw: &str) -> String {
+    let s = strip_trailing_keywords(&clean_title_preserve_dashes(raw));
+    // `Show - Season 1` leaves `Show -`.
+    trim_trailing_punct(&s)
+}
+
 // ── DashPolicy ─────────────────────────────────────────────────────────────
 
 /// How [`normalize_separators`] handles `-` characters.

@@ -69,7 +69,19 @@ const LANG_PROPS: &[&str] = &["language", "subtitle_language"];
 const DIVERGENCES: &[(&str, &str)] = &[
     // #237: AVC is the codec (H.264), not the AVCHD camcorder format.
     ("mpeg4-AVC", "video_profile"),
+    // A dash before an episode or year is part of the title.
+    (STAR_WARS, "title"),
+    (STAR_WARS, "alternative_title"),
+    (OTHER_NAME, "title"),
+    (OTHER_NAME, "alternative_title"),
+    (TIMBERLAKE, "title"),
+    (TIMBERLAKE, "alternative_title"),
 ];
+
+const STAR_WARS: &str = "Star Wars: Episode IV - A New Hope (2004) Special Edition.MKV";
+const OTHER_NAME: &str = "Show.Name.-.Other Name.-.02.(1280x720.HEVC.AAC)";
+const TIMBERLAKE: &str =
+    "Justin Timberlake - MTV Video Music Awards 2013 1080i 32 Mbps DTS-HD 5.1.ts";
 
 // ── Core comparison logic ───────────────────────────────────────────
 

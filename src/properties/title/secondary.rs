@@ -364,11 +364,19 @@ pub fn extract_alternative_titles(
     let separators = [" - ", "_-_", ".-."];
     let segments = split_on_separators(alt_raw, &separators);
 
+    // Text the title already covers is not another title.
+    let title_end = matches
+        .iter()
+        .filter(|m| m.property == Property::Title)
+        .map(|m| m.end)
+        .max()
+        .unwrap_or(0);
+
     let mut results = Vec::new();
     for (offset, segment) in segments {
         let cleaned = clean_title(segment);
-        if !cleaned.is_empty() {
-            let start = filename_start + sep_end + offset;
+        let start = filename_start + sep_end + offset;
+        if !cleaned.is_empty() && start >= title_end {
             results.push(MatchSpan::new(
                 start,
                 start + segment.len(),
