@@ -11,26 +11,6 @@ season, episode, codec, language, and 53 properties from messy filenames.**
 A Rust rewrite of Python's [guessit](https://github.com/guessit-io/guessit).
 Pure, deterministic, single-binary, linear-time regex only (ReDoS-immune).
 
-## Project status: maintenance mode
-
-hunch is feature-complete: I'm not planning new features of my own.
-I now do most media renaming with AI agents, so a dedicated renaming tool
-matters less to me, and probably to others. hunch is still useful as a
-fast, offline, deterministic parser that programs and agents can call,
-so it stays maintained. What to expect:
-
-- **Security fixes** ship as patch releases. A weekly `cargo audit` of the
-  lockfile flags new advisories, and Dependabot applies the fixes.
-- **Dependency updates** land monthly. A release follows when a fix
-  reaches users, mainly through the prebuilt binaries and Homebrew. As a
-  library, hunch picks up compatible fixes in your own `cargo update`
-  without a new hunch release.
-- **guessit parity** is checked monthly. When a guessit release adds test
-  cases, an issue tracks them, and misses that affect real filenames get
-  fixed in a minor release.
-- **Bug reports and pull requests** are welcome. Review may be slow, and
-  new parsing features beyond guessit's are unlikely to be merged.
-
 The 2.x API is stable, and no breaking release is planned. See
 [SECURITY.md](SECURITY.md) to report a vulnerability.
 
@@ -97,7 +77,7 @@ assert_eq!(result.episode(), Some(3));
 
 ## Accuracy
 
-hunch passes **78.1%** of guessit v4.5.5's 1,631 test cases (December
+hunch passes **78.2%** of guessit v4.5.5's 1,631 test cases (December
 2026); per-property rates and the intentional divergences are in the
 [compatibility report](https://lijunzh.github.io/hunch/user-guide/compatibility.html).
 A monthly workflow compares that copy with guessit's latest release, and

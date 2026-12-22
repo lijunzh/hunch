@@ -28,7 +28,8 @@ use crate::matcher::span::{MatchSpan, Property};
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
 use clean::{
-    clean_dashed_title, clean_title, is_abbreviated, is_likely_extension, pick_better_casing,
+    clean_dashed_title, clean_title, clean_title_before_year, is_abbreviated, is_likely_extension,
+    pick_better_casing,
 };
 use strategies::{StrategyContext, TitleStrategy};
 
@@ -161,7 +162,10 @@ pub fn extract_title(
         }
     };
 
-    let cleaned = if dashed_end.is_some() {
+    let year_ends_title = first_match_in_filename.is_some_and(|m| m.property == Property::Year);
+    let cleaned = if year_ends_title {
+        clean_title_before_year(raw_title)
+    } else if dashed_end.is_some() {
         clean_dashed_title(raw_title)
     } else {
         clean_title(raw_title)

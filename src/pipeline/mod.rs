@@ -11,7 +11,7 @@ mod pass2_helpers;
 mod proper_count;
 mod rule_registry;
 pub(crate) mod token_context;
-mod zone_rules;
+pub(crate) mod zone_rules;
 
 use crate::hunch_result::HunchResult;
 use crate::matcher::engine;

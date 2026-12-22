@@ -68,6 +68,12 @@ pub(super) fn clean_title_preserve_dashes(raw: &str) -> String {
     trim_trailing_punct(&s)
 }
 
+/// Clean a title that a year ends. Like [`clean_dashed_title`], but `Part II`
+/// is part of such a title: `Dune Part Two (2024)`.
+pub(super) fn clean_title_before_year(raw: &str) -> String {
+    trim_trailing_punct(&strip_trailing_markers(&clean_title_preserve_dashes(raw)))
+}
+
 /// Clean a title that has a dash inside it, like [`clean_title`] but keeping
 /// the dash: `Star_Trek_-_Picard` → `Star Trek - Picard`.
 pub(super) fn clean_dashed_title(raw: &str) -> String {
@@ -192,8 +198,12 @@ pub(super) fn normalize_separators(s: &str, dash: DashPolicy) -> String {
             } else {
                 m.start()
             };
-            (actual_start, m.end())
+            // `2.0.You` is not an acronym: its last "letter" starts a word.
+            let starts_word = s[m.end()..].starts_with(|c: char| c.is_alphanumeric());
+            let end = if starts_word { m.end() - 2 } else { m.end() };
+            (actual_start, end)
         })
+        .filter(|(start, end)| end - start >= "X.Y.Z".len())
         .collect();
 
     let in_protected = |pos: usize| -> bool { position_in_any_range(pos, &protected_ranges) };
@@ -304,8 +314,12 @@ static RE_TRAILING_BONUS: LazyLock<regex::Regex> = LazyLock::new(|| {
 /// Strip trailing `Part`, `Season`, `Episode` keywords and `-xNN` bonus
 /// markers from titles. Each strip is skipped if it would empty the title.
 pub(super) fn strip_trailing_keywords(input: &str) -> String {
+    strip_trailing_markers(&strip_if_nonempty(input, &RE_TRAILING_PART))
+}
+
+/// [`strip_trailing_keywords`] without `Part`.
+fn strip_trailing_markers(input: &str) -> String {
     let mut s = input.to_string();
-    s = strip_if_nonempty(&s, &RE_TRAILING_PART);
     s = strip_if_nonempty(&s, &RE_TRAILING_SEASON);
     s = strip_if_nonempty(&s, &RE_TRAILING_EP);
     s = strip_if_nonempty(&s, &RE_TRAILING_BONUS);

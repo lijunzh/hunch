@@ -33,6 +33,7 @@ mod validation;
 use regex::Regex;
 
 use crate::matcher::span::{MatchSpan, Property};
+use crate::pipeline::zone_rules::year_that_ends_title;
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
 use std::sync::LazyLock;
@@ -203,10 +204,15 @@ pub fn find_matches(
         }
     }
 
+    // A name before the year is title: `T-34 [2018]` has no group `34`.
+    let title_end = year_that_ends_title(zone_map).unwrap_or(0);
+    let in_title = |group_end: usize| filename_start + group_end <= title_end;
+
     // 3. `-GROUP[website]` or `-GROUP.[website]`.
     if matches.is_empty()
         && let Some(cap) = RELEASE_GROUP_BEFORE_BRACKET.captures(filename)
         && let Some(group) = cap.name("group")
+        && !in_title(group.end())
     {
         let value = group.as_str();
         let abs_start = filename_start + group.start();
@@ -223,6 +229,7 @@ pub fn find_matches(
     if matches.is_empty()
         && let Some(cap) = RELEASE_GROUP_DOT_BEFORE_BRACKET.captures(filename)
         && let Some(group) = cap.name("group")
+        && !in_title(group.end())
     {
         let value = group.as_str();
         let abs_start = filename_start + group.start();

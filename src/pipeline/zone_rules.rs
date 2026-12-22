@@ -9,6 +9,7 @@
 //!
 //! | Rule | Phase | Context signal |
 //! |------|-------|----------------|
+//! | `title_words_before_marker` | Pass 1 | Position before the year or episode that ends the title |
 //! | `language_disambiguation` | Pass 1 | Neighbor roles + duplicate detection |
 //! | `source_in_title_context` | Pass 1 | Neighbor roles (title words vs tech) |
 //! | `uhd_bluray_promotion` | Pass 1 | Co-occurrence (semantic) |
@@ -20,7 +21,7 @@
 
 use log::trace;
 
-use crate::matcher::span::{MatchSpan, Property};
+use crate::matcher::span::{MatchSpan, Property, Source};
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
 
@@ -42,6 +43,7 @@ pub fn apply_zone_rules(
     let initial_count = matches.len();
 
     title_word_before_year(fn_start, zone_map, token_stream, matches);
+    title_words_before_marker(fn_start, zone_map, token_stream, matches);
     filename_episode_beats_directory(fn_start, token_stream, matches);
 
     // ── vr_angle_is_not_an_episode ────────────────────────────────────
@@ -360,6 +362,90 @@ fn title_word_before_year(
         trace!("zone rules: title_word_before_year gives back {:?}", drop);
         matches.retain(|m| !drop.contains(&(m.start, m.end, m.property)));
     }
+}
+
+/// `title_words_before_marker`: what stands before the marker that ends the
+/// title is title, however technical it looks.
+///
+/// - Before a film's year: `Part II`, `2.0` in `Evangelion.2.0.You.Can.Not`,
+///   and digits guessed to be an episode (`Blade.Runner.2049.2017` is not
+///   S20E49). Channels written onto a codec (`AAC2.0`) stay channels.
+/// - Before the year in a folder name: `Part`, so that `Dune Part Two (2024)/`
+///   doesn't make its film a second part.
+/// - Before a season or episode: an edition. `Hellsing Ultimate - 06` is a
+///   series called that; series have no editions.
+fn title_words_before_marker(
+    fn_start: usize,
+    zone_map: &ZoneMap,
+    token_stream: &TokenStream,
+    matches: &mut Vec<MatchSpan>,
+) {
+    let folder_years: Vec<(usize, usize)> = token_stream
+        .segments
+        .iter()
+        .filter(|seg| seg.end <= fn_start)
+        .filter_map(|seg| {
+            let in_seg = |m: &&MatchSpan| m.start >= seg.start && m.end <= seg.end;
+            let year = matches
+                .iter()
+                .filter(in_seg)
+                .find(|m| m.property == Property::Year)?;
+            Some((seg.start, year.start))
+        })
+        .collect();
+    matches.retain(|m| {
+        m.property != Property::Part
+            || !folder_years
+                .iter()
+                .any(|&(start, year)| start <= m.start && m.end <= year)
+    });
+
+    if let Some(year_start) = year_that_ends_title(zone_map) {
+        let codecs: Vec<(usize, usize)> = matches
+            .iter()
+            .filter(|m| m.property == Property::AudioCodec)
+            .map(|m| (m.start, m.end))
+            .collect();
+        matches.retain(|m| {
+            if m.start < fn_start || m.end > year_start {
+                return true;
+            }
+            match m.property {
+                Property::Part => false,
+                // `AAC2.0` is one token with both values; `DD.5.1` has a
+                // separator between them.
+                Property::AudioChannels => codecs
+                    .iter()
+                    .any(|&(start, end)| start <= m.start && m.start <= end + 1),
+                Property::Season | Property::Episode => m.source != Source::Heuristic,
+                _ => true,
+            }
+        });
+    }
+
+    let first_episode = matches
+        .iter()
+        .filter(|m| {
+            m.start >= fn_start
+                && m.source != Source::Heuristic
+                && matches!(m.property, Property::Season | Property::Episode)
+        })
+        .map(|m| m.start)
+        .min();
+    if let Some(marker) = first_episode {
+        matches.retain(|m| {
+            !(m.property == Property::Edition && m.start >= fn_start && m.end <= marker)
+        });
+    }
+}
+
+/// Where the year starts, if it is the first thing after the title.
+pub(crate) fn year_that_ends_title(zone_map: &ZoneMap) -> Option<usize> {
+    zone_map
+        .year
+        .as_ref()
+        .map(|year| year.start)
+        .filter(|&start| start == zone_map.title_zone.end)
 }
 
 /// `filename_episode_beats_directory`: one season/episode, not a merge.

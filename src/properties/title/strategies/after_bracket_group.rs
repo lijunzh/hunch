@@ -8,7 +8,7 @@
 use crate::FILENAME_SEPS as SEPS;
 use crate::matcher::span::{MatchSpan, Property};
 
-use super::super::clean::{clean_title, clean_title_preserve_dashes};
+use super::super::clean::{clean_title, clean_title_before_year, clean_title_preserve_dashes};
 use super::super::find_first_structural_separator;
 use super::{StrategyContext, TitleConfidence, TitleStrategy};
 
@@ -108,6 +108,8 @@ impl TitleStrategy for AfterBracketGroup {
 
         let cleaned = if is_anime_episode_boundary {
             clean_title_preserve_dashes(raw)
+        } else if next_match.is_some_and(|m| m.property == Property::Year) {
+            clean_title_before_year(raw)
         } else {
             clean_title(raw)
         };
