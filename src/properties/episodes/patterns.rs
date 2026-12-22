@@ -74,6 +74,16 @@ pub(super) static LEADING_EPISODE: LazyLock<Regex> =
 pub(super) static ANIME_EPISODE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?<![a-z0-9])[-][\s_]+(?P<episode>\d{1,4})(?:[\s_]|[.]|$)"));
 
+/// Anime episode range: `- 01-02`, `_-_16-20_`, `- 01 ~ 12`.
+///
+/// Spaces are allowed around `~` but not around `-`: in `- 01 - 24 Hours` the
+/// second number starts the episode title. `- 01-02-03` is a date.
+pub(super) static ANIME_RANGE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?<![a-zA-Z0-9])-[\s_.]+(?P<start>\d{1,4})(?:-|\s?~\s?)(?P<end>\d{1,4})(?![a-zA-Z0-9\-])",
+    )
+});
+
 /// Bare episode after dots: `Show.05.Title`.
 pub(super) static BARE_EPISODE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\.(?P<episode>0\d|\d{2})\.(?![0-9])"));
@@ -156,12 +166,14 @@ pub(super) static THREE_DIGIT: LazyLock<regex::Regex> = LazyLock::new(|| {
 
 // ── CJK fansub bracket episode ──
 
-/// CJK fansub bracket episode: `][01][` or `][13][` or `][13(SP)][`
-/// — bare 1-3 digit number inside brackets sandwiched between other bracket groups,
-/// optionally followed by parenthetical markers like `(SP)` or `(NC.Ver)`.
-pub(super) static CJK_BRACKET_EPISODE: LazyLock<regex::Regex> = LazyLock::new(|| {
-    regex::Regex::new(r"\]\[(?P<episode>\d{1,3})(?:\([^)]*\))?\](?:\[|$|\.)")
-        .expect("CJK_BRACKET_EPISODE regex is valid")
+/// Fansub bracket episode: a 1-3 digit number, or a range of them, in
+/// brackets of its own: `][01][`, `Title [01] [1080p]`, `][01-12][`,
+/// `][13(SP)][`. More brackets, the extension or the end must follow.
+pub(super) static BRACKET_EPISODE: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(
+        r"[\]\s_]\[(?P<episode>\d{1,3})(?:-(?P<end>\d{1,3}))?(?:v\d+)?(?:\([^)]*\))?\](?:[\s_]?[\[(]|$|\.)",
+    )
+    .expect("BRACKET_EPISODE regex is valid")
 });
 
 // ── CJK fansub Latin-ordinal season+episode ──
