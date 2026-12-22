@@ -43,6 +43,7 @@ pub fn apply_zone_rules(
     let initial_count = matches.len();
 
     title_word_before_year(fn_start, zone_map, token_stream, matches);
+    title_words_that_look_like_cuts(input, fn_start, zone_map, token_stream, matches);
     title_words_before_marker(fn_start, zone_map, token_stream, matches);
     filename_episode_beats_directory(fn_start, token_stream, matches);
 
@@ -437,6 +438,178 @@ fn title_words_before_marker(
             !(m.property == Property::Edition && m.start >= fn_start && m.end <= marker)
         });
     }
+}
+
+/// `title_words_that_look_like_cuts`: `Ultimate`, `Uncut` and `Final Cut` are
+/// words as well.
+///
+/// Before the year, a cut comes last: `Film Extended (2003)`. It's part of the
+/// title when more of the title follows (`Uncut Gems`), when nothing or only
+/// `The` stands before it (`The Final Cut (2004)`), or when `&` leads up to it
+/// (`Bigger, Longer & Uncut`). The same goes for a folder with a year.
+///
+/// In an episode's title it comes last too: `Swan Song (Extended)`, but not
+/// `The Ultimate Rescue`. A tag in capitals may also come first:
+/// `S05E20.EXTENDED.Low.Tide`.
+fn title_words_that_look_like_cuts(
+    input: &str,
+    fn_start: usize,
+    zone_map: &ZoneMap,
+    token_stream: &TokenStream,
+    matches: &mut Vec<MatchSpan>,
+) {
+    if !matches.iter().any(|m| m.property == Property::Edition) {
+        return;
+    }
+    // Titles that a year ends: of the file, and of folders.
+    let mut titles: Vec<(usize, usize)> = token_stream
+        .segments
+        .iter()
+        .filter(|seg| seg.end <= fn_start)
+        .filter_map(|seg| {
+            let in_seg = |m: &&MatchSpan| m.start >= seg.start && m.end <= seg.end;
+            let mut years = matches.iter().filter(in_seg);
+            let year = years.find(|m| m.property == Property::Year)?;
+            Some((after_groups(input, seg.start), year.start))
+        })
+        .collect();
+    let name_start = after_groups(input, fn_start);
+    let year = year_that_ends_title(zone_map);
+    titles.extend(year.map(|year| (name_start, year)));
+
+    // The end of the marker that an episode's title follows.
+    let episode = matches
+        .iter()
+        .filter(|m| {
+            m.start >= fn_start
+                && m.source != Source::Heuristic
+                && matches!(
+                    m.property,
+                    Property::Season | Property::Episode | Property::Date
+                )
+        })
+        .map(|m| m.end)
+        .max();
+
+    let mut words_of_title = Vec::new();
+    let mut with_article = Vec::new();
+    for (index, m) in matches.iter().enumerate() {
+        if m.property != Property::Edition {
+            continue;
+        }
+        let title = titles
+            .iter()
+            .find(|&&(start, end)| start <= m.start && m.end <= end);
+        let after_episode = episode.filter(|&end| end <= m.start);
+        let is_word = if let Some(&(start, end)) = title {
+            let before = unmatched_text(input, start, m.start, matches);
+            let after = unmatched_text(input, m.end, end, matches);
+            if ends_with_article(&before) && has_words(before_article(&before)) {
+                // `Film The Final Cut (1982)`: the article belongs to the cut.
+                with_article.push(index);
+            }
+            // One bare tag before a year stays a tag, as in guessit:
+            // `Extended.2019`.
+            let is_bare = before.is_empty() && !input[m.start..m.end].contains([' ', '.', '_']);
+            let stands_alone = !has_words(before_article(&before)) && !is_bare;
+            has_words(&after) || stands_alone || leads_on(&before)
+        } else if let Some(start) = after_episode {
+            let next_tag = matches
+                .iter()
+                .filter(|t| t.start >= m.end && t.property != Property::Edition)
+                .map(|t| t.start)
+                .min();
+            let before = unmatched_text(input, start, m.start, matches);
+            let after = unmatched_text(input, m.end, next_tag.unwrap_or(input.len()), matches);
+            let capitals = input[m.start..m.end].chars().filter(|c| c.is_uppercase());
+            let is_the_whole_title =
+                ends_with_article(&before) && !has_words(before_article(&before));
+            is_the_whole_title
+                || (has_words(&after) && !is_group(input, m.end, &after) && capitals.count() < 2)
+        } else if m.start >= name_start && year.is_none() && episode.is_none() {
+            // Without a year the name may be nothing but the cut, so more of
+            // the title must follow, or `The` stand before it.
+            let before = unmatched_text(input, name_start, m.start, matches);
+            let title_end = zone_map.title_zone.end.max(m.end);
+            let after = unmatched_text(input, m.end, title_end, matches);
+            !has_words(before_article(&before)) && (ends_with_article(&before) || has_words(&after))
+        } else {
+            false
+        };
+        if is_word {
+            words_of_title.push(index);
+        }
+    }
+
+    for index in with_article {
+        if !words_of_title.contains(&index) {
+            let start = matches[index].start;
+            let article = input[..start].to_lowercase().rfind("the");
+            matches[index].start = article.unwrap_or(start);
+        }
+    }
+    let mut index = 0;
+    matches.retain(|m| {
+        let keep = !words_of_title.contains(&index);
+        if !keep {
+            trace!("zone rules: {:?} is a word of the title", m.value);
+        }
+        index += 1;
+        keep
+    });
+}
+
+/// Where the text after leading `[Group]` brackets starts.
+fn after_groups(input: &str, start: usize) -> usize {
+    let mut rest = &input[start..];
+    while let Some((_, after)) = rest.strip_prefix('[').and_then(|r| r.split_once(']')) {
+        rest = after.trim_start_matches([' ', '.', '_', '-']);
+    }
+    input.len() - rest.len()
+}
+
+/// The text between two positions that no match explains.
+fn unmatched_text(input: &str, start: usize, end: usize, matches: &[MatchSpan]) -> String {
+    let text = input.get(start..end).unwrap_or_default();
+    let is_free = |i: usize| !matches.iter().any(|m| m.start <= i && i < m.end);
+    let free = text.char_indices().filter(|(i, _)| is_free(start + i));
+    let free: String = free.map(|(_, c)| c).collect();
+    free.trim_matches([' ', '.', '_', '-', '(', ')', '[', ']', '{', '}'])
+        .to_string()
+}
+
+/// Whether there are words, other than those that name a cut:
+/// `Criterion_Edition`.
+fn has_words(text: &str) -> bool {
+    text.split(|c: char| !c.is_alphanumeric() && c != '\'')
+        .filter(|word| word.chars().any(char::is_alphabetic))
+        .any(|word| !matches!(word.to_lowercase().as_str(), "cut" | "edition" | "version"))
+}
+
+fn ends_with_article(text: &str) -> bool {
+    before_article(text).len() < text.len()
+}
+
+/// `Film The` without its last `The`.
+fn before_article(text: &str) -> &str {
+    let last = text.rsplit([' ', '.', '_']).next().unwrap_or_default();
+    if last.eq_ignore_ascii_case("the") {
+        &text[..text.len() - last.len()]
+    } else {
+        text
+    }
+}
+
+/// Whether the text leads on to another word: `Bigger, Longer &`.
+fn leads_on(text: &str) -> bool {
+    let last = text.rsplit([' ', '.', '_']).next().unwrap_or_default();
+    last.eq_ignore_ascii_case("and") || text.ends_with(['&', ','])
+}
+
+/// Whether `text`, which follows `end`, is a release group: `Extended-GRP`.
+/// The group isn't known yet at this point.
+fn is_group(input: &str, end: usize, text: &str) -> bool {
+    input[end..].starts_with('-') && !text.contains([' ', '.', '_'])
 }
 
 /// Where the year starts, if it is the first thing after the title.
