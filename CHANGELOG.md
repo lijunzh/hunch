@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-22
+
+Parses large folders in seconds instead of minutes, keeps a show's year in batch mode, and bounds the work one name can cause
+
 ### Added
 
 - **`Pipeline::run_batch`** parses all files of one directory, each with the
@@ -59,6 +63,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   `Show (2008) - S01E01.mkv`, a year that every file shares was taken for part
   of the title and came back as `alternative_title: "2008"`. Only a year that
   opens the name (`2001.A.Space.Odyssey`) is now read that way.
+
+### Dependencies
+
+- chore(deps): bump the rust-minor-patch group with 2 updates (#326)
 
 ## [2.1.2] - 2026-12-22
 
@@ -1414,6 +1422,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.2.0]: https://github.com/lijunzh/hunch/releases/tag/v2.2.0
 [2.1.2]: https://github.com/lijunzh/hunch/releases/tag/v2.1.2
 [2.1.1]: https://github.com/lijunzh/hunch/releases/tag/v2.1.1
 [2.1.0]: https://github.com/lijunzh/hunch/releases/tag/v2.1.0
