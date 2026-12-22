@@ -84,9 +84,9 @@ hunch --batch /path/to/movies/ -r -j
 > for accurate type detection and title extraction.
 >
 > Without `-r`, files in deep subdirectories lose their path context.
-> For example, `Extra/Menu 1-1.mkv` would be classified as a movie,
-> but `tv/Anime/Show/Extra/Menu 1-1.mkv` is correctly classified as
-> an episode because the parser sees the `tv/` and `Anime/` components.
+> For example, `Extras/On the Set.mkv` would be classified as a movie,
+> but `tv/Anime/Show/Extras/On the Set.mkv` is an extra of "Show", because
+> the parser sees the folder it belongs to.
 
 ### Options
 

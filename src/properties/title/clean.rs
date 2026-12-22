@@ -28,7 +28,7 @@ use std::sync::LazyLock;
 
 /// Standard title cleaning: separators → spaces, brackets stripped,
 /// trailing `Part N` / `Season N` / bonus markers removed.
-pub(super) fn clean_title(raw: &str) -> String {
+pub(crate) fn clean_title(raw: &str) -> String {
     let s = strip_leading_brackets(raw);
     let s = strip_paren_year(&s);
     let s = strip_paren_groups(&s);

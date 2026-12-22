@@ -28,8 +28,9 @@ use crate::FILENAME_SEPS as SEPS;
 use crate::matcher::span::{MatchSpan, Property};
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
+pub(crate) use clean::clean_title;
 use clean::{
-    clean_dashed_title, clean_title, clean_title_before_year, is_abbreviated, is_likely_extension,
+    clean_dashed_title, clean_title_before_year, is_abbreviated, is_likely_extension,
     pick_better_casing,
 };
 use strategies::{StrategyContext, TitleStrategy};
@@ -341,8 +342,11 @@ fn extract_title_after_position(
         .iter()
         .filter(|m| m.start > start && !m.is_extension)
         .min_by_key(|m| m.start);
+    // Up to the extension, which is no part of `2012 - The Long Night.mkv`.
+    let extension = matches.iter().find(|m| m.is_extension).map(|m| m.start);
     let title_end = next_match
         .map(|m| m.start)
+        .or(extension)
         .unwrap_or(filename_start + filename.len());
     if title_end > start {
         let raw = &input[start..title_end];
@@ -458,6 +462,25 @@ fn single_dash_title_end(raw: &str) -> Option<usize> {
     let end = dashed_title_end(raw)?;
     let dashes: usize = DASHES.iter().map(|d| raw[..end].matches(d).count()).sum();
     (dashes == 1).then_some(end)
+}
+
+/// The title that the folders of `path` give, the closest one first. It keeps
+/// its dashes: `Dark Harbor - Night Shift (2015)/`.
+pub(crate) fn title_of_folders(path: &str, matches: &[MatchSpan]) -> Option<String> {
+    let folder = strategies::ParentDir
+        .try_extract(&StrategyContext {
+            input: path,
+            matches,
+            filename_start: path.len(),
+        })
+        .filter(|_| has_parent_dir(path))?;
+    let title = clean_dashed_title(&path[folder.start..folder.end]);
+    Some(title).filter(|title| !title.is_empty())
+}
+
+/// Clean the name of an extra: `Making.Of` → "Making Of". Dashes stay.
+pub(crate) fn clean_bonus_title(raw: &str) -> String {
+    clean::clean_title_preserve_dashes(raw)
 }
 
 /// Whether the file is in a season's folder, or in a folder named like the
