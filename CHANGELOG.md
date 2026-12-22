@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-22
+
+Reports one resolution for names like UHD BluRay 1080p
+
 ### Fixed
 
 - **One resolution for `UHD BluRay 1080p`**: `UHD` or `4K` beside a written
@@ -1458,6 +1462,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.3.1]: https://github.com/lijunzh/hunch/releases/tag/v2.3.1
 [2.3.0]: https://github.com/lijunzh/hunch/releases/tag/v2.3.0
 [2.2.0]: https://github.com/lijunzh/hunch/releases/tag/v2.2.0
 [2.1.2]: https://github.com/lijunzh/hunch/releases/tag/v2.1.2
