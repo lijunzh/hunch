@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.8.1] - 2026-12-22
+
+Fixes tags that were lost or misread beside other tags: MULTi in WEB-DL releases, codec and channels in DTS-HD.MA.5.1.H.264, and H 264 with a space.
+
 ### Fixed
 
 - **`MULTi` in `WEB-DL` releases**: `Film.2020.MULTi.FRENCH.1080p.WEB-DL…`
@@ -1642,6 +1646,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.8.1]: https://github.com/lijunzh/hunch/releases/tag/v2.8.1
 [2.8.0]: https://github.com/lijunzh/hunch/releases/tag/v2.8.0
 [2.7.0]: https://github.com/lijunzh/hunch/releases/tag/v2.7.0
 [2.6.0]: https://github.com/lijunzh/hunch/releases/tag/v2.6.0
