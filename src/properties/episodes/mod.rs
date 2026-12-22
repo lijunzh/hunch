@@ -241,9 +241,16 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
     try_cjk_cumulative_episode(input, &mut matches);
 
     // `Season 2/01.mp4`, `庆余年第二季/01.mp4`: a filename that is only a
-    // number, under a folder that names the season, is the episode.
-    if has_property(&matches, Property::Season) && !has_property(&matches, Property::Episode) {
-        try_bare_number_filename(input, &mut matches);
+    // number, under a folder that names the season, is the episode. So is the
+    // number in `Season 2/03.Low.Tide.mkv`.
+    let specials = specials_folder(input).filter(|_| !has_property(&matches, Property::Season));
+    if !has_property(&matches, Property::Episode) {
+        if specials.is_some() || has_property(&matches, Property::Season) {
+            try_bare_number_filename(input, &mut matches);
+        }
+        if !has_property(&matches, Property::Episode) {
+            try_number_and_title(input, &mut matches);
+        }
     }
 
     // Low confidence: digit decomposition (only if nothing found)
@@ -253,6 +260,19 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
 
     // Post-processing
     detect_absolute_episodes(input, &mut matches);
+
+    // `Show/Specials/02.mkv`: media servers keep specials as season 0. Without
+    // an episode number the folder may as well hold a film's extras.
+    if let Some((start, end)) = specials
+        && has_property(&matches, Property::Episode)
+        && !has_property(&matches, Property::Season)
+    {
+        matches.push(
+            MatchSpan::new(start, end, Property::Season, "0")
+                .with_path_based()
+                .with_priority(crate::priority::POSITIONAL),
+        );
+    }
 
     // Week detection
     for cap in WEEK.captures_iter(input) {
@@ -377,6 +397,20 @@ fn try_nxn(input: &str, matches: &mut Vec<MatchSpan>) {
             .as_str()
             .parse()
             .unwrap_or(0);
+
+        // `2.0x2`, `5.1x2`: audio channels, and how many times.
+        if full.len() == 3
+            && CHANNELS_BEFORE
+                .captures(&input[..full.start()])
+                .is_some_and(|c| {
+                    matches!(
+                        (&c["main"], season),
+                        ("1" | "2" | "5", 0) | ("2" | "5" | "6" | "7", 1)
+                    )
+                })
+        {
+            continue;
+        }
 
         matches.push(
             MatchSpan::new(
@@ -818,10 +852,14 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
     }
 
     // Bare episode after dots: `Show.05.Title`.
+    // The day in `Show.2024.03.15.Guest` is not one.
     if !has_property(matches, Property::Episode)
         && let Some(cap) = BARE_EPISODE.captures(input)
+        && let full = cap.get(0).expect("group 0 always present")
+        && !crate::properties::date::find_matches(input)
+            .iter()
+            .any(|date| date.start < full.end() && full.start() < date.end)
     {
-        let full = cap.get(0).expect("group 0 always present");
         let episode = parse_num(&cap, "episode");
         matches.push(
             MatchSpan::new(full.start(), full.end(), Property::Episode, episode)
@@ -1201,6 +1239,64 @@ fn try_bare_number_filename(input: &str, matches: &mut Vec<MatchSpan>) {
             MatchSpan::new(
                 fn_start,
                 fn_start + stem_len,
+                Property::Episode,
+                n.to_string(),
+            )
+            .with_priority(crate::priority::HEURISTIC),
+        );
+    }
+}
+
+/// The folder the file is in, as a byte range without its slashes.
+fn parent_folder(input: &str) -> Option<(usize, usize)> {
+    let end = crate::filename_start(input).checked_sub(1)?;
+    Some((crate::filename_start(&input[..end]), end))
+}
+
+/// The file's folder, if it is called `Specials` or `Special`.
+fn specials_folder(input: &str) -> Option<(usize, usize)> {
+    parent_folder(input).filter(|&(start, end)| {
+        let name = &input[start..end];
+        name.eq_ignore_ascii_case("specials") || name.eq_ignore_ascii_case("special")
+    })
+}
+
+/// `Season 2/03.Low.Tide.mkv`: a number and a title, directly in the folder
+/// that names the season (or in `Specials`).
+///
+/// Not when a folder's name starts with the same number: `24.Redemption.mkv`
+/// in `24/Season 2/` belongs to a show called "24".
+fn try_number_and_title(input: &str, matches: &mut Vec<MatchSpan>) {
+    let Some((folder_start, folder_end)) = parent_folder(input) else {
+        return;
+    };
+    let in_season_folder = specials_folder(input).is_some()
+        || matches.iter().any(|m| {
+            m.property == Property::Season && m.start >= folder_start && m.start < folder_end
+        });
+    let fn_start = folder_end + 1;
+    let Some(number) = NUMBER_AND_TITLE
+        .captures(&input[fn_start..])
+        .and_then(|cap| cap.name("episode"))
+        .filter(|_| in_season_folder)
+    else {
+        return;
+    };
+    let names_the_show = input[..folder_end].split(['/', '\\']).any(|folder| {
+        let digits = folder.len()
+            - folder
+                .trim_start_matches(|c: char| c.is_ascii_digit())
+                .len();
+        &folder[..digits] == number.as_str()
+    });
+    if let Ok(n) = number.as_str().parse::<u32>()
+        && n > 0
+        && !names_the_show
+    {
+        matches.push(
+            MatchSpan::new(
+                fn_start,
+                fn_start + number.end(),
                 Property::Episode,
                 n.to_string(),
             )

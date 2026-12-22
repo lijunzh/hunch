@@ -7,16 +7,22 @@ pub(super) type Regex = BoundedRegex;
 
 // ── SxxExx patterns ──
 
-/// S01E02, S01E02E03, S01E02-E05, S01E02-05, S01E02+E03, S01.E02.E03.
+// A version may follow the episode in all of these: `S01E02v2`, `1x02v2`,
+// `E02v2`. The version itself is read elsewhere.
+
+/// S01E02, S01E02E03, S01E02-E05, S01E02-05, S01E02+E03, S01.E02.E03,
+/// S01E02,E05.
 pub(super) static SXXEXX: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z0-9])S(?P<season>\d{1,3})[. ]?E(?:P)?(?P<ep_start>\d{1,4})(?P<ep_rest>(?:(?:[-+]E?|[. ]E|E)\d{1,4})+)?(?![a-z0-9])",
+        r"(?i)(?<![a-z0-9])S(?P<season>\d{1,3})[. ]?E(?:P)?(?P<ep_start>\d{1,4})(?P<ep_rest>(?:(?:[-+]E?|[. ]E|, ?E|E)\d{1,4})+)?(?:v\d{1,2})?(?![a-z0-9])",
     )
 });
 
 /// S03-E01 (dash between S and E).
 pub(super) static SXX_DASH_EXX: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)(?<![a-z0-9])S(?P<season>\d{1,3})[-. ]+E(?P<episode>\d{1,4})(?![a-z0-9])")
+    Regex::new(
+        r"(?i)(?<![a-z0-9])S(?P<season>\d{1,3})[-. ]+E(?P<episode>\d{1,4})(?:v\d{1,2})?(?![a-z0-9])",
+    )
 });
 
 /// S01E01-S01E21 full range.
@@ -41,7 +47,7 @@ pub(super) static SXX_DASH_XXX: LazyLock<Regex> = LazyLock::new(|| {
 /// NxN format: 1x03, 5x9, 5x44x45, 4x05-06.
 pub(super) static NXN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z0-9])(?P<season>\d{1,2})[xX](?P<ep_start>\d{1,4})(?:[-xX](?P<ep2>\d{1,4}))*(?![a-z0-9])",
+        r"(?i)(?<![a-z0-9])(?P<season>\d{1,2})[xX](?P<ep_start>\d{1,4})(?:[-xX](?P<ep2>\d{1,4}))*(?:v\d{1,2})?(?![a-z0-9])",
     )
 });
 
@@ -50,7 +56,7 @@ pub(super) static NXN: LazyLock<Regex> = LazyLock::new(|| {
 /// E01, Ep01, E02-03, E02-E03, E01 02 03 (space-separated zero-padded), etc.
 pub(super) static EP_ONLY: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z0-9])(?:E|Ep\.?)\s*(?P<ep_start>\d{1,4})(?P<ep_rest>(?:(?:[-+]E?|[. ]E|E)\d{1,4})+)?(?![a-z0-9])",
+        r"(?i)(?<![a-z0-9])(?:E|Ep\.?)\s*(?P<ep_start>\d{1,4})(?P<ep_rest>(?:(?:[-+]E?|[. ]E|E)\d{1,4})+)?(?:v\d{1,2})?(?![a-z0-9])",
     )
 });
 
@@ -82,6 +88,20 @@ pub(super) static ANIME_RANGE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
         r"(?<![a-zA-Z0-9])-[\s_.]+(?P<start>\d{1,4})(?:-|\s?~\s?)(?P<end>\d{1,4})(?![a-zA-Z0-9\-])",
     )
+});
+
+/// The start of a file name that is an episode number and a title:
+/// `03.Low.Tide`, `03 Low Tide`. Only used in a season folder.
+pub(super) static NUMBER_AND_TITLE: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(r"^(?P<episode>\d{1,3})[\s._]+\p{Alphabetic}")
+        .expect("NUMBER_AND_TITLE regex is valid")
+});
+
+/// What comes before `0x2` in `(x264 2.0x2)`: the first digit of an audio
+/// channel count, inside brackets. Outside them, `Show 7.1x2` is an episode.
+pub(super) static CHANNELS_BEFORE: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(r"[(\[](?:[^)\]]*\s)?(?P<main>[12567])\.$")
+        .expect("CHANNELS_BEFORE regex is valid")
 });
 
 /// Bare episode after dots: `Show.05.Title`.
