@@ -142,7 +142,7 @@ pub fn is_rejected_group(
 /// Handles patterns like:
 ///   `-Belex.-.Dual.Audio.-.Dublado` → `-Belex`
 ///   `-AFG.HebSubs` → `-AFG`
-///   `-demand.sample.mkv` → `-demand.mkv`
+///   `-demand.sample` → `-demand`
 ///
 /// This uses word-level checking (not position-based) because trailing
 /// metadata can span multiple dot-segments mixed with the group name,
@@ -198,14 +198,8 @@ pub fn strip_trailing_metadata(filename: &str) -> String {
         "esp",
     ];
 
-    // Strip the file extension first.
-    let (base, ext) = match filename.rfind('.') {
-        Some(dot) if filename.len() - dot <= 6 => (&filename[..dot], &filename[dot..]),
-        _ => (filename, ""),
-    };
-
     // Walk backwards through dot-separated segments stripping metadata.
-    let mut result = base.to_string();
+    let mut result = filename.to_string();
     loop {
         // Strip trailing `.-.` separators.
         let trimmed = result.trim_end_matches(['.', '-', '_', ' ', '+', '[', ']']);
@@ -225,7 +219,7 @@ pub fn strip_trailing_metadata(filename: &str) -> String {
         break;
     }
 
-    format!("{result}{ext}")
+    result
 }
 
 /// Check if a string looks like a CRC32 hex value.

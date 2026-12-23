@@ -19,6 +19,15 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- **Names without a file extension that end in a year or a tag** keep their
+  whole title: `Night.Ferry.2017` was "Night" by the group "Ferry", and
+  `Night.Ferry.1080p` too. Apps that cut the extension off before they ask
+  hunch are affected most.
+- **Release groups in small letters** at the end of such names are found:
+  `night.ferry.2017.1080p.x264.grp`.
+
 ## [2.10.0] - 2026-12-23
 
 Reads titles, years and episodes better from folders: season folders are no longer taken for the show, and only the film's or show's own folder gives the year. Apps that pass whole paths will notice.
