@@ -5,10 +5,11 @@
 //! neighbor-based context analysis (token_context module) instead of
 //! fragile positional heuristics.
 //!
-//! ## Rule inventory (7 active)
+//! ## Rule inventory
 //!
 //! | Rule | Phase | Context signal |
 //! |------|-------|----------------|
+//! | `title_words` | Pass 1 | Ordinary words before the end of the title (own module) |
 //! | `title_words_before_marker` | Pass 1 | Position before the year or episode that ends the title |
 //! | `language_inside_tech_span` | Pass 1 | Byte-range containment |
 //! | `language_disambiguation` | Pass 1 | Neighbor roles + duplicate detection |
@@ -26,6 +27,7 @@ use crate::matcher::span::{MatchSpan, Property, Source};
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
 
+use super::title_words::title_words;
 use super::token_context;
 
 /// Structure-aware disambiguation using neighbor context.
@@ -45,6 +47,7 @@ pub fn apply_zone_rules(
 
     title_word_before_year(fn_start, zone_map, token_stream, matches);
     title_words_that_look_like_cuts(input, fn_start, zone_map, token_stream, matches);
+    title_words(input, fn_start, zone_map, token_stream, matches);
     tv_is_not_a_source(input, fn_start, zone_map, token_stream, matches);
     episode_title_words(input, fn_start, matches);
     complete_seasons(input, token_stream, matches);
@@ -779,14 +782,14 @@ pub(crate) fn is_in_capitals(text: &str) -> bool {
 }
 
 /// Whether `position` is inside a bracket that opens after `start`.
-fn in_brackets(input: &str, start: usize, position: usize) -> bool {
+pub(super) fn in_brackets(input: &str, start: usize, position: usize) -> bool {
     let before = &input[start..position];
     let open = before.rfind(['(', '[', '{']);
     open.is_some_and(|open| !before[open..].contains([')', ']', '}']))
 }
 
 /// Where the text after leading `[Group]` brackets starts.
-fn after_groups(input: &str, start: usize) -> usize {
+pub(super) fn after_groups(input: &str, start: usize) -> usize {
     let mut rest = &input[start..];
     while let Some((_, after)) = rest.strip_prefix('[').and_then(|r| r.split_once(']')) {
         rest = after.trim_start_matches([' ', '.', '_', '-']);
@@ -795,7 +798,12 @@ fn after_groups(input: &str, start: usize) -> usize {
 }
 
 /// The text between two positions that no match explains.
-fn unmatched_text(input: &str, start: usize, end: usize, matches: &[MatchSpan]) -> String {
+pub(super) fn unmatched_text(
+    input: &str,
+    start: usize,
+    end: usize,
+    matches: &[MatchSpan],
+) -> String {
     let text = input.get(start..end).unwrap_or_default();
     let is_free = |i: usize| !matches.iter().any(|m| m.start <= i && i < m.end);
     let free = text.char_indices().filter(|(i, _)| is_free(start + i));
@@ -834,7 +842,7 @@ fn leads_on(text: &str) -> bool {
 
 /// Whether `text`, which follows `end`, is a release group: `Extended-GRP`.
 /// The group isn't known yet at this point.
-fn is_group(input: &str, end: usize, text: &str) -> bool {
+pub(super) fn is_group(input: &str, end: usize, text: &str) -> bool {
     input[end..].starts_with('-') && !text.contains([' ', '.', '_'])
 }
 

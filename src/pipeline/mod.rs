@@ -10,6 +10,7 @@ mod matching;
 mod pass2_helpers;
 mod proper_count;
 mod rule_registry;
+mod title_words;
 pub(crate) mod token_context;
 pub(crate) mod zone_rules;
 

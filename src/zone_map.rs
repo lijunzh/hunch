@@ -15,6 +15,7 @@ use std::sync::LazyLock;
 
 use log::debug;
 
+use crate::pipeline::zone_rules::is_in_capitals;
 use crate::tokenizer::TokenStream;
 
 /// Structural zone map for a single filename segment.
@@ -145,6 +146,13 @@ pub fn is_tier2_token(text: &str) -> bool {
     TIER2_TOKENS.contains(&lower.as_str())
 }
 
+/// Whether a token marks the end of the title. `Pal Joey` and `Proper Manors`
+/// are titles, so these two only do in capitals.
+fn is_tech_anchor(text: &str) -> bool {
+    let is_word = ["pal", "proper"].contains(&text.to_lowercase().as_str());
+    is_tier2_token(text) && (!is_word || is_in_capitals(text))
+}
+
 // ── Tier 3: Year candidates ─────────────────────────────────────────────
 
 static YEAR_CANDIDATE: LazyLock<regex::Regex> = LazyLock::new(|| {
@@ -209,7 +217,7 @@ pub fn build_zone_map(input: &str, token_stream: &TokenStream) -> ZoneMap {
             if token.start >= tech_zone_start {
                 break; // already found something earlier
             }
-            if is_tier2_token(token.text) {
+            if is_tech_anchor(token.text) {
                 tech_zone_start = token.start;
             }
             // Multi-token: check 2-token compounds (e.g., "WEB" + "DL")
@@ -322,7 +330,7 @@ fn build_dir_zones(input: &str, token_stream: &TokenStream) -> Vec<SegmentZone> 
             if token.start >= tech_start {
                 break;
             }
-            if is_tier2_token(token.text) {
+            if is_tech_anchor(token.text) {
                 tech_start = token.start;
             }
         }
