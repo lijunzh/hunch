@@ -21,11 +21,12 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Changed
 
-- **Parsing many names takes about half the time**, with the same results:
-  10,000 episode names in `--batch` went from 1.09 s to 0.58 s. Most words of a
-  name match no rule, and hunch now finds that out with one search per rule set
-  instead of one per pattern. Loading the rules, once per program, takes about
-  3 ms longer, so `hunch <name>` for a single file takes 20 ms instead of 17.
+- **Parsing many names is faster**, with the same results: a TV library of
+  14,000 files on a local disk takes about a third less time in `--batch`, and
+  10,000 short, uniform episode names about half. Most words of a name match no
+  rule, and hunch now finds that out with one search per rule set instead of
+  one per pattern. Loading the rules, once per program, takes about 3 ms
+  longer, so `hunch <name>` for a single file takes 20 ms instead of 17.
 
 ## [2.8.3] - 2026-12-23
 
