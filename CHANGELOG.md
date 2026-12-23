@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.8.3] - 2026-12-23
+
+Titles such as Open Season and The Four Seasons are whole. Two-letter abbreviations keep their dots in names written with spaces (L.A. Confidential), which apps that compare titles as text will notice.
+
 ### Fixed
 
 - **Titles that end in "Season", "Seasons", "Episode" or "Part"** keep the word:
@@ -1685,6 +1689,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.8.3]: https://github.com/lijunzh/hunch/releases/tag/v2.8.3
 [2.8.2]: https://github.com/lijunzh/hunch/releases/tag/v2.8.2
 [2.8.1]: https://github.com/lijunzh/hunch/releases/tag/v2.8.1
 [2.8.0]: https://github.com/lijunzh/hunch/releases/tag/v2.8.0
