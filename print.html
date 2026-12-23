@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-2253ca68.js";
+            window.path_to_searchindex_js = "searchindex-f81c0032.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-a419962a.js"></script>
@@ -218,6 +218,9 @@ when to retry with <code>--context</code> or check the result. Plex/Jellyfin tag
 such as <code>{tmdb-12345}</code> and <code>{imdb-tt0133093}</code> come back as <code>tmdb_id</code> and
 <code>imdb_id</code>. See
 <a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#scripts-and-ai-agents">Scripts and AI agents</a>.</p>
+<p><strong>From Python or another language:</strong> keep one <code>hunch -j -</code> open, write one name
+per line and read one line of JSON for each. Start with the
+<a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#from-python-or-another-language">example in Python</a>.</p>
 <h3 id="library"><a class="header" href="#library">Library</a></h3>
 <pre><code class="language-bash">cargo add hunch
 </code></pre>
@@ -259,6 +262,8 @@ hunch, see <a href="#-hunch">the first page</a>.</p>
 <pre><code class="language-bash">hunch "The.Walking.Dead.S05E03.720p.BluRay.x264-DEMAND.mkv"
 hunch "Movie.2024.1080p.mkv" "Show.S01E01.mkv"
 </code></pre>
+<p>To use hunch from a program of yours, or for a long list of names, start with
+<a href="#from-python-or-another-language">From Python or another language</a>.</p>
 <h3 id="cross-file-context"><a class="header" href="#cross-file-context">Cross-file context</a></h3>
 <p>For CJK, anime, or ambiguous filenames, sibling files improve accuracy:</p>
 <pre><code class="language-bash"># Single file with context from its directory
@@ -294,13 +299,14 @@ the parser sees the folder it belongs to.</p>
 <tr><td><code>--batch &lt;DIR&gt;</code></td><td>Parse all media files in a directory</td></tr>
 <tr><td><code>-r</code>, <code>--recursive</code></td><td>Recurse into subdirectories (with <code>--batch</code>). Symlinks are skipped (loop-safe, sandbox-safe), and traversal stops at 32 levels deep.</td></tr>
 <tr><td><code>-j</code>, <code>--json</code></td><td>Compact JSON output, one object per line (default is pretty-printed)</td></tr>
+<tr><td><code>-j -</code></td><td>Read the names from standard input, one per line (<a href="#from-python-or-another-language">example</a>)</td></tr>
 <tr><td><code>-v</code>, <code>--verbose</code></td><td>Enable debug logging</td></tr>
 </tbody>
 </table>
 </div>
 <h3 id="scripts-and-ai-agents"><a class="header" href="#scripts-and-ai-agents">Scripts and AI agents</a></h3>
 <p>With <code>-j</code>, each result is one JSON object per line. Besides the parsed
-properties, it carries two fields that start with an underscore:</p>
+properties, it carries fields that start with an underscore:</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -309,16 +315,58 @@ properties, it carries two fields that start with an underscore:</p>
 <tbody>
 <tr><td><code>_filename</code></td><td>The input exactly as given. With <code>--batch</code>, the file’s name; with <code>--batch -r</code>, its path from the folder</td></tr>
 <tr><td><code>_confidence</code></td><td><code>high</code>, <code>medium</code> or <code>low</code>. On <code>low</code>, retry with <code>--context &lt;dir&gt;</code> or <code>--batch</code>, or check the result before acting on it</td></tr>
+<tr><td><code>_error</code></td><td>Only with <code>hunch -j -</code>: why this line has no result. There is no other field then</td></tr>
 </tbody>
 </table>
 </div>
-<p>Files whose names are not valid UTF-8 are skipped, with a warning on stderr.</p>
+<p>With <code>--batch</code>, files whose names are not valid UTF-8 are skipped, with a
+warning on stderr.</p>
 <pre><code class="language-bash">$ hunch -j "The Matrix (1999) {imdb-tt0133093}.mkv"
 {"_confidence":"high","_filename":"The Matrix (1999) {imdb-tt0133093}.mkv","container":"mkv","imdb_id":"tt0133093","mimetype":"video/x-matroska","title":"The Matrix","type":"movie","year":1999}
 </code></pre>
 <p>Plex/Jellyfin-style database tags (<code>{tmdb-…}</code>, <code>{imdb-tt…}</code>,
 <code>[tvdbid-…]</code>) come back as <code>tmdb_id</code>, <code>imdb_id</code> and <code>tvdb_id</code>, so a
 renamed library can be matched to its database entries without a lookup.</p>
+<h4 id="from-python-or-another-language"><a class="header" href="#from-python-or-another-language">From Python or another language</a></h4>
+<p>Keep one <code>hunch -j -</code> open for all names (hunch 2.11 or later). It reads them
+from standard input, one name or path per line, and answers each at once with
+one line of JSON. The rules are loaded only once that way, not for every name.
+In Python:</p>
+<pre><code class="language-python">import json
+import subprocess
+
+hunch = subprocess.Popen(
+    ["hunch", "-j", "-"],
+    stdin=subprocess.PIPE,
+    stdout=subprocess.PIPE,
+    encoding="utf-8",
+)
+
+def parse(name):
+    hunch.stdin.write(name.replace("\n", " ") + "\n")
+    hunch.stdin.flush()
+    return json.loads(hunch.stdout.readline())
+
+print(parse("Night.Ferry.2017.1080p.mkv")["year"])     # 2017
+print(parse("Dark Harbor/Season 2/205.mkv")["title"])  # Dark Harbor
+
+hunch.communicate()  # closes its input, which ends it
+</code></pre>
+<p>For names in a file, the shell is enough: <code>hunch -j - &lt; names.txt</code>.</p>
+<ul>
+<li><strong>Every line gets exactly one answer,</strong> in the same order. An empty line is
+answered like <code>hunch -j ""</code>, and a line that is not valid UTF-8 with
+<code>{"_error":"not valid UTF-8"}</code>.</li>
+<li><strong>Each name is read by itself,</strong> without the other lines as context. For the
+files of a folder, <code>--batch</code> is more accurate.</li>
+<li><strong>Read each answer before you write the next name,</strong> or read them in a second
+thread. If nobody reads, hunch stops when the pipe is full, and both programs
+wait for each other.</li>
+<li><strong>A line break in a name</strong> would make two names of it, so replace it, as the
+example does.</li>
+<li><strong><code>-</code> only works as <code>hunch -j -</code>,</strong> without other names, <code>--context</code> or
+<code>--batch</code>. A file that is really called <code>-</code> is <code>./-</code>.</li>
+</ul>
 <h3 id="logging"><a class="header" href="#logging">Logging</a></h3>
 <p>Hunch uses the <a href="https://docs.rs/log"><code>log</code></a> crate for diagnostic output.
 This is invaluable for debugging misparses.</p>
@@ -645,8 +693,9 @@ the same in every sibling is read as title. Anywhere else, as in
 <h3 id="how-fast-is-it"><a class="header" href="#how-fast-is-it">How fast is it?</a></h3>
 <p>Loading the rules takes about 20 ms, once per program. After that a name takes
 20 to 60 µs on an Apple M4 Max, so <code>--batch</code> spends most of its time listing
-the folders when they are on a network drive. All regex is linear-time. No
-backtracking, ever.</p>
+the folders when they are on a network drive. A program with many names should
+<a href="#from-python-or-another-language">keep hunch open</a> instead of starting it for
+each. All regex is linear-time. No backtracking, ever.</p>
 <p>At most 4,096 bytes of an input are read, the longest path Linux accepts, so
 one name costs tens of milliseconds at worst. See
 <a href="#very-long-inputs">Known Limitations</a>.</p>
