@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-23
+
+Reads HLG, and episode numbers such as 205 in season folders. Large libraries parse in about a third less time. HDR beside HLG no longer counts as HDR10, which apps that show the HDR type will notice.
+
 ### Added
 
 - **`HLG`** is reported in `other`, like `HDR10` and `Dolby Vision`. `HDR` right
@@ -1715,6 +1719,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.9.0]: https://github.com/lijunzh/hunch/releases/tag/v2.9.0
 [2.8.3]: https://github.com/lijunzh/hunch/releases/tag/v2.8.3
 [2.8.2]: https://github.com/lijunzh/hunch/releases/tag/v2.8.2
 [2.8.1]: https://github.com/lijunzh/hunch/releases/tag/v2.8.1
