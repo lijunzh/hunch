@@ -67,6 +67,12 @@ The other files in the folder can tell, so use `--batch` or `--context`:
 Numbers with four digits are episodes, too (`Season 1/1005.mkv`), except from
 1920 to 2039, because those look like years.
 
+## Numbered films without a year
+
+`Harbor Collection/01 - Night Ferry (2017).mkv` is a film, because episodes
+rarely have a year in brackets. Without it, `Harbor Collection/01 - Night Ferry.mkv`
+looks just like an episode of a show, and is read as one.
+
 ## Malformed filenames
 
 hunch assumes that a name has some structure to recover. From a name without

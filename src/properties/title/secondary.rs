@@ -811,7 +811,7 @@ fn is_movie_signal_component(component: &str) -> bool {
 ///
 /// This is deliberately conservative — we only match well-known patterns
 /// that are unambiguous evidence of episodic content.
-fn path_hints_episode(input: &str) -> bool {
+pub(crate) fn path_hints_episode(input: &str) -> bool {
     // Only look at directory components (before the last separator).
     let dir_part = match input.rfind(['/', '\\']) {
         Some(i) => &input[..i],

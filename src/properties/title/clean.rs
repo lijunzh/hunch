@@ -642,6 +642,10 @@ pub(crate) fn is_generic_dir(name: &str) -> bool {
             | "trailer"
             | "samples"
             | "sample"
+            // Blu-ray and DVD
+            | "bdmv"
+            | "stream"
+            | "video_ts"
             // CJK bonus / extras directory names
             | "特典映像"  // tokuten eizou — special footage (JP)
             | "特典"      // tokuten — bonus/extras (JP)
@@ -698,6 +702,28 @@ pub(crate) fn is_generic_dir(name: &str) -> bool {
     }
 
     false
+}
+
+/// Whether a title is only the name of a season's folder that isn't on the
+/// lists above: `S01`, `1st Season`, `Series 1`.
+pub(super) fn is_season_name(title: &str) -> bool {
+    static SEASON: LazyLock<regex::Regex> = LazyLock::new(|| {
+        regex::Regex::new(
+            r"(?i)^(?:S\d{1,3}|\d{1,2}(?:st|nd|rd|th) Season|Series (?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten))$",
+        )
+        .expect("SEASON regex is valid")
+    });
+    SEASON.is_match(title)
+}
+
+/// Whether a title is more likely a part of a show than its name: `Book 1`,
+/// `Episodes`, a number. Shows are called "24", but have fewer than 24 seasons.
+pub(super) fn is_part_name(title: &str) -> bool {
+    static PART: LazyLock<regex::Regex> = LazyLock::new(|| {
+        regex::Regex::new(r"(?i)^(?:(?:(?:Book|Vol|Volume) )?(?:0?\d|1\d|20)|Episodes|Complete)$")
+            .expect("PART regex is valid")
+    });
+    PART.is_match(title)
 }
 
 /// Whether a folder is one of several: `Season 1`, `Disc One`, `Season Extras`.

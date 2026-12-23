@@ -49,6 +49,11 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
         if m.start() > 0 && bytes[m.start() - 1].is_ascii_alphabetic() {
             continue;
         }
+        // Skip decades: `1980s`.
+        let rest = &input[m.end()..];
+        if rest.starts_with(['s', 'S']) && !rest[1..].starts_with(char::is_alphanumeric) {
+            continue;
+        }
         // Skip "1920x1080" resolution patterns.
         if crate::properties::screen_size::is_width(bytes, m.end()) {
             continue;

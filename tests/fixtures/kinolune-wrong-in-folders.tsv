@@ -15,7 +15,6 @@ title	v0-a15-dump-048	Загрузки/2046 [2004] [720p] [BDRip].mkv
 title	v0-a15-dump-064	Torrents/complete/2046 [2004] [480p] [SATRip].mkv
 title	v0-a15-dump-081	Downloads/Evangelion 2.0 You Can (Not) Advance [1080p].mkv
 title	v0-a15-dump-089	NAS/incoming/300 2006 1080p WEB-DL.mkv
-title,year	v0-a15-dump-096	Desktop/new/2012 [2009] [2160p] [WEB-DL]/2012 [2009] [2160p] [WEB-DL].mkv
 title	v0-a15-dump-108	NAS/incoming/1408 2007 1080p HDTV.mkv
 title,+season	v0-a2-3-gatsu-no-lion-2nd-season-085	Anime/3-gatsu no Lion 2nd Season/3-gatsu no Lion 2nd Season - 13 [720p].mkv
 title,+season	v0-a2-3-gatsu-no-lion-2nd-season-085	Anime/3-gatsu no Lion 2nd Season/3-gatsu no Lion 2nd Season - 14 [720p].mkv
@@ -138,7 +137,6 @@ title	v0-a4-re-zero-kara-hajimeru-isekai-seikatsu-ov-061	Anime/Re Zero kara Haji
 title	v0-a4-re-zero-kara-hajimeru-isekai-seikatsu-ov-094	Anime/Re Zero kara Hajimeru Isekai Seikatsu OVA/[Arid] Re Zero kara Hajimeru Isekai Seikatsu OVA - 01 [1080p][Multiple Subtitle][DDCC4B54].mkv
 title	v0-a4-re-zero-kara-hajimeru-isekai-seikatsu-ov-094	Anime/Re Zero kara Hajimeru Isekai Seikatsu OVA/[Arid] Re Zero kara Hajimeru Isekai Seikatsu OVA - 02 [1080p][Multiple Subtitle][1B664E9C].mkv
 title	v0-a4-re-zero-kara-hajimeru-isekai-seikatsu-ov-103	Anime/Re Zero kara Hajimeru Isekai Seikatsu OVA/[ANE] Re Zero kara Hajimeru Isekai Seikatsu OVA - 01 (720p) [94C6DEDC].mkv
-year	v0-a6-2001-a-space-odyssey-097	Movies/2001.A.Space.Odyssey.1968.480p.TVRip.DivX-ViSiON/2001.A.Space.Odyssey.1968.480p.TVRip.DivX-ViSiON.avi
 title	v0-a6-fairy-tail-2014-056	Anime/Fairy Tail (2014)/[HorribleSubs] Fairy Tail (2014) - 31 [WEB 1080p HEVC 10bit AAC][42FD4622].mkv
 title	v0-a6-fairy-tail-2014-056	Anime/Fairy Tail (2014)/[HorribleSubs] Fairy Tail (2014) - 32 [WEB 1080p HEVC 10bit AAC][9BE3A5C1].mkv
 title	v0-a6-hunter-x-hunter-ova-105	Anime/Hunter x Hunter OVA/[Moozzi2] Hunter x Hunter OVA - 05 (1080p) [D2519615].mkv
@@ -190,8 +188,6 @@ title	v0-a9-hunter-x-hunter-ova-115	Anime/Hunter x Hunter OVA/[Moozzi2] Hunter x
 title	v0-a9-hunter-x-hunter-ova-115	Anime/Hunter x Hunter OVA/[Moozzi2] Hunter x Hunter OVA - 05-06 [720p].mkv
 title	v0-a9-hunter-x-hunter-ova-115	Anime/Hunter x Hunter OVA/[Moozzi2] Hunter x Hunter OVA - 07-08 [720p].mkv
 title	v0-a12-300-085	Images/300.2006.BluRay.iso
-year	v0-a14-2012-028	Movies/2012.2009.2160p.WEB-DL.x265-DEFLATE/2012.2009.2160p.WEB-DL.x265-DEFLATE.mkv
-year	v0-a14-2012-106	Films/2012.2009.1080p.WEBRip.HEVC-SPARKS/2012.2009.1080p.WEBRip.HEVC-SPARKS.mkv
 +episode	v0-a14-300-rise-of-an-empire-127	Кино/300 - Rise of an Empire (2014)/300 - Rise of an Empire (2014).mkv
 title	v0-a2-code-geass-hangyaku-no-lelouch-r2-084	Anime/Code Geass - Hangyaku no Lelouch R2/[Cleo] Code Geass - Hangyaku no Lelouch R2 - 03 [WEB 1080p HEVC 10bit AAC][94E4DFD0].mkv
 title	v0-a2-code-geass-hangyaku-no-lelouch-r2-084	Anime/Code Geass - Hangyaku no Lelouch R2/[Cleo] Code Geass - Hangyaku no Lelouch R2 - 04 [WEB 1080p HEVC 10bit AAC][0D5B282B].mkv

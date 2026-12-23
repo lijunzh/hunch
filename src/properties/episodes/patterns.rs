@@ -83,9 +83,21 @@ pub(super) static EPISODE_OF: LazyLock<Regex> = LazyLock::new(|| {
 pub(super) static VERSIONED_EPISODE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?<![a-z0-9])(?P<episode>\d{1,4})v\d{1,2}(?![a-z0-9])"));
 
+/// Season folders in British English: `Show/Series 1/`.
+pub(super) static SERIES_DIR: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(r"(?i)[/\\]Series[\s._]*(?P<season>\d{1,2})[/\\]")
+        .expect("SERIES_DIR regex is valid")
+});
+
 /// Leading episode number: `01 - Ep Name`, `003. Show Name`.
 pub(super) static LEADING_EPISODE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^(?P<episode>0\d{1,3}|\d{1,3})(?:\s*[-.]\s+[A-Za-z])"));
+
+/// A film with its place in a collection: `01 - Night Ferry (2017)`.
+pub(super) static NUMBERED_FILM: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(r"^\d{1,2}(?:\.|\s*-)\s+(?P<title>\p{Alphabetic}[^\[(]*\((?:19|20)\d{2}\))")
+        .expect("NUMBERED_FILM regex is valid")
+});
 
 /// Anime episode: `- 01`, `- 001`, and `_-_01_` from releases that write
 /// every space as an underscore. A bracket may follow: `- 01(DVD)`.

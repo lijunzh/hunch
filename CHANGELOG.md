@@ -19,6 +19,28 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Changed
+
+- **A folder's year only counts if the folder is named after the film or show.**
+  `1980s/Night Ferry.mkv` and `Added 2024/Night Ferry.mkv` have no year now, and
+  `Harbor Collection (2001)/Night Ferry (2017)/movie.mkv` has one, 2017, where
+  it had both. Folders that are only a year still count: `2017/Night Ferry.mkv`.
+
+### Fixed
+
+- **Season folders aren't taken for the show**, however they are called:
+  `Dark Harbor/S01/S01E07 - Low Tide.mkv` had the title "S01". The same goes for
+  `1st Season`, `Series 1`, `Book 1`, `Vol. 1`, `1`, `Episodes` and `Complete`.
+  `Series 1` also gives the season.
+- **Numbered films of a collection** are films:
+  `Harbor Collection/01 - Night Ferry (2017).mkv` was episode 1 of "Harbor
+  Collection". Without the year in brackets it still is an episode.
+- **Titles that are or start with a year**, in a folder with the real one:
+  `1923 (2022)/Season 1/S01E07.mkv` had no title, and `2012 (2009)/2012.mkv` the
+  year 2012.
+- **Blu-ray folders**: `Night Ferry (2017)/BDMV/STREAM/00001.m2ts` had the title
+  "STREAM".
+
 ## [2.9.0] - 2026-12-23
 
 Reads HLG, and episode numbers such as 205 in season folders. Large libraries parse in about a third less time. HDR beside HLG no longer counts as HDR10, which apps that show the HDR type will notice.
