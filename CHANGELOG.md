@@ -32,6 +32,11 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   `Dark Harbor/S01/S01E07 - Low Tide.mkv` had the title "S01". The same goes for
   `1st Season`, `Series 1`, `Book 1`, `Vol. 1`, `1`, `Episodes` and `Complete`.
   `Series 1` also gives the season.
+- **Episode numbers behind the show's name** in season folders:
+  `Dark Harbor/Season 02/Dark Harbor 205.mkv` and `Dark Harbor 05.mkv` had no
+  episode, and the number was in the title. They follow the same rules as
+  `205.mkv` now, so `Dark Harbor - 205.mkv` is episode 5 there, not 205. The
+  name has to be the folder's: `Room 205.mkv` still is a title.
 - **Numbered films of a collection** are films:
   `Harbor Collection/01 - Night Ferry (2017).mkv` was episode 1 of "Harbor
   Collection". Without the year in brackets it still is an episode.

@@ -154,6 +154,25 @@ pub(super) static NUMBER_AND_TITLE: LazyLock<regex::Regex> = LazyLock::new(|| {
         .expect("NUMBER_AND_TITLE regex is valid")
 });
 
+/// A number behind a name: `Dark Harbor 05`, `Dark Harbor 205`. A single digit
+/// can be a sequel's.
+pub(super) static NUMBER_AFTER_NAME: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(r"[\s._-](?P<number>\d{2,4})(?:v\d)?(?:[\s._\-\[(]|$)")
+        .expect("NUMBER_AFTER_NAME regex is valid")
+});
+
+/// What can't be behind an episode number: a second number, as in `12.25.2015`
+/// or `205-206`, and `bit`.
+pub(super) static NO_EPISODE_NUMBER: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(r"(?i)^[\s._-]+(?:\d{2,3}(?:[\s._-]|$)|\d[._-]\d{2}|bits?\b)")
+        .expect("NO_EPISODE_NUMBER regex is valid")
+});
+
+/// What a folder or file has behind the show's name: `(2015) {tvdb-12345} [1080p]`.
+pub(super) static FOLDER_DETAILS: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(r"[\s._]*[(\[{].*$").expect("FOLDER_DETAILS regex is valid")
+});
+
 /// A file name that is only a number, or a number and a title: `205.mkv`,
 /// `205v2.mkv`, `205 - Low Tide.mkv`. Not `205 [1080p].mkv` or a date.
 pub(super) static LEADING_NUMBER: LazyLock<regex::Regex> = LazyLock::new(|| {
