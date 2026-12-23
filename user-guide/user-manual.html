@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-92228488.js";
+            window.path_to_searchindex_js = "../searchindex-8aa73d14.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -483,6 +483,24 @@ accessors.</p>
 </tbody>
 </table>
 </div>
+<h4 id="hdr"><a class="header" href="#hdr">HDR</a></h4>
+<p>The dynamic range is reported in <code>other</code>, always with these values:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Value</th><th>In the name</th></tr>
+</thead>
+<tbody>
+<tr><td>HDR10</td><td><code>HDR10</code>, <code>HDR</code></td></tr>
+<tr><td>HDR10+</td><td><code>HDR10+</code></td></tr>
+<tr><td>Dolby Vision</td><td><code>DV</code>, <code>DoVi</code>, <code>Dolby.Vision</code></td></tr>
+<tr><td>HLG</td><td><code>HLG</code>, <code>HDR.HLG</code></td></tr>
+<tr><td>Standard Dynamic Range</td><td><code>SDR</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>A name with several tags gives several values: <code>DV.HDR10</code> is Dolby Vision and
+HDR10. A name without one gives none, which doesn’t mean that the video is SDR.</p>
 <h3 id="release-metadata"><a class="header" href="#release-metadata">Release metadata</a></h3>
 <div class="table-wrapper">
 <table>
