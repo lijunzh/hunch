@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-a2a13577.js";
+            window.path_to_searchindex_js = "../searchindex-d996fe42.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-a419962a.js"></script>
@@ -181,6 +181,14 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="accuracy-and-limitations"><a class="header" href="#accuracy-and-limitations">Accuracy and Limitations</a></h1>
+<h2 id="how-accurate-hunch-is"><a class="header" href="#how-accurate-hunch-is">How accurate hunch is</a></h2>
+<p>On 226 names that it isn’t tuned on, hunch gets <strong>89.8%</strong> completely right: the
+title, and the season, episode, date or year (December 2026, hunch after
+v2.10.0). The names come from the parser tests of
+<a href="https://github.com/Sonarr/Sonarr">Sonarr</a> and
+<a href="https://github.com/Radarr/Radarr">Radarr</a>, so many are hard cases. They are only
+counted, never read to fix something.</p>
+<p><code>python3 .github/scripts/exam.py &lt;hunch program&gt;</code> repeats the test.</p>
 <h2 id="how-hunch-is-checked"><a class="header" href="#how-hunch-is-checked">How hunch is checked</a></h2>
 <ul>
 <li><strong>hunch’s own set decides what is right:</strong> several hundred invented names in
@@ -196,8 +204,8 @@ it.</li>
 <p>hunch is inspired by <a href="https://github.com/guessit-io/guessit">guessit</a>, but
 matching it is not the goal. Where the two disagree, hunch prefers what is more
 useful for real media libraries.</p>
-<p>hunch passes <strong>1,303 of the 1,629 cases (80.0%)</strong> in the test suite of guessit
-v4.5.5 (December 2026, hunch v2.10.0). By property:</p>
+<p>hunch passes <strong>1,305 of the 1,629 cases (80.1%)</strong> in the test suite of guessit
+v4.5.5 (December 2026, hunch after v2.10.0). By property:</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -279,8 +287,9 @@ name, if a folder has that name: <code>Dark Harbor/Season 2/Dark Harbor 205.mkv<
 <li>In season 1, <code>101.mkv</code> is episode 1 if the numbers in the folder begin at 101.</li>
 </ul>
 <p>Numbers with four digits are episodes, too (<code>Season 1/1005.mkv</code>), except from
-1920 to 2039, because those look like years. Two episodes in one file, such as
-<code>205-206.mkv</code>, aren’t read without a marker like <code>S02E05-E06</code>.</p>
+1920 to 2039, because those look like years. Two to four episodes in one file,
+such as <code>205-206.mkv</code>, follow the same rules; a longer run needs a marker like
+<code>S02E05-E10</code>.</p>
 <h3 id="numbered-films-without-a-year"><a class="header" href="#numbered-films-without-a-year">Numbered films without a year</a></h3>
 <p><code>Harbor Collection/01 - Night Ferry (2017).mkv</code> is a film, because episodes
 rarely have a year in brackets. Without it, <code>Harbor Collection/01 - Night Ferry.mkv</code>
