@@ -19,6 +19,11 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Dependencies
+
+- hunch no longer depends on `aho-corasick` directly. Results and speed are the
+  same.
+
 ## [2.10.1] - 2026-12-23
 
 Keeps the whole title of names without a file extension, and fixes a dozen small mistakes in titles, episodes, release groups and bonus titles.

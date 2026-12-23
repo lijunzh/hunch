@@ -1,7 +1,7 @@
 //! TOML rule loader: generic engine for data-driven property matching.
 //!
 //! Loads property definitions from embedded TOML files and provides
-//! both exact (HashMap) and regex-based matching against isolated tokens.
+//! both exact and regex-based matching against isolated tokens.
 //!
 //! All regex patterns use the `regex` crate only (linear-time, ReDoS-immune).
 //! Word boundary assertions are unnecessary because matching happens
@@ -20,7 +20,6 @@
 //!
 //! A value without `{N}` is returned as-is (static value).
 
-use aho_corasick::{AhoCorasick, AhoCorasickBuilder};
 use regex::{Regex, RegexSet};
 use serde::Deserialize;
 use std::borrow::Cow;
@@ -121,11 +120,9 @@ pub struct RuleSet {
     pub property: String,
     /// Zone scope for this rule set.
     pub zone_scope: ZoneScope,
-    /// Case-insensitive exact token lookups, as a whole-token Aho-Corasick
-    /// automaton: matching is allocation-free, unlike lowercasing the token.
-    exact: AhoCorasick,
-    /// Canonical value for each `exact` pattern, indexed by pattern id.
-    exact_values: Vec<String>,
+    /// Case-insensitive exact token lookups: lowercase keys with their
+    /// canonical values, sorted by key for binary search.
+    exact: Vec<(String, String)>,
     /// Case-sensitive exact token lookups (for short ambiguous tokens like country codes).
     exact_sensitive: HashMap<String, String>,
     /// Compiled regex patterns with their output values.
@@ -198,20 +195,14 @@ impl RuleSet {
             ),
         };
 
-        // Build case-insensitive exact lookup. Keys are lowercased once at
-        // startup and compiled into one Aho-Corasick automaton, so a lookup
-        // during parsing never allocates.
-        let mut exact_entries: Vec<(String, String)> = raw
+        // Build case-insensitive exact lookup. Keys are lowercased and sorted
+        // once at startup, so a lookup during parsing never allocates.
+        let mut exact: Vec<(String, String)> = raw
             .exact
             .into_iter()
             .map(|(k, v)| (k.to_lowercase(), v))
             .collect();
-        exact_entries.sort();
-        let exact = AhoCorasickBuilder::new()
-            .ascii_case_insensitive(true)
-            .build(exact_entries.iter().map(|(key, _)| key.as_str()))
-            .unwrap_or_else(|e| panic!("Bad exact-token automaton in {} rules: {e}", raw.property));
-        let exact_values: Vec<String> = exact_entries.into_iter().map(|(_, value)| value).collect();
+        exact.sort();
 
         // Compile regex patterns.
         let patterns: Vec<PatternRule> = raw
@@ -253,7 +244,6 @@ impl RuleSet {
             property: raw.property,
             zone_scope,
             exact,
-            exact_values,
             exact_sensitive: raw.exact_sensitive,
             patterns,
             any_pattern,
@@ -273,16 +263,13 @@ impl RuleSet {
             return Some(TokenMatch::exact(Cow::Borrowed(value.as_str())));
         }
 
-        // Case-insensitive exact lookup: allocation-free, and only a match
-        // covering the whole token counts (the automaton matches substrings).
-        if let Some(m) = self
+        // Case-insensitive exact lookup, without a lowercase copy of the token.
+        let lowercase = || token.bytes().map(|b| b.to_ascii_lowercase());
+        if let Ok(i) = self
             .exact
-            .find_overlapping_iter(token)
-            .find(|m| m.start() == 0 && m.end() == token.len())
+            .binary_search_by(|(key, _)| key.bytes().cmp(lowercase()))
         {
-            return Some(TokenMatch::exact(Cow::Borrowed(
-                self.exact_values[m.pattern()].as_str(),
-            )));
+            return Some(TokenMatch::exact(Cow::Borrowed(self.exact[i].1.as_str())));
         }
 
         // Most tokens match no pattern, and one search is enough to know that.
@@ -315,7 +302,7 @@ impl RuleSet {
     /// Number of exact entries.
     #[cfg(test)]
     pub fn exact_count(&self) -> usize {
-        self.exact_values.len()
+        self.exact.len()
     }
 
     /// Number of regex patterns.
@@ -450,6 +437,14 @@ value = "RealVideo"
         let rules = RuleSet::from_toml(TEST_TOML);
         assert!(rules.match_token("Movie").is_none());
         assert!(rules.match_token("720p").is_none());
+    }
+
+    #[test]
+    fn test_exact_matches_whole_token_only() {
+        let rules = RuleSet::from_toml(TEST_TOML);
+        for token in ["", "hev", "hevcs", "xhevc", "hevc x264"] {
+            assert!(rules.match_token(token).is_none(), "{token:?}");
+        }
     }
 
     #[test]
