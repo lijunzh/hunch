@@ -212,6 +212,149 @@
   episode: 5
   episode_title: Low Tide
 
+# A number that starts with the season of its folder: season 2, episode 5.
+? Dark Harbor/Season 02/205.mkv
+? Dark Harbor/Season 2/205.mkv
+? Dark Harbor/S02/205.mkv
+? Dark Harbor/Staffel 2/205.mkv
+? Dark Harbor/Season 02/0205.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 5
+  type: episode
+
+? Dark Harbor/Season 02/205 - Low Tide.mkv
+? Dark Harbor/Season 02/205. Low Tide.mkv
+? Dark Harbor/Season 02/205.Low.Tide.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 5
+  episode_title: Low Tide
+
+# Not in season 1: many shows, anime above all, count on in one season for
+# years. The files beside it can tell (tests/batch.rs).
+? Dark Harbor/Season 1/101.mkv
+? Dark Harbor/S01/101.mkv
+? Dark Harbor/Season 01/0101.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 101
+
+? Dark Harbor/Season 1/101 - Low Tide.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 101
+  episode_title: Low Tide
+
+? Dark Harbor/Season 10/1005.mkv
+: title: Dark Harbor
+  season: 10
+  episode: 5
+
+? Dark Harbor/Season 10/1005 - Low Tide.mkv
+: title: Dark Harbor
+  season: 10
+  episode: 5
+  episode_title: Low Tide
+
+# The same in seasons 19 and 20, where the number looks like a year.
+? Dark Harbor/Season 20/2005.mkv
+: title: Dark Harbor
+  season: 20
+  episode: 5
+
+? Dark Harbor (1995)/Season 20/2005.mkv
+: title: Dark Harbor
+  year: 1995
+  season: 20
+  episode: 5
+
+? Dark Harbor/Season 20/2005 - Low Tide.mkv
+? Dark Harbor/Season 20/2005.Low.Tide.mkv
+: title: Dark Harbor
+  season: 20
+  episode: 5
+  episode_title: Low Tide
+
+? Dark Harbor/Season 20/2005 - Low Tide (2009).mkv
+: title: Dark Harbor
+  year: 2009
+  season: 20
+  episode: 5
+  episode_title: Low Tide
+
+# The version isn't part of the title.
+? Dark Harbor/Season 02/205v2.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 5
+  version: 2
+
+# Past 999, and numbers with four digits from the start.
+? Dark Harbor/Season 1/1005.mkv
+? Dark Harbor/S01/1005.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1005
+
+? Dark Harbor/Season 1/1005 - Low Tide.mkv
+? Dark Harbor/Season 1/1005.Low.Tide.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1005
+  episode_title: Low Tide
+
+? Dark Harbor/Season 21/1005.mkv
+: title: Dark Harbor
+  season: 21
+  episode: 1005
+
+? Dark Harbor/Season 1/0005.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+
+# Years, and a show with a number for a name.
+? Dark Harbor/Season 1/1999.mkv
+: title: Dark Harbor
+  year: 1999
+  season: 1
+
+? 1883/Season 1/1883.mkv
+: title: 1883
+  season: 1
+
+# Not the season: a show that counts its episodes through.
+? Dark Harbor/Season 02/112.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 112
+
+? Dark Harbor/Season 02/112 - Low Tide.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 112
+  episode_title: Low Tide
+
+? Dark Harbor/Season 2/025.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 25
+
+# The name says that 205 is the episode.
+? Dark Harbor/Season 02/E205.mkv
+? Dark Harbor/Season 02/Episode 205.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 205
+
+# Fansubs count through, too.
+? "Dark Harbor/Season 02/[Group] Dark Harbor - 205 [1080p].mkv"
+: title: Dark Harbor
+  season: 2
+  episode: 205
+  release_group: Group
+
 ? Dark Harbor/Staffel 1/05.mkv
 ? Dark Harbor/Saison 1/05.mkv
 ? Dark Harbor - Staffel 1 Folge 5.mkv
@@ -1070,6 +1213,36 @@
 : title: 24
   season: 2
   episode_title: Redemption
+
+# --- Dynamic range ---
+
+? Night.Ferry.2017.2160p.WEB-DL.HLG.HEVC-GRP.mkv
+? Night Ferry (2017) 2160p WEB-DL HLG HEVC-GRP.mkv
+# HLG says which kind of HDR it is, so it isn't HDR10.
+? Night.Ferry.2017.2160p.WEB-DL.HDR.HLG.HEVC-GRP.mkv
+? Night.Ferry.2017.2160p.WEB-DL.HLG.HDR.HEVC-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  other: HLG
+  release_group: GRP
+
+# A group and a title word, as with DV.
+? "[HLG] Dark Harbor - 05 [1080p].mkv"
+: title: Dark Harbor
+  episode: 5
+  release_group: HLG
+
+? HLG.2017.2160p.WEB-DL.H.265-GRP.mkv
+: title: HLG
+  year: 2017
+  release_group: GRP
+
+? Dark.Harbor.S01E05.2160p.WEB-DL.DV.HLG.H.265-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  other: [Dolby Vision, HLG]
+  release_group: GRP
 
 # --- Cuts and editions ---
 

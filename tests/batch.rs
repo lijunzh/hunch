@@ -42,6 +42,13 @@ const DIRECTORIES: &[&[&str]] = &[
         "Show/SP/NCOP.mkv",
         "Show/SP/.mkv",
     ],
+    &[
+        "Show/Season 1/99.mkv",
+        "Show/Season 1/100.mkv",
+        "Show/Season 1/101.mkv",
+    ],
+    &["Show/Season 2/201.mkv", "Show/Season 2/205 - Low Tide.mkv"],
+    &["Show/Season 1/101.mkv", "Show/Season 1/102v2.mkv"],
 ];
 
 #[test]
@@ -64,4 +71,86 @@ fn run_batch_matches_parsing_each_file_with_its_siblings() {
             }
         }
     }
+}
+
+/// The episodes of files in `Dark Harbor/<folder>`.
+fn episodes(folder: &str, names: &[&str]) -> Vec<Option<i32>> {
+    let files: Vec<String> = names
+        .iter()
+        .map(|name| format!("Dark Harbor/{folder}/{name}.mkv"))
+        .collect();
+    let results = Pipeline::new().run_batch(&files, None);
+    results.iter().map(|r| r.episode()).collect()
+}
+
+#[test]
+fn a_number_with_the_folders_season_is_split() {
+    assert_eq!(
+        episodes("Season 2", &["201", "202", "205 - Low Tide"]),
+        [Some(1), Some(2), Some(5)]
+    );
+    assert_eq!(
+        episodes("Season 10", &["1001", "1002", "1003"]),
+        [Some(1), Some(2), Some(3)]
+    );
+    assert_eq!(
+        episodes("Season 20", &["2005", "2006", "2007"]),
+        [Some(5), Some(6), Some(7)]
+    );
+}
+
+#[test]
+fn season_1_is_split_if_its_numbers_begin_at_101() {
+    assert_eq!(
+        episodes("Season 1", &["101", "102v2", "113 - Low Tide"]),
+        [Some(1), Some(2), Some(13)]
+    );
+    // A pilot numbered 100.
+    assert_eq!(
+        episodes("Season 1", &["100", "101", "102"]),
+        [Some(100), Some(1), Some(2)]
+    );
+}
+
+#[test]
+fn a_season_with_more_than_a_hundred_episodes_is_not_split() {
+    // 101 is the episode after 99 and 100, not the first.
+    assert_eq!(
+        episodes("Season 1", &["1", "99", "100", "101", "102 - Low Tide"]),
+        [Some(1), Some(99), Some(100), Some(101), Some(102)]
+    );
+    assert_eq!(
+        episodes("Season 1", &["998", "999", "1000", "1001 - Low Tide"]),
+        [Some(998), Some(999), Some(1000), Some(1001)]
+    );
+    // Only the latest episodes are there.
+    assert_eq!(
+        episodes("Season 1", &["150", "151", "152"]),
+        [Some(150), Some(151), Some(152)]
+    );
+    assert_eq!(
+        episodes("Season 1", &["198", "199", "200", "201"]),
+        [Some(198), Some(199), Some(200), Some(201)]
+    );
+    // Alone, nothing tells.
+    assert_eq!(episodes("Season 1", &["101"]), [Some(101)]);
+    assert_eq!(episodes("Season 1", &["1005"]), [Some(1005)]);
+    // Counted through, over the seasons.
+    assert_eq!(
+        episodes("Season 2", &["199", "200", "201", "202"]),
+        [Some(199), Some(200), Some(201), Some(202)]
+    );
+}
+
+#[test]
+fn siblings_without_their_folder_settle_it_too() {
+    // `hunch --context <dir> <path>` passes the names in the folder only.
+    let episode =
+        |file: &str, siblings: &[&str]| Pipeline::new().run_with_context(file, siblings).episode();
+    let first = "Dark Harbor/Season 1/101.mkv";
+    assert_eq!(episode(first, &["99.mkv", "100.mkv"]), Some(101));
+    assert_eq!(episode(first, &["102.mkv", "103.mkv"]), Some(1));
+    let second = "Dark Harbor/Season 2/201.mkv";
+    assert_eq!(episode(second, &["199.mkv", "200.mkv"]), Some(201));
+    assert_eq!(episode(second, &["202.mkv", "203.mkv"]), Some(1));
 }

@@ -370,6 +370,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
             try_number_and_title(input, &mut matches);
         }
     }
+    read_number_in_season_folder(input, &mut matches);
 
     // Low confidence: digit decomposition (only if nothing found)
     // Dated shows don't number their episodes that way: `2024.03.15.The.240.Boats`.
@@ -1443,6 +1444,86 @@ fn specials_folder(input: &str) -> Option<(usize, usize)> {
     })
 }
 
+/// Whether one of the folders starts with this number, like the show "24".
+fn names_the_show(folders: &str, number: &str) -> bool {
+    folders.split(['/', '\\']).any(|folder| {
+        let digits = folder.len()
+            - folder
+                .trim_start_matches(|c: char| c.is_ascii_digit())
+                .len();
+        &folder[..digits] == number
+    })
+}
+
+/// The number that a file name consists of or starts with, as a byte range:
+/// `205.mkv`, `205 - Low Tide.mkv`.
+pub(crate) fn leading_number(input: &str) -> Option<std::ops::Range<usize>> {
+    let fn_start = crate::filename_start(input);
+    let number = LEADING_NUMBER
+        .captures(&input[fn_start..])?
+        .name("number")?;
+    Some(fn_start..fn_start + number.end())
+}
+
+/// A number with three or four digits, directly in a season folder.
+///
+/// If it starts with the season, two digits for the episode follow:
+/// `Season 2/205.mkv`, `Season 10/1005 - Low Tide.mkv`. If not, the show counts
+/// its episodes through: `Season 2/112.mkv`, `Season 1/1005.mkv`.
+///
+/// `Season 1/101.mkv` stays 101 here: many shows, anime above all, count on in
+/// one season for years. The other files in the folder can tell, for season 1
+/// and the others (see `classify_season_number`).
+fn read_number_in_season_folder(input: &str, matches: &mut Vec<MatchSpan>) {
+    let Some((folder_start, folder_end)) = parent_folder(input) else {
+        return;
+    };
+    let Some(number) = leading_number(input).filter(|n| n.len() >= 3) else {
+        return;
+    };
+    let Ok(value) = input[number.clone()].parse::<u32>() else {
+        return;
+    };
+    let (season, episode) = (value / 100, value % 100);
+    let folder_seasons: Vec<u32> = matches
+        .iter()
+        .filter(|m| {
+            m.property == Property::Season && m.start >= folder_start && m.start < folder_end
+        })
+        .filter_map(|m| m.value.parse().ok())
+        .collect();
+    let starts_with_season = episode != 0 && folder_seasons.iter().all(|&s| s == season);
+    let is_marked_elsewhere = matches
+        .iter()
+        .any(|m| m.property == Property::Episode && !number.contains(&m.start));
+    if folder_seasons.is_empty()
+        || value == 0
+        || is_marked_elsewhere
+        || names_the_show(&input[..folder_end], &input[number.clone()])
+    {
+        return;
+    }
+    let episode = if starts_with_season && season != 1 {
+        episode
+    } else if (1920..=2039).contains(&value) {
+        return; // A year.
+    } else {
+        value
+    };
+    // `205v2` ends after the version.
+    let end = matches
+        .iter()
+        .filter(|m| m.property == Property::Episode)
+        .map(|m| m.end)
+        .fold(number.end, usize::max);
+    matches.retain(|m| m.property != Property::Episode);
+    // Above the year that `Season 20/2005.mkv` would be otherwise.
+    matches.push(
+        MatchSpan::new(number.start, end, Property::Episode, episode.to_string())
+            .with_priority(crate::priority::DEFAULT),
+    );
+}
+
 /// `Season 2/03.Low.Tide.mkv`: a number and a title, directly in the folder
 /// that names the season (or in `Specials`).
 ///
@@ -1464,16 +1545,9 @@ fn try_number_and_title(input: &str, matches: &mut Vec<MatchSpan>) {
     else {
         return;
     };
-    let names_the_show = input[..folder_end].split(['/', '\\']).any(|folder| {
-        let digits = folder.len()
-            - folder
-                .trim_start_matches(|c: char| c.is_ascii_digit())
-                .len();
-        &folder[..digits] == number.as_str()
-    });
     if let Ok(n) = number.as_str().parse::<u32>()
         && n > 0
-        && !names_the_show
+        && !names_the_show(&input[..folder_end], number.as_str())
     {
         matches.push(
             MatchSpan::new(

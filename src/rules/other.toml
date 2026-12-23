@@ -89,9 +89,11 @@ match = '(?i)^hdr10\+$'
 value = "HDR10+"
 
 [[patterns]]
-# HDR without number — treat as HDR10
+# HDR without number — treat as HDR10, unless HLG beside it says which kind
 match = '(?i)^hdr$'
 value = "HDR10"
+not_before = ["hlg"]
+not_after = ["hlg"]
 
 [[patterns]]
 # Dolby Vision / DolbyVision

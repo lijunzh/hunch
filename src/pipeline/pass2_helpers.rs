@@ -72,8 +72,9 @@ pub(super) fn apply_invariance_signals(
         // Check for non-decomposition overlaps BEFORE evicting heuristics.
         // If a non-heuristic match exists at this position, skip entirely
         // to avoid evicting heuristic decomposition with no replacement.
+        // The version in `102v2` belongs to the episode's number.
         let overlaps_non_heuristic = matches.iter().any(|m| {
-            let overlaps = m.start < es.end && m.end > es.start;
+            let overlaps = m.start < es.end && m.end > es.start && m.property != Property::Version;
             let is_decomposed = overlaps
                 && (m.property == Property::Season || m.property == Property::Episode)
                 && m.priority <= 0;
