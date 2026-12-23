@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, benchmarks, and contributor guides.">
+        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, accuracy report, and contributor guides.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-397c081f.js";
+            window.path_to_searchindex_js = "../searchindex-e1f33a91.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -198,7 +198,7 @@ structured output to stdout)</li>
 <p>The CLI does perform <strong>directory traversal</strong> (<code>hunch --batch -r</code>),
 which is explicitly hardened: depth-bounded (<code>MAX_WALK_DEPTH = 32</code>)
 and symlink-skipping. See the rustdoc on
-<a href="src/main.rs"><code>walk_dir</code></a> for the full threat-model rationale.</p>
+<a href="https://github.com/lijunzh/hunch/blob/main/src/main.rs"><code>walk_dir</code></a> for the full threat-model rationale.</p>
 <h2 id="supported-versions"><a class="header" href="#supported-versions">Supported Versions</a></h2>
 <p>Security fixes are applied to the <strong>latest minor release</strong> on the
 <code>2.x</code> line. Older minor releases (including the <code>1.x</code> line) are not

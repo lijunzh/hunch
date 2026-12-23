@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, benchmarks, and contributor guides.">
+        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, accuracy report, and contributor guides.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-397c081f.js";
+            window.path_to_searchindex_js = "../searchindex-e1f33a91.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -184,22 +184,18 @@
 <p>Hunch tracks line, function, and region coverage via <a href="https://github.com/taiki-e/cargo-llvm-cov"><code>cargo-llvm-cov</code></a>.
 Run locally during release prep or when working on test-quality
 improvements.</p>
-<blockquote>
-<p>The dedicated CI <code>Coverage</code> job that previously ran on every PR
-was removed in #216 as part of trimming over-engineered CI for a
-hobby-scale crate. The tooling and the local workflow are unchanged.</p>
-</blockquote>
+<p>There is no coverage job in CI.</p>
 <h2 id="current-baseline"><a class="header" href="#current-baseline">Current baseline</a></h2>
-<p>Captured against <code>main</code> on <strong>2026-04-18</strong> (post v1.1.8, after PR #167):</p>
+<p>Measured on <strong>2026-12-23</strong> on <code>main</code> after v2.8.3:</p>
 <div class="table-wrapper">
 <table>
 <thead>
 <tr><th>Dimension</th><th>Coverage</th><th>Total</th><th>Missed</th></tr>
 </thead>
 <tbody>
-<tr><td><strong>Lines</strong></td><td><strong>94.34%</strong></td><td>15,030</td><td>851</td></tr>
-<tr><td><strong>Functions</strong></td><td><strong>95.54%</strong></td><td>1,054</td><td>47</td></tr>
-<tr><td><strong>Regions</strong></td><td><strong>94.63%</strong></td><td>8,571</td><td>460</td></tr>
+<tr><td><strong>Lines</strong></td><td><strong>94.95%</strong></td><td>11,136</td><td>562</td></tr>
+<tr><td><strong>Functions</strong></td><td><strong>97.38%</strong></td><td>1,717</td><td>45</td></tr>
+<tr><td><strong>Regions</strong></td><td><strong>94.94%</strong></td><td>13,878</td><td>702</td></tr>
 </tbody>
 </table>
 </div>
@@ -207,26 +203,22 @@ hobby-scale crate. The tooling and the local workflow are unchanged.</p>
 <pre><code class="language-bash">cargo llvm-cov --workspace --summary-only
 </code></pre>
 <h2 id="lowest-covered-files-line-"><a class="header" href="#lowest-covered-files-line-">Lowest-covered files (line %)</a></h2>
-<p>Useful targets for the next round of test-quality work (and for the upcoming
-mutation-testing epic, <a href="https://github.com/lijunzh/hunch/issues/146">#146</a>):</p>
+<p>Useful targets for the next round of test work:</p>
 <div class="table-wrapper">
 <table>
 <thead>
 <tr><th>File</th><th>Line %</th><th>Missed</th></tr>
 </thead>
 <tbody>
-<tr><td><code>src/properties/language.rs</code></td><td>79.67%</td><td>37</td></tr>
-<tr><td><code>src/properties/date.rs</code></td><td>89.00%</td><td>55</td></tr>
-<tr><td><code>src/properties/title/strategies/unclaimed_bracket.rs</code></td><td>90.91%</td><td>8</td></tr>
-<tr><td><code>src/properties/part.rs</code></td><td>91.29%</td><td>37</td></tr>
-<tr><td><code>src/properties/subtitle_language.rs</code></td><td>91.99%</td><td>45</td></tr>
-<tr><td><code>src/properties/website.rs</code></td><td>93.30%</td><td>14</td></tr>
+<tr><td><code>src/properties/language.rs</code></td><td>59.46%</td><td>30</td></tr>
+<tr><td><code>src/matcher/engine.rs</code></td><td>82.76%</td><td>15</td></tr>
+<tr><td><code>src/hunch_result.rs</code></td><td>82.98%</td><td>48</td></tr>
+<tr><td><code>src/matcher/regex_utils.rs</code></td><td>84.26%</td><td>31</td></tr>
+<tr><td><code>src/properties/subtitle_language.rs</code></td><td>85.24%</td><td>40</td></tr>
+<tr><td><code>src/properties/part.rs</code></td><td>90.28%</td><td>21</td></tr>
 </tbody>
 </table>
 </div>
-<p>Everything else is ≥ 94% line coverage. 273 of 282 unit tests pass on every
-fixture; the missed lines are concentrated in a handful of long-tail edge
-branches (rare locale codes, malformed date fragments, etc.).</p>
 <h2 id="running-locally"><a class="header" href="#running-locally">Running locally</a></h2>
 <p>Install once:</p>
 <pre><code class="language-bash">cargo install cargo-llvm-cov --locked
@@ -238,22 +230,14 @@ rustup component add llvm-tools-preview
 <p>Generate a full HTML report (open in browser):</p>
 <pre><code class="language-bash">cargo llvm-cov --workspace --html --open
 </code></pre>
-<p>Generate the LCOV file CI uploads (for IDE coverage gutters or external tools):</p>
+<p>Generate an LCOV file (for IDE coverage gutters or external tools):</p>
 <pre><code class="language-bash">cargo llvm-cov --workspace --lcov --output-path lcov.info
 </code></pre>
-<h2 id="roadmap"><a class="header" href="#roadmap">Roadmap</a></h2>
-<p>Long-term ideas, not actively planned post-#216:</p>
-<ul>
-<li><strong>Codecov.io / Coveralls integration</strong> — the LCOV file is in the
-right shape if anyone wants to wire it up. Local-only for now.</li>
-<li><strong>Branch coverage</strong> — <code>cargo-llvm-cov</code> reports it; the line-coverage
-baseline above is the project’s primary signal.</li>
-</ul>
 <h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
 <ul>
 <li><strong>Why not 100%</strong>: parser code intentionally has permissive fallback branches
 (e.g., “we couldn’t decide, return the empty result”) that aren’t worth
-contorting tests to hit. ≥ 94% is the realistic ceiling for this codebase.</li>
+contorting tests to hit. About 95% is realistic for this codebase.</li>
 </ul>
 
                     </main>

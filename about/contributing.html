@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, benchmarks, and contributor guides.">
+        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, accuracy report, and contributor guides.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-397c081f.js";
+            window.path_to_searchindex_js = "../searchindex-e1f33a91.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -235,7 +235,7 @@ cargo test compatibility_report -- --ignored --nocapture
 HUNCH_UPDATE_WRONG=1 cargo test --test guessit_regression --test labelled_names
 
 # Run clippy
-cargo clippy -- -D warnings
+cargo clippy --all-targets -- -D warnings
 </code></pre>
 <h2 id="when-a-name-gets-better-or-worse"><a class="header" href="#when-a-name-gets-better-or-worse">When a name gets better or worse</a></h2>
 <p>Three sets of names run on every change:</p>
@@ -259,16 +259,17 @@ test names, which hunch isn’t tuned on. Read its docstring before you use it.<
 <ul>
 <li><code>cargo fmt</code> before committing</li>
 <li><code>cargo clippy</code> with zero warnings</li>
-<li>Follow the design principles in <a href="DESIGN.html">DESIGN.md</a></li>
-<li>Prefer context over heuristics (Principle 3)</li>
+<li>Follow the design principles in <a href="https://github.com/lijunzh/hunch/blob/main/DESIGN.md">DESIGN.md</a></li>
+<li>Prefer context over heuristics (D6)</li>
 </ul>
 <h2 id="ci"><a class="header" href="#ci">CI</a></h2>
 <p>Pull requests are tested on Linux. macOS and Windows follow on <code>main</code> after the
 merge. If your change touches paths, files or line endings, a maintainer can test
 the branch on all three first: <code>gh workflow run ci.yml --ref &lt;branch&gt;</code>.</p>
 <h2 id="releases"><a class="header" href="#releases">Releases</a></h2>
-<p>Maintainer-only. A release starts only when CI is green on <code>main</code>. The standard release flow auto-extracts release notes
-from the matching <code>## [X.Y.Z]</code> section of <code>CHANGELOG.md</code>.</p>
+<p>Maintainer-only. A release starts only when CI is green on <code>main</code>. The standard
+release flow takes its notes from the matching <code>## [X.Y.Z]</code> section of
+<code>CHANGELOG.md</code>.</p>
 <h3 id="optional-per-release-notes-override"><a class="header" href="#optional-per-release-notes-override">Optional: per-release notes override</a></h3>
 <p>For a one-off release (e.g., a hotfix that needs an executive summary or
 an upgrade-guide blurb that shouldn’t bloat the CHANGELOG), drop a
@@ -281,27 +282,27 @@ release workflow needs to read it from a clean checkout.</p>
 <h2 id="api-stability-policy"><a class="header" href="#api-stability-policy">API Stability Policy</a></h2>
 <p><code>hunch</code> follows <a href="https://semver.org/">Semantic Versioning</a> on its
 <strong>Rust public API</strong> — anything reachable from <code>pub use</code> in <code>src/lib.rs</code>.
-Within the <code>1.x</code> line, breaking changes to that surface require a
-major-version bump.</p>
+Within the <code>2.x</code> line, that surface doesn’t break: a breaking change needs a
+new major version.</p>
 <p>What counts as a breaking change to the <strong>Rust API</strong>:</p>
 <ul>
 <li>Removing or renaming a <code>pub</code> item (function, type, variant, field)</li>
 <li>Changing the signature of a <code>pub</code> function (parameter / return types)</li>
-<li>Adding a non-defaulted variant to a <code>pub</code> enum or a non-defaulted
-field to a <code>pub</code> struct (callers’ exhaustive matches break)</li>
 <li>Tightening a trait bound on a <code>pub</code> item</li>
 <li>Changing a public re-export’s source path in a way that breaks
 downstream <code>use</code> statements</li>
 </ul>
 <p>What does <strong>not</strong> count (“soft API” — free to change in a minor):</p>
 <ul>
+<li>New variants of <code>Property</code>, <code>MediaType</code> and <code>Confidence</code>. They are
+<code>#[non_exhaustive]</code>, so a <code>match</code> on them already needs a <code>_</code> arm.</li>
 <li>The exact <strong>parsed output</strong> for a given filename. Property extractors
 (title cleaner, type voter, edition detector, etc.) improve over
 time. We may produce a different <code>title</code> / <code>episode_title</code> / <code>type</code>
 for the same input across minor versions — that’s a feature, not a
 contract.</li>
-<li>Confidence scores. The numeric values are heuristic and subject to
-re-tuning. Consumers should treat them as ordinal, not absolute.</li>
+<li>The confidence of a given filename. What counts as <code>High</code>, <code>Medium</code> or
+<code>Low</code> is heuristic and may be re-tuned.</li>
 <li>The set of properties returned for a given filename (we may newly
 detect a property we previously missed).</li>
 <li>Internal module structure (<code>src/properties/</code>, <code>src/pipeline/</code>, etc.).
@@ -324,12 +325,12 @@ ignore unknown fields.</li>
 on a behavior that isn’t on the Rust API surface — we’ll either
 promote it to a stable contract or document it as soft.</p>
 <h2 id="reporting-security-issues"><a class="header" href="#reporting-security-issues">Reporting Security Issues</a></h2>
-<p>See <a href="SECURITY.html">SECURITY.md</a> for the private reporting channel and
+<p>See <a href="https://github.com/lijunzh/hunch/blob/main/SECURITY.md">SECURITY.md</a> for the private reporting channel and
 response timeline. Please <strong>do not</strong> file security vulnerabilities as
 public GitHub issues.</p>
 <h2 id="license"><a class="header" href="#license">License</a></h2>
 <p>By contributing, you agree that your contributions will be licensed under
-the <a href="LICENSE">MIT License</a>.</p>
+the <a href="https://github.com/lijunzh/hunch/blob/main/LICENSE">MIT License</a>.</p>
 
                     </main>
 

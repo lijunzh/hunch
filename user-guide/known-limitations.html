@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, benchmarks, and contributor guides.">
+        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, accuracy report, and contributor guides.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-397c081f.js";
+            window.path_to_searchindex_js = "../searchindex-e1f33a91.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -181,13 +181,9 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="known-limitations"><a class="header" href="#known-limitations">Known Limitations</a></h1>
-<p>In one real-world library audit of 7,838 files, hunch achieved <strong>99.8%
-accuracy</strong> across a mixed Anime / English / Japanese / Kids collection.
-The remaining failures fall into a small number of edge-case categories
-that are difficult to solve reliably with a deterministic, offline
-filename parser.</p>
-<p>These examples illustrate the main categories of remaining failures
-rather than an exhaustive list of every individual filename.</p>
+<p>Some names can’t be read reliably by a deterministic, offline parser that sees
+only the name. These examples show the main kinds; they are not a complete
+list.</p>
 <h2 id="extras-in-folders-with-other-names"><a class="header" href="#extras-in-folders-with-other-names">Extras in folders with other names</a></h2>
 <p>Trailers, featurettes and other extras have the type <code>extra</code> when they are
 in a folder that media servers use for them (<code>Trailers/</code>, <code>Featurettes/</code>,
@@ -202,10 +198,10 @@ recognized. Some names are also names of collections: <code>Interviews/</code>,
 <code>Scenes/</code>, <code>Shorts/</code>, <code>Clips/</code> and <code>Other/</code> only count when the folder above
 has a year, a season or tags in its name.</p>
 <h2 id="sample--preview-clips"><a class="header" href="#sample--preview-clips">Sample / preview clips</a></h2>
-<p>Verification clips such as <code>Sample1.mkv</code> inside <code>Samples/</code> directories
-may have their digits interpreted as episode numbers.</p>
-<pre><code class="language-text">movie/.../Samples/Sample1.mkv
-  → type=episode, episode=1  (expected: not real media content)
+<p>A clip in a <code>Sample/</code> or <code>Samples/</code> folder is not told apart from real media: it
+has the type <code>movie</code> or <code>episode</code>, never <code>extra</code>.</p>
+<pre><code class="language-text">Night Ferry (2017)/Samples/Sample1.mkv
+  → title=Sample1, type=movie, year=2017
 </code></pre>
 <p><strong>Why this is low priority:</strong> sample files are typically release
 artifacts rather than meaningful library entries. Reliable detection
@@ -222,11 +218,9 @@ than the file itself.</p>
 1080” from “this file references episode 1080” requires semantic
 understanding beyond hunch’s current deterministic filename heuristics.</p>
 <h2 id="malformed-filenames"><a class="header" href="#malformed-filenames">Malformed filenames</a></h2>
-<p>Genuinely malformed inputs such as <code>1.The.mkv.mkv</code> can still produce
-poor results.</p>
-<p><strong>Why this is not prioritized:</strong> hunch assumes filenames contain at
-least some recoverable structure. Severely malformed input is treated
-as garbage-in, garbage-out.</p>
+<p>hunch assumes that a name has some structure to recover. From a name without
+any, such as <code>asdf_final2(1).mkv</code>, it takes what is left as the title and
+reports <code>low</code> confidence.</p>
 <h2 id="very-long-inputs"><a class="header" href="#very-long-inputs">Very long inputs</a></h2>
 <p>Two limits keep the cost of one name bounded, whatever it contains. Real
 files don’t reach either.</p>

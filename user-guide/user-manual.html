@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, benchmarks, and contributor guides.">
+        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, accuracy report, and contributor guides.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-397c081f.js";
+            window.path_to_searchindex_js = "../searchindex-e1f33a91.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -182,7 +182,7 @@
                     <main>
                         <h1 id="user-manual--hunch"><a class="header" href="#user-manual--hunch">User Manual — Hunch</a></h1>
 <blockquote>
-<p>Installation, CLI usage, library API, and all 53 properties.</p>
+<p>Installation, CLI usage, library API, and every property.</p>
 </blockquote>
 <hr>
 <h2 id="installation"><a class="header" href="#installation">Installation</a></h2>
@@ -207,6 +207,7 @@ Also supports <a href="https://github.com/cargo-bins/cargo-binstall"><code>cargo
 {
   "container": "mkv",
   "episode": 3,
+  "mimetype": "video/x-matroska",
   "release_group": "DEMAND",
   "screen_size": "720p",
   "season": 5,
@@ -328,8 +329,9 @@ fn main() {
     assert_eq!(result.title(), Some("十二国記"));
 }</code></pre>
 <h3 id="pipeline-reuse"><a class="header" href="#pipeline-reuse">Pipeline reuse</a></h3>
-<p>For batch processing, reuse the <code>Pipeline</code> to avoid re-compiling
-TOML rules on each call:</p>
+<p>A <code>Pipeline</code> of your own does the same as <code>hunch()</code>. The rules are compiled
+once per program, on the first call (about 20 ms), and every later call uses
+them, so both are equally fast:</p>
 <pre class="playground"><code class="language-rust">use hunch::Pipeline;
 
 fn main() {
@@ -338,7 +340,7 @@ fn main() {
 
     for name in filenames {
         let result = pipeline.run(name);
-        println!("{}: {}", name, result.to_json());
+        println!("{name}: {result}"); // as JSON
     }
 }</code></pre>
 <h3 id="whole-directories"><a class="header" href="#whole-directories">Whole directories</a></h3>
@@ -394,27 +396,29 @@ not X” from “unknown” should use
 <a href="https://docs.rs/hunch/latest/hunch/struct.HunchResult.html#method.media_type"><code>media_type()</code></a>
 directly.</p>
 <h3 id="bit-rate-and-mime-type-added-in-v200"><a class="header" href="#bit-rate-and-mime-type-added-in-v200">Bit rate and MIME type (added in v2.0.0)</a></h3>
-<p>The <code>bit_rate</code> property is split by unit (<code>Kbps</code> → audio, <code>Mbps</code> →
-video); MIME type is derived from the container extension:</p>
+<p>Bit rates are split by their unit (<code>Kbps</code> → audio, <code>Mbps</code> → video). The MIME
+type is derived from the container extension:</p>
 <pre class="playground"><code class="language-rust">use hunch::hunch;
 
 fn main() {
-    let r = hunch("Movie.2024.DD5.1.448Kbps.x264.5500Kbps.mp4");
+    let r = hunch("Movie.2024.DD5.1.448Kbps.x264.5.5Mbps.mp4");
     assert_eq!(r.audio_bit_rate(), Some("448Kbps"));
-    assert_eq!(r.video_bit_rate(), Some("5500Kbps"));
+    assert_eq!(r.video_bit_rate(), Some("5.5Mbps"));
     assert_eq!(r.mimetype(),       Some("video/mp4"));
 }</code></pre>
 <p>MIME type returns <code>None</code> when the container is unknown rather than
 fabricating a value — callers that need a fallback should provide it
 at the call site.</p>
 <h3 id="full-api-reference"><a class="header" href="#full-api-reference">Full API reference</a></h3>
-<p>See <strong><a href="https://docs.rs/hunch">docs.rs/hunch</a></strong> for all 49
-<a href="https://docs.rs/hunch/latest/hunch/matcher/span/enum.Property.html"><code>Property</code></a>
+<p>See <strong><a href="https://docs.rs/hunch">docs.rs/hunch</a></strong> for all
+<a href="https://docs.rs/hunch/latest/hunch/enum.Property.html"><code>Property</code></a>
 variants and
 <a href="https://docs.rs/hunch/latest/hunch/struct.HunchResult.html"><code>HunchResult</code></a>
 accessors.</p>
 <hr>
-<h2 id="all-53-properties"><a class="header" href="#all-53-properties">All 53 Properties</a></h2>
+<h2 id="all-properties"><a class="header" href="#all-properties">All properties</a></h2>
+<p>A property that a name gives more than once comes back as a JSON array:
+<code>Show.S01E02E03.mkv</code> has <code>"episode": [2, 3]</code>.</p>
 <h3 id="structural-always-unambiguous"><a class="header" href="#structural-always-unambiguous">Structural (always unambiguous)</a></h3>
 <div class="table-wrapper">
 <table>
@@ -428,7 +432,8 @@ accessors.</p>
 <tr><td><code>year</code></td><td>2024</td><td><code>Movie.2024.1080p</code></td></tr>
 <tr><td><code>date</code></td><td>2024-03-15</td><td><code>Show.2024.03.15</code></td></tr>
 <tr><td><code>container</code></td><td>mkv</td><td><code>movie.mkv</code></td></tr>
-<tr><td><code>type</code></td><td>episode / movie</td><td>(inferred)</td></tr>
+<tr><td><code>mimetype</code></td><td>video/x-matroska</td><td>(from the container)</td></tr>
+<tr><td><code>type</code></td><td>movie / episode / extra</td><td>(inferred)</td></tr>
 </tbody>
 </table>
 </div>
@@ -445,7 +450,7 @@ accessors.</p>
 <tr><td><code>color_depth</code></td><td>10-bit</td><td><code>10bit</code></td></tr>
 <tr><td><code>video_profile</code></td><td>High 10</td><td><code>Hi10P</code></td></tr>
 <tr><td><code>video_api</code></td><td>DXVA</td><td><code>DXVA</code></td></tr>
-<tr><td><code>aspect_ratio</code></td><td>16:9</td><td><code>16x9</code></td></tr>
+<tr><td><code>aspect_ratio</code></td><td>2.400</td><td><code>1920x800</code></td></tr>
 </tbody>
 </table>
 </div>
@@ -458,7 +463,7 @@ accessors.</p>
 <tbody>
 <tr><td><code>audio_codec</code></td><td>AAC</td><td><code>AAC</code></td></tr>
 <tr><td><code>audio_channels</code></td><td>5.1</td><td><code>5.1ch</code></td></tr>
-<tr><td><code>audio_profile</code></td><td>HD MA</td><td><code>DTS-HD.MA</code></td></tr>
+<tr><td><code>audio_profile</code></td><td>Master Audio</td><td><code>DTS-HD.MA</code></td></tr>
 <tr><td><code>audio_bit_rate</code></td><td>320Kbps</td><td><code>320kbps</code></td></tr>
 <tr><td><code>video_bit_rate</code></td><td>19.1Mbps</td><td><code>19.1mbps</code></td></tr>
 </tbody>
@@ -474,7 +479,7 @@ accessors.</p>
 <tr><td><code>source</code></td><td>Blu-ray</td><td><code>BluRay</code></td></tr>
 <tr><td><code>streaming_service</code></td><td>Netflix</td><td><code>NF</code></td></tr>
 <tr><td><code>edition</code></td><td>Director’s Cut</td><td><code>Directors.Cut</code></td></tr>
-<tr><td><code>other</code></td><td>Proper, Repack, 3D, …</td><td><code>PROPER</code></td></tr>
+<tr><td><code>other</code></td><td>Proper, 3D, Remux, …</td><td><code>PROPER</code>, <code>3D</code>, <code>Remux</code></td></tr>
 </tbody>
 </table>
 </div>
@@ -485,11 +490,11 @@ accessors.</p>
 <tr><th>Property</th><th>Example value</th><th>Example input</th></tr>
 </thead>
 <tbody>
-<tr><td><code>release_group</code></td><td>DEMAND</td><td><code>-DEMAND</code></td></tr>
-<tr><td><code>website</code></td><td>rarbg.to</td><td><code>[rarbg.to]</code></td></tr>
+<tr><td><code>release_group</code></td><td>DEMAND</td><td><code>1080p-DEMAND</code></td></tr>
+<tr><td><code>website</code></td><td>www.example.com</td><td><code>[www.example.com]</code></td></tr>
 <tr><td><code>crc32</code></td><td>ABCD1234</td><td><code>[ABCD1234]</code></td></tr>
-<tr><td><code>uuid</code></td><td>…</td><td><code>{uuid}</code></td></tr>
-<tr><td><code>size</code></td><td>1.4 GB</td><td><code>1.4GB</code></td></tr>
+<tr><td><code>uuid</code></td><td>a1b2c3d4-e5f6-7890-abcd-ef1234567890</td><td><code>a1b2c3d4-e5f6-7890-abcd-ef1234567890</code></td></tr>
+<tr><td><code>size</code></td><td>1.4GB</td><td><code>1.4GB</code></td></tr>
 <tr><td><code>proper_count</code></td><td>1</td><td><code>PROPER</code></td></tr>
 <tr><td><code>version</code></td><td>2</td><td><code>v2</code></td></tr>
 </tbody>
@@ -516,18 +521,18 @@ accessors.</p>
 <tr><th>Property</th><th>Example value</th><th>Example input</th></tr>
 </thead>
 <tbody>
-<tr><td><code>episode_title</code></td><td>The Brain In The Bot</td><td>(text after episode marker)</td></tr>
-<tr><td><code>film_title</code></td><td>…</td><td>(multi-film sets)</td></tr>
-<tr><td><code>alternative_title</code></td><td>…</td><td>(AKA titles)</td></tr>
+<tr><td><code>episode_title</code></td><td>Low Tide</td><td><code>Show.S01E02.Low.Tide.720p</code></td></tr>
+<tr><td><code>film_title</code></td><td>James Bond</td><td><code>James_Bond-f17-Goldeneye</code></td></tr>
+<tr><td><code>alternative_title</code></td><td>Nachtfähre</td><td><code>Night Ferry (Nachtfähre) (2017)</code></td></tr>
 <tr><td><code>bonus</code></td><td>1</td><td><code>x01</code></td></tr>
-<tr><td><code>bonus_title</code></td><td>…</td><td>(bonus feature title)</td></tr>
+<tr><td><code>bonus_title</code></td><td>On the Set</td><td><code>Night Ferry (2017)/Featurettes/On the Set.mkv</code></td></tr>
 <tr><td><code>episode_details</code></td><td>Special</td><td><code>Special</code></td></tr>
-<tr><td><code>episode_format</code></td><td>Miniseries</td><td><code>Miniseries</code></td></tr>
-<tr><td><code>episode_count</code></td><td>24</td><td><code>24eps</code></td></tr>
-<tr><td><code>season_count</code></td><td>5</td><td><code>5seasons</code></td></tr>
-<tr><td><code>absolute_episode</code></td><td>45</td><td>(anime absolute numbering)</td></tr>
+<tr><td><code>episode_format</code></td><td>Minisode</td><td><code>Minisode</code></td></tr>
+<tr><td><code>episode_count</code></td><td>6</td><td><code>Show 1 of 6</code></td></tr>
+<tr><td><code>season_count</code></td><td>5</td><td><code>Season.2of5</code></td></tr>
+<tr><td><code>absolute_episode</code></td><td>17</td><td><code>Show - 17 (S02E05)</code></td></tr>
 <tr><td><code>week</code></td><td>12</td><td><code>Week.12</code></td></tr>
-<tr><td><code>film</code></td><td>2</td><td><code>Film.2</code></td></tr>
+<tr><td><code>film</code></td><td>17</td><td><code>James_Bond-f17-Goldeneye</code></td></tr>
 <tr><td><code>disc</code></td><td>1</td><td><code>Disc.1</code></td></tr>
 <tr><td><code>cd</code></td><td>2</td><td><code>CD2</code></td></tr>
 <tr><td><code>cd_count</code></td><td>3</td><td><code>3CDs</code></td></tr>
@@ -543,7 +548,7 @@ accessors.</p>
 </thead>
 <tbody>
 <tr><td><code>language</code></td><td>English</td><td><code>English</code></td></tr>
-<tr><td><code>subtitle_language</code></td><td>French</td><td><code>sub.French</code></td></tr>
+<tr><td><code>subtitle_language</code></td><td>fr</td><td><code>VOSTFR</code>, <code>sub.French</code></td></tr>
 <tr><td><code>country</code></td><td>US</td><td><code>US</code></td></tr>
 </tbody>
 </table>
@@ -562,8 +567,10 @@ ambiguous. With <code>--context</code> or <code>--batch</code>, a year that open
 the same in every sibling is read as title. Anywhere else, as in
 <code>Show (2008) - S01E01</code>, a shared year stays the year.</p>
 <h3 id="how-fast-is-it"><a class="header" href="#how-fast-is-it">How fast is it?</a></h3>
-<p>Single-file parsing: ~50–150µs. Batch mode with 100 files: ~5–15ms.
-All regex is linear-time (Thompson NFA). No backtracking, ever.</p>
+<p>Loading the rules takes about 20 ms, once per program. After that a name takes
+20 to 60 µs on an Apple M4 Max, so <code>--batch</code> spends most of its time listing
+the folders when they are on a network drive. All regex is linear-time. No
+backtracking, ever.</p>
 <p>At most 4,096 bytes of an input are read, the longest path Linux accepts, so
 one name costs tens of milliseconds at worst. See
 <a href="known-limitations.html#very-long-inputs">Known Limitations</a>.</p>

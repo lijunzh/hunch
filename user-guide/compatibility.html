@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, benchmarks, and contributor guides.">
+        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, accuracy report, and contributor guides.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-397c081f.js";
+            window.path_to_searchindex_js = "../searchindex-e1f33a91.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -184,40 +184,34 @@
 <p>Hunch started as a Rust port inspired by Python’s
 <a href="https://github.com/guessit-io/guessit">guessit</a>, and we still run hunch
 against guessit’s test suite as a <strong>secondary benchmark</strong>.</p>
-<p>But guessit compatibility is no longer the primary optimization target.
-Hunch is tuned first for <strong>real-world media-library accuracy</strong>, with guessit
-compatibility used as a reference point rather than a product goal.</p>
+<p>But guessit compatibility is not what hunch is tuned for. Its own set of
+labelled names decides what is right, and guessit is a reference point.</p>
 <blockquote>
-<p><strong>Last updated:</strong> 2026-11-23 (fixtures from guessit v4.5.5)</p>
+<p><strong>Last updated:</strong> 2026-12-23, for hunch v2.8.3 and guessit v4.5.5</p>
 </blockquote>
 <hr>
 <h2 id="current-snapshot"><a class="header" href="#current-snapshot">Current snapshot</a></h2>
 <p>Latest compatibility rerun:</p>
 <pre><code class="language-bash">cargo test compatibility_report --release -- --ignored --nocapture
 </code></pre>
-<p>Results against guessit <strong>v4.5.5</strong>’s suites (1,629 cases, about 300 more
-than the February 2026 copy):</p>
+<p>Results against guessit <strong>v4.5.5</strong>’s suites (1,629 cases):</p>
 <ul>
 <li><strong>1,300 / 1,629</strong> cases passed</li>
-<li><strong>79.8%</strong> overall compatibility (71.6% before the November 2026 fixes)</li>
+<li><strong>79.8%</strong> overall compatibility</li>
 <li><strong>2 intentional divergences</strong> (below)</li>
 </ul>
-<p>The refresh added harder cases, so the rate is lower than the 81.8% the
-old, smaller suite gave in April. On the old copy the new code passes
-1,084 cases against 1,086 before; the six that flipped are all cases where
-guessit itself changed its answer since (Castellano is Spanish, 3D layouts
-are named, a <code>COMPLETE</code> run is a series).</p>
 <p>A few examples of strong property areas:</p>
 <ul>
-<li><code>container</code>: <strong>94.8%</strong></li>
-<li><code>type</code>: <strong>93.8%</strong></li>
-<li><code>season</code>: <strong>92.9%</strong></li>
-<li><code>episode</code>: <strong>91.2%</strong></li>
+<li><code>video_codec</code>: <strong>98.4%</strong></li>
+<li><code>source</code>: <strong>97.0%</strong></li>
+<li><code>type</code>: <strong>96.0%</strong></li>
+<li><code>season</code>: <strong>95.6%</strong></li>
+<li><code>episode</code>: <strong>94.2%</strong></li>
 <li><code>release_group</code>: <strong>91.0%</strong></li>
-<li><code>title</code>: <strong>89.5%</strong></li>
+<li><code>title</code>: <strong>90.6%</strong></li>
 </ul>
-<p>Areas with the most room left: <code>episode_title</code> (73.3%), <code>subtitle_language</code>
-(76.9%), and the anime credits markers (<code>NCOP</code>, <code>NCED</code>, <code>OP2</code>) that
+<p>Areas with the most room left: <code>subtitle_language</code> (76.9%), <code>episode_title</code>
+(77.6%), and the anime credits markers (<code>NCOP</code>, <code>NCED</code>, <code>OP2</code>) that
 guessit 4.5 reads as <code>other</code> plus <code>credits_number</code>.</p>
 <hr>
 <h2 id="keeping-up-with-guessit"><a class="header" href="#keeping-up-with-guessit">Keeping up with guessit</a></h2>
@@ -266,13 +260,15 @@ that property for that case, and here with its reason.</p>
 <p>If you find another, please file an issue: divergences should be
 deliberate and documented, not accidental.</p>
 <hr>
-<h2 id="real-world-accuracy-matters-more"><a class="header" href="#real-world-accuracy-matters-more">Real-world accuracy matters more</a></h2>
-<p>The main quality signal for hunch is behavior on real media libraries, not
-perfect reproduction of guessit’s opinions.</p>
-<p>As of the latest audit referenced in the README, hunch achieved <strong>99.8%</strong>
-accuracy on a real-world library of 7,838 files, with the remaining edge cases
-tracked as known limitations.</p>
-<p>That is the benchmark we optimize for first.</p>
+<h2 id="what-decides-what-is-right"><a class="header" href="#what-decides-what-is-right">What decides what is right</a></h2>
+<p>The main signal is hunch’s own set, <code>tests/fixtures/hunch.yml</code>: several hundred
+invented names in the forms that people’s libraries have, labelled by hand. Any
+that hunch gets wrong is work to do, and every fixed bug adds a name.</p>
+<p>Two other sets warn when something changes: guessit’s cases above, and 4,404
+generated names from <a href="https://github.com/DenisHumen/kinolune">Kinolune</a>. CI
+fails when any name in them gets better or worse without a change to the list
+of known mistakes. See
+<a href="../about/contributing.html#when-a-name-gets-better-or-worse">Contributing</a>.</p>
 <hr>
 <h2 id="reproducing-the-report"><a class="header" href="#reproducing-the-report">Reproducing the report</a></h2>
 <pre><code class="language-bash"># Full compatibility snapshot

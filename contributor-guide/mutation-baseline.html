@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, benchmarks, and contributor guides.">
+        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, accuracy report, and contributor guides.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-397c081f.js";
+            window.path_to_searchindex_js = "../searchindex-e1f33a91.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -180,135 +180,33 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="mutation-testing-baseline"><a class="header" href="#mutation-testing-baseline">Mutation Testing Baseline</a></h1>
+                        <h1 id="mutation-testing"><a class="header" href="#mutation-testing">Mutation Testing</a></h1>
 <p>Hunch uses <a href="https://mutants.rs/"><code>cargo-mutants</code></a> to measure <strong>assertion
 quality</strong>, not just code coverage. Mutation testing mutates the source
 (flips <code>==</code> to <code>!=</code>, replaces <code>+</code> with <code>-</code>, etc.) and runs the test suite
 against each mutated build. A mutation that <strong>survives</strong> all tests means
 no test would actually catch that bug — the line might be 100% covered
 yet still fail to detect a real regression.</p>
-<p>This complements <a href="./coverage.html">code coverage (#145)</a>: coverage tells us
+<p>This complements <a href="./coverage.html">code coverage</a>: coverage tells us
 which lines run; mutation testing tells us which lines have <strong>strong
 assertions</strong>.</p>
 <h2 id="how-it-runs"><a class="header" href="#how-it-runs">How it runs</a></h2>
-<p>Run <code>cargo mutants</code> locally during test-quality work or when adding
-fixtures around a tricky function. The mutation-killing PRs landed
-during the v1.1.x → v2.0.0 cycle (#180–#185) used this exact loop.</p>
-<blockquote>
-<p>The nightly <code>mutants.yml</code> workflow that previously ran on a schedule
-was removed in #216 along with the rest of the over-engineered CI for
-a hobby-scale crate. The tooling and the local workflow are unchanged;
-the surviving-mutants triage in this doc still applies when you run
-<code>cargo mutants</code> locally.</p>
-</blockquote>
-<p>You can still capture results in the same shape the old job produced —
-see <a href="#local-usage">Local usage</a> below.</p>
-<h2 id="first-nightly-run-results-2026-04-18"><a class="header" href="#first-nightly-run-results-2026-04-18">First nightly run results (2026-04-18)</a></h2>
-<p>First real run after #169/#170 landed: <a href="https://github.com/lijunzh/hunch/actions/runs/24615983143">run 24615983143</a>.
-12 minutes wall-clock on <code>ubuntu-latest</code> with <code>--jobs 4</code>.</p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Outcome</th><th>Count</th></tr>
-</thead>
-<tbody>
-<tr><td>✅ Caught</td><td>115</td></tr>
-<tr><td>⚠️ Missed</td><td>30</td></tr>
-<tr><td>⏱️ Timeout</td><td>0</td></tr>
-<tr><td>🚫 Unviable</td><td>11</td></tr>
-<tr><td><strong>Total</strong></td><td><strong>156</strong></td></tr>
-</tbody>
-</table>
-</div>
-<p><strong>Overall kill rate: 73.7%</strong> (target: ≥ 80%) — below baseline but with
-a clear story.</p>
-<h3 id="per-file-breakdown"><a class="header" href="#per-file-breakdown">Per-file breakdown</a></h3>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>File</th><th>Caught</th><th>Missed</th><th>Unviable</th><th>Kill rate</th></tr>
-</thead>
-<tbody>
-<tr><td><code>src/properties/title/clean.rs</code></td><td>82</td><td>16</td><td>1</td><td><strong>83.7%</strong> ✅ already over target</td></tr>
-<tr><td><code>src/pipeline/mod.rs</code></td><td>33</td><td>14</td><td>10</td><td><strong>70.2%</strong> ⚠️ drags the average</td></tr>
-</tbody>
-</table>
-</div>
-<p><code>title/clean.rs</code> already exceeds the 80% target — the <a href="https://github.com/lijunzh/hunch/pull/138">PR-C #138</a>
-kitchen-sink coverage was effective. <code>pipeline/mod.rs</code> is the laggard;
-the 14 surviving mutants there are the highest-leverage triage target
-for the next coverage-improvement loop.</p>
-<h3 id="categories-of-the-30-surviving-mutants"><a class="header" href="#categories-of-the-30-surviving-mutants">Categories of the 30 surviving mutants</a></h3>
-<p>Grouped by mutation kind for batch-fixing efficiency:</p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Category</th><th>Count</th><th>Examples</th><th>Likely fix</th></tr>
-</thead>
-<tbody>
-<tr><td>Comparison-operator boundaries (<code>&lt;</code> ↔ <code>&lt;=</code>, <code>&gt;</code> ↔ <code>&gt;=</code>)</td><td>13</td><td><code>pipeline/mod.rs:333:39</code>, <code>title/clean.rs:154:30</code></td><td>Add fixtures at boundary values</td></tr>
-<tr><td>Logical operator (<code>&amp;&amp;</code> ↔ <code>||</code>)</td><td>4</td><td><code>title/clean.rs:154:34</code>, <code>:225:28</code>, <code>:306:27</code>, <code>:492:9</code></td><td>Test both branches independently</td></tr>
-<tr><td>Arithmetic (<code>+</code>/<code>-</code>/<code>*</code>)</td><td>4</td><td><code>title/clean.rs:304:26</code>, <code>pipeline/mod.rs:422:33</code>, <code>:555:35</code></td><td>Assert exact computed values, not just non-zero</td></tr>
-<tr><td>Logical negation deletion (<code>delete !</code>)</td><td>2</td><td><code>pipeline/mod.rs:325:16</code>, <code>:391:12</code></td><td>Test the inverse-condition path</td></tr>
-<tr><td>Function-stub replacements (returns 0, 1, -1, <code>""</code>)</td><td>5</td><td><code>title/clean.rs:372:9</code> (<code>casing_score</code> 3×), <code>:303:5</code> (<code>strip_extension</code>)</td><td>Assert specific return values, not just non-empty/non-zero</td></tr>
-<tr><td>Equality (<code>==</code> ↔ <code>!=</code>)</td><td>2</td><td><code>pipeline/mod.rs:565:51</code>, <code>title/clean.rs:502:65</code></td><td>Test the negative case</td></tr>
-</tbody>
-</table>
-</div>
-<p>Full surviving-mutant list is in <code>mutants.out/missed.txt</code> (downloadable
-as the <a href="https://github.com/lijunzh/hunch/actions/runs/24615983143"><code>mutants-out</code> artifact</a>).</p>
-<h3 id="hot-spot-pick_better_casingcasing_score"><a class="header" href="#hot-spot-pick_better_casingcasing_score">Hot spot: <code>pick_better_casing::casing_score</code></a></h3>
-<p>Three mutations to this function survived (all three function-stub
-replacements: return <code>0</code>, return <code>1</code>, return <code>-1</code>). Plus its caller
-at <code>:388:24</code> lost its <code>&gt;=</code> boundary check. <strong>The function’s tests
-don’t actually pin its return value</strong> — they presumably check that
-the right branch is selected downstream, but never assert what the
-score IS. This is the single highest-leverage fix in the surviving
-set: pinning <code>casing_score</code>’s output for half a dozen representative
-inputs would kill 4 mutants in one tiny PR.</p>
-<h3 id="triage-actions-deferred-to-follow-up-prs"><a class="header" href="#triage-actions-deferred-to-follow-up-prs">Triage actions (deferred to follow-up PRs)</a></h3>
-<ul>
-<li><input disabled="" type="checkbox"> Pin <code>casing_score</code> return values — kills 4 mutants in one PR</li>
-<li><input disabled="" type="checkbox"> Add boundary-value fixtures for <code>pipeline/mod.rs</code> Pass 1/Pass 2
-<code>&lt;</code>/<code>&gt;</code> checks — kills ~6 mutants</li>
-<li><input disabled="" type="checkbox"> Independent-branch tests for the four <code>&amp;&amp;</code> survivors — kills 4</li>
-<li><input disabled="" type="checkbox"> Assertion-tightening pass on <code>strip_extension</code> (assert exact
-output, not just non-empty) — kills 4</li>
-</ul>
-<h2 id="scope-first-slice"><a class="header" href="#scope-first-slice">Scope (first slice)</a></h2>
-<p>The full crate has ~2,876 mutants and would take ~10 hours single-threaded.
-This first slice scopes the nightly run to two highest-value targets
-identified in the <a href="https://github.com/lijunzh/hunch/issues/146">Mutation testing epic (#146)</a>:</p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>File</th><th>Mutants</th><th>Why</th></tr>
-</thead>
-<tbody>
-<tr><td><code>src/pipeline/mod.rs</code></td><td>~57</td><td>Orchestration core — every property runs through here</td></tr>
-<tr><td><code>src/properties/title/clean.rs</code></td><td>~99</td><td>Busiest property module; PR-C #138 added kitchen-sink coverage</td></tr>
-</tbody>
-</table>
-</div>
-<p>Combined run with <code>--jobs 4</code> on a GitHub-hosted ubuntu runner: <strong>~12–15 min</strong>.</p>
-<h2 id="roadmap"><a class="header" href="#roadmap">Roadmap</a></h2>
-<p>Long-term ideas, not actively planned post-#216:</p>
-<ul>
-<li><strong>Re-enable a nightly workflow</strong> if the project ever grows past
-hobby-scale (multi-developer, downstream library users filing
-regression-class bugs). The triage protocol below is the workflow.</li>
-<li><strong>Hard kill-rate gate</strong> — only meaningful with a recurring run.</li>
-<li><strong>Diff-only PR check</strong> — useful with a CI cadence; manual on demand
-for now.</li>
-</ul>
+<p>Run <code>cargo mutants</code> locally when you work on tests or add names around a tricky
+function. There is no CI job for it: a run over the whole crate takes hours.</p>
+<h2 id="last-full-round-april-2026"><a class="header" href="#last-full-round-april-2026">Last full round (April 2026)</a></h2>
+<p>The first run covered the two files that matter most, <code>src/pipeline/mod.rs</code> and
+<code>src/properties/title/clean.rs</code>. It caught 115 of 156 mutants and missed 30 (11
+didn’t compile). The missed ones were worked through in #180 to #185, before
+v2.0.0. Both files have changed a lot since, so run it again before you rely on
+that result.</p>
 <h2 id="local-usage"><a class="header" href="#local-usage">Local usage</a></h2>
-<p>Install once (note: requires <code>--locked</code> so the version matches CI):</p>
+<p>Install once:</p>
 <pre><code class="language-bash">cargo install cargo-mutants --locked
 </code></pre>
 <p>Run against one file (~5 min for a small file):</p>
 <pre><code class="language-bash">cargo mutants --file src/properties/year.rs --no-shuffle
 </code></pre>
-<p>Run against the same scope CI uses:</p>
+<p>Run against the two files of the first round:</p>
 <pre><code class="language-bash">cargo mutants --no-shuffle --jobs 4 \
   --file src/pipeline/mod.rs \
   --file src/properties/title/clean.rs
@@ -329,11 +227,8 @@ for now.</li>
 </table>
 </div>
 <p><code>mutants.out/</code> is gitignored.</p>
-<h2 id="worked-example-srcpropertiesyearrs"><a class="header" href="#worked-example-srcpropertiesyearrs">Worked example: <code>src/properties/year.rs</code></a></h2>
-<p>A pre-PR smoke run on <code>year.rs</code> (20 mutants, ~5 min) produced <strong>3 surviving
-mutants</strong> that demonstrate the categories we’ll see in nightly results:</p>
-<h3 id="equivalent-mutation-accepted-survival"><a class="header" href="#equivalent-mutation-accepted-survival">Equivalent mutation (accepted survival)</a></h3>
-<pre><code class="language-text">src/properties/year.rs:19:15: replace &lt; with &lt;= in find_matches
+<h2 id="example-of-an-equivalent-mutation"><a class="header" href="#example-of-an-equivalent-mutation">Example of an equivalent mutation</a></h2>
+<pre><code class="language-text">src/properties/year.rs: replace &lt; with &lt;= in find_matches
 </code></pre>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -345,29 +240,7 @@ while pos &lt; input.len() {       // mutation: pos &lt;= input.len()
 <span class="boring">}</span></code></pre>
 <p>When <code>pos == input.len()</code>, <code>Regex::find_at</code> returns <code>None</code> and the loop
 exits via the <code>else</code> branch on the next line — so <code>&lt;</code> and <code>&lt;=</code> produce
-identical observable behaviour. <strong>Equivalent mutation; document and
-move on.</strong></p>
-<h3 id="real-test-gaps-backlog--file-as-follow-up-issues"><a class="header" href="#real-test-gaps-backlog--file-as-follow-up-issues">Real test gaps (backlog — file as follow-up issues)</a></h3>
-<pre><code class="language-text">src/properties/year.rs:26:22: replace &gt; with &lt; in find_matches
-src/properties/year.rs:29:20: replace &lt; with &gt; in find_matches
-</code></pre>
-<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>// Boundary: no digit before or after.
-if m.start() &gt; 0 &amp;&amp; bytes[m.start() - 1].is_ascii_digit() {  // L26
-    continue;
-}
-if m.end() &lt; bytes.len() &amp;&amp; bytes[m.end()].is_ascii_digit() { // L29
-    continue;
-}
-<span class="boring">}</span></code></pre>
-<p>Both mutations bypass the boundary check (the inverted comparison
-short-circuits via <code>&amp;&amp;</code> so the check never runs). They survive because
-<strong>no test exercises a year touching the start or end of the input string</strong>.
-Trivial fix: add fixtures like <code>2020</code> (year alone), <code>12020.mkv</code> (digit
-prefix), <code>20201.mkv</code> (digit suffix) and assert the boundary rejection.</p>
-<p>These two are not fixed in this PR — that’s deliberate. This PR sets up
-the <em>infrastructure</em> to find findings; fixing them is the next loop.</p>
+identical observable behaviour. No test can catch it, so it is accepted.</p>
 <h2 id="triage-protocol"><a class="header" href="#triage-protocol">Triage protocol</a></h2>
 <p>When a local <code>cargo mutants</code> run produces surviving mutants:</p>
 <ol>
@@ -386,7 +259,7 @@ in the title, or fix it directly in the same PR if scope allows.</li>
 <tr><th>Mutation</th><th>Why it’s equivalent</th><th>Accepted on</th></tr>
 </thead>
 <tbody>
-<tr><td><code>src/properties/year.rs:19:15: replace &lt; with &lt;= in find_matches</code></td><td><code>find_at(input, input.len())</code> returns <code>None</code>; <code>&lt;</code> and <code>&lt;=</code> produce identical loop behaviour.</td><td>2026-04-18 (smoke run)</td></tr>
+<tr><td><code>src/properties/year.rs</code>: replace <code>&lt;</code> with <code>&lt;=</code> in <code>find_matches</code></td><td><code>find_at(input, input.len())</code> returns <code>None</code>; <code>&lt;</code> and <code>&lt;=</code> produce identical loop behaviour.</td><td>2026-04-18 (smoke run)</td></tr>
 </tbody>
 </table>
 </div>
@@ -395,8 +268,7 @@ in the title, or fix it directly in the same PR if scope allows.</li>
 <ul>
 <li><a href="https://mutants.rs/"><code>cargo-mutants</code> book</a></li>
 <li>Epic <a href="https://github.com/lijunzh/hunch/issues/146">#146</a></li>
-<li>Sibling: code coverage <a href="https://github.com/lijunzh/hunch/issues/145">#145</a> /
-<a href="./coverage.html"><code>coverage.md</code></a></li>
+<li>Sibling: <a href="./coverage.html">code coverage</a></li>
 <li>Industry benchmark: 80% kill rate is the rough north star for parser
 code (mature mutation-tested Rust crates land 75–90%).</li>
 </ul>

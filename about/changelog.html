@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, benchmarks, and contributor guides.">
+        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, accuracy report, and contributor guides.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-397c081f.js";
+            window.path_to_searchindex_js = "../searchindex-e1f33a91.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -202,6 +202,17 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 `git tag -s vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`.
 -->
 <h2 id="unreleased"><a class="header" href="#unreleased">[Unreleased]</a></h2>
+<h3 id="changed"><a class="header" href="#changed">Changed</a></h3>
+<ul>
+<li><strong>Parsing many names is faster</strong>, with the same results: a TV library of
+14,000 files on a local disk takes about a third less time in <code>--batch</code>, and
+10,000 short, uniform episode names about half. Most words of a name match no
+rule, and hunch now finds that out with one search per rule set instead of
+one per pattern. Loading the rules, once per program, takes about 3 ms
+longer, so <code>hunch &lt;name&gt;</code> for a single file takes 20 ms instead of 17.</li>
+</ul>
+<h2 id="283---2026-12-23"><a class="header" href="#283---2026-12-23"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.8.3">2.8.3</a> - 2026-12-23</a></h2>
+<p>Titles such as Open Season and The Four Seasons are whole. Two-letter abbreviations keep their dots in names written with spaces (L.A. Confidential), which apps that compare titles as text will notice.</p>
 <h3 id="fixed"><a class="header" href="#fixed">Fixed</a></h3>
 <ul>
 <li><strong>Titles that end in “Season”, “Seasons”, “Episode” or “Part”</strong> keep the word:
@@ -210,7 +221,7 @@ only a marker with a number: <code>Show Name Season 1</code>.</li>
 <li><strong><code>Show.Name.Season.1-3.1080p</code></strong> has three seasons, and <code>Seasons.1-3</code> is no
 longer part of the title.</li>
 </ul>
-<h3 id="changed"><a class="header" href="#changed">Changed</a></h3>
+<h3 id="changed-1"><a class="header" href="#changed-1">Changed</a></h3>
 <ul>
 <li><strong>Abbreviations of two letters keep their dots</strong> in names written with spaces,
 as longer ones already did: <code>L.A. Confidential (1997)</code> was “L A Confidential”.
@@ -233,7 +244,7 @@ in brackets, or where only a tag makes sense: <code>Show.Name.PROPER.S01E05</cod
 <li><strong>Folders such as <code>Season of the Witch (2011)/</code> and <code>Disclosure (1994)/</code></strong> are
 no longer taken for <code>Season 1/</code> and <code>Disc 1/</code>.</li>
 </ul>
-<h3 id="changed-1"><a class="header" href="#changed-1">Changed</a></h3>
+<h3 id="changed-2"><a class="header" href="#changed-2">Changed</a></h3>
 <ul>
 <li><strong>A single word before the year is the title</strong>, even if it is also a tag, when
 no folder names the film: <code>Extended.2019.1080p.mkv</code>. guessit gives no title
@@ -354,7 +365,7 @@ wherever they stand. <code>Film.forced.srt</code> had the release group “force
 </ul>
 <h2 id="260---2026-12-22"><a class="header" href="#260---2026-12-22"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.6.0">2.6.0</a> - 2026-12-22</a></h2>
 <p>Names cropped pictures by their resolution, keeps the year before a size, and reads more subtitle file names</p>
-<h3 id="changed-2"><a class="header" href="#changed-2">Changed</a></h3>
+<h3 id="changed-3"><a class="header" href="#changed-3">Changed</a></h3>
 <ul>
 <li><strong>Cropped pictures are named by their class</strong>: <code>1920x804</code> is <code>1080p</code> and
 <code>3840x1600</code> is <code>2160p</code>, not <code>804p</code> and <code>1600p</code>. Sizes that aren’t a cut
@@ -374,7 +385,7 @@ too: <code>Film.x265-GRP.eng.forced.srt</code>.</li>
 </ul>
 <h2 id="250---2026-12-22"><a class="header" href="#250---2026-12-22"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.5.0">2.5.0</a> - 2026-12-22</a></h2>
 <p>Keeps whole titles, and reads many more episode, season and date forms, such as S01E05-1080p</p>
-<h3 id="changed-3"><a class="header" href="#changed-3">Changed</a></h3>
+<h3 id="changed-4"><a class="header" href="#changed-4">Changed</a></h3>
 <ul>
 <li><strong>A title keeps a single dash before a tag, too</strong>: <code>Film - Subtitle [1080p].mkv</code> was titled “Film”, with “Subtitle” as an alternative title.
 With two or more dashes the title still ends at the first, and so it does in
@@ -431,7 +442,7 @@ number in the title of a dated show is no longer an episode.</p>
 </ul>
 <h2 id="240---2026-12-22"><a class="header" href="#240---2026-12-22"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.4.0">2.4.0</a> - 2026-12-22</a></h2>
 <p>Splits names that give two titles, and reads six episode forms that apps had to correct themselves</p>
-<h3 id="changed-4"><a class="header" href="#changed-4">Changed</a></h3>
+<h3 id="changed-5"><a class="header" href="#changed-5">Changed</a></h3>
 <ul>
 <li><strong>A <code>Specials</code> folder is season 0</strong>, as in Plex and Jellyfin, for files with
 an episode number and no season: <code>Show/Specials/02.mkv</code>.</li>
@@ -464,7 +475,7 @@ so only the written one, <code>1080p</code>, is reported. The source stays
 </ul>
 <h2 id="230---2026-12-22"><a class="header" href="#230---2026-12-22"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.3.0">2.3.0</a> - 2026-12-22</a></h2>
 <p>Reads titles in full, with their dashes, numbers and parts, and finds anime episode ranges</p>
-<h3 id="changed-5"><a class="header" href="#changed-5">Changed</a></h3>
+<h3 id="changed-6"><a class="header" href="#changed-6">Changed</a></h3>
 <ul>
 <li><strong>Titles keep a dash that is part of the name</strong> when an episode, date or
 year follows: <code>Demon Slayer - Kimetsu no Yaiba - S01E01.mkv</code> is titled
@@ -497,13 +508,13 @@ others as context. Results are the same as calling
 <code>run_with_context_and_fallback</code> for every file, but each file is matched
 only once.</li>
 </ul>
-<h3 id="changed-6"><a class="header" href="#changed-6">Changed</a></h3>
+<h3 id="changed-7"><a class="header" href="#changed-7">Changed</a></h3>
 <ul>
 <li><strong><code>--batch</code> no longer slows down with the square of the folder size.</strong> A
 folder of 800 files went from 25 seconds to 0.1. Results are unchanged; each
 folder’s results are now printed together.</li>
 <li>Release archives carry a signed build provenance attestation. See
-<a href="SECURITY.html">SECURITY.md</a> for how to verify one.</li>
+<a href="https://github.com/lijunzh/hunch/blob/main/SECURITY.md">SECURITY.md</a> for how to verify one.</li>
 <li>The published crate no longer includes <code>tests/</code>, whose fixtures are copied
 from guessit (LGPL-3.0). They stay in the repository.</li>
 <li><code>--batch</code> without <code>-j</code> includes <code>_filename</code> in each result, so you can tell
@@ -556,7 +567,7 @@ used to get one of their titles.</li>
 </ul>
 <h2 id="211---2026-12-19"><a class="header" href="#211---2026-12-19"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.1.1">2.1.1</a> - 2026-12-19</a></h2>
 <p>Fixes crashes on Unicode lookalikes in a file name and parses about 20% faster</p>
-<h3 id="changed-7"><a class="header" href="#changed-7">Changed</a></h3>
+<h3 id="changed-8"><a class="header" href="#changed-8">Changed</a></h3>
 <ul>
 <li>Exact-token matching now uses a single case-insensitive Aho-Corasick
 automaton, and tokens no longer cache a lowercase copy.</li>
@@ -618,7 +629,7 @@ unless a year marks a film; <code>COMPLETE.SERIES</code>/<code>MINISERIES</code>
 <li>A bare <code>01.mp4</code> inside a season folder is episode 1.</li>
 <li><code>Over.Under.2021</code> is a title, not a 3D layout.</li>
 </ul>
-<h3 id="changed-8"><a class="header" href="#changed-8">Changed</a></h3>
+<h3 id="changed-9"><a class="header" href="#changed-9">Changed</a></h3>
 <ul>
 <li><strong>Maintenance mode</strong> (README). hunch is feature-complete: security
 fixes, dependency updates and bug fixes continue, new features are
@@ -645,7 +656,7 @@ compatibility page for the numbers and the one intentional divergence.</li>
 made the pipeline strip <code>video_codec</code> and other tech properties. Only the
 real file extension now counts as a subtitle container.</li>
 </ul>
-<h3 id="changed-9"><a class="header" href="#changed-9">Changed</a></h3>
+<h3 id="changed-10"><a class="header" href="#changed-10">Changed</a></h3>
 <ul>
 <li><strong>Docs deploy no longer uses <code>peaceiris/actions-gh-pages</code></strong> (#193). The
 <code>Deploy Docs</code> workflow pushes to <code>gh-pages</code> with plain <code>git</code>, removing
@@ -716,7 +727,7 @@ heuristics, +60 LOC of declarative orchestration. The
 <code>is_path_dir_name</code> test were deleted entirely. Internal-only — no
 public API impact. (#246)</li>
 </ul>
-<h3 id="changed-10"><a class="header" href="#changed-10">Changed</a></h3>
+<h3 id="changed-11"><a class="header" href="#changed-11">Changed</a></h3>
 <ul>
 <li><strong><code>Cargo.toml</code> <code>homepage</code> field</strong> now points at the curated mdBook
 site (<code>https://lijunzh.github.io/hunch/</code>) rather than duplicating
@@ -846,7 +857,7 @@ remain. The <code>semver</code> advisory job also survives. The mutation-test
 work that landed in #180–#185 left permanent regression coverage in
 <code>tests/</code>, so that quality investment outlives the workflow.</li>
 </ul>
-<h3 id="changed-11"><a class="header" href="#changed-11">Changed</a></h3>
+<h3 id="changed-12"><a class="header" href="#changed-12">Changed</a></h3>
 <ul>
 <li><strong><code>#[must_use]</code> on <code>HunchResult</code> and <code>Pipeline</code>.</strong> Catches the easy
 mistake of dropping a parsed result or constructing a Pipeline without
@@ -964,7 +975,7 @@ properties moved from 0% to 100% accuracy on the compatibility corpus.
 Previously only R5 was recognized. R7–R9 are intentionally omitted to
 limit false positives on niche release-group tokens. (#156)</li>
 </ul>
-<h3 id="changed-12"><a class="header" href="#changed-12">Changed</a></h3>
+<h3 id="changed-13"><a class="header" href="#changed-13">Changed</a></h3>
 <ul>
 <li>
 <p><strong>⚠️ BREAKING: removed <code>Property::BitRate</code> variant.</strong> Deprecated in
@@ -1101,7 +1112,7 @@ in permanent test additions (above) and in the public API audit it
 drove (#197), but the workflows themselves were over-engineered for the
 project’s actual scale.</p>
 <h2 id="118---2026-04-17"><a class="header" href="#118---2026-04-17"><a href="https://github.com/lijunzh/hunch/releases/tag/v1.1.8">1.1.8</a> - 2026-04-17</a></h2>
-<h3 id="changed-13"><a class="header" href="#changed-13">Changed</a></h3>
+<h3 id="changed-14"><a class="header" href="#changed-14">Changed</a></h3>
 <ul>
 <li><strong><code>--batch -r</code> now bounds recursion depth and skips symlinks.</strong> Recursive
 directory walks (<code>hunch --batch &lt;dir&gt; -r</code>) cap at 32 levels deep and
@@ -1275,7 +1286,7 @@ now include the parent directory path so the invariant title text (e.g.,
 “Paw Patrol”) is correctly identified and suppressed from episode titles.
 (#63)</li>
 </ul>
-<h3 id="changed-14"><a class="header" href="#changed-14">Changed</a></h3>
+<h3 id="changed-15"><a class="header" href="#changed-15">Changed</a></h3>
 <ul>
 <li><strong>Named priority constants</strong> — new <code>src/priority.rs</code> module exposes
 <code>STRUCTURAL</code>, <code>KEYWORD</code>, <code>VOCABULARY</code>, <code>DEFAULT</code>, <code>HEURISTIC</code>,
@@ -1318,7 +1329,7 @@ invariant years from metadata. (#47, #48)</li>
 path inference, invariance signals, cross-feature interactions, and
 panic safety edge cases.</li>
 </ul>
-<h3 id="changed-15"><a class="header" href="#changed-15">Changed</a></h3>
+<h3 id="changed-16"><a class="header" href="#changed-16">Changed</a></h3>
 <ul>
 <li><strong><code>find_invariant_text</code></strong> now returns <code>(usize, String)</code> — pre-computed
 byte offset eliminates fragile <code>input.find()</code> re-search that could match
@@ -1362,7 +1373,7 @@ structural signals (tech anchors, title quality, cross-file context).</li>
 <code>requires_context</code>, <code>requires_nearby</code>, side effects, compound windows,
 zone scoping, and reclaimable matches.</li>
 </ul>
-<h3 id="changed-16"><a class="header" href="#changed-16">Changed</a></h3>
+<h3 id="changed-17"><a class="header" href="#changed-17">Changed</a></h3>
 <ul>
 <li><strong>Pipeline refactored</strong> into <code>pass1()</code> / <code>pass2()</code> for reuse by cross-file
 context. No behavior change for existing <code>run()</code> callers.</li>
@@ -1384,7 +1395,7 @@ dependencies.</li>
 <li>README.md: removed deleted <code>options.rs</code>, updated test count to 333.</li>
 </ul>
 <h2 id="113---2026-03-19"><a class="header" href="#113---2026-03-19"><a href="https://github.com/lijunzh/hunch/releases/tag/v1.1.3">1.1.3</a> - 2026-03-19</a></h2>
-<h3 id="changed-17"><a class="header" href="#changed-17">Changed</a></h3>
+<h3 id="changed-18"><a class="header" href="#changed-18">Changed</a></h3>
 <ul>
 <li><strong>Overall pass rate: 81.7% → 82.2%</strong> (1,069 → 1,076 / 1,309).</li>
 <li><strong>Structure-aware neighbor-context disambiguation</strong> — replaced fragile
@@ -1471,7 +1482,7 @@ regressions.</li>
 <li><strong>15 new doc-tests</strong> — all rustdoc examples are compiled and run as
 part of <code>cargo test</code> (total: 295 tests).</li>
 </ul>
-<h3 id="changed-18"><a class="header" href="#changed-18">Changed</a></h3>
+<h3 id="changed-19"><a class="header" href="#changed-19">Changed</a></h3>
 <ul>
 <li><strong>Comprehensive Rustdoc coverage</strong> — 81 missing-doc warnings → 0:
 <ul>
@@ -1513,7 +1524,7 @@ actual test results (81.7%, 1,069 / 1,309).</li>
 <li>Added missing CHANGELOG entries for v1.0.0 and v1.0.1.</li>
 </ul>
 <h2 id="100---2026-02-28"><a class="header" href="#100---2026-02-28"><a href="https://github.com/lijunzh/hunch/releases/tag/v1.0.0">1.0.0</a> - 2026-02-28</a></h2>
-<h3 id="changed-19"><a class="header" href="#changed-19">Changed</a></h3>
+<h3 id="changed-20"><a class="header" href="#changed-20">Changed</a></h3>
 <ul>
 <li><strong>Stable release</strong> — first non-pre-release version.</li>
 <li>Removed “in progress” / “developing” warnings from all documentation.</li>
@@ -1545,7 +1556,7 @@ Multi-language bracket patterns like <code>St{Fr-Eng}</code> now correctly
 extract both languages.</li>
 <li><strong>Remove unused <code>is_episode_property</code></strong> — Dead code cleanup.</li>
 </ul>
-<h3 id="changed-20"><a class="header" href="#changed-20">Changed</a></h3>
+<h3 id="changed-21"><a class="header" href="#changed-21">Changed</a></h3>
 <ul>
 <li><strong>language.yml pass rate</strong> — 66.7% → 100% (ratcheted to 98%).</li>
 <li><strong>Enable Language rules in directory segments</strong> — Language TOML
@@ -1597,7 +1608,7 @@ title extraction skips to the first non-tech gap.</li>
 <li><strong>Zone Rule 1 duplicate language detection</strong> — drops language in
 title zone when the same language appears in the tech zone.</li>
 </ul>
-<h3 id="changed-21"><a class="header" href="#changed-21">Changed</a></h3>
+<h3 id="changed-22"><a class="header" href="#changed-22">Changed</a></h3>
 <ul>
 <li><strong>Overall pass rate: 79.0% → 80.0%</strong> (1,034 → 1,047 / 1,309).</li>
 <li><strong>title: 90.1% → 91.6%</strong> — leading codec, language dedup, asterisks.</li>
@@ -1642,7 +1653,7 @@ source (TV) and a specific source (HDTV) exist, the generic is dropped.</li>
 year is ≥6 bytes, the year enables zone filtering even without Tier 1/2
 anchors. Fixes titles like <code>A.Common.Title.Special.2014</code>.</li>
 </ul>
-<h3 id="changed-22"><a class="header" href="#changed-22">Changed</a></h3>
+<h3 id="changed-23"><a class="header" href="#changed-23">Changed</a></h3>
 <ul>
 <li><strong>Overall pass rate: 76.6% → 79.1%</strong> (1,003 → 1,036 / 1,309).</li>
 <li><strong>edition: 97.6% → 100%</strong> on per-property accuracy.</li>
@@ -1695,7 +1706,7 @@ Other:Screener, Other:Reencoded via declarative side_effects.</li>
 <li><strong>Zone Rule 7</strong> — promotes Blu-ray → Ultra HD Blu-ray when UHD/4K/2160p
 signals exist elsewhere in the filename.</li>
 </ul>
-<h3 id="changed-23"><a class="header" href="#changed-23">Changed</a></h3>
+<h3 id="changed-24"><a class="header" href="#changed-24">Changed</a></h3>
 <ul>
 <li><strong>Overall pass rate: 78.2% → 76.6%</strong> (1,023 → 1,003 / 1,309).
 Slight regression from eliminating dual-pipeline overlap; source-specific
@@ -1779,7 +1790,7 @@ are treated as title.</li>
 <li><strong>Subtitle language capture groups</strong> — <code>SUB.FR</code> / <code>FR-SUB</code> patterns
 extract the language code via <code>{1}</code> template.</li>
 </ul>
-<h3 id="changed-24"><a class="header" href="#changed-24">Changed</a></h3>
+<h3 id="changed-25"><a class="header" href="#changed-25">Changed</a></h3>
 <ul>
 <li><strong>Overall pass rate: 75.1% → 77.3%</strong> (983 → 1,012 / 1,309 test cases).</li>
 <li><strong><code>fancy_regex</code> removed entirely</strong> — all regex is now standard <code>regex</code>
@@ -1835,7 +1846,7 @@ offline-only constraints.</li>
 <li><strong>Español Castellano</strong> — combined pattern maps to Catalan correctly.</li>
 <li><strong>DTS.HD-MA</strong> — dot-separated <code>DTS.HD-MA</code> now matches as DTS-HD.</li>
 </ul>
-<h3 id="changed-25"><a class="header" href="#changed-25">Changed</a></h3>
+<h3 id="changed-26"><a class="header" href="#changed-26">Changed</a></h3>
 <ul>
 <li><strong>Overall pass rate: 61.6% → 75.1%</strong> (806 → 983 / 1,309 test cases).</li>
 <li><strong>proper_count</strong> — <code>REAL</code> keyword scanned case-insensitively but only

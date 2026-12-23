@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, benchmarks, and contributor guides.">
+        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, accuracy report, and contributor guides.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-397c081f.js";
+            window.path_to_searchindex_js = "../searchindex-e1f33a91.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -205,17 +205,16 @@ snapshot on every PR was removed in #216 as part of trimming
 over-engineered CI for a hobby-scale crate. The contract still holds;
 the verification step just moved from “every PR” to “release prep”.</p>
 </blockquote>
-<h2 id="current-baseline"><a class="header" href="#current-baseline">Current baseline</a></h2>
-<p>Captured against <code>main</code> at the v2.0.1 release tag (post #197/#198).</p>
+<h2 id="current-snapshot"><a class="header" href="#current-snapshot">Current snapshot</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
 <tr><th>Metric</th><th>Count</th></tr>
 </thead>
 <tbody>
-<tr><td>Total API lines</td><td><strong>201</strong></td></tr>
+<tr><td>Total API lines</td><td><strong>210</strong></td></tr>
 <tr><td>Public modules</td><td>1 (<code>hunch</code>)</td></tr>
-<tr><td>Public functions</td><td>70</td></tr>
+<tr><td>Public functions</td><td>75</td></tr>
 <tr><td>Public structs</td><td>2 (<code>HunchResult</code>, <code>Pipeline</code>)</td></tr>
 <tr><td>Public enums</td><td>3 (<code>Confidence</code>, <code>MediaType</code>, <code>Property</code>)</td></tr>
 </tbody>
@@ -225,7 +224,7 @@ the verification step just moved from “every PR” to “release prep”.</p>
 <code>Pipeline</code>, <code>HunchResult</code>, <code>Confidence</code>, <code>MediaType</code>, <code>Property</code>. The
 v2.0.0 audit (#144 / #197) demoted the <code>matcher</code>, <code>properties</code>,
 <code>tokenizer</code>, and <code>zone_map</code> modules from <code>pub mod</code> to <code>pub(crate) mod</code>,
-shrinking the surface from 853 → 201 lines (76% reduction). See the
+which shrank the surface from 853 to 201 lines. See the
 <a href="../about/migration-v2.html">v2.0.0 migration guide</a> for the migration
 path for downstream code that was using deep imports.</p>
 <h2 id="verifying-the-snapshot-during-release-prep"><a class="header" href="#verifying-the-snapshot-during-release-prep">Verifying the snapshot during release prep</a></h2>

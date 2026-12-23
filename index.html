@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, benchmarks, and contributor guides.">
+        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, accuracy report, and contributor guides.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-397c081f.js";
+            window.path_to_searchindex_js = "searchindex-e1f33a91.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-8a688177.js"></script>
@@ -182,12 +182,11 @@
                     <main>
                         <h1 id="hunch"><a class="header" href="#hunch">hunch</a></h1>
 <blockquote>
-<p>A fast, accurate media-filename parser for Rust. Extracts 53 properties
-from movie/TV/anime release names with high accuracy on real-world
-libraries.</p>
+<p>A fast, offline media-filename parser for Rust. Extracts more than 50
+properties from movie, TV and anime release names.</p>
 </blockquote>
-<p>This site is the canonical home for hunch’s user-facing documentation,
-release-engineering reports, and contributor guides. The source lives in
+<p>This site is the canonical home for hunch’s user documentation, accuracy
+report and contributor guides. The source lives in
 <a href="https://github.com/lijunzh/hunch/tree/main/docs/src"><code>docs/src/</code></a> — every
 page has an “edit this page” link in the top right.</p>
 <h2 id="where-to-start"><a class="header" href="#where-to-start">Where to start</a></h2>
@@ -211,13 +210,16 @@ page has an “edit this page” link in the top right.</p>
 <tr><th>Layer</th><th>Catches</th><th>Where</th></tr>
 </thead>
 <tbody>
+<tr><td><strong>Labelled names</strong></td><td>Names that hunch reads differently than before</td><td><a href="./about/contributing.html#when-a-name-gets-better-or-worse">CONTRIBUTING.md</a></td></tr>
 <tr><td><strong>Coverage</strong> (<a href="https://github.com/lijunzh/hunch/issues/168">#168</a>)</td><td>Which lines are exercised at all</td><td><a href="./contributor-guide/coverage.html">coverage.md</a></td></tr>
 <tr><td><strong>Mutation testing</strong> (<a href="https://github.com/lijunzh/hunch/issues/146">#146</a>)</td><td>Whether tests actually catch bugs</td><td><a href="./contributor-guide/mutation-baseline.html">mutation-baseline.md</a></td></tr>
-<tr><td><strong>Public API surface</strong> (<a href="https://github.com/lijunzh/hunch/issues/145">#145</a>)</td><td>SemVer-relevant public-surface drift</td><td><a href="./reference/public-api.html">public-api.md</a></td></tr>
+<tr><td><strong>Public API surface</strong> (<a href="https://github.com/lijunzh/hunch/issues/144">#144</a>)</td><td>SemVer-relevant public-surface drift</td><td><a href="./reference/public-api.html">public-api.md</a></td></tr>
 </tbody>
 </table>
 </div>
-<p>Each layer is independently honest: coverage tells you what code runs,
+<p>The labelled names run on every change, and so does a SemVer check of the
+public API; the other tools are run by hand.
+Each layer is independently honest: coverage tells you what code runs,
 but a 100%-covered codebase can still have zero meaningful assertions —
 that’s what mutation testing exists for.</p>
 <h2 id="project-links"><a class="header" href="#project-links">Project links</a></h2>
