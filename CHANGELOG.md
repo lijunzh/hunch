@@ -40,6 +40,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   year 2012.
 - **Blu-ray folders**: `Night Ferry (2017)/BDMV/STREAM/00001.m2ts` had the title
   "STREAM".
+- **`HDR10Plus` and `HDR10P`** give HDR10+, like `HDR10+`. They gave nothing,
+  and could end up in the title of an episode:
+  `Dark.Harbor.S01E05.Low.Tide.HDR10P.2160p` was called "Low Tide HDR10P".
 
 ## [2.9.0] - 2026-12-23
 

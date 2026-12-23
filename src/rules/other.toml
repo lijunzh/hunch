@@ -84,8 +84,8 @@ xxx   = "XXX"
 # Multi-token and complex patterns.
 
 [[patterns]]
-# HDR10+ (has + suffix, not matched by plain exact)
-match = '(?i)^hdr10\+$'
+# HDR10+ / HDR10Plus / HDR10 Plus / HDR10P. `HDR10-PLUS` ends in a group.
+match = '(?i)^hdr10(\+|p|[ .]?plus)$'
 value = "HDR10+"
 
 [[patterns]]
