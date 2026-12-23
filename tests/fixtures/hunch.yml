@@ -2568,3 +2568,59 @@
 ? 12 Night Ferries (2017).mkv
 : title: 12 Night Ferries
   year: 2017
+
+# Without an extension: a folder, or a file whose extension an app cut off.
+# The year or tag at the end isn't one, and the word before it isn't a group.
+? Night.Ferry.2017
+? night.ferry.2017
+? Films/Night.Ferry.2017
+: title: Night Ferry
+  year: 2017
+  type: movie
+
+? 12.Harbor.Men.1957
+: title: 12 Harbor Men
+  year: 1957
+
+? Night.Ferry.-.10.Years.Later.2017
+: title: Night Ferry - 10 Years Later
+  year: 2017
+
+? Night.Ferry.1080p
+? night.ferry.720p
+? Night.Ferry.x264
+: title: Night Ferry
+
+? Night Ferry (2017)/Night.Ferry.1080p
+? Night Ferry (2017)/Night.Ferry.2017
+: title: Night Ferry
+  year: 2017
+
+? Dark Harbor/S01/Dark.Harbor.Low.Tide.1080p
+: title: Dark Harbor
+  season: 1
+  episode_title: Low Tide
+
+? Dark.Harbor.S01E05.Low.Tide.1080p
+? Dark.Harbor.S01E05.Low.Tide
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Low Tide
+
+? Night.Ferry.2017.1080p.BluRay.x264.GRP
+? Night.Ferry.2017.1080p.BluRay.x264.GRP.rmvb
+? Night.Ferry.2017.1080p.BluRay.x264.GRP.sfv
+? Night.Ferry.2017.1080p.BluRay.x264-GRP
+? Night.Ferry.2017.1080p.BluRay.x264-GRP.sfv
+? Night.Ferry.2017.1080p.BluRay.x264-[GRP]
+? Night.Ferry.2017.1080p.BluRay.x264 [GRP]
+? Night.Ferry.2017.1080p.BluRay.x264 GRP
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+
+? Night.Ferry.2017.1080p.BluRay.x264.grp
+: title: Night Ferry
+  year: 2017
+  release_group: grp

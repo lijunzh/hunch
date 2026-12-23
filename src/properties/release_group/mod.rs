@@ -28,7 +28,7 @@
 
 mod validation;
 
-use regex::Regex;
+use regex::{Captures, Regex};
 
 use crate::matcher::span::{MatchSpan, Property};
 use crate::pipeline::zone_rules::{is_in_capitals, words_after_year, year_that_ends_title};
@@ -36,7 +36,10 @@ use crate::properties::extras::ending_after_tags;
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
 use std::sync::LazyLock;
-use validation::{expand_group_backwards, is_hex_crc, is_rejected_group, strip_trailing_metadata};
+use validation::{
+    expand_group_backwards, is_hex_crc, is_position_claimed, is_rejected_group,
+    strip_trailing_metadata,
+};
 
 // ── Regex patterns ────────────────────────────────────────────────────────
 
@@ -44,7 +47,7 @@ use validation::{expand_group_backwards, is_hex_crc, is_rejected_group, strip_tr
 /// may name its language and flags after it, and come without its extension:
 /// `-GROUP.pt-BR.srt`, `-GROUP.en.forced`.
 static RELEASE_GROUP_END: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)-(?P<group>[A-Za-z0-9@µ!]+)(?:\[(?P<suffix>[A-Za-z0-9]+)\])?(?:\.(?:sample|proof|nfo|srt|sub|subs|proper|repack|real|dubbed|hebsubs|nlsubs|swesub|hardcoded|forced|foreign|default|[a-z]{2,3}(?:-(?:[a-z]{2}|hans|hant|latn|cyrl|419))?))*(?:\.[a-z0-9]{2,5})?$")
+    Regex::new(r"(?i)-(?P<group>[A-Za-z0-9@µ!]+)(?:\[(?P<suffix>[A-Za-z0-9]+)\])?(?:\.(?:sample|proof|nfo|srt|sub|subs|proper|repack|real|dubbed|hebsubs|nlsubs|swesub|hardcoded|forced|foreign|default|[a-z]{2,3}(?:-(?:[a-z]{2}|hans|hant|latn|cyrl|419))?))*(?:\.(?P<ext>[a-z0-9]{2,5}))?$")
         .unwrap()
 });
 
@@ -64,7 +67,8 @@ static RELEASE_GROUP_DOT_BEFORE_BRACKET: LazyLock<Regex> =
 
 /// Matches `-[GROUP]` at end: `x264-[2Maverick].mp4`.
 static RELEASE_GROUP_DASH_BRACKET: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"-\[(?P<group>[A-Za-z0-9][A-Za-z0-9 _!&-]{0,30})\](?:\.[a-z0-9]{2,5})?$").unwrap()
+    Regex::new(r"-\[(?P<group>[A-Za-z0-9][A-Za-z0-9 _!&-]{0,30})\](?:\.(?P<ext>[a-z0-9]{2,5}))?$")
+        .unwrap()
 });
 
 /// Release group in brackets at the start: `[GROUP] Title`.
@@ -73,18 +77,17 @@ static RELEASE_GROUP_START_BRACKET: LazyLock<Regex> =
 
 /// Release group in brackets at the end: `Title [GROUP].ext`.
 static RELEASE_GROUP_END_BRACKET: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\[(?P<group>[A-Za-z][A-Za-z0-9 _!&-]{0,30})\](?:\.[a-z0-9]{2,5})?$").unwrap()
+    Regex::new(r"\[(?P<group>[A-Za-z][A-Za-z0-9 _!&-]{0,30})\](?:\.(?P<ext>[a-z0-9]{2,5}))?$")
+        .unwrap()
 });
 
 /// Space-separated group at end: `x264.dxva EuReKA.mkv`.
-static RELEASE_GROUP_SPACE_END: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\s(?P<group>[A-Za-z][A-Za-z0-9]{1,15})(?:\.[a-z0-9]{2,5})?$").unwrap()
-});
+static RELEASE_GROUP_SPACE_END: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\s(?P<group>[A-Za-z][A-Za-z0-9]{1,15})$").unwrap());
 
 /// Last token after dots as fallback: `720p.YIFY` or `HDTV.SC`.
-static RELEASE_GROUP_LAST_DOT: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\.(?P<group>[A-Za-z][A-Za-z0-9]{1,15})(?:\.[a-z0-9]{2,5})?$").unwrap()
-});
+static RELEASE_GROUP_LAST_DOT: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\.(?P<group>[A-Za-z][A-Za-z0-9]{1,15})$").unwrap());
 
 // ── Matching logic (post-resolution) ───────────────────────────────────────────
 
@@ -141,9 +144,23 @@ pub fn find_matches(
 
     let filename_start = input.rfind(['/', '\\']).map(|i| i + 1).unwrap_or(0);
     // `Film.2017.1080p-GRP-trailer.mkv`: the group is before the ending.
-    let name_end = ending_after_tags(input, resolved).unwrap_or(input.len());
+    // Only the tokenizer decides what an extension is, so that `Night.Ferry.2017`
+    // doesn't end in one.
+    let extension = token_stream.extension.as_ref().map_or(0, |e| e.len() + 1);
+    let name_end = ending_after_tags(input, resolved).unwrap_or(input.len() - extension);
     let filename = &input[filename_start..name_end];
     let cleaned_filename = strip_trailing_metadata(filename);
+    // An extension the tokenizer doesn't know, `-GRP.cb7`, but not the tag in
+    // `Spider-Man.1080p`.
+    let ends_in_tag = |cap: &Captures| {
+        cap.name("ext").is_some_and(|ext| {
+            is_position_claimed(
+                filename_start + ext.start(),
+                filename_start + ext.end(),
+                resolved,
+            )
+        })
+    };
 
     // A group follows something that marks a release: a year, an episode or a
     // tag. Without any of them, the word after a hyphen is title, `Spider-Man`,
@@ -186,6 +203,7 @@ pub fn find_matches(
                 break;
             }
             if let Some(cap) = RELEASE_GROUP_END.captures(fname)
+                && !ends_in_tag(&cap)
                 && let Some(group) = cap.name("group")
             {
                 let mut value = group.as_str().to_string();
@@ -298,6 +316,7 @@ pub fn find_matches(
     // 4. `-[GROUP]` at end.
     if matches.is_empty()
         && let Some(cap) = RELEASE_GROUP_DASH_BRACKET.captures(filename)
+        && !ends_in_tag(&cap)
         && let Some(group) = cap.name("group")
     {
         let value = group.as_str().trim();
@@ -317,6 +336,7 @@ pub fn find_matches(
     // 5. `[GROUP]` at end.
     if matches.is_empty()
         && let Some(cap) = RELEASE_GROUP_END_BRACKET.captures(filename)
+        && !ends_in_tag(&cap)
         && let Some(group) = cap.name("group")
     {
         let value = group.as_str().trim();
