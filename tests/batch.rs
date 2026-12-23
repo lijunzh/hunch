@@ -143,6 +143,33 @@ fn a_season_with_more_than_a_hundred_episodes_is_not_split() {
 }
 
 #[test]
+fn numbers_behind_the_shows_name_follow_the_same_rules() {
+    assert_eq!(
+        episodes("Season 2", &["Dark Harbor 201", "Dark Harbor 202"]),
+        [Some(1), Some(2)]
+    );
+    assert_eq!(
+        episodes("Season 2", &["Dark Harbor 199", "Dark Harbor 201"]),
+        [Some(199), Some(201)]
+    );
+    assert_eq!(
+        episodes(
+            "Season 1",
+            &["Dark.Harbor.101.720p", "Dark.Harbor.102.720p"]
+        ),
+        [Some(1), Some(2)]
+    );
+    assert_eq!(
+        episodes("Season 1", &["Dark Harbor 99", "Dark Harbor 101"]),
+        [Some(99), Some(101)]
+    );
+    assert_eq!(
+        episodes("Season 1", &["Dark Harbor - 1", "Dark Harbor - 101"]),
+        [Some(1), Some(101)]
+    );
+}
+
+#[test]
 fn siblings_without_their_folder_settle_it_too() {
     // `hunch --context <dir> <path>` passes the names in the folder only.
     let episode =

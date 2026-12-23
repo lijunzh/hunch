@@ -1352,8 +1352,14 @@ fn detect_absolute_episodes(input: &str, matches: &mut Vec<MatchSpan>) {
     static NUM_RANGE: LazyLock<regex::Regex> =
         LazyLock::new(|| regex::Regex::new(r"(?P<start>\d{2,4})(?:-(?P<end>\d{2,4}))?").unwrap());
 
+    // The 205 in `Room 205/Season 2/Room 205 201.mkv` is the show's.
+    let show = number_after_show(input).map_or(0..0, |number| fn_start..number.start);
+
     for cap in NUM_RANGE.captures_iter(input) {
         let start_m = cap.name("start").unwrap();
+        if show.contains(&start_m.start()) {
+            continue;
+        }
         let num_start: u32 = match start_m.as_str().parse() {
             Ok(n) if n > 0 => n,
             _ => continue,
@@ -1492,7 +1498,47 @@ pub(crate) fn leading_number(input: &str) -> Option<std::ops::Range<usize>> {
     Some(fn_start..fn_start + number.end())
 }
 
-/// A number with three or four digits, directly in a season folder.
+/// The number behind the show's name, as in `Dark Harbor/Season 2/Dark Harbor
+/// 205.mkv`. The name has to be a folder's, so that `Room 205.mkv` can be an
+/// episode's title.
+fn number_after_show(input: &str) -> Option<std::ops::Range<usize>> {
+    let fn_start = crate::filename_start(input);
+    let name = &input[fn_start..];
+    // `Dark Harbor (2015)` is the same show as `Dark Harbor`.
+    let show_name = |name: &str| letters(&FOLDER_DETAILS.replace(name, ""));
+    let shows: Vec<String> = input[..fn_start]
+        .split(['/', '\\'])
+        .map(show_name)
+        .filter(|show| !show.is_empty())
+        .collect();
+    // One after the other, because two numbers can share the space between them.
+    let next = |from: usize| NUMBER_AFTER_NAME.captures_at(name, from)?.name("number");
+    std::iter::successors(next(0), |number| next(number.end()))
+        .find(|number| shows.contains(&show_name(&name[..number.start()])))
+        .filter(|number| {
+            let is_codec = |n: u32| crate::CODEC_NUMBERS.contains(&n);
+            !number.as_str().parse().is_ok_and(is_codec)
+                && !NO_EPISODE_NUMBER.is_match(&name[number.end()..])
+        })
+        .map(|number| fn_start + number.start()..fn_start + number.end())
+}
+
+/// The number that counts the episodes in a season folder: `205.mkv`,
+/// `205 - Low Tide.mkv`, `Dark Harbor 205.mkv`.
+pub(crate) fn episode_number(input: &str) -> Option<std::ops::Range<usize>> {
+    leading_number(input).or_else(|| number_after_show(input))
+}
+
+/// A name without its separators and case, to compare two spellings of it.
+pub(crate) fn letters(name: &str) -> String {
+    name.chars()
+        .filter(|c| c.is_alphanumeric())
+        .flat_map(char::to_lowercase)
+        .collect()
+}
+
+/// A number with three or four digits, or one behind the show's name, directly
+/// in a season folder.
 ///
 /// If it starts with the season, two digits for the episode follow:
 /// `Season 2/205.mkv`, `Season 10/1005 - Low Tide.mkv`. If not, the show counts
@@ -1505,7 +1551,10 @@ fn read_number_in_season_folder(input: &str, matches: &mut Vec<MatchSpan>) {
     let Some((folder_start, folder_end)) = parent_folder(input) else {
         return;
     };
-    let Some(number) = leading_number(input).filter(|n| n.len() >= 3) else {
+    // `05.mkv` and `05 - Low Tide.mkv` are read by now.
+    let is_new =
+        |number: &std::ops::Range<usize>| number.len() >= 3 || number.start > folder_end + 1;
+    let Some(number) = episode_number(input).filter(is_new) else {
         return;
     };
     let Ok(value) = input[number.clone()].parse::<u32>() else {
@@ -1520,9 +1569,9 @@ fn read_number_in_season_folder(input: &str, matches: &mut Vec<MatchSpan>) {
         .filter_map(|m| m.value.parse().ok())
         .collect();
     let starts_with_season = episode != 0 && folder_seasons.iter().all(|&s| s == season);
-    let is_marked_elsewhere = matches
-        .iter()
-        .any(|m| m.property == Property::Episode && !number.contains(&m.start));
+    let is_marked_elsewhere = matches.iter().any(|m| {
+        m.property == Property::Episode && (m.end <= number.start || number.end <= m.start)
+    });
     if folder_seasons.is_empty()
         || value == 0
         || is_marked_elsewhere

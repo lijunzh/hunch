@@ -13,7 +13,7 @@ use super::context::{
     SEPS, TRIM_CHARS, UnclaimedGap, find_invariant_text, find_unclaimed_gaps, strip_extension_pos,
 };
 use crate::matcher::span::{MatchSpan, Property};
-use crate::properties::episodes::leading_number;
+use crate::properties::episodes::{episode_number, leading_number};
 
 // ── InvarianceReport: unified cross-file analysis ─────────────────────────
 // Phase 1 of #52/#53: structs + analysis logic.
@@ -610,25 +610,34 @@ fn classify_season_number(
     target: &FileAnalysis<'_>,
     siblings: &[&FileAnalysis<'_>],
 ) -> Option<EpisodeSignal> {
-    let number = leading_number(target.input)?;
+    let number = episode_number(target.input)?;
     let value: u32 = target.input[number.clone()].parse().ok()?;
     let (season, episode) = (value / 100, value % 100);
-    let read = target
-        .matches
-        .iter()
-        .find(|m| m.property == Property::Episode && m.start == number.start)?;
+    let read = target.matches.iter().find(|m| {
+        m.property == Property::Episode && m.start <= number.start && number.end <= m.end
+    })?;
     if season == 0 || episode == 0 {
         return None;
     }
 
     // Siblings may come without their folder (`hunch --context`).
-    let folder = &target.input[..number.start];
+    let fn_start = crate::filename_start(target.input);
+    let folder = &target.input[..fn_start];
+    // `Dark Harbor ` in `Dark Harbor 205.mkv`, empty in `205.mkv`.
+    let show = &target.input[fn_start..number.start];
     let others: Vec<u32> = siblings
         .iter()
         .filter_map(|sib| {
-            let sib_number = leading_number(sib.input)?;
-            let sib_folder = &sib.input[..sib_number.start];
-            (sib_folder.is_empty() || sib_folder == folder).then_some(&sib.input[sib_number])
+            let sib_start = crate::filename_start(sib.input);
+            let (sib_folder, sib_name) = sib.input.split_at(sib_start);
+            let sib_number = if show.is_empty() {
+                leading_number(sib_name)?
+            } else {
+                let digits = sib_name.strip_prefix(show)?;
+                let len = digits.bytes().take_while(u8::is_ascii_digit).count();
+                show.len()..show.len() + len
+            };
+            (sib_folder.is_empty() || sib_folder == folder).then_some(&sib_name[sib_number])
         })
         .filter_map(|n| n.parse().ok())
         .filter(|n| n % 100 != 0)

@@ -231,6 +231,114 @@
   episode: 5
   episode_title: Low Tide
 
+# With the show's name in front, too.
+? Dark Harbor/Season 02/Dark Harbor 205.mkv
+? Dark Harbor/Season 02/Dark Harbor - 205.mkv
+? Dark Harbor/Season 02/Dark_Harbor_205.mkv
+? Dark Harbor/Season 02/dark.harbor.205.mkv
+? Dark Harbor/Season 02/Dark Harbor 205 [1080p].mkv
+? Dark Harbor/S02/Dark Harbor 205.mkv
+? Dark Harbor/Season 02/Dark Harbor 05.mkv
+? Dark Harbor/Season 02/Dark.Harbor.05.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 5
+  type: episode
+
+? Dark Harbor/Season 02/Dark.Harbor.205.720p.HDTV.x264-GRP.mkv
+? Dark Harbor/Season 02/dark.harbor.205.hdtv-GRP.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 5
+  release_group: GRP
+
+? Dark Harbor/Season 02/Dark Harbor 205 Low Tide.mkv
+? Dark Harbor/Season 02/Dark Harbor 205 - Low Tide.mkv
+? Dark Harbor/Season 02/Dark Harbor - 205 - Low Tide.mkv
+? Dark Harbor/Season 02/Dark.Harbor.205.Low.Tide.mkv
+? Dark Harbor/Season 02/Dark Harbor 05 Low Tide.mkv
+? Dark Harbor/Season 02/Dark Harbor 05 - Low Tide.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 5
+  episode_title: Low Tide
+
+? Dark Harbor (2015)/Season 2/Dark Harbor 205.mkv
+? Dark Harbor (2015)/Season 2/Dark Harbor (2015) 205.mkv
+? Dark Harbor (2015)/Season 2/Dark Harbor (2015) - 205.mkv
+? Dark Harbor/Season 2/Dark Harbor 205 (2015).mkv
+: title: Dark Harbor
+  year: 2015
+  season: 2
+  episode: 5
+
+? Dark Harbor/Season 10/Dark Harbor 1005.mkv
+: title: Dark Harbor
+  season: 10
+  episode: 5
+
+# Like Season 20/2005.mkv. In another season it is a year.
+? Dark Harbor/Season 20/Dark Harbor 2005.mkv
+: title: Dark Harbor
+  season: 20
+  episode: 5
+
+? Dark Harbor/Season 02/Dark Harbor 2005.mkv
+: title: Dark Harbor
+  year: 2005
+  season: 2
+
+# Not an episode: a date, or how many bits a color has.
+? Dark Harbor/Season 02/Dark Harbor 12.25.2015.mkv
+? Dark Harbor/Season 02/Dark Harbor 2015-12-25.mkv
+: title: Dark Harbor
+  season: 2
+  date: 2015-12-25
+
+? Dark Harbor/Season 02/Dark Harbor 10 bit 1080p.mkv
+: title: Dark Harbor
+  season: 2
+  color_depth: 10-bit
+
+? Dark Harbor/Season 02/Dark Harbor 112.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 112
+
+? Dark Harbor/Season 1/Dark Harbor 101.mkv
+? Dark Harbor/Season 1/Dark Harbor - 101.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 101
+
+# Other words in front of it are the episode's title, or a group's name, whose
+# releases count through.
+? Dark Harbor/Season 02/[Group] Dark Harbor - 205 [1080p].mkv
+: title: Dark Harbor
+  season: 2
+  episode: 205
+  release_group: Group
+
+? Dark Harbor/Season 02/Dark Harbor 12.mkv
+? Dark Harbor/Season 02/Dark Harbor 12 [1080p].mkv
+: title: Dark Harbor
+  season: 2
+  episode: 12
+
+? Dark Harbor/Season 02/Dark.Harbor.4K.HDR.mkv
+: title: Dark Harbor
+  season: 2
+
+? Room 205/Season 2/Room 205 201.mkv
+: title: Room 205
+  season: 2
+  episode: 1
+
+? Harbor 13/Season 2/Harbor 13 205.mkv
+: title: Harbor 13
+  season: 2
+  episode: 5
+
 # Not in season 1: many shows, anime above all, count on in one season for
 # years. The files beside it can tell (tests/batch.rs).
 ? Dark Harbor/Season 1/101.mkv

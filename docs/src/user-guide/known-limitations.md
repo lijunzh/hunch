@@ -101,7 +101,8 @@ understanding beyond hunch's current deterministic filename heuristics.
 `Season 2/205.mkv` can be episode 5 of season 2 or episode 205 of a show that
 counts its episodes through. hunch reads it as episode 5, except in season 1:
 many shows, anime above all, count on in one season for years, so
-`Season 1/101.mkv` is episode 101.
+`Season 1/101.mkv` is episode 101. The same goes for a number behind the show's
+name, if a folder has that name: `Dark Harbor/Season 2/Dark Harbor 205.mkv`.
 
 The other files in the folder can tell, so use `--batch` or `--context`:
 
@@ -109,7 +110,8 @@ The other files in the folder can tell, so use `--batch` or `--context`:
 - In season 1, `101.mkv` is episode 1 if the numbers in the folder begin at 101.
 
 Numbers with four digits are episodes, too (`Season 1/1005.mkv`), except from
-1920 to 2039, because those look like years.
+1920 to 2039, because those look like years. Two episodes in one file, such as
+`205-206.mkv`, aren't read without a marker like `S02E05-E06`.
 
 ### Numbered films without a year
 
