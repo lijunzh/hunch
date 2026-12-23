@@ -6,7 +6,8 @@
 [![License](https://img.shields.io/crates/l/hunch.svg)](LICENSE)
 
 **A fast, offline media filename parser for Rust — extract title, year,
-season, episode, codec, language, and 53 properties from messy filenames.**
+season, episode, codec, language and more than 50 properties in all from
+messy filenames.**
 
 A Rust rewrite of Python's [guessit](https://github.com/guessit-io/guessit).
 Pure, deterministic, single-binary, linear-time regex only (ReDoS-immune).
@@ -29,6 +30,7 @@ $ hunch "The.Walking.Dead.S05E03.720p.BluRay.x264-DEMAND.mkv"
 {
   "container": "mkv",
   "episode": 3,
+  "mimetype": "video/x-matroska",
   "release_group": "DEMAND",
   "screen_size": "720p",
   "season": 5,
@@ -67,7 +69,7 @@ assert_eq!(result.episode(), Some(3));
 
 | Document | What's there |
 |---|---|
-| [**User Manual**](https://lijunzh.github.io/hunch/user-guide/user-manual.html) | Install, CLI, library API, all 53 properties, batch parsing, cross-file context |
+| [**User Manual**](https://lijunzh.github.io/hunch/user-guide/user-manual.html) | Install, CLI, library API, every property, batch parsing, cross-file context |
 | [**guessit Compatibility**](https://lijunzh.github.io/hunch/user-guide/compatibility.html) | Pass rates per property, methodology |
 | [**Known Limitations**](https://lijunzh.github.io/hunch/user-guide/known-limitations.html) | Edge cases that remain difficult to handle |
 | [**Migrating to v2.0.0**](https://lijunzh.github.io/hunch/about/migration-v2.html) | Breaking-change guide |
@@ -80,9 +82,10 @@ assert_eq!(result.episode(), Some(3));
 hunch passes **79.8%** of guessit v4.5.5's 1,629 test cases (December
 2026); per-property rates and the intentional divergences are in the
 [compatibility report](https://lijunzh.github.io/hunch/user-guide/compatibility.html).
-Every change is also checked against 4,404 generated names from
-[Kinolune](https://github.com/DenisHumen/kinolune), and fails if any name
-from either set gets worse unnoticed.
+That suite is a reference, not the goal: hunch's own set of labelled names
+decides what is right. Every change is checked against both, and against 4,404
+generated names from [Kinolune](https://github.com/DenisHumen/kinolune), and
+fails if any name gets worse unnoticed.
 
 A monthly workflow compares the guessit copy with its latest release, and
 `cargo test compatibility_report --release -- --ignored --nocapture`

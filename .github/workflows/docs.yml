@@ -12,6 +12,11 @@ on:
     branches: [main]
     paths:
       - 'docs/**'
+      # Pages of the site include these files.
+      - 'CHANGELOG.md'
+      - 'CONTRIBUTING.md'
+      - 'DESIGN.md'
+      - 'SECURITY.md'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
     # Manual trigger for emergency redeploys (e.g., re-render after a

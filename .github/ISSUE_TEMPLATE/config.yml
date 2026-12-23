@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: "📖 Compatibility Report"
-    url: https://github.com/lijunzh/hunch/blob/main/COMPATIBILITY.md
+    url: https://lijunzh.github.io/hunch/user-guide/compatibility.html
     about: Check current accuracy by property before filing

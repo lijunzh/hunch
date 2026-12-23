@@ -1,6 +1,6 @@
 # User Manual — Hunch
 
-> Installation, CLI usage, library API, and all 53 properties.
+> Installation, CLI usage, library API, and every property.
 
 ---
 
@@ -44,6 +44,7 @@ $ hunch "The.Walking.Dead.S05E03.720p.BluRay.x264-DEMAND.mkv"
 {
   "container": "mkv",
   "episode": 3,
+  "mimetype": "video/x-matroska",
   "release_group": "DEMAND",
   "screen_size": "720p",
   "season": 5,
@@ -177,8 +178,9 @@ fn main() {
 
 ### Pipeline reuse
 
-For batch processing, reuse the `Pipeline` to avoid re-compiling
-TOML rules on each call:
+A `Pipeline` of your own does the same as `hunch()`. The rules are compiled
+once per program, on the first call (about 20 ms), and every later call uses
+them, so both are equally fast:
 
 ```rust
 use hunch::Pipeline;
@@ -189,7 +191,7 @@ fn main() {
 
     for name in filenames {
         let result = pipeline.run(name);
-        println!("{}: {}", name, result.to_json());
+        println!("{name}: {result}"); // as JSON
     }
 }
 ```
@@ -263,16 +265,16 @@ directly.
 
 ### Bit rate and MIME type (added in v2.0.0)
 
-The `bit_rate` property is split by unit (`Kbps` → audio, `Mbps` →
-video); MIME type is derived from the container extension:
+Bit rates are split by their unit (`Kbps` → audio, `Mbps` → video). The MIME
+type is derived from the container extension:
 
 ```rust
 use hunch::hunch;
 
 fn main() {
-    let r = hunch("Movie.2024.DD5.1.448Kbps.x264.5500Kbps.mp4");
+    let r = hunch("Movie.2024.DD5.1.448Kbps.x264.5.5Mbps.mp4");
     assert_eq!(r.audio_bit_rate(), Some("448Kbps"));
-    assert_eq!(r.video_bit_rate(), Some("5500Kbps"));
+    assert_eq!(r.video_bit_rate(), Some("5.5Mbps"));
     assert_eq!(r.mimetype(),       Some("video/mp4"));
 }
 ```
@@ -283,15 +285,18 @@ at the call site.
 
 ### Full API reference
 
-See **[docs.rs/hunch](https://docs.rs/hunch)** for all 49
-[`Property`](https://docs.rs/hunch/latest/hunch/matcher/span/enum.Property.html)
+See **[docs.rs/hunch](https://docs.rs/hunch)** for all
+[`Property`](https://docs.rs/hunch/latest/hunch/enum.Property.html)
 variants and
 [`HunchResult`](https://docs.rs/hunch/latest/hunch/struct.HunchResult.html)
 accessors.
 
 ---
 
-## All 53 Properties
+## All properties
+
+A property that a name gives more than once comes back as a JSON array:
+`Show.S01E02E03.mkv` has `"episode": [2, 3]`.
 
 ### Structural (always unambiguous)
 
@@ -303,7 +308,8 @@ accessors.
 | `year` | 2024 | `Movie.2024.1080p` |
 | `date` | 2024-03-15 | `Show.2024.03.15` |
 | `container` | mkv | `movie.mkv` |
-| `type` | episode / movie | (inferred) |
+| `mimetype` | video/x-matroska | (from the container) |
+| `type` | movie / episode / extra | (inferred) |
 
 ### Video
 
@@ -315,7 +321,7 @@ accessors.
 | `color_depth` | 10-bit | `10bit` |
 | `video_profile` | High 10 | `Hi10P` |
 | `video_api` | DXVA | `DXVA` |
-| `aspect_ratio` | 16:9 | `16x9` |
+| `aspect_ratio` | 2.400 | `1920x800` |
 
 ### Audio
 
@@ -323,7 +329,7 @@ accessors.
 |---|---|---|
 | `audio_codec` | AAC | `AAC` |
 | `audio_channels` | 5.1 | `5.1ch` |
-| `audio_profile` | HD MA | `DTS-HD.MA` |
+| `audio_profile` | Master Audio | `DTS-HD.MA` |
 | `audio_bit_rate` | 320Kbps | `320kbps` |
 | `video_bit_rate` | 19.1Mbps | `19.1mbps` |
 
@@ -334,17 +340,17 @@ accessors.
 | `source` | Blu-ray | `BluRay` |
 | `streaming_service` | Netflix | `NF` |
 | `edition` | Director's Cut | `Directors.Cut` |
-| `other` | Proper, Repack, 3D, ... | `PROPER` |
+| `other` | Proper, 3D, Remux, ... | `PROPER`, `3D`, `Remux` |
 
 ### Release metadata
 
 | Property | Example value | Example input |
 |---|---|---|
-| `release_group` | DEMAND | `-DEMAND` |
-| `website` | rarbg.to | `[rarbg.to]` |
+| `release_group` | DEMAND | `1080p-DEMAND` |
+| `website` | www.example.com | `[www.example.com]` |
 | `crc32` | ABCD1234 | `[ABCD1234]` |
-| `uuid` | ... | `{uuid}` |
-| `size` | 1.4 GB | `1.4GB` |
+| `uuid` | a1b2c3d4-e5f6-7890-abcd-ef1234567890 | `a1b2c3d4-e5f6-7890-abcd-ef1234567890` |
+| `size` | 1.4GB | `1.4GB` |
 | `proper_count` | 1 | `PROPER` |
 | `version` | 2 | `v2` |
 
@@ -361,18 +367,18 @@ accessors.
 
 | Property | Example value | Example input |
 |---|---|---|
-| `episode_title` | The Brain In The Bot | (text after episode marker) |
-| `film_title` | ... | (multi-film sets) |
-| `alternative_title` | ... | (AKA titles) |
+| `episode_title` | Low Tide | `Show.S01E02.Low.Tide.720p` |
+| `film_title` | James Bond | `James_Bond-f17-Goldeneye` |
+| `alternative_title` | Nachtfähre | `Night Ferry (Nachtfähre) (2017)` |
 | `bonus` | 1 | `x01` |
-| `bonus_title` | ... | (bonus feature title) |
+| `bonus_title` | On the Set | `Night Ferry (2017)/Featurettes/On the Set.mkv` |
 | `episode_details` | Special | `Special` |
-| `episode_format` | Miniseries | `Miniseries` |
-| `episode_count` | 24 | `24eps` |
-| `season_count` | 5 | `5seasons` |
-| `absolute_episode` | 45 | (anime absolute numbering) |
+| `episode_format` | Minisode | `Minisode` |
+| `episode_count` | 6 | `Show 1 of 6` |
+| `season_count` | 5 | `Season.2of5` |
+| `absolute_episode` | 17 | `Show - 17 (S02E05)` |
 | `week` | 12 | `Week.12` |
-| `film` | 2 | `Film.2` |
+| `film` | 17 | `James_Bond-f17-Goldeneye` |
 | `disc` | 1 | `Disc.1` |
 | `cd` | 2 | `CD2` |
 | `cd_count` | 3 | `3CDs` |
@@ -383,7 +389,7 @@ accessors.
 | Property | Example value | Example input |
 |---|---|---|
 | `language` | English | `English` |
-| `subtitle_language` | French | `sub.French` |
+| `subtitle_language` | fr | `VOSTFR`, `sub.French` |
 | `country` | US | `US` |
 
 ---
@@ -408,8 +414,10 @@ the same in every sibling is read as title. Anywhere else, as in
 
 ### How fast is it?
 
-Single-file parsing: ~50–150µs. Batch mode with 100 files: ~5–15ms.
-All regex is linear-time (Thompson NFA). No backtracking, ever.
+Loading the rules takes about 20 ms, once per program. After that a name takes
+20 to 60 µs on an Apple M4 Max, so `--batch` spends most of its time listing
+the folders when they are on a network drive. All regex is linear-time. No
+backtracking, ever.
 
 At most 4,096 bytes of an input are read, the longest path Linux accepts, so
 one name costs tens of milliseconds at worst. See

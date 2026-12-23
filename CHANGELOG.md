@@ -311,7 +311,7 @@ Parses large folders in seconds instead of minutes, keeps a show's year in batch
   folder of 800 files went from 25 seconds to 0.1. Results are unchanged; each
   folder's results are now printed together.
 - Release archives carry a signed build provenance attestation. See
-  [SECURITY.md](SECURITY.md) for how to verify one.
+  [SECURITY.md](https://github.com/lijunzh/hunch/blob/main/SECURITY.md) for how to verify one.
 - The published crate no longer includes `tests/`, whose fixtures are copied
   from guessit (LGPL-3.0). They stay in the repository.
 - `--batch` without `-j` includes `_filename` in each result, so you can tell
