@@ -231,10 +231,20 @@
   episode: 5
   episode_title: Low Tide
 
+# Not in season 1: many shows, anime above all, count on in one season for
+# years. The files beside it can tell (tests/batch.rs).
 ? Dark Harbor/Season 1/101.mkv
+? Dark Harbor/S01/101.mkv
+? Dark Harbor/Season 01/0101.mkv
 : title: Dark Harbor
   season: 1
-  episode: 1
+  episode: 101
+
+? Dark Harbor/Season 1/101 - Low Tide.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 101
+  episode_title: Low Tide
 
 ? Dark Harbor/Season 10/1005.mkv
 : title: Dark Harbor

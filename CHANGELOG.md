@@ -28,9 +28,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 - **Numbers in season folders** that start with the season: `Season 2/205.mkv`
   is episode 5, not 205, and `Season 10/1005 - Low Tide.mkv` has an episode.
-  `Season 2/112.mkv` stays episode 112. So does `Season 1/101.mkv` beside
-  `Season 1/99.mkv`, because the show counts its episodes through; `--batch` and
-  `--context` see that.
+  `Season 2/112.mkv` stays episode 112. `Season 1/101.mkv` stays 101, because
+  many shows count on in one season for years. `--batch` and `--context` go by
+  the other files: 101 is episode 1 if the folder's numbers begin there, and
+  205 stays whole beside 199.
 
 ### Changed
 

@@ -52,13 +52,17 @@ movie/.../[Detective Conan][Tokuten BD][SP02][TV Series EP1080][BDRIP][1080P][H2
 1080" from "this file references episode 1080" requires semantic
 understanding beyond hunch's current deterministic filename heuristics.
 
-## Seasons with more than a hundred episodes
+## Numbers such as 101 in season folders
 
-In a season folder, a number that starts with the season is read as season and
-episode: `Season 1/101.mkv` is episode 1. If the show counts its episodes
-through and this is episode 101, only the files beside it can tell. `--batch`
-and `--context` read it as 101 when one of them has a number such as 99, which
-can't be split that way. A name on its own is always split.
+`Season 2/205.mkv` can be episode 5 of season 2 or episode 205 of a show that
+counts its episodes through. hunch reads it as episode 5, except in season 1:
+many shows, anime above all, count on in one season for years, so
+`Season 1/101.mkv` is episode 101.
+
+The other files in the folder can tell, so use `--batch` or `--context`:
+
+- Beside `Season 2/199.mkv`, `Season 2/205.mkv` is episode 205.
+- In season 1, `101.mkv` is episode 1 if the numbers in the folder begin at 101.
 
 ## Malformed filenames
 

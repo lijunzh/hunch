@@ -370,7 +370,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
             try_number_and_title(input, &mut matches);
         }
     }
-    split_season_from_number(input, &mut matches);
+    read_number_in_season_folder(input, &mut matches);
 
     // Low confidence: digit decomposition (only if nothing found)
     // Dated shows don't number their episodes that way: `2024.03.15.The.240.Boats`.
@@ -1469,9 +1469,10 @@ pub(crate) fn leading_number(input: &str) -> Option<std::ops::Range<usize>> {
 /// with the season of its folder has two digits for the episode after it.
 ///
 /// `Season 2/112.mkv` is episode 112 of a show that counts its episodes
-/// through. So is `Season 1/101.mkv` beside `Season 1/99.mkv`, which only the
-/// other files can tell (see `classify_split_season_number`).
-fn split_season_from_number(input: &str, matches: &mut Vec<MatchSpan>) {
+/// through. `Season 1/101.mkv` stays 101 here: many shows, anime above all,
+/// count on in one season for years. The other files in the folder can tell,
+/// for season 1 and the others (see `classify_season_number`).
+fn read_number_in_season_folder(input: &str, matches: &mut Vec<MatchSpan>) {
     let Some((folder_start, folder_end)) = parent_folder(input) else {
         return;
     };
@@ -1500,6 +1501,7 @@ fn split_season_from_number(input: &str, matches: &mut Vec<MatchSpan>) {
     {
         return;
     }
+    let episode = if season == 1 { 100 + episode } else { episode };
     // `205v2` ends after the version.
     let end = matches
         .iter()

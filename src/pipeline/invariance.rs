@@ -168,7 +168,7 @@ pub(crate) fn analyze_invariance(
     //     create an episode signal with the raw (undecomposed) value.
     let claimed_ep_signals = classify_claimed_decomposed_episodes(target, siblings);
     episode_signals.extend(claimed_ep_signals);
-    episode_signals.extend(classify_split_season_number(target, siblings));
+    episode_signals.extend(classify_season_number(target, siblings));
 
     // 4. Expand title to include adjacent invariant years.
     //    E.g., "2001.A.Space.Odyssey" → title="A Space Odyssey", but "2001" is
@@ -597,44 +597,74 @@ fn classify_claimed_decomposed_episodes(
     signals
 }
 
-/// Detect that `Season 1/101.mkv` is episode 101 and not episode 1.
+/// Decide by the files beside it whether the number in `Season 2/205.mkv` has
+/// the season in it (episode 5) or counts the episodes through (episode 205).
 ///
-/// Pass 1 reads a number that starts with the season of its folder as season
-/// and episode. When a file beside it has a number that doesn't start with the
-/// season, such as `Season 1/99.mkv`, the show counts its episodes through.
-/// `200` says nothing: shows number a pilot or a special like that, too.
-fn classify_split_season_number(
+/// Pass 1 splits it, except in season 1. The other files correct that:
+///
+/// - `Season 2/199.mkv` can't be split, so `Season 2/205.mkv` isn't either.
+///   `200` says nothing: shows number a pilot or a special like that, too.
+/// - `Season 1/102.mkv` is split if the numbers in the folder begin at 101. In
+///   a show that counts through they begin at 1, or anywhere if only the
+///   latest episodes are there.
+fn classify_season_number(
     target: &FileAnalysis<'_>,
     siblings: &[&FileAnalysis<'_>],
 ) -> Option<EpisodeSignal> {
     let number = leading_number(target.input)?;
     let value: u32 = target.input[number.clone()].parse().ok()?;
-    let is_split = target.matches.iter().any(|m| {
-        m.property == Property::Episode
-            && m.start == number.start
-            && m.value.parse() == Ok(value % 100)
-    });
-    if value < 100 || !is_split {
+    let (season, episode) = (value / 100, value % 100);
+    let read = target
+        .matches
+        .iter()
+        .find(|m| m.property == Property::Episode && m.start == number.start)?;
+    if season == 0 || episode == 0 {
         return None;
     }
+
     // Siblings may come without their folder (`hunch --context`).
     let folder = &target.input[..number.start];
-    siblings
+    let others: Vec<u32> = siblings
         .iter()
         .filter_map(|sib| {
             let sib_number = leading_number(sib.input)?;
             let sib_folder = &sib.input[..sib_number.start];
             (sib_folder.is_empty() || sib_folder == folder).then_some(&sib.input[sib_number])
         })
-        .filter_map(|n| n.parse::<u32>().ok())
-        .any(|n| n % 100 != 0 && n / 100 != value / 100)
-        .then_some(EpisodeSignal {
-            start: number.start,
-            end: number.end,
-            value,
-            is_sequential: true,
-            digit_count: number.len(),
-        })
+        .filter_map(|n| n.parse().ok())
+        .filter(|n| n % 100 != 0)
+        .collect();
+    let all_split = others.iter().all(|n| n / 100 == season);
+
+    let is_split = read.value.parse() == Ok(episode);
+    let is_season_1 = season == 1
+        && target
+            .matches
+            .iter()
+            .any(|m| m.property == Property::Season)
+        && target
+            .matches
+            .iter()
+            .filter(|m| m.property == Property::Season)
+            .all(|m| m.start < number.start && m.value == "1");
+    let value = if is_split && !all_split {
+        value
+    } else if is_season_1
+        && all_split
+        && !others.is_empty()
+        && (value == 101 || others.contains(&101))
+    {
+        episode
+    } else {
+        return None;
+    };
+    Some(EpisodeSignal {
+        start: number.start,
+        end: read.end,
+        value,
+        is_sequential: true,
+        digit_count: number.len(),
+    })
 }
 
 /// Classify bare numbers as episode signals based on cross-file patterns.
