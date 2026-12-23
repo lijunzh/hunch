@@ -21,8 +21,8 @@ cargo test compatibility_report --release -- --ignored --nocapture
 
 Results against guessit **v4.5.5**'s suites (1,629 cases):
 
-- **1,302 / 1,629** cases passed
-- **79.9%** overall compatibility
+- **1,303 / 1,629** cases passed
+- **80.0%** overall compatibility
 - **2 intentional divergences** (below)
 
 A few examples of strong property areas:

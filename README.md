@@ -79,7 +79,7 @@ assert_eq!(result.episode(), Some(3));
 
 ## Accuracy
 
-hunch passes **79.9%** of guessit v4.5.5's 1,629 test cases (December
+hunch passes **80.0%** of guessit v4.5.5's 1,629 test cases (December
 2026); per-property rates and the intentional divergences are in the
 [compatibility report](https://lijunzh.github.io/hunch/user-guide/compatibility.html).
 That suite is a reference, not the goal: hunch's own set of labelled names

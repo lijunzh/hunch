@@ -7,7 +7,9 @@
 
 use crate::matcher::span::{MatchSpan, Property};
 
-use super::super::clean::{clean_title, is_generic_dir, strip_extension};
+use super::super::clean::{
+    clean_title, is_generic_dir, is_part_name, is_season_name, strip_extension,
+};
 use super::{StrategyContext, TitleConfidence, TitleStrategy};
 
 pub(crate) struct ParentDir;
@@ -53,6 +55,9 @@ impl TitleStrategy for ParentDir {
             dir_spans.push((dir_start, dir_end, dir_name));
         }
 
+        // A show can be called "Episodes" or "11", if there is no other folder.
+        let mut only_if_no_other = None;
+
         // Iterate deepest-first.
         for &(dir_start, dir_end, dir_name) in dir_spans.iter().rev() {
             if dir_name.is_empty() || is_generic_dir(dir_name) {
@@ -94,16 +99,19 @@ impl TitleStrategy for ParentDir {
 
             let raw_title = &input[dir_start..title_end];
             let cleaned = clean_title(raw_title);
-            if !cleaned.is_empty() {
-                return Some(MatchSpan::new(
-                    dir_start,
-                    title_end,
-                    Property::Title,
-                    cleaned,
-                ));
+            // `Series 7 (2001)` is a film.
+            let has_year = first_match_in_dir.is_some_and(|m| m.property == Property::Year);
+            if cleaned.is_empty() || (is_season_name(&cleaned) && !has_year) {
+                continue;
             }
+            let title = MatchSpan::new(dir_start, title_end, Property::Title, &cleaned);
+            if is_part_name(&cleaned) && !has_year {
+                only_if_no_other = only_if_no_other.or(Some(title));
+                continue;
+            }
+            return Some(title);
         }
 
-        None
+        only_if_no_other
     }
 }

@@ -18,6 +18,7 @@ mod clean;
 mod secondary;
 mod strategies;
 
+pub(crate) use secondary::path_hints_episode;
 pub use secondary::{
     extract_alternative_titles, extract_episode_title, extract_film_title, infer_media_type,
     split_absolute_number, split_at_show_folder, split_double_titles, titles_after_year,
@@ -26,6 +27,7 @@ pub use strategies::{TitleConfidence, TitleExtraction};
 
 use crate::FILENAME_SEPS as SEPS;
 use crate::matcher::span::{MatchSpan, Property};
+use crate::properties::episodes::numbered_film;
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
 use clean::{
@@ -86,7 +88,13 @@ pub fn extract_title(
     zone_map: &ZoneMap,
     _token_stream: &TokenStream,
 ) -> Option<TitleExtraction> {
-    let filename_start = input.rfind(['/', '\\']).map(|i| i + 1).unwrap_or(0);
+    // In `01 - Night Ferry (2017)` the title starts behind the number.
+    let is_episode = matches
+        .iter()
+        .any(|m| matches!(m.property, Property::Season | Property::Episode));
+    let filename_start = numbered_film(input)
+        .filter(|_| !is_episode)
+        .unwrap_or_else(|| crate::filename_start(input));
     let filename = &input[filename_start..];
 
     // Title boundary: first non-extension match in the filename.

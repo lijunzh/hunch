@@ -5,6 +5,7 @@
 //! replaces v0.1 prune_* heuristics.
 
 pub(crate) mod context;
+mod folder_years;
 mod invariance;
 mod matching;
 mod pass2_helpers;
@@ -466,6 +467,7 @@ impl Pipeline {
             .find(|m| m.property == Property::Episode)
             .map(|m| (m.start, m.end));
         all_matches.retain(|m| m.property != Property::Year || Some((m.start, m.end)) != episode);
+        folder_years::drop_years_in_folder_titles(input, &mut all_matches);
 
         // Step 3: Resolve overlapping conflicts.
         let pre_resolve_count = all_matches.len();
@@ -555,7 +557,7 @@ impl Pipeline {
         //   - Suppress Year matches for invariant year-like numbers (they're title content)
         //   - Inject episode matches for sequential variant numbers
         if let Some(report) = report {
-            pass2_helpers::apply_invariance_signals(all_matches, report);
+            pass2_helpers::apply_invariance_signals(input, all_matches, report);
         }
 
         // Step 5b: Title extraction.
@@ -632,6 +634,10 @@ impl Pipeline {
         title::split_at_show_folder(input, all_matches);
         title::split_double_titles(all_matches);
         title::split_absolute_number(input, all_matches);
+
+        // Of the years in folders, only the title's own counts. The titles above
+        // still need the others, to end there.
+        folder_years::keep_own_year(input, extra.is_some(), all_matches);
 
         let media_type = if extra.is_some() {
             "extra"

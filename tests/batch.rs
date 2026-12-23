@@ -154,3 +154,36 @@ fn siblings_without_their_folder_settle_it_too() {
     assert_eq!(episode(second, &["199.mkv", "200.mkv"]), Some(201));
     assert_eq!(episode(second, &["202.mkv", "203.mkv"]), Some(1));
 }
+
+#[test]
+fn numbered_films_of_a_collection_are_no_episodes() {
+    let titles = |files: &[&str]| -> Vec<(String, Option<i32>, Option<i32>)> {
+        Pipeline::new()
+            .run_batch(files, None)
+            .iter()
+            .map(|r| (r.title().unwrap_or_default().into(), r.year(), r.episode()))
+            .collect()
+    };
+    assert_eq!(
+        titles(&[
+            "Harbor Collection/01 - Night Ferry (2017).mkv",
+            "Harbor Collection/02 - Low Tide (2019).mkv",
+            "Harbor Collection/03 - Copper Garden (2021).mkv",
+        ]),
+        [
+            ("Night Ferry".into(), Some(2017), None),
+            ("Low Tide".into(), Some(2019), None),
+            ("Copper Garden".into(), Some(2021), None),
+        ]
+    );
+    assert_eq!(
+        titles(&[
+            "Dark Harbor/01 - Low Tide.mkv",
+            "Dark Harbor/02 - Copper Garden.mkv",
+        ]),
+        [
+            ("Dark Harbor".into(), None, Some(1)),
+            ("Dark Harbor".into(), None, Some(2)),
+        ]
+    );
+}

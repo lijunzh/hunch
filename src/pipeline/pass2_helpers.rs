@@ -7,6 +7,7 @@ use log::{debug, trace};
 use crate::HunchResult;
 use crate::hunch_result::Confidence;
 use crate::matcher::span::{MatchSpan, Property, Source};
+use crate::properties::episodes::numbered_film;
 
 use super::invariance;
 
@@ -19,8 +20,10 @@ use super::invariance;
 /// **Episode signals**: If a bare number *varies* across siblings and forms
 /// a sequential pattern, inject an `Episode` match (if none already exists
 /// at that position). Non-sequential variant numbers are logged but not
-/// injected — they may represent something else.
+/// injected — they may represent something else. The numbers of a collection's
+/// films (`01 - Night Ferry (2017)`) are sequential, too, but no episodes.
 pub(super) fn apply_invariance_signals(
+    input: &str,
     matches: &mut Vec<MatchSpan>,
     report: &invariance::InvarianceReport,
 ) {
@@ -41,6 +44,11 @@ pub(super) fn apply_invariance_signals(
                 );
             }
         }
+    }
+
+    let has_season = matches.iter().any(|m| m.property == Property::Season);
+    if !has_season && numbered_film(input).is_some() {
+        return;
     }
 
     // Episode signals: inject Episode match for sequential variant numbers.

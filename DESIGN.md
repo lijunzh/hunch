@@ -544,6 +544,7 @@ src/
 │   ├── invariance.rs     # Sibling-set title invariance algorithm
 │   ├── pass2_helpers.rs  # Shared helpers for Pass-2 extractors, confidence
 │   ├── title_words.rs    # Title words that are also tags (The Menu)
+│   ├── folder_years.rs   # Which folder's year is the film's or show's
 │   ├── proper_count.rs   # PROPER/REPACK release-version derivation
 │   └── rule_registry.rs  # Compile-time rule→matcher registry
 ├── matcher/

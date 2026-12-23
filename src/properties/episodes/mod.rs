@@ -613,6 +613,23 @@ fn try_season_patterns(input: &str, matches: &mut Vec<MatchSpan>) {
         }
     }
 
+    // `Show/Series 1/`. Behind a show, because `Series 7/` can be a film.
+    if !has_property(matches, Property::Season)
+        && let Some(number) = SERIES_DIR.captures(input).and_then(|c| c.name("season"))
+        && let Ok(season) = number.as_str().parse::<u32>()
+    {
+        matches.push(
+            MatchSpan::new(
+                number.start(),
+                number.end(),
+                Property::Season,
+                season.to_string(),
+            )
+            .with_path_based()
+            .with_priority(crate::priority::POSITIONAL),
+        );
+    }
+
     // S01-only (without episode).
     if !has_property(matches, Property::Season) {
         for cap in S_ONLY.captures_iter(input) {
@@ -1050,7 +1067,8 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
     }
 
     // Leading episode: `01 - Ep Name`.
-    if !has_property(matches, Property::Episode) {
+    let is_film = !has_property(matches, Property::Season) && numbered_film(input).is_some();
+    if !has_property(matches, Property::Episode) && !is_film {
         let fn_start = crate::filename_start(input);
         let filename = &input[fn_start..];
         for cap in LEADING_EPISODE.captures_iter(filename) {
@@ -1428,6 +1446,17 @@ fn try_bare_number_filename(input: &str, matches: &mut Vec<MatchSpan>) {
             .with_priority(crate::priority::HEURISTIC),
         );
     }
+}
+
+/// Where the title starts in a numbered film of a collection,
+/// `Harbor Collection/01 - Night Ferry (2017).mkv`.
+///
+/// Only with the year in brackets, which episodes rarely have, and not in a
+/// show's folders (`tv/`, `Season 1/`).
+pub(crate) fn numbered_film(input: &str) -> Option<usize> {
+    let fn_start = crate::filename_start(input);
+    let title = NUMBERED_FILM.captures(&input[fn_start..])?.name("title")?;
+    (!crate::properties::title::path_hints_episode(input)).then_some(fn_start + title.start())
 }
 
 /// The folder the file is in, as a byte range without its slashes.

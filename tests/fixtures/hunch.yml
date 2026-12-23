@@ -2303,3 +2303,160 @@
   crc32: 4D5E6F70
   container: mkv
   type: episode
+
+# --- Folders around the title ---
+
+# A season's folder isn't the show, however it's called.
+? Dark Harbor/S01/S01E07 - Low Tide.mkv
+? Dark Harbor/S1/S01E07 - Low Tide.mkv
+? Dark Harbor/S01 [1080p]/S01E07 - Low Tide.mkv
+? Dark Harbor/1st Season/S01E07 - Low Tide.mkv
+? Dark Harbor/Series 1/S01E07 - Low Tide.mkv
+? Dark Harbor/Series 01/S01E07 - Low Tide.mkv
+? Dark Harbor/Series One/S01E07 - Low Tide.mkv
+? Dark Harbor/1/S01E07 - Low Tide.mkv
+? Dark Harbor/01/S01E07 - Low Tide.mkv
+? Dark Harbor/Episodes/S01E07 - Low Tide.mkv
+? Dark Harbor/Complete/S01E07 - Low Tide.mkv
+? Dark Harbor/Book 1/S01E07 - Low Tide.mkv
+? Dark Harbor/Vol. 1/S01E07 - Low Tide.mkv
+? Dark Harbor/S01.1080p.WEB-DL/S01E07 - Low Tide.mkv
+? Drama/Dark Harbor/S01/S01E07 - Low Tide.mkv
+? Dark Harbor/Series 1/07 - Low Tide.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 7
+  episode_title: Low Tide
+
+# But it is when there is no other.
+? 24/S01E07 - Low Tide.mkv
+? 24/Season 1/S01E07 - Low Tide.mkv
+? tv/24/S01/S01E07 - Low Tide.mkv
+: title: "24"
+  season: 1
+  episode: 7
+  episode_title: Low Tide
+
+? Dark Harbor/01/07 - Low Tide.mkv
+? Dark Harbor/1/07 - Low Tide.mkv
+: title: Dark Harbor
+  episode: 7
+  episode_title: Low Tide
+
+? Drama/24/Season 1/S01E07 - Low Tide.mkv
+: title: "24"
+  season: 1
+  episode: 7
+  episode_title: Low Tide
+
+? Series 7 (2001)/Series 7 (2001).mkv
+? Series 7 (2001)/movie.mkv
+: title: Series 7
+  year: 2001
+
+# A show can be called like a year.
+? 1923 (2022)/Season 1/S01E07 - Low Tide.mkv
+? 1923 (2022)/S01/S01E07 - Low Tide.mkv
+? 1923 (2022)/Season 1/1923 - S01E07 - Low Tide.mkv
+: title: "1923"
+  year: 2022
+  season: 1
+  episode: 7
+  episode_title: Low Tide
+
+? 1923 (2022)/1923.mkv
+: title: "1923"
+  year: 2022
+
+? 2001 Night Ferry (1968)/movie.mkv
+? 2001 Night Ferry (1968)/2001 Night Ferry.mkv
+? 2001 Night Ferry (1968)/2001 Night Ferry (1968).mkv
+: title: 2001 Night Ferry
+  year: 1968
+
+# The year is the film's own, not a collection's or a list's.
+? Harbor Collection (2001)/Night Ferry (2017)/Night Ferry (2017).mkv
+? Harbor Collection (2001)/Night Ferry (2017)/Night Ferry.mkv
+? Harbor Collection (2001)/Night Ferry (2017)/movie.mkv
+? Harbor Collection (2001)/Night Ferry (2017).mkv
+? Movies (2020)/Night Ferry (2017)/movie.mkv
+? Movies 2020/Night Ferry (2017)/Night Ferry.mkv
+? Added 2024/Night Ferry (2017)/Night Ferry.mkv
+? 1980s/Night Ferry (2017).mkv
+? 2020/Night Ferry (2017)/movie.mkv
+: title: Night Ferry
+  year: 2017
+
+? Added 2024/Night.Ferry.2017.1080p.BluRay.x264-GRP/Night Ferry.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+
+? 1980s/Night Ferry.mkv
+? Movies/1980s/Night Ferry.mkv
+? Added 2024/Night Ferry.mkv
+? Best of 2024/Night Ferry.mkv
+? Movies 2020/Night Ferry.mkv
+? Harbor Collection (2001)/Night Ferry.mkv
+? Harbor Trilogy (2001-2005)/Night Ferry.mkv
+: title: Night Ferry
+
+? Harbor Collection (2001)/Night Ferry (2017)/Trailers/Official Trailer.mkv
+: type: extra
+  title: Night Ferry
+  bonus_title: Official Trailer
+  year: 2017
+
+# The files of a Blu-ray.
+? Night Ferry (2017)/BDMV/STREAM/00001.m2ts
+: title: Night Ferry
+  year: 2017
+
+# A folder in another language is still the film's own.
+? Гавань (2017)/Night Ferry.mkv
+? Movies/2017/Night Ferry.mkv
+: title: Night Ferry
+  year: 2017
+
+? Dark Harbor/Season 2020/Dark Harbor - S2020E03.mkv
+: title: Dark Harbor
+  season: 2020
+  episode: 3
+
+# A numbered film of a collection.
+? Harbor Collection/01 - Night Ferry (2017).mkv
+? Harbor Collection/1 - Night Ferry (2017).mkv
+? Harbor Collection/02. Night Ferry (2017).mkv
+? Harbor Collection/02. Night Ferry (2017) 1080p.mkv
+? Movies/Harbor/03 - Night Ferry (2017).mkv
+? 01 - Night Ferry (2017).mkv
+: type: movie
+  title: Night Ferry
+  year: 2017
+
+# In a show's folder, or without a year, it's an episode.
+? Dark Harbor/Season 1/01 - Low Tide (2017).mkv
+: type: episode
+  title: Dark Harbor
+  season: 1
+  episode: 1
+  episode_title: Low Tide
+  year: 2017
+
+? tv/Dark Harbor/01 - Low Tide (2017).mkv
+: type: episode
+  title: Dark Harbor
+  episode: 1
+  episode_title: Low Tide
+  year: 2017
+
+? Dark Harbor/01 - Low Tide.mkv
+? Anime/Dark Harbor/01 - Low Tide.mkv
+: type: episode
+  title: Dark Harbor
+  episode: 1
+  episode_title: Low Tide
+
+? 12 Night Ferries (2017).mkv
+: title: 12 Night Ferries
+  year: 2017
