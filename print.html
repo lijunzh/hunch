@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-e1f33a91.js";
+            window.path_to_searchindex_js = "searchindex-3b74414f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-8a688177.js"></script>
@@ -769,6 +769,18 @@ than the file itself.</p>
 <p><strong>Why this remains difficult:</strong> distinguishing “this file is episode
 1080” from “this file references episode 1080” requires semantic
 understanding beyond hunch’s current deterministic filename heuristics.</p>
+<h2 id="numbers-such-as-101-in-season-folders"><a class="header" href="#numbers-such-as-101-in-season-folders">Numbers such as 101 in season folders</a></h2>
+<p><code>Season 2/205.mkv</code> can be episode 5 of season 2 or episode 205 of a show that
+counts its episodes through. hunch reads it as episode 5, except in season 1:
+many shows, anime above all, count on in one season for years, so
+<code>Season 1/101.mkv</code> is episode 101.</p>
+<p>The other files in the folder can tell, so use <code>--batch</code> or <code>--context</code>:</p>
+<ul>
+<li>Beside <code>Season 2/199.mkv</code>, <code>Season 2/205.mkv</code> is episode 205.</li>
+<li>In season 1, <code>101.mkv</code> is episode 1 if the numbers in the folder begin at 101.</li>
+</ul>
+<p>Numbers with four digits are episodes, too (<code>Season 1/1005.mkv</code>), except from
+1920 to 2039, because those look like years.</p>
 <h2 id="malformed-filenames"><a class="header" href="#malformed-filenames">Malformed filenames</a></h2>
 <p>hunch assumes that a name has some structure to recover. From a name without
 any, such as <code>asdf_final2(1).mkv</code>, it takes what is left as the title and
@@ -1946,6 +1958,23 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 `git tag -s vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`.
 -->
 <h2 id="unreleased"><a class="header" href="#unreleased">[Unreleased]</a></h2>
+<h3 id="added"><a class="header" href="#added">Added</a></h3>
+<ul>
+<li><strong><code>HLG</code></strong> is reported in <code>other</code>, like <code>HDR10</code> and <code>Dolby Vision</code>. <code>HDR</code> right
+beside it no longer counts as HDR10, because HLG says which kind it is.</li>
+</ul>
+<h3 id="fixed"><a class="header" href="#fixed">Fixed</a></h3>
+<ul>
+<li><strong>Numbers in season folders</strong> that start with the season: <code>Season 2/205.mkv</code>
+is episode 5, not 205, and <code>Season 10/1005 - Low Tide.mkv</code> has an episode.
+<code>Season 2/112.mkv</code> stays episode 112. <code>Season 1/101.mkv</code> stays 101, because
+many shows count on in one season for years. <code>--batch</code> and <code>--context</code> go by
+the other files: 101 is episode 1 if the folder’s numbers begin there, and
+205 stays whole beside 199.</li>
+<li><strong>Episode numbers with four digits</strong> in season folders: <code>Season 1/1005.mkv</code>
+had no episode. Numbers from 1920 to 2039 still don’t count, because they look
+like years.</li>
+</ul>
 <h3 id="changed"><a class="header" href="#changed">Changed</a></h3>
 <ul>
 <li><strong>Parsing many names is faster</strong>, with the same results: a TV library of
@@ -1957,7 +1986,7 @@ longer, so <code>hunch &lt;name&gt;</code> for a single file takes 20 ms instead
 </ul>
 <h2 id="283---2026-12-23"><a class="header" href="#283---2026-12-23"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.8.3">2.8.3</a> - 2026-12-23</a></h2>
 <p>Titles such as Open Season and The Four Seasons are whole. Two-letter abbreviations keep their dots in names written with spaces (L.A. Confidential), which apps that compare titles as text will notice.</p>
-<h3 id="fixed"><a class="header" href="#fixed">Fixed</a></h3>
+<h3 id="fixed-1"><a class="header" href="#fixed-1">Fixed</a></h3>
 <ul>
 <li><strong>Titles that end in “Season”, “Seasons”, “Episode” or “Part”</strong> keep the word:
 <code>Open Season (2006)</code> was “Open”, <code>The Four Seasons (2025)</code> “The Four”. It is
@@ -1973,7 +2002,7 @@ In <code>L.A.Confidential.1997</code> the dots are separators.</li>
 </ul>
 <h2 id="282---2026-12-23"><a class="header" href="#282---2026-12-23"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.8.2">2.8.2</a> - 2026-12-23</a></h2>
 <p>Titles that contain a word that is also a tag, such as Charlotte’s Web and The Menu, are no longer cut or lost.</p>
-<h3 id="fixed-1"><a class="header" href="#fixed-1">Fixed</a></h3>
+<h3 id="fixed-2"><a class="header" href="#fixed-2">Fixed</a></h3>
 <ul>
 <li><strong>Titles that contain a word that is also a tag</strong> were cut or lost:
 <code>Charlotte's Web (2006)</code> gave “Charlotte’s”, <code>A Complete Unknown (2024)</code> “A”,
@@ -1996,7 +2025,7 @@ there.</li>
 </ul>
 <h2 id="281---2026-12-22"><a class="header" href="#281---2026-12-22"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.8.1">2.8.1</a> - 2026-12-22</a></h2>
 <p>Fixes tags that were lost or misread beside other tags: MULTi in WEB-DL releases, codec and channels in DTS-HD.MA.5.1.H.264, and H 264 with a space.</p>
-<h3 id="fixed-2"><a class="header" href="#fixed-2">Fixed</a></h3>
+<h3 id="fixed-3"><a class="header" href="#fixed-3">Fixed</a></h3>
 <ul>
 <li><strong><code>MULTi</code> in <code>WEB-DL</code> releases</strong>: <code>Film.2020.MULTi.FRENCH.1080p.WEB-DL…</code>
 gave only French, and in <code>Show.S01E05.MULTi.1080p.WEB-DL…</code> the tag was the
@@ -2021,7 +2050,7 @@ episode: <code>Show.S01E05.PROPER.FRENCH.1080p…</code>. <code>NORDiC</code> st
 </ul>
 <h2 id="280---2026-12-22"><a class="header" href="#280---2026-12-22"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.8.0">2.8.0</a> - 2026-12-22</a></h2>
 <p>Recognizes trailers, featurettes and other extras (type extra), and keeps titles such as Spider-Man whole. Files in folders for extras change their type and title.</p>
-<h3 id="added"><a class="header" href="#added">Added</a></h3>
+<h3 id="added-1"><a class="header" href="#added-1">Added</a></h3>
 <ul>
 <li><strong>Trailers and other extras</strong> have the type <code>extra</code>, by their folder
 (<code>Film (2017)/Featurettes/On the Set.mkv</code>) or the end of their name
@@ -2030,7 +2059,7 @@ which kind, the title is the film’s or show’s, and the file’s own name is
 the <code>bonus_title</code>. Before, most of them were films or episodes, and
 <code>-trailer</code> was a release group.</li>
 </ul>
-<h3 id="fixed-3"><a class="header" href="#fixed-3">Fixed</a></h3>
+<h3 id="fixed-4"><a class="header" href="#fixed-4">Fixed</a></h3>
 <ul>
 <li>
 <p><strong>Hyphens in titles</strong>: <code>Spider-Man.mkv</code> was titled “Spider” with the release
@@ -2083,11 +2112,11 @@ not the release group “part1”.</p>
 </ul>
 <h2 id="270---2026-12-22"><a class="header" href="#270---2026-12-22"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.7.0">2.7.0</a> - 2026-12-22</a></h2>
 <p>Recognizes more film cuts (Final Cut, Redux, Rogue Cut, Assembly Cut), and stops reading words in titles, subtitle flags and tv/ folders as tags. Files below a tv/ folder no longer report the source TV.</p>
-<h3 id="added-1"><a class="header" href="#added-1">Added</a></h3>
+<h3 id="added-2"><a class="header" href="#added-2">Added</a></h3>
 <ul>
 <li><strong>More cuts</strong>: <code>Final Cut</code>, <code>Redux</code>, <code>Rogue Cut</code> and <code>Assembly Cut</code>.</li>
 </ul>
-<h3 id="fixed-4"><a class="header" href="#fixed-4">Fixed</a></h3>
+<h3 id="fixed-5"><a class="header" href="#fixed-5">Fixed</a></h3>
 <ul>
 <li><strong>Title words that look like a cut</strong>: <code>Uncut Gems (2019).mkv</code> was titled
 “Gems” with the edition “Uncut”. A cut now has to come last, before the year
@@ -2116,7 +2145,7 @@ wherever they stand. <code>Film.forced.srt</code> had the release group “force
 picture keep their height (<code>1920x1200</code> is <code>1200p</code>), and upright video is
 named by its short side (<code>1080x1920</code> is <code>1080p</code>).</li>
 </ul>
-<h3 id="fixed-5"><a class="header" href="#fixed-5">Fixed</a></h3>
+<h3 id="fixed-6"><a class="header" href="#fixed-6">Fixed</a></h3>
 <ul>
 <li><strong>A size after the year</strong>: <code>Film.2017.1920x1080.mkv</code> was titled “Film 2017”
 and had no year, because 1920 was taken for a later one.</li>
@@ -2137,7 +2166,7 @@ the folder of a show with that name.</li>
 <li><strong><code>2nd Season</code> is season 2</strong> and no longer part of the title, like <code>Season 2</code>
 and <code>S2</code>.</li>
 </ul>
-<h3 id="fixed-6"><a class="header" href="#fixed-6">Fixed</a></h3>
+<h3 id="fixed-7"><a class="header" href="#fixed-7">Fixed</a></h3>
 <ul>
 <li>
 <p><strong>Brackets and dots inside a title</strong>: <code>You Are (Not) Alone</code>, <code>(300) Nights</code>
@@ -2195,7 +2224,7 @@ an episode number and no season: <code>Show/Specials/02.mkv</code>.</li>
 alternative titles. Works for <code>|</code> and for the characters that replace <code>/</code> in
 file names (<code>∕</code>, <code>⧸</code>, <code>／</code>, <code>⁄</code>, <code>｜</code>), with a space on each side.</li>
 </ul>
-<h3 id="fixed-7"><a class="header" href="#fixed-7">Fixed</a></h3>
+<h3 id="fixed-8"><a class="header" href="#fixed-8">Fixed</a></h3>
 <ul>
 <li><strong>Versions after an episode</strong>: <code>Show.S02E05v2.mkv</code> was titled “Show S02E” and
 had no season. <code>2x05v2</code> and <code>E05v2</code> work too.</li>
@@ -2210,7 +2239,7 @@ episode 3. It had no episode and was titled “03 Title”.</li>
 </ul>
 <h2 id="231---2026-12-22"><a class="header" href="#231---2026-12-22"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.3.1">2.3.1</a> - 2026-12-22</a></h2>
 <p>Reports one resolution for names like UHD BluRay 1080p</p>
-<h3 id="fixed-8"><a class="header" href="#fixed-8">Fixed</a></h3>
+<h3 id="fixed-9"><a class="header" href="#fixed-9">Fixed</a></h3>
 <ul>
 <li><strong>One resolution for <code>UHD BluRay 1080p</code></strong>: <code>UHD</code> or <code>4K</code> beside a written
 resolution gave two (<code>["2160p", "1080p"]</code>). The word names the disc there,
@@ -2235,7 +2264,7 @@ audio.</li>
 <li><strong>Words before an episode are the series’ title, not an edition</strong>:
 <code>Hellsing Ultimate - 06</code>.</li>
 </ul>
-<h3 id="fixed-9"><a class="header" href="#fixed-9">Fixed</a></h3>
+<h3 id="fixed-10"><a class="header" href="#fixed-10">Fixed</a></h3>
 <ul>
 <li><strong>Episode ranges after a dash</strong>: <code>[Group] Show - 01-02 [720p].mkv</code> had no
 episode, and <code>Show - 88-89</code> could be read as episode 8. Both numbers, and
@@ -2245,7 +2274,7 @@ was a film called “Show 02”. Ranges, <code>[01-12]</code>, work as well.</li
 </ul>
 <h2 id="220---2026-12-22"><a class="header" href="#220---2026-12-22"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.2.0">2.2.0</a> - 2026-12-22</a></h2>
 <p>Parses large folders in seconds instead of minutes, keeps a show’s year in batch mode, and bounds the work one name can cause</p>
-<h3 id="added-2"><a class="header" href="#added-2">Added</a></h3>
+<h3 id="added-3"><a class="header" href="#added-3">Added</a></h3>
 <ul>
 <li><strong><code>Pipeline::run_batch</code></strong> parses all files of one directory, each with the
 others as context. Results are the same as calling
@@ -2264,7 +2293,7 @@ from guessit (LGPL-3.0). They stay in the repository.</li>
 <li><code>--batch</code> without <code>-j</code> includes <code>_filename</code> in each result, so you can tell
 which file it belongs to.</li>
 </ul>
-<h3 id="fixed-10"><a class="header" href="#fixed-10">Fixed</a></h3>
+<h3 id="fixed-11"><a class="header" href="#fixed-11">Fixed</a></h3>
 <ul>
 <li><strong><code>--batch</code> could print results under the wrong file names</strong> when it skipped
 a file whose name is not valid UTF-8. Skipped files are now reported on
@@ -2292,7 +2321,7 @@ opens the name (<code>2001.A.Space.Odyssey</code>) is now read that way.</li>
 </ul>
 <h2 id="212---2026-12-22"><a class="header" href="#212---2026-12-22"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.1.2">2.1.2</a> - 2026-12-22</a></h2>
 <p>Fixes memory exhaustion and crashes on some file names, and stops reporting inherited titles as high confidence</p>
-<h3 id="fixed-11"><a class="header" href="#fixed-11">Fixed</a></h3>
+<h3 id="fixed-12"><a class="header" href="#fixed-12">Fixed</a></h3>
 <ul>
 <li><strong>Memory exhaustion from a disc range</strong>: a number after a disc, as in
 <code>Movie Disc 1-20241222.mkv</code>, was expanded into millions of discs. A range of
@@ -2324,7 +2353,7 @@ unchanged.</li>
 </ul>
 <p>A 10-filename corpus drops from 1277 to 373 allocations per parse (-71%)
 and from 26.6 to 17.2 KB per parse.</p>
-<h3 id="fixed-12"><a class="header" href="#fixed-12">Fixed</a></h3>
+<h3 id="fixed-13"><a class="header" href="#fixed-13">Fixed</a></h3>
 <ul>
 <li><strong>Crash on Unicode lookalikes in a bit rate</strong>: a name with a Kelvin sign
 for the K in <code>448Kbps</code>, or a full-width digit as in <code>a３20Kbps</code>, no longer
@@ -2337,7 +2366,7 @@ panics.</li>
 </ul>
 <h2 id="210---2026-11-23"><a class="header" href="#210---2026-11-23"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.1.0">2.1.0</a> - 2026-11-23</a></h2>
 <p>Catches up with guessit v4.5.5 and adds Plex/Jellyfin database ids; hunch is now in maintenance mode.</p>
-<h3 id="added-3"><a class="header" href="#added-3">Added</a></h3>
+<h3 id="added-4"><a class="header" href="#added-4">Added</a></h3>
 <ul>
 <li><strong>New properties <code>imdb_id</code>, <code>tmdb_id</code>, <code>tvdb_id</code>, <code>volume</code></strong>, with
 accessors on <code>HunchResult</code>. Plex/Jellyfin tags (<code>{tmdb-12345}</code>,
@@ -2358,7 +2387,7 @@ Over Under and their Half forms).</li>
 <li><strong>guessit Drift</strong> workflow: a monthly check that opens an issue when a
 newer guessit release adds test cases.</li>
 </ul>
-<h3 id="fixed-13"><a class="header" href="#fixed-13">Fixed</a></h3>
+<h3 id="fixed-14"><a class="header" href="#fixed-14">Fixed</a></h3>
 <ul>
 <li><strong>Titles that are also vocabulary words</strong>: <code>The.Collector.2009</code> (was
 “The”), <code>F1.2024</code>, <code>xXx.2002</code>, <code>Opus.2025</code> and <code>F1.The.Movie.2025</code> keep
@@ -2393,7 +2422,7 @@ compatibility page for the numbers and the one intentional divergence.</li>
 <li>chore(deps): bump log (#301)</li>
 </ul>
 <h2 id="204---2026-10-27"><a class="header" href="#204---2026-10-27"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.0.4">2.0.4</a> - 2026-10-27</a></h2>
-<h3 id="fixed-14"><a class="header" href="#fixed-14">Fixed</a></h3>
+<h3 id="fixed-15"><a class="header" href="#fixed-15">Fixed</a></h3>
 <ul>
 <li><strong><code>SUB</code> release tag no longer breaks <code>video_codec</code></strong> (#287). A mid-name
 <code>SUB</code> token (hardcoded subs) was emitted as a subtitle container, which
@@ -2413,7 +2442,7 @@ strong extraction → hint → weak extraction ordering used by
 <code>pick_final_title</code>.</li>
 </ul>
 <h2 id="203---2026-10-27"><a class="header" href="#203---2026-10-27"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.0.3">2.0.3</a> - 2026-10-27</a></h2>
-<h3 id="fixed-15"><a class="header" href="#fixed-15">Fixed</a></h3>
+<h3 id="fixed-16"><a class="header" href="#fixed-16">Fixed</a></h3>
 <ul>
 <li><code>rust-version</code> now says 1.88. The crate uses let chains, which Rust
 stabilised in 1.88, so it never built on the 1.85 it declared. CI gains
@@ -2424,7 +2453,7 @@ accepted only whitespace there, so these names came out as films with
 no episode. Two more of guessit’s episode fixtures pass as a result.</li>
 </ul>
 <h2 id="202---2026-05-11"><a class="header" href="#202---2026-05-11"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.0.2">2.0.2</a> - 2026-05-11</a></h2>
-<h3 id="fixed-16"><a class="header" href="#fixed-16">Fixed</a></h3>
+<h3 id="fixed-17"><a class="header" href="#fixed-17">Fixed</a></h3>
 <ul>
 <li><strong>Title bracket containing inline season marker.</strong> Bracket-style titles
 with an inline season suffix (e.g. <code>[Show Title S2]</code>, <code>[Show Title 第2期]</code>)
@@ -2518,7 +2547,7 @@ downstreams that pin <code>toml</code> to 1.0.x. (#240, #241)</li>
 deliberately deferred as design choices — see the resolution comment
 on issue #244 for the rationale.</p>
 <h2 id="201---2026-04-26"><a class="header" href="#201---2026-04-26"><a href="https://github.com/lijunzh/hunch/releases/tag/v2.0.1">2.0.1</a> - 2026-04-26</a></h2>
-<h3 id="fixed-17"><a class="header" href="#fixed-17">Fixed</a></h3>
+<h3 id="fixed-18"><a class="header" href="#fixed-18">Fixed</a></h3>
 <ul>
 <li><strong>False <code>AVCHD</code> video profile for bare <code>AVC</code> token.</strong> <code>AVC</code> is the codec
 name for H.264 and carries no profile information on its own. <code>AVCHD</code>
@@ -2669,7 +2698,7 @@ also gone — it had drifted to ~612 and the count was never load-bearing.
 (#202, #204, bundled in #218)</p>
 </li>
 </ul>
-<h3 id="fixed-18"><a class="header" href="#fixed-18">Fixed</a></h3>
+<h3 id="fixed-19"><a class="header" href="#fixed-19">Fixed</a></h3>
 <ul>
 <li><strong><code>Show/Extras/Bonus.mkv</code> no longer inherits unrelated sibling titles
 via the ancestor cache.</strong> The CLI’s inheritance-blocking predicate
@@ -2700,7 +2729,7 @@ only reads basenames (not file contents), so the impact was low — but
 matching <code>walk_dir</code>’s defense story keeps both CLI entry points
 consistent. (#209)</li>
 </ul>
-<h3 id="added-4"><a class="header" href="#added-4">Added</a></h3>
+<h3 id="added-5"><a class="header" href="#added-5">Added</a></h3>
 <ul>
 <li><strong><code>HunchResult::is_movie()</code>, <code>is_episode()</code>, <code>is_extra()</code> convenience
 methods.</strong> Pure derived getters over the existing <code>media_type()</code> typed
@@ -2810,7 +2839,7 @@ prerelease audit (#196) — every <code>pub enum</code> in the crate is now
 consistently <code>#[non_exhaustive]</code>. (#172, #196)</p>
 </li>
 </ul>
-<h3 id="fixed-19"><a class="header" href="#fixed-19">Fixed</a></h3>
+<h3 id="fixed-20"><a class="header" href="#fixed-20">Fixed</a></h3>
 <ul>
 <li><strong>Website false-positives on country-code TLDs inside language
 abbreviations.</strong> Filenames like <code>Community.s02e20.rus.eng.720p.mkv</code>
@@ -2868,7 +2897,7 @@ NAS symlinks) will see fewer or zero results in v1.1.8 — either follow
 the symlinks before invoking hunch, or run hunch on the original
 directory tree. (#137)</li>
 </ul>
-<h3 id="fixed-20"><a class="header" href="#fixed-20">Fixed</a></h3>
+<h3 id="fixed-21"><a class="header" href="#fixed-21">Fixed</a></h3>
 <ul>
 <li><strong>Anime titles containing <code>" - "</code> and <code>"Part N"</code></strong> — in <code>[Group] Show - Sub Part 2 - 13 [tags]</code> style filenames, the title is now extracted as the full
 <code>Show - Sub Part 2</code>. Previously the parser truncated at the first <code>" - "</code>
@@ -2963,7 +2992,7 @@ credential commits (<code>.env*</code>, <code>*.pem</code>, <code>*.key</code>, 
 <code>credentials.json</code>, <code>service-account*.json</code>). (#139)</li>
 </ul>
 <h2 id="117---2026-03-23"><a class="header" href="#117---2026-03-23"><a href="https://github.com/lijunzh/hunch/releases/tag/v1.1.7">1.1.7</a> - 2026-03-23</a></h2>
-<h3 id="fixed-21"><a class="header" href="#fixed-21">Fixed</a></h3>
+<h3 id="fixed-22"><a class="header" href="#fixed-22">Fixed</a></h3>
 <ul>
 <li><strong>Bracket metadata leakage</strong> — bracketed metadata in CJK/anime filenames no
 longer leaks into <code>episode_title</code>, and release-group extraction now prefers
@@ -2992,7 +3021,7 @@ as <code>title</code> when it looks like natural language instead of a release g
 edge-case categories and their tradeoffs. (#103)</li>
 </ul>
 <h2 id="116---2026-03-22"><a class="header" href="#116---2026-03-22"><a href="https://github.com/lijunzh/hunch/releases/tag/v1.1.6">1.1.6</a> - 2026-03-22</a></h2>
-<h3 id="added-5"><a class="header" href="#added-5">Added</a></h3>
+<h3 id="added-6"><a class="header" href="#added-6">Added</a></h3>
 <ul>
 <li><strong><code>MediaType::Extra</code></strong> — new media type variant for supplementary content
 (NCED, NCOP, OP, ED, SP, PV, CM, OVA, OAD, ONA, Menu, Tokuten). Files
@@ -3012,7 +3041,7 @@ extraction for deeply nested libraries (<code>tv/Show/Season 1/01.mkv</code> →
 and subdirectories contain media files being skipped, hunch prints a hint
 to stderr suggesting <code>--batch -r</code>. (#74)</li>
 </ul>
-<h3 id="fixed-22"><a class="header" href="#fixed-22">Fixed</a></h3>
+<h3 id="fixed-23"><a class="header" href="#fixed-23">Fixed</a></h3>
 <ul>
 <li><strong>“Movie N” parsed as episode</strong> — <code>Detective.Conan.Movie.10...</code> in a
 <code>movie/</code> directory now returns <code>type=movie</code>. Bare number matches at
@@ -3054,7 +3083,7 @@ into distinct sections. (#77, #78)</li>
 <li>Added CLI integration tests for the flat-batch subdirectory warning. (#75)</li>
 </ul>
 <h2 id="115---2026-03-20"><a class="header" href="#115---2026-03-20"><a href="https://github.com/lijunzh/hunch/releases/tag/v1.1.5">1.1.5</a> - 2026-03-20</a></h2>
-<h3 id="added-6"><a class="header" href="#added-6">Added</a></h3>
+<h3 id="added-7"><a class="header" href="#added-7">Added</a></h3>
 <ul>
 <li><strong>CJK episode markers</strong> (<code>第N話</code>, <code>第N集</code>, <code>第N回</code>, <code>第N话</code>) — structural
 pattern recognition for Japanese and Chinese episode numbering. Full-width
@@ -3091,7 +3120,7 @@ per-call in episode title extraction).</li>
 <li><strong><code>is_episode_directory</code></strong> uses <code>strip_prefix('s')</code> instead of
 <code>component[1..]</code> byte indexing for safe UTF-8 handling.</li>
 </ul>
-<h3 id="fixed-23"><a class="header" href="#fixed-23">Fixed</a></h3>
+<h3 id="fixed-24"><a class="header" href="#fixed-24">Fixed</a></h3>
 <ul>
 <li><strong><code>CODEC_NUMBERS</code> shared constant</strong> (264, 265, 128) — extracted from
 duplicated checks in <code>invariance.rs</code> and <code>episodes/mod.rs</code>. (DRY)</li>
@@ -3100,7 +3129,7 @@ duplicated checks in <code>invariance.rs</code> and <code>episodes/mod.rs</code>
 <li><code>.unwrap()</code> → <code>.expect()</code> on CJK regex capture groups.</li>
 </ul>
 <h2 id="114---2026-03-20"><a class="header" href="#114---2026-03-20"><a href="https://github.com/lijunzh/hunch/releases/tag/v1.1.4">1.1.4</a> - 2026-03-20</a></h2>
-<h3 id="added-7"><a class="header" href="#added-7">Added</a></h3>
+<h3 id="added-8"><a class="header" href="#added-8">Added</a></h3>
 <ul>
 <li><strong>Cross-file context for title extraction</strong> (<code>run_with_context</code>, <code>hunch_with_context</code>) —
 when sibling filenames are provided, hunch identifies the invariant text across
@@ -3131,7 +3160,7 @@ dependencies.</li>
 <li><code>--batch</code> now properly conflicts with positional filename args.</li>
 <li><code>list_media_files</code> signature: <code>&amp;PathBuf</code> → <code>&amp;Path</code> (idiomatic Rust).</li>
 </ul>
-<h3 id="fixed-24"><a class="header" href="#fixed-24">Fixed</a></h3>
+<h3 id="fixed-25"><a class="header" href="#fixed-25">Fixed</a></h3>
 <ul>
 <li>Stale doc-links pointing to <code>hunch</code> instead of <code>hunch_with_context</code>.</li>
 <li><code>Pipeline</code> doc comment merged with <code>SegmentScope</code> doc (missing blank line).</li>
@@ -3171,7 +3200,7 @@ not hardcoded to the leaf filename.</li>
 <li><strong>episode_title: 73.6% → 76.1%</strong> — parent-dir extraction, boundary fixes.</li>
 <li><strong>other: 88.8% → 89.1%</strong> — TOML-driven <code>requires_nearby</code> for “Proper”.</li>
 </ul>
-<h3 id="fixed-25"><a class="header" href="#fixed-25">Fixed</a></h3>
+<h3 id="fixed-26"><a class="header" href="#fixed-26">Fixed</a></h3>
 <ul>
 <li>Episode title extraction from parent directories when the leaf filename
 contains only a numeric code (e.g., <code>Bones.S12E02.The.Brain.In.The.Bot .1080p.WEB-DL/161219_06.mkv</code> → episode_title: “The Brain In The Bot”).</li>
@@ -3196,7 +3225,7 @@ These were dead code from v1.0.0 (never wired into the pipeline).</li>
 <li><code>src/options.rs</code> module deleted.</li>
 </ul>
 <h2 id="112---2026-02-28"><a class="header" href="#112---2026-02-28"><a href="https://github.com/lijunzh/hunch/releases/tag/v1.1.2">1.1.2</a> - 2026-02-28</a></h2>
-<h3 id="fixed-26"><a class="header" href="#fixed-26">Fixed</a></h3>
+<h3 id="fixed-27"><a class="header" href="#fixed-27">Fixed</a></h3>
 <ul>
 <li><strong>docs.rs build</strong> — added <code>rust-version = "1.85"</code> and
 <code>[package.metadata.docs.rs]</code> to <code>Cargo.toml</code>. Edition 2024 requires
@@ -3204,13 +3233,13 @@ Rust 1.85+; docs.rs needs this hint to select a compatible toolchain.
 Versions 1.0.0–1.1.1 failed to build on docs.rs for this reason.</li>
 </ul>
 <h2 id="111---2026-02-28"><a class="header" href="#111---2026-02-28"><a href="https://github.com/lijunzh/hunch/releases/tag/v1.1.1">1.1.1</a> - 2026-02-28</a></h2>
-<h3 id="fixed-27"><a class="header" href="#fixed-27">Fixed</a></h3>
+<h3 id="fixed-28"><a class="header" href="#fixed-28">Fixed</a></h3>
 <ul>
 <li><strong><code>cargo fmt</code></strong> — applied rustfmt to all files modified in v1.1.0.
 No logic changes; line wrapping only.</li>
 </ul>
 <h2 id="110---2026-02-28"><a class="header" href="#110---2026-02-28"><a href="https://github.com/lijunzh/hunch/releases/tag/v1.1.0">1.1.0</a> - 2026-02-28</a></h2>
-<h3 id="added-8"><a class="header" href="#added-8">Added</a></h3>
+<h3 id="added-9"><a class="header" href="#added-9">Added</a></h3>
 <ul>
 <li><strong>Structured logging</strong> — integrated the <code>log</code> crate with <code>debug!</code> and
 <code>trace!</code> instrumentation across the full pipeline. Each stage (tokenize,
@@ -3247,7 +3276,7 @@ count (295).</li>
 <li><strong>CLI error handling</strong> — JSON serialization errors now print to stderr
 and exit(1) instead of silently producing empty output.</li>
 </ul>
-<h3 id="fixed-28"><a class="header" href="#fixed-28">Fixed</a></h3>
+<h3 id="fixed-29"><a class="header" href="#fixed-29">Fixed</a></h3>
 <ul>
 <li><strong>~30 bare <code>.unwrap()</code> calls</strong> replaced with descriptive <code>.expect()</code>
 messages across <code>zone_map.rs</code>, <code>bit_rate.rs</code>, <code>size.rs</code>, <code>uuid.rs</code>,
@@ -3259,7 +3288,7 @@ algorithmic complexity and future optimization path.</li>
 planned <code>media_type</code> / <code>expected_title</code> wiring.</li>
 </ul>
 <h2 id="101---2026-02-28"><a class="header" href="#101---2026-02-28"><a href="https://github.com/lijunzh/hunch/releases/tag/v1.0.1">1.0.1</a> - 2026-02-28</a></h2>
-<h3 id="fixed-29"><a class="header" href="#fixed-29">Fixed</a></h3>
+<h3 id="fixed-30"><a class="header" href="#fixed-30">Fixed</a></h3>
 <ul>
 <li><strong>Documentation patch</strong> — v1.0.0 shipped with incorrect compatibility
 numbers in README. This release corrects all documentation to match
@@ -3284,7 +3313,7 @@ actual test results (81.7%, 1,069 / 1,309).</li>
 <li>Single binary, TOML rules embedded at compile time.</li>
 </ul>
 <h2 id="031---2026-02-27"><a class="header" href="#031---2026-02-27"><a href="https://github.com/lijunzh/hunch/releases/tag/v0.3.1">0.3.1</a> - 2026-02-27</a></h2>
-<h3 id="fixed-30"><a class="header" href="#fixed-30">Fixed</a></h3>
+<h3 id="fixed-31"><a class="header" href="#fixed-31">Fixed</a></h3>
 <ul>
 <li><strong>Language/subtitle_language disambiguation</strong> — Add zone Rule 8 to
 suppress Language matches contained within SubtitleLanguage spans.
@@ -3322,7 +3351,7 @@ with spaces are now detected.</li>
 <li><strong>Compound bracket groups</strong> — Tokenizer model improvements.</li>
 </ul>
 <h2 id="030---2026-02-26"><a class="header" href="#030---2026-02-26"><a href="https://github.com/lijunzh/hunch/releases/tag/v0.3.0">0.3.0</a> - 2026-02-26</a></h2>
-<h3 id="added-9"><a class="header" href="#added-9">Added</a></h3>
+<h3 id="added-10"><a class="header" href="#added-10">Added</a></h3>
 <ul>
 <li><strong>Two-pass pipeline</strong> — Release group extraction runs after conflict
 resolution (Pass 2), using resolved match positions instead of a
@@ -3365,7 +3394,7 @@ title zone when the same language appears in the tech zone.</li>
 <li><strong>Zone Rule 5</strong> moved to <code>apply_post_release_group_rules()</code> so it
 can see release group positions.</li>
 </ul>
-<h3 id="fixed-31"><a class="header" href="#fixed-31">Fixed</a></h3>
+<h3 id="fixed-32"><a class="header" href="#fixed-32">Fixed</a></h3>
 <ul>
 <li><strong>video_codec.toml</strong>: HEVC suffix regex <code>hevc.+</code> → <code>hevc[a-zA-Z0-9_]+</code>
 to prevent multi-token window over-matching (e.g., HEVC.Atmos-GROUP).</li>
@@ -3382,7 +3411,7 @@ the Other match value, to distinguish metadata from title content.</li>
 position-based overlap detection + 20-token curated non-group list.</li>
 </ul>
 <h2 id="022---2026-02-26"><a class="header" href="#022---2026-02-26"><a href="https://github.com/lijunzh/hunch/releases/tag/v0.2.2">0.2.2</a> - 2026-02-26</a></h2>
-<h3 id="added-10"><a class="header" href="#added-10">Added</a></h3>
+<h3 id="added-11"><a class="header" href="#added-11">Added</a></h3>
 <ul>
 <li><strong><code>requires_before</code> constraint</strong> in TOML rule engine — symmetric with
 <code>requires_after</code>. A match is rejected unless the previous token
@@ -3413,7 +3442,7 @@ SCR screener, FanSub pruning, Dubbed not_after.</li>
 <li><strong>release_group module</strong> split into <code>mod.rs</code> + <code>known_tokens.rs</code>
 (626 lines → 312 + 190).</li>
 </ul>
-<h3 id="fixed-32"><a class="header" href="#fixed-32">Fixed</a></h3>
+<h3 id="fixed-33"><a class="header" href="#fixed-33">Fixed</a></h3>
 <ul>
 <li><strong>HQ standalone</strong> → Other:High Quality (was audio_profile:High Quality).
 AudioProfile HQ now requires AAC prefix.</li>
@@ -3433,7 +3462,7 @@ number, source) to avoid false-positive matching on title words.</li>
 <li><strong>Zone Rule 5</strong> extended with adjacency gap and Fan Subtitled value.</li>
 </ul>
 <h2 id="021---2026-02-26"><a class="header" href="#021---2026-02-26"><a href="https://github.com/lijunzh/hunch/releases/tag/v0.2.1">0.2.1</a> - 2026-02-26</a></h2>
-<h3 id="added-11"><a class="header" href="#added-11">Added</a></h3>
+<h3 id="added-12"><a class="header" href="#added-12">Added</a></h3>
 <ul>
 <li><strong><code>bit_rate</code> property</strong> — detects audio/video bit rates from filename
 patterns (<code>320Kbps</code>, <code>19.1Mbps</code>, <code>1.5Mbps</code>). Emitted as a single
@@ -3486,7 +3515,7 @@ retiring zone Rule 4.</li>
 directly instead of re-deriving from match positions.</li>
 <li><strong>cargo clippy</strong> clean — zero warnings.</li>
 </ul>
-<h3 id="fixed-33"><a class="header" href="#fixed-33">Fixed</a></h3>
+<h3 id="fixed-34"><a class="header" href="#fixed-34">Fixed</a></h3>
 <ul>
 <li><strong>Title: “The 100” pattern</strong> — absolute episode candidates before the
 first S/E span are now skipped.</li>
@@ -3506,7 +3535,7 @@ structural handling (e.g., “2001.A.Space.Odyssey.1968”).</li>
 <li><strong><code>mimetype</code></strong>: trivially derived from <code>container</code>; redundant.</li>
 </ul>
 <h2 id="020---2026-02-25"><a class="header" href="#020---2026-02-25"><a href="https://github.com/lijunzh/hunch/releases/tag/v0.2.0">0.2.0</a> - 2026-02-25</a></h2>
-<h3 id="added-12"><a class="header" href="#added-12">Added</a></h3>
+<h3 id="added-13"><a class="header" href="#added-13">Added</a></h3>
 <ul>
 <li><strong>TOML side effects</strong> — one pattern match can emit multiple properties
 (e.g., <code>DVDRip</code> → Source:DVD + Other:Rip). Declarative, no callbacks.</li>
@@ -3579,7 +3608,7 @@ deepest-first (closest to filename preferred).</li>
 <li>All regex matching is now guaranteed linear-time via <code>regex</code> crate</li>
 </ul>
 <h2 id="012---2026-02-24"><a class="header" href="#012---2026-02-24"><a href="https://github.com/lijunzh/hunch/releases/tag/v0.1.2">0.1.2</a> - 2026-02-24</a></h2>
-<h3 id="added-13"><a class="header" href="#added-13">Added</a></h3>
+<h3 id="added-14"><a class="header" href="#added-14">Added</a></h3>
 <ul>
 <li><strong>ARCHITECTURE.md</strong> — layered architecture design document with decision
 log (D001–D005) covering TOML rules, regex-only, tokenizer, and
@@ -3601,19 +3630,19 @@ in the technical zone (prevents false positives on titles like
 <li>Updated README.md with current compatibility stats.</li>
 </ul>
 <h2 id="011---2026-02-22"><a class="header" href="#011---2026-02-22"><a href="https://github.com/lijunzh/hunch/releases/tag/v0.1.1">0.1.1</a> - 2026-02-22</a></h2>
-<h3 id="added-14"><a class="header" href="#added-14">Added</a></h3>
+<h3 id="added-15"><a class="header" href="#added-15">Added</a></h3>
 <ul>
 <li>Pre-built binaries for 5 platforms in GitHub Releases.</li>
 <li><code>cargo-binstall</code> support — install without compiling.</li>
 </ul>
-<h3 id="fixed-34"><a class="header" href="#fixed-34">Fixed</a></h3>
+<h3 id="fixed-35"><a class="header" href="#fixed-35">Fixed</a></h3>
 <ul>
 <li>All clippy warnings resolved.</li>
 <li><code>cargo fmt</code> applied consistently.</li>
 <li>CI workflow now callable as reusable workflow.</li>
 </ul>
 <h2 id="010---2026-02-22"><a class="header" href="#010---2026-02-22"><a href="https://github.com/lijunzh/hunch/releases/tag/v0.1.0">0.1.0</a> - 2026-02-22</a></h2>
-<h3 id="added-15"><a class="header" href="#added-15">Added</a></h3>
+<h3 id="added-16"><a class="header" href="#added-16">Added</a></h3>
 <ul>
 <li>Initial release — Rust port of Python’s guessit.</li>
 <li>27 property matchers covering all 49 guessit properties.</li>

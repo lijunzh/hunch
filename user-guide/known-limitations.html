@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-e1f33a91.js";
+            window.path_to_searchindex_js = "../searchindex-3b74414f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -217,6 +217,18 @@ than the file itself.</p>
 <p><strong>Why this remains difficult:</strong> distinguishing “this file is episode
 1080” from “this file references episode 1080” requires semantic
 understanding beyond hunch’s current deterministic filename heuristics.</p>
+<h2 id="numbers-such-as-101-in-season-folders"><a class="header" href="#numbers-such-as-101-in-season-folders">Numbers such as 101 in season folders</a></h2>
+<p><code>Season 2/205.mkv</code> can be episode 5 of season 2 or episode 205 of a show that
+counts its episodes through. hunch reads it as episode 5, except in season 1:
+many shows, anime above all, count on in one season for years, so
+<code>Season 1/101.mkv</code> is episode 101.</p>
+<p>The other files in the folder can tell, so use <code>--batch</code> or <code>--context</code>:</p>
+<ul>
+<li>Beside <code>Season 2/199.mkv</code>, <code>Season 2/205.mkv</code> is episode 205.</li>
+<li>In season 1, <code>101.mkv</code> is episode 1 if the numbers in the folder begin at 101.</li>
+</ul>
+<p>Numbers with four digits are episodes, too (<code>Season 1/1005.mkv</code>), except from
+1920 to 2039, because those look like years.</p>
 <h2 id="malformed-filenames"><a class="header" href="#malformed-filenames">Malformed filenames</a></h2>
 <p>hunch assumes that a name has some structure to recover. From a name without
 any, such as <code>asdf_final2(1).mkv</code>, it takes what is left as the title and
