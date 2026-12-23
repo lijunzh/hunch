@@ -5,6 +5,7 @@
 //! year, or the file, if that is where the title is.
 
 use crate::matcher::span::{MatchSpan, Property};
+use crate::properties::episodes::letters;
 use crate::properties::title::is_generic_dir;
 
 /// Folders that hold several films. Their year is the first film's at best.
@@ -152,12 +153,4 @@ fn is_named_after_title(input: &str, folder: (usize, usize), matches: &[MatchSpa
             .iter()
             .filter(in_folder)
             .any(|m| m.property != Property::Year)
-}
-
-/// A name without its separators and case, to compare two spellings of it.
-fn letters(name: &str) -> String {
-    name.chars()
-        .filter(|c| c.is_alphanumeric())
-        .flat_map(char::to_lowercase)
-        .collect()
 }
