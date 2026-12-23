@@ -35,9 +35,12 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
-- **Shows and films named after a year** keep their title when the name has no
-  other year: `1936.S02E05.1080p.mkv` had the year 1936 and no title. The show's
-  folder counts, too: `1936/Season 2/05.mkv`.
+- **Shows named after a year** keep their title when the name has no other year:
+  `1936.S02E05.1080p.mkv` had the year 1936 and no title. The show's folder
+  counts, too (`1936/Season 2/05.mkv`), and so does "Complete Series". Without
+  any sign of a show, as in `1936.1080p.mkv`, the number is still a year.
+- **Films in the folder of their year** keep their titles with `--batch`:
+  `2017/2017 - Night Ferry.mkv` had the title "2017".
 - **Packs of seasons** give all of them: `S01-09` was seasons 1 and 9,
   `S01-S02-S03` was 1 and 2, and `Season 1 2 3` only 1. `Season 1, 2 & 3`,
   `Seasons 1 + 2` and `All Seasons (1-9)` are read, too, and so are other

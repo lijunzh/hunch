@@ -763,7 +763,7 @@ pub fn infer_media_type(input: &str, matches: &[MatchSpan]) -> &'static str {
 /// - `movie/`, `movies/`, `film/`, `films/`
 ///
 /// Conservative: only unambiguous movie indicators.
-fn path_hints_movie(input: &str) -> bool {
+pub(crate) fn path_hints_movie(input: &str) -> bool {
     let dir_part = match input.rfind(['/', '\\']) {
         Some(i) => &input[..i],
         None => return false,

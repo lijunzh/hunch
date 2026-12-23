@@ -75,9 +75,6 @@ const DIVERGENCES: &[(&str, &str)] = &[
     (OTHER_NAME, "alternative_title"),
     (TIMBERLAKE, "title"),
     (TIMBERLAKE, "alternative_title"),
-    // A number that is all there is, is the title. Nothing else can be looked up.
-    ("2012", "year"),
-    ("2029", "year"),
 ];
 
 const STAR_WARS: &str = "Star Wars: Episode IV - A New Hope (2004) Special Edition.MKV";

@@ -240,3 +240,27 @@ fn numbered_films_of_a_collection_are_no_episodes() {
         ]
     );
 }
+
+/// A number that opens all names of a folder is a show's title or a year.
+#[test]
+fn a_shared_number_is_a_show_or_the_year_of_films() {
+    let pipeline = Pipeline::new();
+    let films = [
+        "Films/2017/2017 - Night Ferry.mkv",
+        "Films/2017/2017 - Dark Harbor.mkv",
+    ];
+    let results = pipeline.run_batch(&films, None);
+    assert_eq!(results[0].title(), Some("Night Ferry"));
+    assert_eq!(results[1].title(), Some("Dark Harbor"));
+    assert!(results.iter().all(|r| r.year() == Some(2017)));
+
+    let episodes = [
+        "TV Shows/1936/Season 2/1936 - Low Tide.mkv",
+        "TV Shows/1936/Season 2/1936 - High Tide.mkv",
+    ];
+    let results = pipeline.run_batch(&episodes, None);
+    assert_eq!(results[0].episode_title(), Some("Low Tide"));
+    assert_eq!(results[1].episode_title(), Some("High Tide"));
+    let is_show = |r: &hunch::HunchResult| r.title() == Some("1936") && r.year().is_none();
+    assert!(results.iter().all(is_show));
+}

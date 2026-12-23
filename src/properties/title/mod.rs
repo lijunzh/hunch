@@ -17,11 +17,11 @@ mod clean;
 mod secondary;
 mod strategies;
 
-pub(crate) use secondary::path_hints_episode;
 pub use secondary::{
     extract_alternative_titles, extract_episode_title, extract_film_title, infer_media_type,
     split_absolute_number, split_at_show_folder, split_double_titles, titles_after_year,
 };
+pub(crate) use secondary::{path_hints_episode, path_hints_movie};
 pub use strategies::{TitleConfidence, TitleExtraction};
 
 use crate::FILENAME_SEPS as SEPS;
@@ -33,7 +33,7 @@ use clean::{
     clean_dashed_title, clean_title_before_year, is_abbreviated, is_likely_extension,
     pick_better_casing, strip_marker_before_number,
 };
-pub(crate) use clean::{clean_title, is_generic_dir, is_numbered};
+pub(crate) use clean::{clean_title, is_generic_dir, is_numbered, is_season_name};
 use strategies::{StrategyContext, TitleStrategy};
 
 /// Characters we strip from title boundaries.
@@ -241,7 +241,8 @@ pub fn extract_title(
         }
     }
 
-    // Abbreviated filenames fall back to parent directory.
+    // Abbreviated filenames fall back to parent directory. A short title that the
+    // folder has, too, is none: `9 to 5 (1980)/9 to 5 (1980) - part1.mkv`.
     if is_abbreviated(&cleaned)
         && has_parent_dir(input)
         && let Some(parent_title) = strategies::ParentDir.try_extract(&StrategyContext {
@@ -249,6 +250,7 @@ pub fn extract_title(
             matches,
             filename_start,
         })
+        && parent_title.value.to_lowercase() != cleaned
     {
         return Some(TitleExtraction::new(
             parent_title,
@@ -272,15 +274,13 @@ fn is_dvd_file(filename: &str) -> bool {
         })
 }
 
-/// Remove reclaimable matches that fall within the title span, and a year that
-/// is the whole title.
+/// Remove reclaimable matches that fall within the title span.
 ///
 /// Called after title extraction. Any reclaimable match whose byte range
 /// overlaps with the title is considered absorbed into the title.
 pub fn absorb_reclaimable(title: &MatchSpan, matches: &mut Vec<MatchSpan>) {
     matches.retain(|m| {
-        let is_title = m.property == Property::Year && (m.start, m.end) == (title.start, title.end);
-        if !m.reclaimable && !is_title {
+        if !m.reclaimable {
             return true;
         }
         // Drop if this match falls within the title span.
@@ -309,30 +309,13 @@ fn handle_empty_title(
         return Some(TitleExtraction::new(title, TitleConfidence::Strong));
     }
     // Fallback: first match is a Year at filename start.
-    let leading_year = first_match_in_filename
-        .filter(|m| m.property == Property::Year && m.start == filename_start);
-    if let Some(year) = leading_year
+    if let Some(first_m) = first_match_in_filename
+        && first_m.property == Property::Year
+        && first_m.start == filename_start
         && let Some(title) =
-            extract_title_after_position(input, year.end, filename_start, filename, matches)
+            extract_title_after_position(input, first_m.end, filename_start, filename, matches)
     {
         return Some(TitleExtraction::new(title, TitleConfidence::Strong));
-    }
-    // `1936.S02E05`: nothing but the number stands where the title has to be.
-    let is_all_there_is = |year: &MatchSpan| {
-        let next = matches
-            .iter()
-            .filter(|m| m.start >= year.end)
-            .min_by_key(|m| m.start);
-        next.is_some_and(|m| matches!(m.property, Property::Season | Property::Episode))
-    };
-    let title_of = |year: &MatchSpan| {
-        MatchSpan::new(year.start, year.end, Property::Title, year.value.as_str())
-    };
-    if let Some(year) = leading_year.filter(|year| is_all_there_is(year)) {
-        return Some(TitleExtraction::new(
-            title_of(year),
-            TitleConfidence::Strong,
-        ));
     }
     // Leading tech tokens at filename start (e.g., "h265 - HEVC Riddick...").
     if let Some(title) = title_after_tags(input, filename_start, matches, is_tech_property) {
@@ -367,11 +350,9 @@ fn handle_empty_title(
         let confidence = strategies::ParentDir.confidence();
         return Some(TitleExtraction::new(title, confidence));
     }
-    // `GERMAN Night Ferry 1080p`, if no folder has the title. Without any other
-    // word, a year is the title: `1936.1080p.BluRay`.
+    // `GERMAN Night Ferry 1080p`, if no folder has the title.
     let is_tag = |p| is_tech_property(p) || p == Property::Language;
     title_after_tags(input, filename_start, matches, is_tag)
-        .or(leading_year.map(title_of))
         .map(|title| TitleExtraction::new(title, TitleConfidence::Weak))
 }
 

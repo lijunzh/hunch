@@ -667,8 +667,10 @@
 : title: Night Ferry
   year: 2017
 
-# --- Shows and films named after a year ---
+# --- Shows named after a year ---
 
+# Something has to say that it's a show: a season, an episode, "Complete Series",
+# or a folder of the same name among shows.
 ? 1936.S02E05.1080p.WEB.H264-GRP.mkv
 ? 1936 S02E05 1080p WEB H264-GRP
 ? 1936 - S02E05 - 1080p WEB H264-GRP.mkv
@@ -686,6 +688,9 @@
 ? 1936/Season 2/S02E05.mkv
 ? 1936 1080p/Season 2/05.mkv
 ? 1936.S02.1080p.WEB-DL/05.mkv
+? /Volumes/media/tv/1936/Season 2/05.mkv
+? /mnt/tv/1936/S02/05.mkv
+? D:\Shows\1936\Season 2\05.mkv
 : title: 1936
   season: 2
   episode: 5
@@ -697,15 +702,40 @@
   episode: 5
   episode_title: Low Tide
 
+? 1936/Season 2/1936 - Low Tide.mkv
+? tv/1936/Season 2/1936 - Low Tide.mkv
+: title: 1936
+  season: 2
+  episode_title: Low Tide
+
+? TV Shows/1936/1936 - Low Tide.mkv
+: title: 1936
+  alternative_title: Low Tide
+
+? TV Shows/1936/1936.mkv
+? TV Shows/1936/1936.1080p.mkv
+: title: 1936
+
 ? 1936.S02.1080p.BluRay.x264-GRP
 ? 1936 Season 2 1080p BluRay x264-GRP
 : title: 1936
   season: 2
   release_group: GRP
 
+? 1936.The.Complete.Series.1080p.WEB-DL
+? 1936 Complete Series 1080p WEB-DL
+? 1936 - The Complete Series 1080p WEB-DL
+: title: 1936
+  other: Complete
+
 ? 1936.E05.720p.mkv
 : title: 1936
   episode: 5
+
+? "[Group] 1936 - 05 [1080p].mkv"
+: title: 1936
+  episode: 5
+  release_group: Group
 
 ? 1936 (2022) - S02E05.mkv
 ? 1936.2022.S02E05.mkv
@@ -714,24 +744,31 @@
   episode: 5
   year: 2022
 
+# Without any of these, the number is a year. COMPLETE alone also stands for a
+# whole disc.
 ? 1936.1080p.BluRay.x264-GRP.mkv
 ? 1936 1080p BluRay x264-GRP
-: title: 1936
+? 1936.COMPLETE.BluRay.x264-GRP
+: year: 1936
   release_group: GRP
 
-? 1936.mkv
 ? 1936 [1080p].mkv
-: title: 1936
+? Films/1936/1936.mkv
+: year: 1936
 
-# The year stays one if anything else is the title.
+# So it is if anything else is the title.
 ? 2017 - Night Ferry.mkv
 ? Night Ferry/2017.mkv
 ? Night Ferry/2017.1080p.mkv
 ? Films/2017/Night Ferry.mkv
+? Films/2017/2017 - Night Ferry.mkv
+? tv/Films/2017/2017 - Night Ferry.mkv
 : title: Night Ferry
   year: 2017
 
 ? 2019 - Dark Harbor S01E05.mkv
+? TV Shows/2019/2019 - Dark Harbor S01E05.mkv
+? Dark Harbor/2019/Season 1/05.mkv
 : title: Dark Harbor
   season: 1
   episode: 5

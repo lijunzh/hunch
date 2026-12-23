@@ -70,7 +70,6 @@ These differences are on purpose, so they don't count as wrong above:
 |---|---|---|---|---|
 | `mpeg4-AVC` | `video_profile` | Advanced Video Codec High Definition | (none) | AVC is the H.264 codec name, not the AVCHD camcorder format (#237) |
 | `Star Wars: Episode IV - A New Hope (2004)`, `Show Name - Other Name - 02`, `Justin Timberlake - MTV Video Music Awards 2013` | `title`, `alternative_title` | Title ends at the dash; the rest is an alternative title | The whole name is the title | Before an episode, date or year, the text after a dash is nearly always part of the name (`Demon Slayer - Kimetsu no Yaiba - S01E01`), and the short title finds the wrong work in a lookup. A single dash before a tag is kept for the same reason, which guessit's suite counts as wrong in a few more cases |
-| `2012`, `2029` | `year` | 2012 | (none, the title is "2012") | Nothing else in the name can be the title, and nobody can look a name up without one |
 
 ## What hunch can't read
 
@@ -143,6 +142,14 @@ Numbers with four digits are episodes, too (`Season 1/1005.mkv`), except from
 1920 to 2039, because those look like years. Two to four episodes in one file,
 such as `205-206.mkv`, follow the same rules; a longer run needs a marker like
 `S02E05-E10`.
+
+### Names with nothing but a number
+
+`1936.mkv` can be a show or a film called "1936", or something from that year.
+hunch reads a year and no title, with `low` confidence. The number is the title
+if something says that it's a show: a season or an episode (`1936.S02E05.mkv`), a
+season's folder (`1936/Season 2/05.mkv`), "Complete Series", or a folder of the
+same name among shows (`TV Shows/1936/1936 - Low Tide.mkv`).
 
 ### Numbered films without a year
 
