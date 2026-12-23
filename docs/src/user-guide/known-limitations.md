@@ -2,8 +2,8 @@
 
 ## How accurate hunch is
 
-On 226 names that it isn't tuned on, hunch gets **89.8%** completely right: the
-title, and the season, episode, date or year (December 2026, hunch
+On 226 names that it isn't tuned on, hunch gets **90.7%** completely right: the
+title, and the season, episode, date or year (December 2026, hunch after
 v2.10.1). The names come from the parser tests of
 [Sonarr](https://github.com/Sonarr/Sonarr) and
 [Radarr](https://github.com/Radarr/Radarr), so many are hard cases. They are only
@@ -28,18 +28,36 @@ hunch is inspired by [guessit](https://github.com/guessit-io/guessit), but
 matching it is not the goal. Where the two disagree, hunch prefers what is more
 useful for real media libraries.
 
-hunch passes **1,305 of the 1,629 cases (80.1%)** in the test suite of guessit
-v4.5.5 (December 2026, hunch v2.10.1). By property:
+On the 226 names above:
+
+| | hunch | guessit 4.5.5 | guessit-js 5.5.1 |
+|---|---|---|---|
+| Names completely right | **90.7%** | 85.0% | 85.0% |
+| Time per name | 0.04 ms | 2.4 ms | 0.9 ms |
+| Made for | Rust, command line | Python, command line | JavaScript, WASM, command line |
+| Reads the files of a folder together | yes | no | no |
+| Says how sure it is | yes | no | no |
+| Can be told whether a name is a film or an episode | no | yes | yes |
+| License | MIT | LGPL-3.0 | LGPL-3.0 |
+
+hunch alone is right on 22 of these names, guessit alone on 9. Both miss 12.
+[guessit-js](https://github.com/opensubtitles/guessit-js) is OpenSubtitles' port
+of guessit. The times are processor time on an M4 Max, without the start of the
+program. `python3 .github/scripts/exam.py <hunch program> <guessit program>`
+repeats the first row.
+
+hunch passes **1,311 of the 1,629 cases (80.5%)** in the test suite of guessit
+v4.5.5 (December 2026, hunch after v2.10.1). By property:
 
 | Property | Right |
 |---|---|
 | `video_codec` | 98.4% |
 | `source` | 97.0% |
-| `type` | 96.0% |
-| `season` | 95.6% |
-| `episode` | 94.2% |
+| `season` | 96.3% |
+| `type` | 96.2% |
+| `episode` | 94.6% |
 | `release_group` | 91.3% |
-| `title` | 90.6% |
+| `title` | 90.9% |
 | `episode_title` | 77.6% |
 | `subtitle_language` | 76.9% |
 
@@ -52,6 +70,7 @@ These differences are on purpose, so they don't count as wrong above:
 |---|---|---|---|---|
 | `mpeg4-AVC` | `video_profile` | Advanced Video Codec High Definition | (none) | AVC is the H.264 codec name, not the AVCHD camcorder format (#237) |
 | `Star Wars: Episode IV - A New Hope (2004)`, `Show Name - Other Name - 02`, `Justin Timberlake - MTV Video Music Awards 2013` | `title`, `alternative_title` | Title ends at the dash; the rest is an alternative title | The whole name is the title | Before an episode, date or year, the text after a dash is nearly always part of the name (`Demon Slayer - Kimetsu no Yaiba - S01E01`), and the short title finds the wrong work in a lookup. A single dash before a tag is kept for the same reason, which guessit's suite counts as wrong in a few more cases |
+| `2012`, `2029` | `year` | 2012 | (none, the title is "2012") | Nothing else in the name can be the title, and nobody can look a name up without one |
 
 ## What hunch can't read
 
