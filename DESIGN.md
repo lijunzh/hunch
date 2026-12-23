@@ -126,17 +126,17 @@ property or wondering why an existing one lives where it does:
 | Validation beyond regex? (year range, CRC format) | | ✅ |
 | Multiple regex variants with different output meanings? (YMD vs MDY) | | ✅ |
 
-**Examples on each side as of v2.0.0:**
+**Examples on each side:**
 
-- ✅ **TOML-only** (16 properties): `audio_codec`, `audio_profile`,
-  `color_depth`, `container`, `country`, `edition`, `episode_details`,
-  `frame_rate`, `other`, `screen_size`, `source`, `streaming_service`,
+- ✅ **Vocabulary in TOML**: `audio_channels`, `audio_codec`,
+  `audio_profile`, `color_depth`, `container`, `country`, `edition`,
+  `episode_details`, `episode_format`, `frame_rate`, `other`,
+  `screen_size`, `source`, `streaming_service`, `video_api`,
   `video_codec`, `video_profile` — plus the hybrid pair below.
-- ✅ **Rust-only** (14 properties with inline regex): `date`,
-  `episodes`, `release_group`, `title`, `part`, `website`,
-  `episode_count`, `bonus`, `uuid`, `year`, `version`, `crc32`,
-  `aspect_ratio`, `size`, `bit_rate` — each module's docstring states
-  which row(s) of the table forced it Rust-side.
+- ✅ **Rust only** (inline regex): `date`, `episodes`, `release_group`,
+  `title`, `part`, `website`, `episode_count`, `bonus`, `extras`,
+  `media_ids`, `uuid`, `year`, `version`, `crc32`, `aspect_ratio`,
+  `size`, `bit_rate` — the module's docstring says why.
 - 🔀 **Hybrid** (TOML vocabulary + Rust logic): `subtitle_language`,
   `language` — simple markers in TOML, positional/algorithmic patterns
   in Rust. Module docstring names the TOML companion.
@@ -211,8 +211,9 @@ available context can distinguish them, hunch is transparent about
 the uncertainty rather than guessing.
 
 Current mechanism:
-- **Confidence** drops when conflicting signals exist
-  (High → Medium → Low).
+- **Confidence** says how much the name gave to go by. It is at most
+  Medium when a value is only a guess from a bare number, and Low
+  when there is no title or nothing to anchor it.
 - **Trace logging** shows which matches were dropped and why
   (enable with `RUST_LOG=hunch=trace`).
 - The CLI prints a **generic hint** when confidence is Low,
@@ -245,9 +246,9 @@ Known ambiguity patterns:
 
 The escalation chain (D6 → D7):
 ```
-Unambiguous pattern (S01E02)  →  High confidence, engine decides
-Context resolves it (tv/ dir) →  High confidence, context decides
-Heuristic guess (bare number) →  Medium confidence, engine guesses
+Unambiguous pattern (S01E02)  →  engine decides
+Context resolves it (tv/ dir) →  context decides
+Heuristic guess (bare number) →  engine guesses, confidence at most Medium
 Genuine ambiguity (Movie 10)  →  Low confidence, human decides
 ```
 
@@ -259,10 +260,10 @@ engine has 5 features and expresses ~90% of rebulk's patterns:
 
 | Feature | Rebulk | Hunch |
 |---|---|---|
-| Exact lookup | `string_match()` | `[exact]` HashMap |
+| Exact lookup | `string_match()` | `[exact]`, `[exact_sensitive]` |
 | Regex | `regex_match()` | `[[patterns]]` |
 | Side effects | Callbacks + chains | `side_effects = [...]` |
-| Neighbor checks | `previous`/`next` callbacks | `not_before`/`not_after` |
+| Neighbor checks | `previous`/`next` callbacks | `not_before`/`not_after`, `requires_*` |
 | Zone scoping | Rule tags + validators | `zone_scope` field |
 
 The remaining 10% (multi-span patterns with arbitrary gaps) are edge
@@ -313,9 +314,9 @@ refactoring at three is low; the cost at ten is high.
 
 **Tripwires:**
 
-- **6th `extract_*` strategy in title extraction.** If you would add a
-  6th, first unify the existing five behind a shared interface
-  (`TitleStrategy` + `TitleRegion` + one `extract_from_region` core).
+- **A new fallback for title extraction.** The fallbacks already share an
+  interface (`TitleStrategy`, in `src/properties/title/strategies/`). Add a
+  strategy there, never another branch in `extract_title`.
 - **3rd cleaning mode for any property.** If `clean_X` and
   `clean_X_preserve_Y` exist and you need a third variant, decompose
   `clean_X` into composable transforms instead.
@@ -329,12 +330,11 @@ refactoring at three is low; the cost at ten is high.
   hat. Split it.
 - **2nd context-dependent semantic for a shared helper.** If a helper
   like `find_title_boundary` is correct for some callers and wrong for
-  others, either parameterize the semantic explicitly
-  (`BoundaryStrategy::First | Last | EpisodeAware`) or inline the logic
+  others, either parameterize the semantic explicitly or inline the logic
   at each call site.
 
-The rule is not "never add a 6th extractor" — sometimes there really
-are six distinct strategies. The rule is: at the moment you would add
+The rule is not "never add another one" — sometimes there really are
+six distinct cases. The rule is: at the moment you would add
 the Nth, stop and ask whether the existing N-1 should share more
 structure first. If they should, refactor; *then* add the Nth on the
 new foundation.
@@ -392,7 +392,7 @@ Input: "The.Walking.Dead.S05E03.720p.BluRay.x264-DEMAND.mkv"
   ├─ 2. Zone map     → title_zone: [0..3], tech_zone: [3..end]
   │
   ══ PASS 1: Match & Resolve ══════════════════════════════════
-  ├─ 3. TOML rules   → match tokens against 20 rule files
+  ├─ 3. TOML rules   → match tokens against the files in src/rules/
   ├─ 4. Algorithmic  → episodes, dates, years (Rust code)
   ├─ 5. Conflicts    → priority + length tiebreaking
   ├─ 6. Zone filter  → suppress ambiguous matches in title zone
@@ -429,15 +429,15 @@ The zone map inverts the flow:
 |---|---|---|
 | 1: Structural | `S01E02`, `1080p`, `.mkv` | Always unambiguous |
 | 2: Tech vocab | `x264`, `BluRay`, `DTS` | Almost always unambiguous |
-| 3: Positional | Year-like numbers (1920–2039) | Ambiguous — use context |
+| 3: Positional | Year-like numbers (1920–2029) | Ambiguous — use context |
 
 Tier 1 and 2 anchors are unambiguous (D6). Tier 3 tokens like
 year-like numbers are genuinely ambiguous — "2001" in
 "2001.A.Space.Odyssey.1968" is title, not year. The engine uses basic
 positional heuristics as a fallback, but the principled solution is
-**cross-file context**: if siblings all share "2001" in the same
-position, it's title. Confidence scoring signals when context
-would help.
+**cross-file context**: if "2001" opens the name and all siblings share
+it, it's title. Anywhere else, as in `Show (2008) - S01E01`, a shared
+year stays the year. Confidence scoring signals when context would help.
 
 ### Cross-file context
 
@@ -470,21 +470,20 @@ via `--context` and `--batch`.
 | Sibling files agree on the title (a title inherited from a parent folder does not count) | High |
 | ≥3 tech anchors + title ≥2 chars | High |
 | Database id (`{imdb-…}`, `{tmdb-…}`, `{tvdb-…}`) + title ≥2 chars | High |
-| Some anchors, reasonable title | Medium |
-| Conflicting interpretations (D7) | Low |
+| ≥3 tech anchors, but a season or episode is only a guess from a bare number | Medium |
+| 1 or 2 tech anchors + title ≥2 chars | Medium |
+| No tech anchor | Low |
 | No title or title ≤1 char | Low |
+
+Tech anchors are the video codec, audio codec, screen size, source, season
+and episode.
 
 Confidence is honest about uncertainty (P2). When the engine can't
 decide, it says so — and the CLI suggests using `--context` to
 provide structural context instead of guessing harder.
 
-When hunch detects conflicting interpretations (D7), it:
-
-1. **Still produces a result** — picks the most common interpretation
-   as the default (a best-effort answer is better than none).
-2. **Drops confidence to Low** — signals that the result is uncertain.
-3. **Surfaces conflicts** — includes machine-readable conflict
-   descriptions so callers can decide how to handle them.
+hunch always gives a result, because a best-effort answer is better than
+none. It doesn't report the interpretations it dropped (see D7, "Future").
 
 ---
 
@@ -522,7 +521,8 @@ not_before = ["tv", "dvd", "cam", "rip"]
 ```
 
 Match order: case-sensitive exact → case-insensitive exact → regex
-(first match wins).
+(first match wins). One combined search per file first finds out whether
+any of its regexes match, because most tokens match none.
 
 ---
 
@@ -542,20 +542,21 @@ src/
 │   ├── token_context.rs  # Structure-aware disambiguation
 │   ├── zone_rules.rs     # Post-match zone filtering
 │   ├── invariance.rs     # Sibling-set title invariance algorithm
-│   ├── pass2_helpers.rs  # Shared helpers for Pass-2 extractors
+│   ├── pass2_helpers.rs  # Shared helpers for Pass-2 extractors, confidence
+│   ├── title_words.rs    # Title words that are also tags (The Menu)
 │   ├── proper_count.rs   # PROPER/REPACK release-version derivation
 │   └── rule_registry.rs  # Compile-time rule→matcher registry
 ├── matcher/
-│   ├── span.rs         # MatchSpan + Property enum (53 properties)
+│   ├── span.rs         # MatchSpan + Property enum
 │   ├── engine.rs       # Conflict resolution (priority + length)
 │   ├── rule_loader.rs  # TOML → RuleSet parser
 │   └── regex_utils.rs  # BoundedRegex (strips lookarounds)
-├── properties/         # 31 property matcher modules
+├── properties/         # Property matchers
 │   ├── episodes/       # S01E02, 1x03, ranges, anime (algorithmic)
 │   ├── title/          # Title extraction (algorithmic)
 │   ├── release_group/  # Positional heuristics (algorithmic)
-│   └── ...             # year, date, language, etc.
-└── rules/              # 21 TOML data files (compile-time embedded
+│   └── ...             # year, date, language, extras, etc.
+└── rules/              # TOML data files (compile-time embedded
                         # via include_str! by pipeline/rule_registry.rs)
 
 tests/                  # Integration + regression + constraint tests
@@ -566,9 +567,11 @@ tests/                  # Integration + regression + constraint tests
 ## Adding a New Property
 
 1. Create `src/rules/<name>.toml` with `property`, `[exact]`, `[[patterns]]`.
-2. Add a `LazyLock<RuleSet>` static in `pipeline/mod.rs`.
-3. Register it in `toml_rules` with property + priority + segment scope.
-4. Add `Property::YourProp` variant to `matcher/span.rs`.
+2. Add a `LazyLock<RuleSet>` static in `pipeline/rule_registry.rs`.
+3. Register it in `build_toml_rules` there, with property + priority +
+   segment scope.
+4. Add a `YourProp` variant with its name to the list in `matcher/span.rs`,
+   and an example to the user manual.
 5. Add integration tests.
 6. Only create `properties/<name>.rs` if the property needs algorithmic
    logic that tokens can't express.
@@ -577,11 +580,13 @@ tests/                  # Integration + regression + constraint tests
 
 ## Conflict Resolution
 
-1. **Priority tiers:** Extension (10) > known tokens (0) > weak (-1/-2).
-   Directory matches get a -5 penalty.
+1. **Priority tiers** (`src/priority.rs`): file extension (10) > structural
+   markers (5) > compound patterns (3) > keywords (2) > word lookups (1) >
+   standard tokens (0) > guesses (-1) > positional fallbacks (-2). Directory
+   matches get a -5 penalty.
 2. **Overlap:** Higher priority wins; ties broken by longer span.
-3. **Multi-value:** Episode, Language, SubtitleLanguage, Other, Season,
-   Disc support multiple values (serialized as JSON arrays).
+3. **Multi-value:** a property with several values, such as Episode, Language
+   or Other, is serialized as a JSON array.
 
 ---
 

@@ -15,7 +15,7 @@ parent-directory path context) and produces structured metadata. It does
 The CLI does perform **directory traversal** (`hunch --batch -r`),
 which is explicitly hardened: depth-bounded (`MAX_WALK_DEPTH = 32`)
 and symlink-skipping. See the rustdoc on
-[`walk_dir`](src/main.rs) for the full threat-model rationale.
+[`walk_dir`](https://github.com/lijunzh/hunch/blob/main/src/main.rs) for the full threat-model rationale.
 
 ## Supported Versions
 

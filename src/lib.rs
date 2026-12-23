@@ -5,7 +5,7 @@
 //!
 //! Hunch parses messy media filenames and release names into structured
 //! metadata: title, year, season, episode, video codec, audio codec,
-//! resolution, and **53 properties** in total.
+//! resolution, and **more than 50 properties** in total.
 //!
 //! ## Quick Start
 //!
@@ -91,12 +91,12 @@
 //! 1. **Tokenize** — split on separators, extract extension, detect brackets
 //! 2. **Zone map** — detect anchors (SxxExx, 720p, x264) to establish
 //!    title-zone vs tech-zone boundaries
-//! 3. **Pass 1: Match & Resolve** — 20 TOML rule files + algorithmic
+//! 3. **Pass 1: Match & Resolve** — TOML rule files + algorithmic
 //!    matchers produce internal match spans; conflict
 //!    resolution keeps higher-priority / longer matches
 //! 4. **Pass 2: Extract** — release group, title, episode title run with
 //!    access to resolved match positions from Pass 1
-//! 5. **Result** — [`HunchResult`] with 53 typed property accessors
+//! 5. **Result** — [`HunchResult`] with typed property accessors
 //!
 //! All regex patterns use the [`regex`] crate only (linear-time, ReDoS-immune).
 //! TOML rule files are embedded at compile time via `include_str!` — no
@@ -166,17 +166,10 @@ pub use pipeline::Pipeline;
 ///
 /// # Performance
 ///
-/// Creates a new [`Pipeline`] on every call. For batch processing,
-/// prefer constructing a [`Pipeline`] once and calling
-/// [`Pipeline::run`] or [`Pipeline::run_with_context`] in a loop:
-///
-/// ```rust
-/// let pipeline = hunch::Pipeline::new();
-/// for name in &["Movie.2024.mkv", "Show.S01E01.mkv"] {
-///     let result = pipeline.run(name);
-///     // ...
-/// }
-/// ```
+/// The rules are compiled once per program, on the first call (about 20 ms).
+/// Later calls take well under a millisecond, and a [`Pipeline`] of your own
+/// is no faster. For the files of one directory, use [`Pipeline::run_batch`],
+/// which reads each with the others as context.
 ///
 /// # Example
 ///

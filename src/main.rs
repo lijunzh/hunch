@@ -24,7 +24,7 @@ const MEDIA_EXTENSIONS: &[&str] = &[
 #[derive(Parser)]
 #[command(
     name = "hunch",
-    about = "Fast, offline media filename parser — extract title, year, codec, and 40+ properties",
+    about = "Fast, offline media filename parser — extract title, year, codec, and 50+ properties",
     after_help = "EXAMPLES:
   Parse a single file:
     hunch 'Show.S01E03.720p.BluRay.x264-GROUP.mkv'

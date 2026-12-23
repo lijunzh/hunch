@@ -71,7 +71,7 @@ body:
     attributes:
       label: Hunch version
       description: "Output of `hunch --version`"
-      placeholder: "hunch 1.0.1"
+      placeholder: "hunch 2.8.3"
     validations:
       required: false
 

@@ -63,7 +63,7 @@ cargo test compatibility_report -- --ignored --nocapture
 HUNCH_UPDATE_WRONG=1 cargo test --test guessit_regression --test labelled_names
 
 # Run clippy
-cargo clippy -- -D warnings
+cargo clippy --all-targets -- -D warnings
 ```
 
 ## When a name gets better or worse
@@ -91,8 +91,8 @@ test names, which hunch isn't tuned on. Read its docstring before you use it.
 
 - `cargo fmt` before committing
 - `cargo clippy` with zero warnings
-- Follow the design principles in [DESIGN.md](DESIGN.md)
-- Prefer context over heuristics (Principle 3)
+- Follow the design principles in [DESIGN.md](https://github.com/lijunzh/hunch/blob/main/DESIGN.md)
+- Prefer context over heuristics (D6)
 
 ## CI
 
@@ -102,8 +102,9 @@ the branch on all three first: `gh workflow run ci.yml --ref <branch>`.
 
 ## Releases
 
-Maintainer-only. A release starts only when CI is green on `main`. The standard release flow auto-extracts release notes
-from the matching `## [X.Y.Z]` section of `CHANGELOG.md`.
+Maintainer-only. A release starts only when CI is green on `main`. The standard
+release flow takes its notes from the matching `## [X.Y.Z]` section of
+`CHANGELOG.md`.
 
 ### Optional: per-release notes override
 
@@ -121,28 +122,28 @@ release workflow needs to read it from a clean checkout.
 
 `hunch` follows [Semantic Versioning](https://semver.org/) on its
 **Rust public API** — anything reachable from `pub use` in `src/lib.rs`.
-Within the `1.x` line, breaking changes to that surface require a
-major-version bump.
+Within the `2.x` line, that surface doesn't break: a breaking change needs a
+new major version.
 
 What counts as a breaking change to the **Rust API**:
 
 - Removing or renaming a `pub` item (function, type, variant, field)
 - Changing the signature of a `pub` function (parameter / return types)
-- Adding a non-defaulted variant to a `pub` enum or a non-defaulted
-  field to a `pub` struct (callers' exhaustive matches break)
 - Tightening a trait bound on a `pub` item
 - Changing a public re-export's source path in a way that breaks
   downstream `use` statements
 
 What does **not** count ("soft API" — free to change in a minor):
 
+- New variants of `Property`, `MediaType` and `Confidence`. They are
+  `#[non_exhaustive]`, so a `match` on them already needs a `_` arm.
 - The exact **parsed output** for a given filename. Property extractors
   (title cleaner, type voter, edition detector, etc.) improve over
   time. We may produce a different `title` / `episode_title` / `type`
   for the same input across minor versions — that's a feature, not a
   contract.
-- Confidence scores. The numeric values are heuristic and subject to
-  re-tuning. Consumers should treat them as ordinal, not absolute.
+- The confidence of a given filename. What counts as `High`, `Medium` or
+  `Low` is heuristic and may be re-tuned.
 - The set of properties returned for a given filename (we may newly
   detect a property we previously missed).
 - Internal module structure (`src/properties/`, `src/pipeline/`, etc.).
@@ -167,11 +168,11 @@ promote it to a stable contract or document it as soft.
 
 ## Reporting Security Issues
 
-See [SECURITY.md](SECURITY.md) for the private reporting channel and
+See [SECURITY.md](https://github.com/lijunzh/hunch/blob/main/SECURITY.md) for the private reporting channel and
 response timeline. Please **do not** file security vulnerabilities as
 public GitHub issues.
 
 ## License
 
 By contributing, you agree that your contributions will be licensed under
-the [MIT License](LICENSE).
+the [MIT License](https://github.com/lijunzh/hunch/blob/main/LICENSE).

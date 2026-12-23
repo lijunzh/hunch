@@ -1,11 +1,10 @@
 # hunch
 
-> A fast, accurate media-filename parser for Rust. Extracts 53 properties
-> from movie/TV/anime release names with high accuracy on real-world
-> libraries.
+> A fast, offline media-filename parser for Rust. Extracts more than 50
+> properties from movie, TV and anime release names.
 
-This site is the canonical home for hunch's user-facing documentation,
-release-engineering reports, and contributor guides. The source lives in
+This site is the canonical home for hunch's user documentation, accuracy
+report and contributor guides. The source lives in
 [`docs/src/`](https://github.com/lijunzh/hunch/tree/main/docs/src) — every
 page has an "edit this page" link in the top right.
 
@@ -22,10 +21,13 @@ page has an "edit this page" link in the top right.
 
 | Layer | Catches | Where |
 |---|---|---|
+| **Labelled names** | Names that hunch reads differently than before | [CONTRIBUTING.md](./about/contributing.md#when-a-name-gets-better-or-worse) |
 | **Coverage** ([#168](https://github.com/lijunzh/hunch/issues/168)) | Which lines are exercised at all | [coverage.md](./contributor-guide/coverage.md) |
 | **Mutation testing** ([#146](https://github.com/lijunzh/hunch/issues/146)) | Whether tests actually catch bugs | [mutation-baseline.md](./contributor-guide/mutation-baseline.md) |
-| **Public API surface** ([#145](https://github.com/lijunzh/hunch/issues/145)) | SemVer-relevant public-surface drift | [public-api.md](./reference/public-api.md) |
+| **Public API surface** ([#144](https://github.com/lijunzh/hunch/issues/144)) | SemVer-relevant public-surface drift | [public-api.md](./reference/public-api.md) |
 
+The labelled names run on every change, and so does a SemVer check of the
+public API; the other tools are run by hand.
 Each layer is independently honest: coverage tells you what code runs,
 but a 100%-covered codebase can still have zero meaningful assertions —
 that's what mutation testing exists for.

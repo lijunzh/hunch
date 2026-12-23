@@ -1,13 +1,8 @@
 # Known Limitations
 
-In one real-world library audit of 7,838 files, hunch achieved **99.8%
-accuracy** across a mixed Anime / English / Japanese / Kids collection.
-The remaining failures fall into a small number of edge-case categories
-that are difficult to solve reliably with a deterministic, offline
-filename parser.
-
-These examples illustrate the main categories of remaining failures
-rather than an exhaustive list of every individual filename.
+Some names can't be read reliably by a deterministic, offline parser that sees
+only the name. These examples show the main kinds; they are not a complete
+list.
 
 ## Extras in folders with other names
 
@@ -29,12 +24,12 @@ has a year, a season or tags in its name.
 
 ## Sample / preview clips
 
-Verification clips such as `Sample1.mkv` inside `Samples/` directories
-may have their digits interpreted as episode numbers.
+A clip in a `Sample/` or `Samples/` folder is not told apart from real media: it
+has the type `movie` or `episode`, never `extra`.
 
 ```text
-movie/.../Samples/Sample1.mkv
-  → type=episode, episode=1  (expected: not real media content)
+Night Ferry (2017)/Samples/Sample1.mkv
+  → title=Sample1, type=movie, year=2017
 ```
 
 **Why this is low priority:** sample files are typically release
@@ -59,12 +54,9 @@ understanding beyond hunch's current deterministic filename heuristics.
 
 ## Malformed filenames
 
-Genuinely malformed inputs such as `1.The.mkv.mkv` can still produce
-poor results.
-
-**Why this is not prioritized:** hunch assumes filenames contain at
-least some recoverable structure. Severely malformed input is treated
-as garbage-in, garbage-out.
+hunch assumes that a name has some structure to recover. From a name without
+any, such as `asdf_final2(1).mkv`, it takes what is left as the title and
+reports `low` confidence.
 
 ## Very long inputs
 

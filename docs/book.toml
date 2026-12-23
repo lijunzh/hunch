@@ -3,7 +3,7 @@ title       = "hunch — Documentation"
 authors     = ["Lijun Zhu"]
 language    = "en"
 src         = "src"
-description = "Complete reference for the hunch media-filename parser: user manual, benchmarks, and contributor guides."
+description = "Complete reference for the hunch media-filename parser: user manual, accuracy report, and contributor guides."
 
 [output.html]
 default-theme       = "navy"

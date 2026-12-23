@@ -24,15 +24,13 @@ Two complementary tools watch this contract:
 > over-engineered CI for a hobby-scale crate. The contract still holds;
 > the verification step just moved from "every PR" to "release prep".
 
-## Current baseline
-
-Captured against `main` at the v2.0.1 release tag (post #197/#198).
+## Current snapshot
 
 | Metric | Count |
 |---|---|
-| Total API lines | **201** |
+| Total API lines | **210** |
 | Public modules | 1 (`hunch`) |
-| Public functions | 70 |
+| Public functions | 75 |
 | Public structs | 2 (`HunchResult`, `Pipeline`) |
 | Public enums | 3 (`Confidence`, `MediaType`, `Property`) |
 
@@ -40,7 +38,7 @@ The intentional public surface is: `hunch()`, `hunch_with_context()`,
 `Pipeline`, `HunchResult`, `Confidence`, `MediaType`, `Property`. The
 v2.0.0 audit (#144 / #197) demoted the `matcher`, `properties`,
 `tokenizer`, and `zone_map` modules from `pub mod` to `pub(crate) mod`,
-shrinking the surface from 853 → 201 lines (76% reduction). See the
+which shrank the surface from 853 to 201 lines. See the
 [v2.0.0 migration guide](../about/migration-v2.md) for the migration
 path for downstream code that was using deep imports.
 

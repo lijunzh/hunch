@@ -4,11 +4,10 @@ Hunch started as a Rust port inspired by Python's
 [guessit](https://github.com/guessit-io/guessit), and we still run hunch
 against guessit's test suite as a **secondary benchmark**.
 
-But guessit compatibility is no longer the primary optimization target.
-Hunch is tuned first for **real-world media-library accuracy**, with guessit
-compatibility used as a reference point rather than a product goal.
+But guessit compatibility is not what hunch is tuned for. Its own set of
+labelled names decides what is right, and guessit is a reference point.
 
-> **Last updated:** 2026-11-23 (fixtures from guessit v4.5.5)
+> **Last updated:** 2026-12-23, for hunch v2.8.3 and guessit v4.5.5
 
 ---
 
@@ -20,30 +19,24 @@ Latest compatibility rerun:
 cargo test compatibility_report --release -- --ignored --nocapture
 ```
 
-Results against guessit **v4.5.5**'s suites (1,629 cases, about 300 more
-than the February 2026 copy):
+Results against guessit **v4.5.5**'s suites (1,629 cases):
 
 - **1,300 / 1,629** cases passed
-- **79.8%** overall compatibility (71.6% before the November 2026 fixes)
+- **79.8%** overall compatibility
 - **2 intentional divergences** (below)
-
-The refresh added harder cases, so the rate is lower than the 81.8% the
-old, smaller suite gave in April. On the old copy the new code passes
-1,084 cases against 1,086 before; the six that flipped are all cases where
-guessit itself changed its answer since (Castellano is Spanish, 3D layouts
-are named, a `COMPLETE` run is a series).
 
 A few examples of strong property areas:
 
-- `container`: **94.8%**
-- `type`: **93.8%**
-- `season`: **92.9%**
-- `episode`: **91.2%**
+- `video_codec`: **98.4%**
+- `source`: **97.0%**
+- `type`: **96.0%**
+- `season`: **95.6%**
+- `episode`: **94.2%**
 - `release_group`: **91.0%**
-- `title`: **89.5%**
+- `title`: **90.6%**
 
-Areas with the most room left: `episode_title` (73.3%), `subtitle_language`
-(76.9%), and the anime credits markers (`NCOP`, `NCED`, `OP2`) that
+Areas with the most room left: `subtitle_language` (76.9%), `episode_title`
+(77.6%), and the anime credits markers (`NCOP`, `NCED`, `OP2`) that
 guessit 4.5 reads as `other` plus `credits_number`.
 
 ---
@@ -102,16 +95,17 @@ deliberate and documented, not accidental.
 
 ---
 
-## Real-world accuracy matters more
+## What decides what is right
 
-The main quality signal for hunch is behavior on real media libraries, not
-perfect reproduction of guessit's opinions.
+The main signal is hunch's own set, `tests/fixtures/hunch.yml`: several hundred
+invented names in the forms that people's libraries have, labelled by hand. Any
+that hunch gets wrong is work to do, and every fixed bug adds a name.
 
-As of the latest audit referenced in the README, hunch achieved **99.8%**
-accuracy on a real-world library of 7,838 files, with the remaining edge cases
-tracked as known limitations.
-
-That is the benchmark we optimize for first.
+Two other sets warn when something changes: guessit's cases above, and 4,404
+generated names from [Kinolune](https://github.com/DenisHumen/kinolune). CI
+fails when any name in them gets better or worse without a change to the list
+of known mistakes. See
+[Contributing](../about/contributing.md#when-a-name-gets-better-or-worse).
 
 ---
 
