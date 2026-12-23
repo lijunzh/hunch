@@ -1,6 +1,6 @@
 [package]
 name = "hunch"
-version = "2.8.1"
+version = "2.8.2"
 edition = "2024"
 rust-version = "1.88"
 description = "A media filename parser for movies, TV, and anime — built in Rust, inspired by guessit"
