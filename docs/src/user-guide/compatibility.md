@@ -7,7 +7,7 @@ against guessit's test suite as a **secondary benchmark**.
 But guessit compatibility is not what hunch is tuned for. Its own set of
 labelled names decides what is right, and guessit is a reference point.
 
-> **Last updated:** 2026-12-23, for hunch v2.8.3 and guessit v4.5.5
+> **Last updated:** 2026-12-23, for hunch after v2.9.0 and guessit v4.5.5
 
 ---
 
@@ -21,8 +21,8 @@ cargo test compatibility_report --release -- --ignored --nocapture
 
 Results against guessit **v4.5.5**'s suites (1,629 cases):
 
-- **1,300 / 1,629** cases passed
-- **79.8%** overall compatibility
+- **1,302 / 1,629** cases passed
+- **79.9%** overall compatibility
 - **2 intentional divergences** (below)
 
 A few examples of strong property areas:
