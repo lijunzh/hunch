@@ -1,5 +1,16 @@
 # Accuracy and Limitations
 
+## How accurate hunch is
+
+On 226 names that it isn't tuned on, hunch gets **89.8%** completely right: the
+title, and the season, episode, date or year (December 2026, hunch after
+v2.10.0). The names come from the parser tests of
+[Sonarr](https://github.com/Sonarr/Sonarr) and
+[Radarr](https://github.com/Radarr/Radarr), so many are hard cases. They are only
+counted, never read to fix something.
+
+`python3 .github/scripts/exam.py <hunch program>` repeats the test.
+
 ## How hunch is checked
 
 - **hunch's own set decides what is right:** several hundred invented names in

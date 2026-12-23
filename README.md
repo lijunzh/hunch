@@ -70,7 +70,7 @@ assert_eq!(result.episode(), Some(3));
 | Document | What's there |
 |---|---|
 | [**User Manual**](https://lijunzh.github.io/hunch/user-guide/user-manual.html) | Every option and property, whole libraries, the Rust API with examples, what stays stable |
-| [**Accuracy and Limitations**](https://lijunzh.github.io/hunch/user-guide/known-limitations.html) | How hunch is checked, how it compares with guessit, what it can't read |
+| [**Accuracy and Limitations**](https://lijunzh.github.io/hunch/user-guide/known-limitations.html) | How accurate hunch is, how it compares with guessit, what it can't read |
 | [**API Reference**](https://docs.rs/hunch) | Every type and function |
 | [**Changelog**](https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md) | What changed in each version, and how to move from 1.x to 2.x |
 | [**Contributing**](https://github.com/lijunzh/hunch/blob/main/CONTRIBUTING.md) | Report a name that hunch gets wrong, or fix it |
