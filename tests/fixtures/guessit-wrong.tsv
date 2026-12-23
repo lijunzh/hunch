@@ -100,7 +100,6 @@ episode,title,type	episodes.yml	[DeadFish] 12 - Tari Tari [BD][720p][AAC].mp4
 episode_title	episodes.yml	Something.Season.2.1of4.Ep.Title.HDTV.torrent
 episode,episode_title,season,type	episodes.yml	Something.Season.2of5.3of9.Ep.Title.HDTV.torrent
 season	episodes.yml	Something.Other.Season.3of5.Complete.HDTV.torrent
-season	episodes.yml	Something.Other.Season.1&3-1to12ep.avi
 episode,title,type	episodes.yml	FooBar.7.PDTV-FlexGet
 other,season,title,type	episodes.yml	Something Seasons 4 Complete
 season,title	episodes.yml	Something.1xAll.Season.Complete-FlexGet
@@ -212,7 +211,6 @@ season	episodes.yml	Eyes.Of.Dawn.1991.E01.480p.MBCVOD.AAC.x264-NOGPR.mp4
 other,type	episodes.yml	[EveTaku] Kyouso Giga ONA v2 [540p][128BAC43].mkv
 subtitle_language	episodes.yml	[Erai-raws] Fumetsu no Anata e - 03 [720p][Multiple Subtitle].mkv
 episode_title,title	episodes.yml	/mydatapool/mydata/Videos/Shows/C/Caprica (2008)/Season 1/Apotheosis_1920x1080.mp4
-title	episodes.yml	Show.Name.Season.2025.1080p.WEB-DL.x264-GRP.mkv
 release_group	episodes.yml	[SSA] Uma Musume Pretty Derby - 01.mkv
 season,title,type	episodes.yml	Title 2期.mkv
 episode,season,title,type	episodes.yml	La casa del dragón 2×7.mkv

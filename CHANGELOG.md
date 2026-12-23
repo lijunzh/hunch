@@ -19,6 +19,20 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- **Titles that end in "Season", "Seasons", "Episode" or "Part"** keep the word:
+  `Open Season (2006)` was "Open", `The Four Seasons (2025)` "The Four". It is
+  only a marker with a number: `Show Name Season 1`.
+- **`Show.Name.Season.1-3.1080p`** has three seasons, and `Seasons.1-3` is no
+  longer part of the title.
+
+### Changed
+
+- **Abbreviations of two letters keep their dots** in names written with spaces,
+  as longer ones already did: `L.A. Confidential (1997)` was "L A Confidential".
+  In `L.A.Confidential.1997` the dots are separators.
+
 ## [2.8.2] - 2026-12-23
 
 Titles that contain a word that is also a tag, such as Charlotte's Web and The Menu, are no longer cut or lost.

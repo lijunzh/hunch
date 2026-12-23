@@ -30,7 +30,7 @@ use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
 use clean::{
     clean_dashed_title, clean_title_before_year, is_abbreviated, is_likely_extension,
-    pick_better_casing,
+    pick_better_casing, strip_marker_before_number,
 };
 pub(crate) use clean::{clean_title, is_generic_dir, is_numbered};
 use strategies::{StrategyContext, TitleStrategy};
@@ -178,6 +178,16 @@ pub fn extract_title(
         clean_dashed_title(raw_title)
     } else {
         clean_title(raw_title)
+    };
+    let is_before_number = first_match_in_filename.is_some_and(|m| {
+        matches!(m.property, Property::Episode | Property::AbsoluteEpisode)
+            && m.start == title_end_abs
+            && input[m.start..].starts_with(|c: char| c.is_ascii_digit())
+    });
+    let cleaned = if is_before_number {
+        strip_marker_before_number(&cleaned)
+    } else {
+        cleaned
     };
 
     if cleaned.is_empty() {
