@@ -19,6 +19,25 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- **Shows and films named after a year** keep their title when the name has no
+  other year: `1936.S02E05.1080p.mkv` had the year 1936 and no title. The show's
+  folder counts, too: `1936/Season 2/05.mkv`.
+- **Packs of seasons** give all of them: `S01-09` was seasons 1 and 9,
+  `S01-S02-S03` was 1 and 2, and `Season 1 2 3` only 1. `Season 1, 2 & 3`,
+  `Seasons 1 + 2` and `All Seasons (1-9)` are read, too, and so are other
+  languages: `Temporadas 1-3`, `Staffel 1-3`, `Сезон: 1-3`.
+- **A season's own number is no episode**: `Season.02.DVDRip` and
+  `Season.02.COMPLETE.720p` had episode 2, and `S02.x264` had episode 264.
+- **Numbers behind a season**: `S02 05` is season 2, episode 5, and was seasons 2
+  and 5. The channels in `Season.2.5.1` aren't a season.
+- **`T02E05`, `02E05` and IMDb's `Episode #2.5`** are season 2, episode 5.
+- **Underscores** before a number: `Season_2`, `Ep_05`, `Episode_05`.
+- **Anime numbers** at the end of a name, behind a `#` or before a version:
+  `[Group]_Show_05.mkv`, `[Group] Show #05 [1080p]`, `[Group]_Show_12_v2_[DVD]`.
+- **Russian in Latin letters**: `2.sezon.5.seriya` is season 2, episode 5.
+
 ### Dependencies
 
 - hunch no longer depends on `aho-corasick` directly. Results and speed are the

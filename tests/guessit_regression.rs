@@ -64,7 +64,7 @@ const LANG_PROPS: &[&str] = &["language", "subtitle_language"];
 
 /// Intentional divergences from guessit: (filename, property) pairs where
 /// hunch deliberately answers differently. Each one is listed in
-/// docs/src/user-guide/compatibility.md with its reason. Keep this short.
+/// docs/src/user-guide/known-limitations.md with its reason. Keep this short.
 const DIVERGENCES: &[(&str, &str)] = &[
     // #237: AVC is the codec (H.264), not the AVCHD camcorder format.
     ("mpeg4-AVC", "video_profile"),
@@ -75,6 +75,9 @@ const DIVERGENCES: &[(&str, &str)] = &[
     (OTHER_NAME, "alternative_title"),
     (TIMBERLAKE, "title"),
     (TIMBERLAKE, "alternative_title"),
+    // A number that is all there is, is the title. Nothing else can be looked up.
+    ("2012", "year"),
+    ("2029", "year"),
 ];
 
 const STAR_WARS: &str = "Star Wars: Episode IV - A New Hope (2004) Special Edition.MKV";

@@ -213,7 +213,16 @@ fn extract_episode_title_in_segment(
     }
 
     let trimmed = cleaned.trim();
-    if trimmed.len() <= 1 {
+    // Behind a season alone, numbers are no title: `Season.2.5.1.x264`. Nor is
+    // anything behind several seasons: `Seasons 1-3 + Extras`.
+    let markers: Vec<Property> = matches
+        .iter()
+        .filter(|m| m.end == last_ep_match.end)
+        .map(|m| m.property)
+        .collect();
+    let is_season = markers.iter().all(|p| *p == Property::Season);
+    let is_number = !trimmed.contains(char::is_alphabetic);
+    if trimmed.len() <= 1 || (is_season && (is_number || markers.len() > 1)) {
         return None;
     }
     let lower = trimmed.to_lowercase();

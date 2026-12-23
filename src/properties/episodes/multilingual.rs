@@ -7,6 +7,7 @@
 //! - season words: `Staffel 2`, `Seizoen 4`, `Sezon 1`, `Säsong 2`,
 //!   `Kausi 3`, `Сезон 3`, and number-first forms `2. Staffel`,
 //!   `04ª Temporada`, `1a. Temporada`, `3 Temporada`, `5-й сезон`
+//! - lists of seasons: `Staffel 1-3`, `Сезон: 1, 2`
 //! - episode words: `Episodio 5`, `Épisode 5`, `Capitulo 3`, `Folge 5`,
 //!   `Aflevering 5`, `Odcinek 5`, `Avsnitt 5`, `Jakso 5`, `Bölüm 7`,
 //!   `Эпизод 21`, `Серия 5`, and number-first `24 серия`, `09-я серия`,
@@ -22,26 +23,27 @@
 use regex::Regex;
 use std::sync::LazyLock;
 
+use super::patterns::season_list;
+use super::season_lists;
 use crate::matcher::span::{MatchSpan, Property};
 use crate::priority::KEYWORD;
 
 const SEASON_WORDS: &str =
-    r"staffel|seizoen|sezon|säsong|sasong|sæson|sesong|kausi|сезон|sezóna|évad";
+    r"staffeln?|seizoen|sezon|säsong|sasong|sæson|sesong|kausi|сезоны?|sezóna|évad";
 const SEASON_WORDS_NUMBER_FIRST: &str =
     r"temporada|staffel|seizoen|sezon|säsong|season|saison|stagione|сезон|сезона";
 const EPISODE_WORDS: &str = r"episodio|épisode|capitulo|capítulo|folge|aflevering|odcinek|avsnitt|jakso|bölüm|bolum|эпизод|серия|серії|epizoda|epizód";
-const EPISODE_WORDS_NUMBER_FIRST: &str = r"серия|bölüm|bolum|folge|odcinek|эпизод";
-const COUNT_WORDS: &str = r"of|de|di|von|van|из|z|av|sur|od";
+const EPISODE_WORDS_NUMBER_FIRST: &str =
+    r"серия|seri(?:ja|ya|a|i)|bölüm|bolum|folge|odcinek|эпизод";
+const COUNT_WORDS: &str = r"of|de|di|von|van|из|iz|z|av|sur|od";
 const ALL_SEASON_WORDS: &str =
     r"season|saison|temporada|stagione|staffel|seizoen|sezon|säsong|сезон";
 
-static SEASON_WORD_FIRST: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(&format!(r"(?i)(?:{SEASON_WORDS})[\s._]*(?P<n>\d{{1,2}})")).expect("valid regex")
-});
+static SEASON_LIST: LazyLock<Regex> = LazyLock::new(|| season_list(SEASON_WORDS));
 
 static SEASON_NUMBER_FIRST: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(&format!(
-        r"(?i)(?P<n>\d{{1,2}})(?:ª|º|a\.?|-й|-го|-ий|\.)?[\s._]*(?:{SEASON_WORDS_NUMBER_FIRST})"
+        r"(?i)(?P<n>\d{{1,2}})(?:ª|º|°|a\.?|-й|-го|-ий|\.)?[\s._]*(?:{SEASON_WORDS_NUMBER_FIRST})"
     ))
     .expect("valid regex")
 });
@@ -147,9 +149,17 @@ fn right_ok(input: &str, end: usize) -> bool {
 }
 
 fn push(matches: &mut Vec<MatchSpan>, start: usize, end: usize, property: Property, n: u32) {
-    if n == 0 {
-        return;
-    }
+    push_all(matches, start, end, property, &[n]);
+}
+
+/// Several values for one marker: `Сезон 1-3`.
+fn push_all(
+    matches: &mut Vec<MatchSpan>,
+    start: usize,
+    end: usize,
+    property: Property,
+    numbers: &[u32],
+) {
     // A number belongs to one marker: `2.Sezon.7.Bolum` is season 2,
     // episode 7, never season 7.
     let overlaps = matches.iter().any(|m| {
@@ -160,7 +170,30 @@ fn push(matches: &mut Vec<MatchSpan>, start: usize, end: usize, property: Proper
             && start < m.end
     });
     if !overlaps {
-        matches.push(MatchSpan::new(start, end, property, n.to_string()).with_priority(KEYWORD));
+        let numbers = numbers.iter().filter(|&&n| n > 0);
+        matches.extend(
+            numbers.map(|n| {
+                MatchSpan::new(start, end, property, n.to_string()).with_priority(KEYWORD)
+            }),
+        );
+    }
+}
+
+/// Add what a pattern with the number in an `n` group finds.
+fn push_markers(re: &Regex, property: Property, input: &str, matches: &mut Vec<MatchSpan>) {
+    for cap in re.captures_iter(input) {
+        let full = cap.get(0).expect("group 0");
+        if !left_ok(input, full.start()) || !right_ok(input, full.end()) {
+            continue;
+        }
+        let Some(n) = cap.name("n").and_then(|m| m.as_str().parse::<u32>().ok()) else {
+            continue;
+        };
+        // `Bolum.2021`: a year after the word isn't an episode number.
+        if (1900..=2099).contains(&n) {
+            continue;
+        }
+        push(matches, full.start(), full.end(), property, n);
     }
 }
 
@@ -170,28 +203,13 @@ pub(super) fn find(input: &str, matches: &mut Vec<MatchSpan>) {
     // two markers goes to the right one: `Staffel.2.Folge.5` (word-first
     // episode `Folge.5`), `2.Sezon.7.Bolum` (number-first episode `7.Bolum`,
     // which blocks the word-first season `Sezon.7`).
-    let word_markers: [(&Regex, Property); 4] = [
-        (&EPISODE_WORD_FIRST, Property::Episode),
-        (&EPISODE_NUMBER_FIRST, Property::Episode),
-        (&SEASON_WORD_FIRST, Property::Season),
-        (&SEASON_NUMBER_FIRST, Property::Season),
-    ];
-    for (re, property) in word_markers {
-        for cap in re.captures_iter(input) {
-            let full = cap.get(0).expect("group 0");
-            if !left_ok(input, full.start()) || !right_ok(input, full.end()) {
-                continue;
-            }
-            let Some(n) = cap.name("n").and_then(|m| m.as_str().parse::<u32>().ok()) else {
-                continue;
-            };
-            // `Bolum.2021`: a year after the word isn't an episode number.
-            if (1900..=2099).contains(&n) {
-                continue;
-            }
-            push(matches, full.start(), full.end(), property, n);
-        }
+    push_markers(&EPISODE_WORD_FIRST, Property::Episode, input, matches);
+    push_markers(&EPISODE_NUMBER_FIRST, Property::Episode, input, matches);
+    let is_word = |cap: &regex::Captures| left_ok(input, cap.get(0).map_or(0, |m| m.start()));
+    for (start, end, seasons) in season_lists(SEASON_LIST.captures_iter(input).filter(is_word)) {
+        push_all(matches, start, end, Property::Season, &seasons);
     }
+    push_markers(&SEASON_NUMBER_FIRST, Property::Season, input, matches);
 
     for (re, property) in [
         (&SEASON_TOTAL, Property::SeasonCount),

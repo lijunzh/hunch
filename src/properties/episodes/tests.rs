@@ -540,3 +540,33 @@ fn repeated_episode_runs_share_one_limit() {
         assert!((900..2200).contains(&count), "{count} matches in {name}");
     }
 }
+
+#[test]
+fn numbers_of_a_list() {
+    for (list, numbers) in [
+        ("1-3", vec![1, 2, 3]),
+        ("01-03", vec![1, 2, 3]),
+        ("1 to 3", vec![1, 2, 3]),
+        ("01.to.S03", vec![1, 2, 3]),
+        ("01-S02-S03", vec![1, 2, 3]),
+        ("01S02S04", vec![1, 2, 4]),
+        ("1, 2 & 4", vec![1, 2, 4]),
+        ("1+2", vec![1, 2]),
+        ("1 2 3", vec![1, 2, 3]),
+        ("1.3.4", vec![1, 3, 4]),
+        ("1.2.3~5", vec![1, 2, 3, 4, 5]),
+        // An episode.
+        ("2 - 08", vec![2]),
+        ("2-08", vec![2]),
+        ("2 05", vec![2]),
+        // Channels, a bit depth, and numbers that go down.
+        ("2.5.1", vec![2]),
+        ("1-3 5", vec![1, 2, 3]),
+        ("1 2 3 10", vec![1, 2, 3]),
+        ("1-5 + 4", vec![1, 2, 3, 4, 5]),
+    ] {
+        assert_eq!(list_numbers(list).0, numbers, "{list}");
+    }
+    // The end is that of the last number that counts.
+    assert_eq!(list_numbers("1-3 5.1").1, 3);
+}

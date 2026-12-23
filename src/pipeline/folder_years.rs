@@ -76,10 +76,10 @@ pub(super) fn keep_own_year(input: &str, is_extra: bool, matches: &mut Vec<Match
         .map(|m| m.start)
         .min()
         .unwrap_or(input.len());
-    let title_in_file = matches
-        .iter()
-        .find(|m| m.property == Property::Title)
-        .is_none_or(|title| title.start >= fn_start && title.end > title.start);
+    let title = matches.iter().find(|m| m.property == Property::Title);
+    let title_in_file =
+        title.is_none_or(|title| title.start >= fn_start && title.end > title.start);
+    let title = title.map(|title| title.value.clone());
     // The film of an extra is in a folder, whatever year the extra has.
     let has_own = !is_extra
         && title_in_file
@@ -96,12 +96,15 @@ pub(super) fn keep_own_year(input: &str, is_extra: bool, matches: &mut Vec<Match
         None
     } else {
         nearest(&|folder| is_named_after_title(input, folder, matches))
-            // Films sorted by year: `2017/Night Ferry.mkv`.
+            // Films sorted by year: `2017/Night Ferry.mkv`. `1936/Season 2/` is
+            // the folder of a show with that name.
             .or_else(|| {
                 nearest(&|folder| {
-                    matches
-                        .iter()
-                        .any(|m| is_year_in(m, folder) && (m.start, m.end) == folder)
+                    matches.iter().any(|m| {
+                        is_year_in(m, folder)
+                            && (m.start, m.end) == folder
+                            && title.as_ref() != Some(&m.value)
+                    })
                 })
             })
     };

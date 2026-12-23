@@ -272,13 +272,15 @@ fn is_dvd_file(filename: &str) -> bool {
         })
 }
 
-/// Remove reclaimable matches that fall within the title span.
+/// Remove reclaimable matches that fall within the title span, and a year that
+/// is the whole title.
 ///
 /// Called after title extraction. Any reclaimable match whose byte range
 /// overlaps with the title is considered absorbed into the title.
 pub fn absorb_reclaimable(title: &MatchSpan, matches: &mut Vec<MatchSpan>) {
     matches.retain(|m| {
-        if !m.reclaimable {
+        let is_title = m.property == Property::Year && (m.start, m.end) == (title.start, title.end);
+        if !m.reclaimable && !is_title {
             return true;
         }
         // Drop if this match falls within the title span.
@@ -307,13 +309,30 @@ fn handle_empty_title(
         return Some(TitleExtraction::new(title, TitleConfidence::Strong));
     }
     // Fallback: first match is a Year at filename start.
-    if let Some(first_m) = first_match_in_filename
-        && first_m.property == Property::Year
-        && first_m.start == filename_start
+    let leading_year = first_match_in_filename
+        .filter(|m| m.property == Property::Year && m.start == filename_start);
+    if let Some(year) = leading_year
         && let Some(title) =
-            extract_title_after_position(input, first_m.end, filename_start, filename, matches)
+            extract_title_after_position(input, year.end, filename_start, filename, matches)
     {
         return Some(TitleExtraction::new(title, TitleConfidence::Strong));
+    }
+    // `1936.S02E05`: nothing but the number stands where the title has to be.
+    let is_all_there_is = |year: &MatchSpan| {
+        let next = matches
+            .iter()
+            .filter(|m| m.start >= year.end)
+            .min_by_key(|m| m.start);
+        next.is_some_and(|m| matches!(m.property, Property::Season | Property::Episode))
+    };
+    let title_of = |year: &MatchSpan| {
+        MatchSpan::new(year.start, year.end, Property::Title, year.value.as_str())
+    };
+    if let Some(year) = leading_year.filter(|year| is_all_there_is(year)) {
+        return Some(TitleExtraction::new(
+            title_of(year),
+            TitleConfidence::Strong,
+        ));
     }
     // Leading tech tokens at filename start (e.g., "h265 - HEVC Riddick...").
     if let Some(title) = title_after_tags(input, filename_start, matches, is_tech_property) {
@@ -348,9 +367,11 @@ fn handle_empty_title(
         let confidence = strategies::ParentDir.confidence();
         return Some(TitleExtraction::new(title, confidence));
     }
-    // `GERMAN Night Ferry 1080p`, if no folder has the title.
+    // `GERMAN Night Ferry 1080p`, if no folder has the title. Without any other
+    // word, a year is the title: `1936.1080p.BluRay`.
     let is_tag = |p| is_tech_property(p) || p == Property::Language;
     title_after_tags(input, filename_start, matches, is_tag)
+        .or(leading_year.map(title_of))
         .map(|title| TitleExtraction::new(title, TitleConfidence::Weak))
 }
 

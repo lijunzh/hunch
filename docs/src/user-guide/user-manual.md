@@ -274,7 +274,8 @@ changelog under "CLI output".
 ## All properties
 
 A property that a name gives more than once comes back as a JSON array:
-`Show.S01E02E03.mkv` has `"episode": [2, 3]`.
+`Show.S01E02E03.mkv` has `"episode": [2, 3]`, and `Show.S01-03.1080p` has
+`"season": [1, 2, 3]`.
 
 ### Structural (always unambiguous)
 
