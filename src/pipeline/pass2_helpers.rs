@@ -117,10 +117,10 @@ pub(super) fn apply_invariance_signals(
             "[CONTEXT] injecting Episode={} at {}..{} (sequential, {}-digit)",
             es.value, es.start, es.end, es.digit_count
         );
-        matches.push(
-            MatchSpan::new(es.start, es.end, Property::Episode, es.value.to_string())
-                .with_source(Source::Context),
-        );
+        matches.extend((es.value..es.value + es.count).map(|value| {
+            MatchSpan::new(es.start, es.end, Property::Episode, value.to_string())
+                .with_source(Source::Context)
+        }));
     }
 }
 

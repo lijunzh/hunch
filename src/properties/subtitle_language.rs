@@ -178,6 +178,27 @@ pub(crate) fn without_flags(input: &str) -> Cow<'_, str> {
     Cow::Owned(parts.collect::<Vec<_>>().join("."))
 }
 
+/// Where a name ends in a language and flags, as a subtitle does without its
+/// extension: `Film (2017).en.forced`. In small letters, so not `YTS.LT`.
+pub(crate) fn language_ending(name: &str) -> Option<usize> {
+    let mut rest = name;
+    while let Some((before, tag)) = rest.rsplit_once('.') {
+        rest = before;
+        if FLAGS.contains(&tag) {
+            continue;
+        }
+        let (code, region) = tag.split_once('-').unwrap_or((tag, "US"));
+        // Not `en-GRP`.
+        let is_region = region.len() == 2 || matches!(region, "Hans" | "Hant" | "419");
+        let is_language = is_region
+            && (2..=3).contains(&code.len())
+            && code.bytes().all(|b| b.is_ascii_lowercase())
+            && normalize_language(code).is_some();
+        return is_language.then_some(before.len());
+    }
+    None
+}
+
 /// Scan for subtitle language markers (e.g., `SRT`, `VOSTFR`, `EngSub`) and return matches.
 pub fn find_matches(input: &str) -> Vec<MatchSpan> {
     let bytes = input.as_bytes();

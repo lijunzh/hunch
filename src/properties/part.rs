@@ -171,8 +171,12 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
         }
     }
 
-    if let Some(cap) = FILM_PATTERN.captures(input)
-        && let Some(num) = cap.name("num")
+    // Behind a title: `James_Bond-f17-Goldeneye`. A folder or a show can be
+    // called `F1`.
+    if let Some(cap) = FILM_PATTERN.captures_iter(input).find(|cap| {
+        let start = cap.get(0).map_or(0, |full| full.start());
+        start > 0 && !input[..start].ends_with(['/', '\\'])
+    }) && let Some(num) = cap.name("num")
     {
         let full = cap.get(0).unwrap();
         if check_boundary(bytes, full.start(), full.end(), &ALPHADIGIT_BOTH) {

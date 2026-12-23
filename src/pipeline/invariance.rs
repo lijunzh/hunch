@@ -13,7 +13,7 @@ use super::context::{
     SEPS, TRIM_CHARS, UnclaimedGap, find_invariant_text, find_unclaimed_gaps, strip_extension_pos,
 };
 use crate::matcher::span::{MatchSpan, Property};
-use crate::properties::episodes::{episode_number, leading_number};
+use crate::properties::episodes::{episode_number, episode_pair, leading_number};
 
 // ── InvarianceReport: unified cross-file analysis ─────────────────────────
 // Phase 1 of #52/#53: structs + analysis logic.
@@ -58,6 +58,8 @@ pub(crate) struct EpisodeSignal {
     pub end: usize,
     /// The numeric value in the target file.
     pub value: u32,
+    /// How many episodes the file has from there: 2 for `205-206`.
+    pub count: u32,
     /// Whether sibling values at this position form a sequence (e.g., 3,4,5).
     pub is_sequential: bool,
     /// Number of digits (helps distinguish 3-digit decomposition from absolute).
@@ -587,6 +589,7 @@ fn classify_claimed_decomposed_episodes(
                 start: tm.start,
                 end: tm.end,
                 value: raw_value,
+                count: 1,
                 is_sequential: true,
                 digit_count: 3,
             });
@@ -610,7 +613,13 @@ fn classify_season_number(
     target: &FileAnalysis<'_>,
     siblings: &[&FileAnalysis<'_>],
 ) -> Option<EpisodeSignal> {
-    let number = episode_number(target.input)?;
+    let first_of_pair = |name: &str| {
+        let (first, last, span) = episode_pair(name)?;
+        let digits = (span.len() - 1) / 2;
+        Some((span.start..span.start + digits, last - first + 1))
+    };
+    let (number, count) = first_of_pair(target.input)
+        .or_else(|| episode_number(target.input).map(|number| (number, 1)))?;
     let value: u32 = target.input[number.clone()].parse().ok()?;
     let (season, episode) = (value / 100, value % 100);
     let read = target.matches.iter().find(|m| {
@@ -631,7 +640,8 @@ fn classify_season_number(
             let sib_start = crate::filename_start(sib.input);
             let (sib_folder, sib_name) = sib.input.split_at(sib_start);
             let sib_number = if show.is_empty() {
-                leading_number(sib_name)?
+                leading_number(sib_name)
+                    .or_else(|| first_of_pair(sib_name).map(|(number, _)| number))?
             } else {
                 let digits = sib_name.strip_prefix(show)?;
                 let len = digits.bytes().take_while(u8::is_ascii_digit).count();
@@ -670,6 +680,7 @@ fn classify_season_number(
         start: number.start,
         end: read.end,
         value,
+        count,
         is_sequential: true,
         digit_count: number.len(),
     })
@@ -719,6 +730,7 @@ fn classify_episode_signals(
             start: tn.start,
             end: tn.end,
             value: tn.value,
+            count: 1,
             is_sequential,
             digit_count: tn.digit_count,
         });

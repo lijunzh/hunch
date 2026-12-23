@@ -15,8 +15,11 @@ use crate::matcher::span::{MatchSpan, Property};
 use std::sync::LazyLock;
 
 static SIZE_PATTERN: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)(?P<size>[0-9]+(?:\.[0-9]+)?\s*(?:GB|MB|TB|GiB|MiB|TiB))")
-        .expect("SIZE regex is valid")
+    // Not the year in `2024.700MB`.
+    Regex::new(
+        r"(?i)(?:(?:19|20)[0-9]{2}\.)?(?P<size>[0-9]+(?:\.[0-9]+)?\s*(?:GB|MB|TB|GiB|MiB|TiB))",
+    )
+    .expect("SIZE regex is valid")
 });
 
 static SIZE_BOUNDARY: BoundarySpec = BoundarySpec {

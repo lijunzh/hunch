@@ -312,7 +312,7 @@ fn is_drive_letter(seg: &str) -> bool {
 }
 
 /// Split off a file extension if it looks like a media/subtitle/archive extension.
-fn split_extension(filename: &str) -> (&str, Option<std::borrow::Cow<'_, str>>) {
+pub(crate) fn split_extension(filename: &str) -> (&str, Option<std::borrow::Cow<'_, str>>) {
     if let Some(dot_pos) = filename.rfind('.') {
         let ext = &filename[dot_pos + 1..];
         if !ext.is_empty() && ext.len() <= 7 && is_known_extension(ext) {

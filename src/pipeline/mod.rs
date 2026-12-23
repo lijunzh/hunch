@@ -53,11 +53,12 @@ pub(super) fn match_overlaps_any_title_year(
 use log::{debug, trace};
 
 use crate::priority;
+use crate::properties::bonus;
 use crate::properties::extras;
 use crate::properties::part;
 use crate::properties::release_group;
 use crate::properties::screen_size;
-use crate::properties::subtitle_language::without_flags;
+use crate::properties::subtitle_language::{language_ending, without_flags};
 use crate::properties::title;
 use crate::properties::title::{TitleConfidence, TitleExtraction};
 
@@ -522,6 +523,7 @@ impl Pipeline {
         report: Option<&invariance::InvarianceReport>,
     ) -> HunchResult {
         // Step 5: Trailers, featurettes and other extras.
+        bonus::end_title_at_tags(input, all_matches);
         let extra = extras::mark(input, zone_map, all_matches);
         let bonus_title = all_matches
             .iter()
@@ -532,8 +534,9 @@ impl Pipeline {
         let mut rg_matches =
             release_group::find_matches(input, all_matches, zone_map, token_stream);
         rg_matches.retain(|m| {
-            let in_name = |name: &std::ops::Range<usize>| m.start < name.end && name.start < m.end;
-            !bonus_title.as_ref().is_some_and(in_name)
+            !all_matches.iter().any(|title| {
+                title.property == Property::BonusTitle && m.start < title.end && title.start < m.end
+            })
         });
         // Always log — the `debug!` macro lazily evaluates its args only
         // when debug-level logging is enabled, so the empty-list case
@@ -604,7 +607,14 @@ impl Pipeline {
         }
 
         // Step 5c: Episode title.
-        if let Some(ep_title) = title::extract_episode_title(input, all_matches, token_stream) {
+        // Not the language of `S01E05.en`.
+        let fn_start = crate::filename_start(input);
+        let is_language = |m: &MatchSpan| {
+            language_ending(&input[fn_start..]).is_some_and(|end| m.start >= fn_start + end)
+        };
+        if let Some(ep_title) = title::extract_episode_title(input, all_matches, token_stream)
+            .filter(|m| !is_language(m))
+        {
             debug!("step 5c: episode title — \"{}\"", ep_title.value);
             // Remove release_group if it overlaps with the episode title.
             // Plex-dash format (`Show - S01E01 - Episode Title.mkv`) triggers

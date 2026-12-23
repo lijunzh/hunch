@@ -369,6 +369,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
         }
     }
     read_number_in_season_folder(input, &mut matches);
+    read_pair_in_season_folder(input, &mut matches);
 
     // Low confidence: digit decomposition (only if nothing found)
     // Dated shows don't number their episodes that way: `2024.03.15.The.240.Boats`.
@@ -1038,12 +1039,14 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
     }
 
     // Bare episode after dots: `Show.05.Title`.
-    // The day in `Show.2024.03.15.Guest` is not one.
+    // The day in `Show.2024.03.15.Guest` is not one, and `Movie.15` is a film.
     if !is_title
         && !has_property(matches, Property::Episode)
         && let Some(cap) = BARE_EPISODE.captures(input)
         && let full = cap.get(0).expect("group 0 always present")
         && !in_date(input, &full.range())
+        && (has_property(matches, Property::Season)
+            || !input[..full.start()].to_lowercase().ends_with("movie"))
     {
         let episode = parse_num(&cap, "episode");
         matches.push(
@@ -1247,8 +1250,12 @@ fn try_digit_decomposition(input: &str, matches: &mut Vec<MatchSpan>) {
         if num == 0 {
             continue;
         }
-        // Skip year-like and codec-related numbers.
-        if num_str.len() == 4 && (1920..=2039).contains(&num) {
+        // Skip year-like and codec-related numbers. Those up to 2099 are in
+        // titles (`Night.Ferry.2049`); a season 20 has no 40 episodes. But a show
+        // that counts through can (`[Group] Show - 2049`).
+        let counts_through = is_anime_style && input[..num_m.start()].trim_end().ends_with('-');
+        let last_year = if counts_through { 2039 } else { 2099 };
+        if num_str.len() == 4 && (1920..=last_year).contains(&num) {
             continue;
         }
         if crate::CODEC_NUMBERS.contains(&num) {
@@ -1431,9 +1438,9 @@ fn try_bare_number_filename(input: &str, matches: &mut Vec<MatchSpan>) {
     if fn_start == 0 {
         return; // No folder, so nothing says this number is an episode.
     }
-    let filename = &input[fn_start..];
-    let stem_len = filename.rfind('.').unwrap_or(filename.len());
-    let stem = &filename[..stem_len];
+    // `24.Redemption` has no extension.
+    let (stem, _) = crate::tokenizer::split_extension(&input[fn_start..]);
+    let stem_len = stem.len();
     if stem.is_empty() || stem.len() > 3 || !stem.bytes().all(|b| b.is_ascii_digit()) {
         return;
     }
@@ -1502,6 +1509,14 @@ pub(crate) fn leading_number(input: &str) -> Option<std::ops::Range<usize>> {
 /// 205.mkv`. The name has to be a folder's, so that `Room 205.mkv` can be an
 /// episode's title.
 fn number_after_show(input: &str) -> Option<std::ops::Range<usize>> {
+    digits_after_show(input).filter(|number| {
+        let is_codec = |n: u32| crate::CODEC_NUMBERS.contains(&n);
+        !input[number.clone()].parse().is_ok_and(is_codec)
+            && !NO_EPISODE_NUMBER.is_match(&input[number.end..])
+    })
+}
+
+fn digits_after_show(input: &str) -> Option<std::ops::Range<usize>> {
     let fn_start = crate::filename_start(input);
     let name = &input[fn_start..];
     // `Dark Harbor (2015)` is the same show as `Dark Harbor`.
@@ -1515,11 +1530,6 @@ fn number_after_show(input: &str) -> Option<std::ops::Range<usize>> {
     let next = |from: usize| NUMBER_AFTER_NAME.captures_at(name, from)?.name("number");
     std::iter::successors(next(0), |number| next(number.end()))
         .find(|number| shows.contains(&show_name(&name[..number.start()])))
-        .filter(|number| {
-            let is_codec = |n: u32| crate::CODEC_NUMBERS.contains(&n);
-            !number.as_str().parse().is_ok_and(is_codec)
-                && !NO_EPISODE_NUMBER.is_match(&name[number.end()..])
-        })
         .map(|number| fn_start + number.start()..fn_start + number.end())
 }
 
@@ -1598,6 +1608,61 @@ fn read_number_in_season_folder(input: &str, matches: &mut Vec<MatchSpan>) {
         MatchSpan::new(number.start, end, Property::Episode, episode.to_string())
             .with_priority(crate::priority::DEFAULT),
     );
+}
+
+/// The first and last episode of a file with a few of them, and where they are:
+/// `205-206.mkv`, `Dark Harbor 05-06.mkv`. Not `12-25.mkv`.
+pub(crate) fn episode_pair(input: &str) -> Option<(u32, u32, std::ops::Range<usize>)> {
+    let fn_start = crate::filename_start(input);
+    let read_at = |start: usize| {
+        let cap = EPISODE_PAIR.captures(&input[start..])?;
+        let (first, last) = (cap.name("first")?, cap.name("last")?);
+        let (a, b) = (first.as_str().parse().ok()?, last.as_str().parse().ok()?);
+        let is_run = first.len() == last.len() && a > 0 && a < b && b - a <= 3;
+        is_run.then_some((a, b, start..start + last.end()))
+    };
+    read_at(fn_start).or_else(|| read_at(digits_after_show(input)?.start))
+}
+
+/// Two episodes in one file, directly in a season folder. They follow the rules
+/// of a single number: `Season 2/205-206.mkv` has episodes 5 and 6.
+fn read_pair_in_season_folder(input: &str, matches: &mut Vec<MatchSpan>) {
+    let Some((folder_start, folder_end)) = parent_folder(input) else {
+        return;
+    };
+    let Some((first, last, span)) = episode_pair(input) else {
+        return;
+    };
+    let folder_seasons: Vec<u32> = matches
+        .iter()
+        .filter(|m| {
+            m.property == Property::Season && m.start >= folder_start && m.start < folder_end
+        })
+        .filter_map(|m| m.value.parse().ok())
+        .collect();
+    let is_marked_elsewhere = matches
+        .iter()
+        .any(|m| m.property == Property::Episode && (m.end <= span.start || span.end <= m.start));
+    let is_years = (1920..=2039).contains(&first);
+    if folder_seasons.is_empty() || is_marked_elsewhere || is_years {
+        return;
+    }
+    let season = first / 100;
+    let is_split = season > 1
+        && first % 100 != 0
+        && last / 100 == season
+        && folder_seasons.iter().all(|&s| s == season);
+    let offset = if is_split { season * 100 } else { 0 };
+    matches.retain(|m| m.property != Property::Episode);
+    matches.extend((first..=last).map(|n| {
+        MatchSpan::new(
+            span.start,
+            span.end,
+            Property::Episode,
+            (n - offset).to_string(),
+        )
+        .with_priority(crate::priority::DEFAULT)
+    }));
 }
 
 /// `Season 2/03.Low.Tide.mkv`: a number and a title, directly in the folder

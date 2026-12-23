@@ -96,6 +96,19 @@ pub fn extract_title(
         .unwrap_or_else(|| crate::filename_start(input));
     let filename = &input[filename_start..];
 
+    if is_dvd_file(filename) {
+        let ctx = StrategyContext {
+            input,
+            matches,
+            filename_start,
+        };
+        let title = strategies::ParentDir.try_extract(&ctx)?;
+        return Some(TitleExtraction::new(
+            title,
+            strategies::ParentDir.confidence(),
+        ));
+    }
+
     // Title boundary: first non-extension match in the filename.
     // Reclaimable matches are skipped ONLY if there's title content before
     // them (e.g., "Pacific.Rim.3D" → skip 3D, absorb into title).
@@ -247,6 +260,16 @@ pub fn extract_title(
         MatchSpan::new(filename_start, title_end_abs, Property::Title, cleaned),
         confidence,
     ))
+}
+
+/// The files of every DVD have the same names: `VIDEO_TS.VOB`, `VTS_01_1.VOB`.
+fn is_dvd_file(filename: &str) -> bool {
+    let (stem, _) = crate::tokenizer::split_extension(filename);
+    let stem = stem.to_lowercase();
+    stem == "video_ts"
+        || stem.strip_prefix("vts_").is_some_and(|numbers| {
+            numbers.len() == 4 && numbers.bytes().all(|b| b.is_ascii_digit() || b == b'_')
+        })
 }
 
 /// Remove reclaimable matches that fall within the title span.

@@ -14,7 +14,6 @@ release_group,video_codec	movies.yml	Movies/Comme une Image (2004)/Comme.Une.Ima
 audio_profile,video_codec	movies.yml	Movies/Fantastic Mr Fox/Fantastic.Mr.Fox.2009.DVDRip.{x264+LC-AAC.5.1}{Fr-Eng}{Sub.Fr-Eng}-™.[sharethefiles.com].mkv
 film_title,subtitle_language	movies.yml	Fast and Furious F9 2021 BluRay 1080p.H264 Ita Eng AC3 5.1 Sub Ita Eng.mkv
 bonus_title	movies.yml	The_Insider-(1999)-x02-60_Minutes_Interview-1996.mp4
-bonus_title	movies.yml	Rush.._Beyond_The_Lighted_Stage-x09-Between_Sun_and_Moon-2002_Hartford.mkv
 release_group,title,video_profile	movies.yml	movies/La Science des Rêves (2006)/La.Science.Des.Reves.FRENCH.DVDRip.XviD-MP-AceBot.avi
 release_group	movies.yml	The.Kings.Speech.2010.1080p.BluRay.DTS.x264.D Z0N3.mkv
 title,uuid	movies.yml	/share/Download/movie/Dead Man Down (2013) BRRiP XViD DD5_1 Custom NLSubs =-_lt Q_o_Q gt-=_/XD607ebb-BRc59935-5155473f-1c5f49/XD607ebb-BRc59935-5155473f-1c5f49.avi
@@ -244,7 +243,6 @@ episode,episode_title,season	various.yml	Series/Duckman/Duckman - 101 (01) - 200
 title	various.yml	Series/Kaamelott/Kaamelott - Livre V - Ep 23 - Le Forfait.avi
 language,release_group,type	various.yml	Movies/The Doors (1991)/09.03.08.The.Doors.(1991).BDRip.720p.AC3.X264-HiS@SiLUHD-English.[sharethefiles.com].mkv
 bonus_title	various.yml	The_Insider-(1999)-x02-60_Minutes_Interview-1996.mp4
-bonus_title	various.yml	Rush.._Beyond_The_Lighted_Stage-x09-Between_Sun_and_Moon-2002_Hartford.mkv
 episode_title,type	various.yml	A.Common.Title.2014.Special.avi
 episode_title,type	various.yml	Downton.Abbey.2013.Christmas.Special.HDTV.x264-FoV.mp4
 episode_title,type	various.yml	Doctor_Who_2013_Christmas_Special.The_Time_of_The_Doctor.HD
