@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-23
+
+Reads titles, years and episodes better from folders: season folders are no longer taken for the show, and only the film's or show's own folder gives the year. Apps that pass whole paths will notice.
+
 ### Changed
 
 - **A folder's year only counts if the folder is named after the film or show.**
@@ -1749,6 +1753,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.10.0]: https://github.com/lijunzh/hunch/releases/tag/v2.10.0
 [2.9.0]: https://github.com/lijunzh/hunch/releases/tag/v2.9.0
 [2.8.3]: https://github.com/lijunzh/hunch/releases/tag/v2.8.3
 [2.8.2]: https://github.com/lijunzh/hunch/releases/tag/v2.8.2
