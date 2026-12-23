@@ -3,8 +3,8 @@
 ## How accurate hunch is
 
 On 226 names that it isn't tuned on, hunch gets **89.8%** completely right: the
-title, and the season, episode, date or year (December 2026, hunch after
-v2.10.0). The names come from the parser tests of
+title, and the season, episode, date or year (December 2026, hunch
+v2.10.1). The names come from the parser tests of
 [Sonarr](https://github.com/Sonarr/Sonarr) and
 [Radarr](https://github.com/Radarr/Radarr), so many are hard cases. They are only
 counted, never read to fix something.
@@ -29,7 +29,7 @@ matching it is not the goal. Where the two disagree, hunch prefers what is more
 useful for real media libraries.
 
 hunch passes **1,305 of the 1,629 cases (80.1%)** in the test suite of guessit
-v4.5.5 (December 2026, hunch after v2.10.0). By property:
+v4.5.5 (December 2026, hunch v2.10.1). By property:
 
 | Property | Right |
 |---|---|
