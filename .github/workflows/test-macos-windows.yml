@@ -1,0 +1,41 @@
+name: Test macOS and Windows
+
+# Tests a branch on the two systems that its PR doesn't run on, before the
+# merge. For changes to paths, files or line endings:
+#
+#     gh workflow run test-macos-windows.yml --ref <branch>
+#
+# A workflow of its own, not a manual run of ci.yml: that repeats everything the
+# PR runs already. Skipping those jobs there isn't an option, because GitHub
+# counts a skipped check as passed, which could hide a failed one on the PR.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: macos-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_NET_RETRY: 10
+  RUSTFLAGS: -Dwarnings
+
+jobs:
+  test:
+    name: Test
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
+      - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8  # stable
+      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266  # v2
+        with:
+          save-if: false
+      - run: cargo test --locked

@@ -8,9 +8,9 @@ on:
   # caches that PRs use, and has to be green for a release (release.yml).
   push:
     branches: [main]
-  # Run it by hand on a branch to test that branch on all three systems, or on
-  # `main` after a Dependabot merge: GitHub starts no workflow for a merge that
-  # a workflow made.
+  # Run it by hand on `main` after a Dependabot merge: GitHub starts no workflow
+  # for a merge that a workflow made. To test a branch on macOS and Windows, run
+  # test-macos-windows.yml instead.
   workflow_dispatch:
 
 concurrency:
