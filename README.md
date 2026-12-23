@@ -50,6 +50,10 @@ such as `{tmdb-12345}` and `{imdb-tt0133093}` come back as `tmdb_id` and
 `imdb_id`. See
 [Scripts and AI agents](https://lijunzh.github.io/hunch/user-guide/user-manual.html#scripts-and-ai-agents).
 
+**From Python or another language:** keep one `hunch -j -` open, write one name
+per line and read one line of JSON for each. Start with the
+[example in Python](https://lijunzh.github.io/hunch/user-guide/user-manual.html#from-python-or-another-language).
+
 ### Library
 
 ```bash
