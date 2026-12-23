@@ -19,6 +19,19 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Added
+
+- **`HLG`** is reported in `other`, like `HDR10` and `Dolby Vision`. `HDR` right
+  beside it no longer counts as HDR10, because HLG says which kind it is.
+
+### Fixed
+
+- **Numbers in season folders** that start with the season: `Season 2/205.mkv`
+  is episode 5, not 205, and `Season 10/1005 - Low Tide.mkv` has an episode.
+  `Season 2/112.mkv` stays episode 112. So does `Season 1/101.mkv` beside
+  `Season 1/99.mkv`, because the show counts its episodes through; `--batch` and
+  `--context` see that.
+
 ### Changed
 
 - **Parsing many names is faster**, with the same results: a TV library of

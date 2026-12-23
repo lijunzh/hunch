@@ -42,6 +42,12 @@ const DIRECTORIES: &[&[&str]] = &[
         "Show/SP/NCOP.mkv",
         "Show/SP/.mkv",
     ],
+    &[
+        "Show/Season 1/99.mkv",
+        "Show/Season 1/100.mkv",
+        "Show/Season 1/101.mkv",
+    ],
+    &["Show/Season 2/201.mkv", "Show/Season 2/205 - Low Tide.mkv"],
 ];
 
 #[test]
@@ -64,4 +70,56 @@ fn run_batch_matches_parsing_each_file_with_its_siblings() {
             }
         }
     }
+}
+
+/// The episodes of files in `Dark Harbor/<folder>`.
+fn episodes(folder: &str, names: &[&str]) -> Vec<Option<i32>> {
+    let files: Vec<String> = names
+        .iter()
+        .map(|name| format!("Dark Harbor/{folder}/{name}.mkv"))
+        .collect();
+    let results = Pipeline::new().run_batch(&files, None);
+    results.iter().map(|r| r.episode()).collect()
+}
+
+#[test]
+fn a_number_with_the_folders_season_is_split() {
+    assert_eq!(
+        episodes("Season 2", &["201", "202", "205 - Low Tide"]),
+        [Some(1), Some(2), Some(5)]
+    );
+    assert_eq!(
+        episodes("Season 10", &["1001", "1002", "1003"]),
+        [Some(1), Some(2), Some(3)]
+    );
+    assert_eq!(
+        episodes("Season 20", &["2005", "2006", "2007"]),
+        [Some(5), Some(6), Some(7)]
+    );
+}
+
+#[test]
+fn a_season_with_more_than_a_hundred_episodes_is_not_split() {
+    // 101 is the episode after 99 and 100, not the first.
+    assert_eq!(
+        episodes("Season 1", &["1", "99", "100", "101", "102 - Low Tide"]),
+        [Some(1), Some(99), Some(100), Some(101), Some(102)]
+    );
+    // Counted through, over the seasons.
+    assert_eq!(
+        episodes("Season 2", &["199", "200", "201", "202"]),
+        [Some(199), Some(200), Some(201), Some(202)]
+    );
+}
+
+#[test]
+fn siblings_without_their_folder_settle_it_too() {
+    // `hunch --context <dir> <path>` passes the names in the folder only.
+    let episode = |siblings: &[&str]| {
+        Pipeline::new()
+            .run_with_context("Dark Harbor/Season 1/101.mkv", siblings)
+            .episode()
+    };
+    assert_eq!(episode(&["99.mkv", "100.mkv"]), Some(101));
+    assert_eq!(episode(&["100.mkv", "102.mkv"]), Some(1));
 }

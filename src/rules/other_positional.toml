@@ -21,6 +21,11 @@ value = "Dolby Vision"
 not_before = ["d", "b", "r"]
 
 [[patterns]]
+# HLG (Hybrid Log-Gamma, the HDR of TV broadcasts) — `[HLG] Show` is a group
+match = '(?i)^hlg$'
+value = "HLG"
+
+[[patterns]]
 # HD (standalone) — not when adjacent to DTS, TV, CAM, etc.
 match = '(?i)^hd$'
 value = "HD"

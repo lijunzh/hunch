@@ -460,6 +460,12 @@ impl Pipeline {
                 !match_overlaps_any_title_year(m.start, m.end, &yi.title_years)
             });
         }
+        // `Season 20/2005.mkv`: the number that names the episode isn't a year.
+        let episode = all_matches
+            .iter()
+            .find(|m| m.property == Property::Episode)
+            .map(|m| (m.start, m.end));
+        all_matches.retain(|m| m.property != Property::Year || Some((m.start, m.end)) != episode);
 
         // Step 3: Resolve overlapping conflicts.
         let pre_resolve_count = all_matches.len();

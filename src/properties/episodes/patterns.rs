@@ -142,6 +142,15 @@ pub(super) static NUMBER_AND_TITLE: LazyLock<regex::Regex> = LazyLock::new(|| {
         .expect("NUMBER_AND_TITLE regex is valid")
 });
 
+/// A file name that is only a number, or a number and a title: `205.mkv`,
+/// `205v2.mkv`, `205 - Low Tide.mkv`. Not `205 [1080p].mkv` or a date.
+pub(super) static LEADING_NUMBER: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(
+        r"^(?P<number>\d{1,4})(?:v\d)?(?:\.[a-zA-Z0-9]{2,4}$|$|[\s._-]+\p{Alphabetic})",
+    )
+    .expect("LEADING_NUMBER regex is valid")
+});
+
 /// What comes before `0x2` in `(x264 2.0x2)`: the first digit of an audio
 /// channel count, inside brackets. Outside them, `Show 7.1x2` is an episode.
 pub(super) static CHANNELS_BEFORE: LazyLock<regex::Regex> = LazyLock::new(|| {

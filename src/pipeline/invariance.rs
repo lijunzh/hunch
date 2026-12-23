@@ -14,6 +14,7 @@ use super::context::{
     SEPS, TRIM_CHARS, UnclaimedGap, find_invariant_text, find_unclaimed_gaps, strip_extension_pos,
 };
 use crate::matcher::span::{MatchSpan, Property};
+use crate::properties::episodes::leading_number;
 
 // ── InvarianceReport: unified cross-file analysis ─────────────────────────
 // Phase 1 of #52/#53: structs + analysis logic.
@@ -167,6 +168,7 @@ pub(crate) fn analyze_invariance(
     //     create an episode signal with the raw (undecomposed) value.
     let claimed_ep_signals = classify_claimed_decomposed_episodes(target, siblings);
     episode_signals.extend(claimed_ep_signals);
+    episode_signals.extend(classify_split_season_number(target, siblings));
 
     // 4. Expand title to include adjacent invariant years.
     //    E.g., "2001.A.Space.Odyssey" → title="A Space Odyssey", but "2001" is
@@ -593,6 +595,46 @@ fn classify_claimed_decomposed_episodes(
     }
 
     signals
+}
+
+/// Detect that `Season 1/101.mkv` is episode 101 and not episode 1.
+///
+/// Pass 1 reads a number that starts with the season of its folder as season
+/// and episode. When a file beside it has a number that doesn't start with the
+/// season, such as `Season 1/99.mkv`, the show counts its episodes through.
+/// `200` says nothing: shows number a pilot or a special like that, too.
+fn classify_split_season_number(
+    target: &FileAnalysis<'_>,
+    siblings: &[&FileAnalysis<'_>],
+) -> Option<EpisodeSignal> {
+    let number = leading_number(target.input)?;
+    let value: u32 = target.input[number.clone()].parse().ok()?;
+    let is_split = target.matches.iter().any(|m| {
+        m.property == Property::Episode
+            && m.start == number.start
+            && m.value.parse() == Ok(value % 100)
+    });
+    if value < 100 || !is_split {
+        return None;
+    }
+    // Siblings may come without their folder (`hunch --context`).
+    let folder = &target.input[..number.start];
+    siblings
+        .iter()
+        .filter_map(|sib| {
+            let sib_number = leading_number(sib.input)?;
+            let sib_folder = &sib.input[..sib_number.start];
+            (sib_folder.is_empty() || sib_folder == folder).then_some(&sib.input[sib_number])
+        })
+        .filter_map(|n| n.parse::<u32>().ok())
+        .any(|n| n % 100 != 0 && n / 100 != value / 100)
+        .then_some(EpisodeSignal {
+            start: number.start,
+            end: number.end,
+            value,
+            is_sequential: true,
+            digit_count: number.len(),
+        })
 }
 
 /// Classify bare numbers as episode signals based on cross-file patterns.

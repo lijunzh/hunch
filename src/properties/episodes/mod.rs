@@ -370,6 +370,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
             try_number_and_title(input, &mut matches);
         }
     }
+    split_season_from_number(input, &mut matches);
 
     // Low confidence: digit decomposition (only if nothing found)
     // Dated shows don't number their episodes that way: `2024.03.15.The.240.Boats`.
@@ -1443,6 +1444,76 @@ fn specials_folder(input: &str) -> Option<(usize, usize)> {
     })
 }
 
+/// Whether one of the folders starts with this number, like the show "24".
+fn names_the_show(folders: &str, number: &str) -> bool {
+    folders.split(['/', '\\']).any(|folder| {
+        let digits = folder.len()
+            - folder
+                .trim_start_matches(|c: char| c.is_ascii_digit())
+                .len();
+        &folder[..digits] == number
+    })
+}
+
+/// The number that a file name consists of or starts with, as a byte range:
+/// `205.mkv`, `205 - Low Tide.mkv`.
+pub(crate) fn leading_number(input: &str) -> Option<std::ops::Range<usize>> {
+    let fn_start = crate::filename_start(input);
+    let number = LEADING_NUMBER
+        .captures(&input[fn_start..])?
+        .name("number")?;
+    Some(fn_start..fn_start + number.end())
+}
+
+/// `Season 2/205.mkv`, `Season 10/1005 - Low Tide.mkv`: a number that starts
+/// with the season of its folder has two digits for the episode after it.
+///
+/// `Season 2/112.mkv` is episode 112 of a show that counts its episodes
+/// through. So is `Season 1/101.mkv` beside `Season 1/99.mkv`, which only the
+/// other files can tell (see `classify_split_season_number`).
+fn split_season_from_number(input: &str, matches: &mut Vec<MatchSpan>) {
+    let Some((folder_start, folder_end)) = parent_folder(input) else {
+        return;
+    };
+    let Some(number) = leading_number(input).filter(|n| n.len() >= 3) else {
+        return;
+    };
+    let (season, episode) = input[number.clone()].split_at(number.len() - 2);
+    let (Ok(season), Ok(episode)) = (season.parse::<u32>(), episode.parse::<u32>()) else {
+        return;
+    };
+    let mut folder_seasons = matches
+        .iter()
+        .filter(|m| {
+            m.property == Property::Season && m.start >= folder_start && m.start < folder_end
+        })
+        .map(|m| m.value.parse() == Ok(season))
+        .peekable();
+    let is_folder_season = folder_seasons.peek().is_some() && folder_seasons.all(|same| same);
+    let is_marked_elsewhere = matches
+        .iter()
+        .any(|m| m.property == Property::Episode && !number.contains(&m.start));
+    if !is_folder_season
+        || episode == 0
+        || is_marked_elsewhere
+        || names_the_show(&input[..folder_end], &input[number.clone()])
+    {
+        return;
+    }
+    // `205v2` ends after the version.
+    let end = matches
+        .iter()
+        .filter(|m| m.property == Property::Episode)
+        .map(|m| m.end)
+        .fold(number.end, usize::max);
+    matches.retain(|m| m.property != Property::Episode);
+    // Above the year that `Season 20/2005.mkv` would be otherwise.
+    matches.push(
+        MatchSpan::new(number.start, end, Property::Episode, episode.to_string())
+            .with_priority(crate::priority::DEFAULT),
+    );
+}
+
 /// `Season 2/03.Low.Tide.mkv`: a number and a title, directly in the folder
 /// that names the season (or in `Specials`).
 ///
@@ -1464,16 +1535,9 @@ fn try_number_and_title(input: &str, matches: &mut Vec<MatchSpan>) {
     else {
         return;
     };
-    let names_the_show = input[..folder_end].split(['/', '\\']).any(|folder| {
-        let digits = folder.len()
-            - folder
-                .trim_start_matches(|c: char| c.is_ascii_digit())
-                .len();
-        &folder[..digits] == number.as_str()
-    });
     if let Ok(n) = number.as_str().parse::<u32>()
         && n > 0
-        && !names_the_show
+        && !names_the_show(&input[..folder_end], number.as_str())
     {
         matches.push(
             MatchSpan::new(

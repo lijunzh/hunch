@@ -266,7 +266,9 @@ fn handle_empty_title(
     first_match_in_filename: Option<&MatchSpan>,
 ) -> Option<TitleExtraction> {
     // Year-as-title via ZoneMap: e.g., "2001" in "2001.A.Space.Odyssey.1968".
-    if let Some(ref yi) = zone_map.year
+    // Not the episode in `Season 20/2005 - Low Tide (2009).mkv`.
+    if first_match_in_filename.is_none_or(|m| m.property != Property::Episode)
+        && let Some(ref yi) = zone_map.year
         && let Some(ty) = yi.title_years.iter().find(|ty| ty.start == filename_start)
         && let Some(title) =
             extract_title_after_position(input, ty.end, filename_start, filename, matches)
