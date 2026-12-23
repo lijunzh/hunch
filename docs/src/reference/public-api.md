@@ -10,7 +10,7 @@ Two complementary tools watch this contract:
 - **`cargo-semver-checks`** (in [`ci.yml`](https://github.com/lijunzh/hunch/blob/main/.github/workflows/ci.yml))
   — compares the PR head's API against the latest release on crates.io.
   Catches *semantic* SemVer breaks (signature changes, trait-bound
-  tightening, etc.). Runs as an **advisory** CI job (non-blocking).
+  tightening, etc.). A **required** CI check.
 - **`cargo-public-api`** (this doc + the snapshot at [`public-api.txt`](https://github.com/lijunzh/hunch/blob/main/docs/src/reference/public-api.txt))
   — produces a flat text inventory of every `pub` item. Run **locally**
   during release prep to verify the snapshot still matches the actual
@@ -83,7 +83,7 @@ future minor releases add new variants without re-breaking the API.
 
 - [`cargo-public-api`](https://github.com/Enselic/cargo-public-api)
 - [`cargo-semver-checks`](https://github.com/obi1kenobi/cargo-semver-checks)
-  (sibling tool, advisory CI job)
+  (sibling tool, required CI check)
 - [v2.0.0 migration guide](../about/migration-v2.md) — what the surface
   shrink means for callers
 - Sibling docs: [Coverage](../contributor-guide/coverage.md) (run locally),

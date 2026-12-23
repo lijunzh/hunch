@@ -1,7 +1,7 @@
 name: Scheduled Audit
 
-# Weeks can pass without a PR, and the `Security Audit` job in ci.yml only
-# runs on PRs. This job checks main's Cargo.lock against the RustSec database
+# Weeks can pass without a PR or a merge, and the `Security Audit` job in
+# ci.yml only runs then. This job checks main's Cargo.lock against the RustSec database
 # every week and keeps one open `security` issue while an advisory applies.
 # The issue closes itself once the audit passes again.
 #
@@ -23,12 +23,12 @@ jobs:
   audit:
     name: Scheduled Audit
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
-      - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8  # stable
       - uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c  # v2
         with:
           tool: cargo-audit

@@ -51,3 +51,9 @@ rustdoc-args = ["--cfg", "docsrs"]
 pkg-url = "{ repo }/releases/download/v{ version }/hunch-{ target }.tar.gz"
 pkg-fmt = "tgz"
 bin-dir = "hunch-{ target }/{ bin }{ binary-ext }"
+
+# The tests spend most of their time in the regex crates. Optimizing the
+# dependencies makes them more than twice as fast; hunch itself keeps its debug
+# assertions and overflow checks. The first build takes about 20 s longer.
+[profile.dev.package."*"]
+opt-level = 3

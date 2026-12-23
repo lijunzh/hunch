@@ -4,12 +4,13 @@ on:
   pull_request:
     branches: [main]
   # PRs don't have to be up to date before merging, so two that pass alone
-  # can still break together. The README badge also shows this run.
+  # can still break together. This run also tests macOS and Windows, saves the
+  # caches that PRs use, and has to be green for a release (release.yml).
   push:
     branches: [main]
-  workflow_call:
-  # release-pr.yml dispatches CI on release/ branches, because PRs opened
-  # with GITHUB_TOKEN don't trigger `pull_request`.
+  # Run it by hand on a branch to test that branch on all three systems, or on
+  # `main` after a Dependabot merge: GitHub starts no workflow for a merge that
+  # a workflow made.
   workflow_dispatch:
 
 concurrency:
@@ -21,15 +22,20 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  CARGO_NET_RETRY: 10
   RUSTFLAGS: -Dwarnings
 
 # Action SHAs are pinned (with version comments) and Dependabot-managed for
 # supply-chain hygiene. Don't replace with floating tags.
+#
+# Only runs on `main` save a cache. A cache saved by a PR is of no use to any
+# other PR, and together they pushed the repository over GitHub's 10 GB limit.
 
 jobs:
   fmt:
     name: Format
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
       - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8  # stable
@@ -40,64 +46,76 @@ jobs:
   clippy:
     name: Clippy
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
       - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8  # stable
         with:
           components: clippy
       - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266  # v2
-      - run: cargo clippy --all-targets -- -D warnings
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: cargo clippy --locked --all-targets -- -D warnings
 
   msrv:
     name: MSRV
     # Builds on the rust-version declared in Cargo.toml. The other jobs use
     # stable, so without this one newer syntax can land unnoticed.
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
       - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8  # stable
         with:
           toolchain: "1.88"
       - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266  # v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo check --locked --all-targets
 
   test:
     name: Test
-    # Cross-OS test matrix catches platform-conditional behavior:
-    # cfg(unix) symlink tests in tests/cli_walk_dir_safety.rs only run on
-    # Linux/macOS; Windows path-separator + line-ending differences
-    # surface here. `cargo test` already implies `cargo check`, so a
-    # separate check job would be pure waste.
+    # PRs only wait for Linux. macOS and Windows (path separators, line
+    # endings, symlinks) run on `main` after the merge. Dependabot's PRs run on
+    # all three, because they merge by themselves and nobody waits for them.
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: >-
+          ${{ fromJSON(github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+          && '["ubuntu-latest"]'
+          || '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
       - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8  # stable
       - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266  # v2
-      - run: cargo test
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: cargo test --locked
 
   doc:
     name: Docs
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
       - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8  # stable
       - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266  # v2
-      - run: cargo doc --no-deps
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: cargo doc --locked --no-deps
         env:
           RUSTDOCFLAGS: -Dwarnings
 
   audit:
     name: Security Audit
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
-      - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8  # stable
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266  # v2
-      # Prebuilt binary in seconds vs ~3 min for `cargo install`.
+      # A prebuilt binary; the runner's own cargo starts it.
       - uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c  # v2
         with:
           tool: cargo-audit
@@ -121,8 +139,49 @@ jobs:
     # changes accumulated for batch release. That escape hatch is gone
     # now that downstream consumers depend on stable API contracts.
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
-      - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8  # stable
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266  # v2
+      # Installs Rust and keeps a cache itself.
       - uses: obi1kenobi/cargo-semver-checks-action@ca1782ea2c032f531b2c3fc696c447fa4962536d  # v2.10
+
+  # Dependabot's safest PRs merge by themselves once the tests have passed on
+  # all three systems. The other checks are required on `main`, so the merge
+  # waits for them too.
+  #
+  # SECURITY: this job has a write token, so it doesn't check out the PR; it
+  # only calls the GitHub API. Dependabot's PRs get a read-only token unless
+  # `permissions` raises it, and a PR from a fork stays read-only.
+  auto-merge:
+    name: Dependabot Auto-Merge
+    needs: test
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # Dependabot's own classification of the PR (update type, dependency
+      # type, ecosystem).
+      - name: Fetch Dependabot metadata
+        id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98  # v3.1.0
+        with:
+          github-token: "${{ secrets.GITHUB_TOKEN }}"
+
+      # Patch updates always. Minor updates only of dev-dependencies and
+      # actions, which don't end up in hunch. Never major updates.
+      - name: Enable auto-merge
+        if: |
+          steps.meta.outputs.update-type == 'version-update:semver-patch' ||
+          (steps.meta.outputs.update-type == 'version-update:semver-minor' &&
+           (steps.meta.outputs.dependency-type == 'direct:development' ||
+            steps.meta.outputs.package-ecosystem == 'github_actions'))
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

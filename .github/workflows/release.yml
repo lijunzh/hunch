@@ -14,12 +14,13 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  CARGO_NET_RETRY: 10
   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 # Default to least-privilege (#151). Only the jobs that actually need to write
 # repository contents (uploading release assets) escalate to `contents: write`
-# via per-job overrides below. Read-only jobs (verify-version, test, build,
-# publish, homebrew) inherit this default.
+# via per-job overrides below. Read-only jobs (verify-version, build,
+# homebrew) inherit this default.
 permissions:
   contents: read
 
@@ -28,6 +29,7 @@ jobs:
   verify-version:
     name: Verify Version
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
         with:
@@ -42,26 +44,44 @@ jobs:
           fi
           echo "✅ Tag v$TAG matches Cargo.toml ($CRATE_VER)"
 
-  # Cross-platform tests before shipping binaries.
-  test:
-    name: Test (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+  # CI tests every commit on `main` on all three systems. Wait for its result on
+  # this very commit instead of running the same tests again.
+  tested:
+    name: Tested on all systems
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
-        with:
-          ref: ${{ env.RELEASE_TAG }}
-      - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8  # stable
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266  # v2
-      - run: cargo test --locked
+      - name: Wait for CI on the tagged commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          SHA=$(gh api "repos/$GH_REPO/commits/$RELEASE_TAG" --jq .sha)
+          echo "$RELEASE_TAG is $SHA"
+          # PRs only run on Linux, so their runs don't count.
+          for _ in $(seq 100); do
+            RUN=$(gh run list --workflow ci.yml --commit "$SHA" --json event,status,conclusion,url \
+              --jq '[.[] | select(.event != "pull_request")][0] // {} | "\(.status) \(.conclusion) \(.url)"')
+            echo "CI: $RUN"
+            case "$RUN" in
+              "completed success "*) exit 0 ;;
+              "completed "*)
+                echo "::error::CI failed on $SHA. Rerun its failed jobs if it was a hiccup, then rerun this one."
+                exit 1 ;;
+            esac
+            sleep 15
+          done
+          echo "::error::No finished CI run for $SHA. Start one: gh workflow run ci.yml --ref $RELEASE_TAG"
+          exit 1
 
   build:
     name: Build ${{ matrix.target }}
-    needs: [verify-version, test]
+    needs: verify-version
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -89,9 +109,22 @@ jobs:
       - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266  # v2
         with:
           key: release-${{ matrix.target }}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Build
         run: cargo build --release --locked --target ${{ matrix.target }}
+
+      # The program people download, on its own system. (The Intel Mac build
+      # runs through Rosetta.)
+      - name: Start the built program
+        shell: bash
+        run: |
+          HUNCH=target/${{ matrix.target }}/release/hunch
+          "$HUNCH" --version | tee version.txt
+          grep -qx "hunch ${RELEASE_TAG#v}" <(tr -d '\r' < version.txt)
+          "$HUNCH" "Night.Ferry.2017.1080p.BluRay.x264-GRP.mkv" | tee result.json
+          grep -q '"title": "Night Ferry"' result.json
+          grep -q '"year": 2017' result.json
 
       - name: Package (unix)
         if: runner.os != 'Windows'
@@ -120,8 +153,9 @@ jobs:
 
   publish:
     name: Publish to crates.io
-    needs: build
+    needs: [build, tested]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment: crates-io
     # `id-token` lets this job prove to crates.io which workflow it belongs to.
     permissions:
@@ -144,16 +178,10 @@ jobs:
       # change there.
       - name: Get a short-lived crates.io token
         id: auth
-        continue-on-error: true
         uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9  # v1.0.6
-      # Remove this step and the stored secret once a release has published
-      # without the warning.
-      - name: Warn about falling back to the stored token
-        if: steps.auth.outcome != 'success'
-        run: echo "::warning::Trusted publishing failed; publishing with the stored token, which expires on 2027-01-25."
       - name: Publish (idempotent on "already uploaded")
         env:
-          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token || secrets.CARGO_REGISTRY_TOKEN }}
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
         run: |
           set -o pipefail
           if cargo publish --locked 2>&1 | tee /tmp/cargo-publish.log; then
@@ -172,8 +200,9 @@ jobs:
 
   github-release:
     name: GitHub Release
-    needs: build
+    needs: [build, tested]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     # Only this job needs write access — it uploads release assets and
     # creates the Release page (#151). All other jobs inherit the
     # workflow-level `contents: read` default.
@@ -185,8 +214,6 @@ jobs:
       contents: write
       id-token: write
       attestations: write
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
         with:
@@ -234,6 +261,7 @@ jobs:
     name: Update Homebrew Tap
     needs: github-release
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8
         with:

@@ -94,9 +94,15 @@ test names, which hunch isn't tuned on. Read its docstring before you use it.
 - Follow the design principles in [DESIGN.md](DESIGN.md)
 - Prefer context over heuristics (Principle 3)
 
+## CI
+
+Pull requests are tested on Linux. macOS and Windows follow on `main` after the
+merge. If your change touches paths, files or line endings, a maintainer can test
+the branch on all three first: `gh workflow run ci.yml --ref <branch>`.
+
 ## Releases
 
-Maintainer-only. The standard release flow auto-extracts release notes
+Maintainer-only. A release starts only when CI is green on `main`. The standard release flow auto-extracts release notes
 from the matching `## [X.Y.Z]` section of `CHANGELOG.md`.
 
 ### Optional: per-release notes override

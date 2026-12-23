@@ -8,8 +8,9 @@ name: Release PR
 # GitHub holds the `pull_request` runs of a PR opened with GITHUB_TOKEN until
 # someone with write access clicks "Approve workflows to run" on the PR. The
 # required checks come from those runs, so the PR can't merge before that.
-# This job also dispatches CI on the release branch, which shows the result
-# earlier but doesn't count towards the PR.
+#
+# It only starts when CI is green on `main`, because PRs are tested on Linux
+# only and macOS and Windows after the merge.
 #
 # Requires: Settings → Actions → General → "Allow GitHub Actions to create
 # and approve pull requests". Without it the branch is still pushed and the
@@ -34,15 +35,35 @@ jobs:
   release-pr:
     name: Open release PR
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
       pull-requests: write
-      actions: write
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v6
         with:
           ref: main
           fetch-depth: 0
+
+      - name: Check that main is green
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SHA=$(git rev-parse HEAD)
+          RUN=$(gh run list --workflow ci.yml --commit "$SHA" --json event,status,conclusion,url \
+            --jq '[.[] | select(.event != "pull_request")][0] // {} | "\(.status) \(.conclusion) \(.url)"')
+          echo "CI on main ($SHA): $RUN"
+          case "$RUN" in
+            "completed success "*) ;;
+            "null "*)
+              echo "::error::CI hasn't run on main's last commit. Start it: gh workflow run ci.yml --ref main"
+              exit 1 ;;
+            *)
+              echo "::error::CI on main isn't green (yet): $RUN"
+              exit 1 ;;
+          esac
+
       - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8  # stable
 
       - name: Bump version and changelog
@@ -82,8 +103,7 @@ jobs:
 
           if gh pr create --base main --head "$BRANCH" \
                --title "chore: release v${VERSION}" --body-file pr-body.md; then
-            gh workflow run ci.yml --ref "$BRANCH"
-            echo "Opened the v${VERSION} release PR and started CI on it." >> "$GITHUB_STEP_SUMMARY"
+            echo "Opened the v${VERSION} release PR. Approve its workflow run to start CI." >> "$GITHUB_STEP_SUMMARY"
           else
             URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/main...${BRANCH}?expand=1"
             echo "::warning::Actions may not open PRs in this repo. Open it yourself: $URL"
