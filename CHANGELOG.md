@@ -27,6 +27,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   hunch are affected most.
 - **Release groups in small letters** at the end of such names are found:
   `night.ferry.2017.1080p.x264.grp`.
+- **Release groups with tags behind them** are found:
+  `Dark.Harbor.S01E05.WEB-DL.AV1-GRP.IMAX.mkv`.
 - **Two or more episodes in one file** in a season folder:
   `Season 02/205-206.mkv`, `Season 02/05-06 - Low Tide.mkv` and
   `Season 02/Dark Harbor 05-06.mkv` have episodes 5 and 6. Up to four count, so
