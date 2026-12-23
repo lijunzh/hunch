@@ -38,7 +38,7 @@ v4.5.5 (December 2026, hunch after v2.10.0). By property:
 | `type` | 96.0% |
 | `season` | 95.6% |
 | `episode` | 94.2% |
-| `release_group` | 91.0% |
+| `release_group` | 91.3% |
 | `title` | 90.6% |
 | `episode_title` | 77.6% |
 | `subtitle_language` | 76.9% |
