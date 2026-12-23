@@ -5,8 +5,7 @@
 //! siblings are title content, numbers that vary are metadata (episodes,
 //! years). Sequential variant numbers provide episode evidence.
 //!
-//! See `InvarianceReport` for the unified result, and DESIGN.md
-//! (Cross-file context) for the architectural rationale.
+//! See `InvarianceReport` for the unified result.
 
 use std::sync::LazyLock;
 

@@ -1,10 +1,54 @@
-# Known Limitations
+# Accuracy and Limitations
+
+## How hunch is checked
+
+- **hunch's own set decides what is right:** several hundred invented names in
+  the forms that people's libraries have, labelled by hand
+  ([`hunch.yml`](https://github.com/lijunzh/hunch/blob/main/tests/fixtures/hunch.yml)). hunch reads all of them
+  correctly, and every fixed bug adds names.
+- **Two other sets warn when something changes:** guessit's test cases, and
+  4,404 generated names from [Kinolune](https://github.com/DenisHumen/kinolune).
+  A change fails the tests when any name gets better or worse without a note of
+  it.
+
+## Compared with guessit
+
+hunch is inspired by [guessit](https://github.com/guessit-io/guessit), but
+matching it is not the goal. Where the two disagree, hunch prefers what is more
+useful for real media libraries.
+
+hunch passes **1,303 of the 1,629 cases (80.0%)** in the test suite of guessit
+v4.5.5 (December 2026, hunch after v2.9.0). By property:
+
+| Property | Right |
+|---|---|
+| `video_codec` | 98.4% |
+| `source` | 97.0% |
+| `type` | 96.0% |
+| `season` | 95.6% |
+| `episode` | 94.2% |
+| `release_group` | 91.0% |
+| `title` | 90.6% |
+| `episode_title` | 77.6% |
+| `subtitle_language` | 76.9% |
+
+`cargo test compatibility_report --release -- --ignored --nocapture` prints the
+whole table.
+
+These differences are on purpose, so they don't count as wrong above:
+
+| Case | Property | guessit | hunch | Why |
+|---|---|---|---|---|
+| `mpeg4-AVC` | `video_profile` | Advanced Video Codec High Definition | (none) | AVC is the H.264 codec name, not the AVCHD camcorder format (#237) |
+| `Star Wars: Episode IV - A New Hope (2004)`, `Show Name - Other Name - 02`, `Justin Timberlake - MTV Video Music Awards 2013` | `title`, `alternative_title` | Title ends at the dash; the rest is an alternative title | The whole name is the title | Before an episode, date or year, the text after a dash is nearly always part of the name (`Demon Slayer - Kimetsu no Yaiba - S01E01`), and the short title finds the wrong work in a lookup. A single dash before a tag is kept for the same reason, which guessit's suite counts as wrong in a few more cases |
+
+## What hunch can't read
 
 Some names can't be read reliably by a deterministic, offline parser that sees
-only the name. These examples show the main kinds; they are not a complete
+only the name. The rest of this page shows the main kinds; it is not a complete
 list.
 
-## Extras in folders with other names
+### Extras in folders with other names
 
 Trailers, featurettes and other extras have the type `extra` when they are
 in a folder that media servers use for them (`Trailers/`, `Featurettes/`,
@@ -22,7 +66,7 @@ recognized. Some names are also names of collections: `Interviews/`,
 `Scenes/`, `Shorts/`, `Clips/` and `Other/` only count when the folder above
 has a year, a season or tags in its name.
 
-## Sample / preview clips
+### Sample / preview clips
 
 A clip in a `Sample/` or `Samples/` folder is not told apart from real media: it
 has the type `movie` or `episode`, never `extra`.
@@ -37,7 +81,7 @@ artifacts rather than meaningful library entries. Reliable detection
 would require special-casing many filename and directory conventions
 that vary across release groups.
 
-## Ambiguous special / episode cross-references
+### Ambiguous special / episode cross-references
 
 Some filenames contain both special markers (`SP`) and episode markers
 (`EP`), where the episode number refers to a related TV episode rather
@@ -52,7 +96,7 @@ movie/.../[Detective Conan][Tokuten BD][SP02][TV Series EP1080][BDRIP][1080P][H2
 1080" from "this file references episode 1080" requires semantic
 understanding beyond hunch's current deterministic filename heuristics.
 
-## Numbers such as 101 in season folders
+### Numbers such as 101 in season folders
 
 `Season 2/205.mkv` can be episode 5 of season 2 or episode 205 of a show that
 counts its episodes through. hunch reads it as episode 5, except in season 1:
@@ -69,19 +113,19 @@ Numbers with four digits are episodes, too (`Season 1/1005.mkv`), except from
 1920 to 2039, because those look like years. Two episodes in one file, such as
 `205-206.mkv`, aren't read without a marker like `S02E05-E06`.
 
-## Numbered films without a year
+### Numbered films without a year
 
 `Harbor Collection/01 - Night Ferry (2017).mkv` is a film, because episodes
 rarely have a year in brackets. Without it, `Harbor Collection/01 - Night Ferry.mkv`
 looks just like an episode of a show, and is read as one.
 
-## Malformed filenames
+### Malformed filenames
 
 hunch assumes that a name has some structure to recover. From a name without
 any, such as `asdf_final2(1).mkv`, it takes what is left as the title and
 reports `low` confidence.
 
-## Very long inputs
+### Very long inputs
 
 Two limits keep the cost of one name bounded, whatever it contains. Real
 files don't reach either.

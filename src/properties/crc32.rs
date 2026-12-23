@@ -5,9 +5,7 @@
 //! ## Why this lives in Rust (not `src/rules/`)
 //!
 //! Hex format validation (8 chars, [0-9A-Fa-f]) wraps the regex match
-//! and the captured value is normalized to uppercase for output. See
-//! DESIGN.md D2 decision table → "validation beyond regex" + "requires
-//! type conversion".
+//! and the captured value is normalized to uppercase for output.
 
 use regex::Regex;
 

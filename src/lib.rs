@@ -1,11 +1,11 @@
 //! # Hunch
 //!
-//! A fast, offline Rust library for extracting structured media metadata
-//! from filenames, inspired by Python's [guessit](https://github.com/guessit-io/guessit).
+//! A fast, offline media filename parser: title, year, season, episode, codec,
+//! language and more than 50 properties in all, from messy file names. Inspired
+//! by Python's [guessit](https://github.com/guessit-io/guessit).
 //!
-//! Hunch parses messy media filenames and release names into structured
-//! metadata: title, year, season, episode, video codec, audio codec,
-//! resolution, and **more than 50 properties** in total.
+//! The [User Manual](https://lijunzh.github.io/hunch/user-guide/user-manual.html)
+//! lists every property and says what stays stable.
 //!
 //! ## Quick Start
 //!
@@ -82,25 +82,6 @@
 //!
 //! In library usage, attach any [`log`]-compatible subscriber
 //! (e.g., `env_logger`, `tracing-log`).
-//!
-//! ## Architecture
-//!
-//! Hunch uses a span-based, two-pass architecture with plain function
-//! pointers (no trait objects, no `unsafe`):
-//!
-//! 1. **Tokenize** — split on separators, extract extension, detect brackets
-//! 2. **Zone map** — detect anchors (SxxExx, 720p, x264) to establish
-//!    title-zone vs tech-zone boundaries
-//! 3. **Pass 1: Match & Resolve** — TOML rule files + algorithmic
-//!    matchers produce internal match spans; conflict
-//!    resolution keeps higher-priority / longer matches
-//! 4. **Pass 2: Extract** — release group, title, episode title run with
-//!    access to resolved match positions from Pass 1
-//! 5. **Result** — [`HunchResult`] with typed property accessors
-//!
-//! All regex patterns use the [`regex`] crate only (linear-time, ReDoS-immune).
-//! TOML rule files are embedded at compile time via `include_str!` — no
-//! runtime file I/O.
 
 #![warn(missing_docs)]
 

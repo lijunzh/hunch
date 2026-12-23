@@ -6,8 +6,7 @@
 //!
 //! Float parsing of the numeric capture plus unit normalization
 //! (MB/GB/TB → a single output format) requires arithmetic the TOML
-//! schema can't express. See DESIGN.md D2 decision table → "requires
-//! post-match arithmetic" + "requires type conversion".
+//! schema can't express.
 
 use regex::Regex;
 

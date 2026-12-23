@@ -1,7 +1,7 @@
 //! Zone map: structural analysis of filename zones.
 //!
 //! Identifies zones *before* full matching runs, inverting the v0.2
-//! "match-then-prune" flow. See DESIGN.md D4 for rationale.
+//! "match-then-prune" flow: a pruned match can't become part of the title again.
 //!
 //! # Two-phase anchor detection
 //!
@@ -353,9 +353,9 @@ fn build_dir_zones(input: &str, token_stream: &TokenStream) -> Vec<SegmentZone> 
 /// Uses `tech_zone_start` (derived from Tier 1+2 anchors) to determine
 /// which year candidates are title content vs actual release years.
 ///
-/// ⚠️ **Heuristic fallback** (D6) — the "last candidate = year" rule is
+/// ⚠️ **Heuristic fallback** — the "last candidate = year" rule is
 /// a positional heuristic. The principled solution is cross-file context
-/// (DESIGN.md, Cross-file context): if siblings share "2001" in the same position,
+/// (`pipeline/invariance.rs`): if siblings share "2001" in the same position,
 /// it's title, not year. This fallback is acceptable until context-based
 /// year resolution is implemented.
 fn disambiguate_years(input: &str, fn_start: usize, _tech_zone_start: usize) -> Option<YearInfo> {

@@ -7,8 +7,7 @@
 //!
 //! Position-sensitive parsing: the version digit can stand alone (`v2`)
 //! or trail an episode number (`07v4` → episode=7 + version=4),
-//! requiring coordination with `episodes` extraction. See DESIGN.md D2
-//! decision table → "cross-pattern coordination".
+//! requiring coordination with `episodes` extraction.
 
 use regex::Regex;
 

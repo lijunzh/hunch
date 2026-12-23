@@ -3,7 +3,7 @@ title       = "hunch — Documentation"
 authors     = ["Lijun Zhu"]
 language    = "en"
 src         = "src"
-description = "Complete reference for the hunch media-filename parser: user manual, accuracy report, and contributor guides."
+description = "hunch, a fast, offline media filename parser: user manual, accuracy and limitations."
 
 [output.html]
 default-theme       = "navy"
@@ -11,6 +11,18 @@ git-repository-url  = "https://github.com/lijunzh/hunch"
 edit-url-template   = "https://github.com/lijunzh/hunch/edit/main/docs/src/{path}"
 additional-css      = []
 no-section-label    = false
+
+# Pages that are gone. Older READMEs on crates.io still link to some of them.
+[output.html.redirect]
+"/about/changelog.html" = "https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md"
+"/about/contributing.html" = "https://github.com/lijunzh/hunch/blob/main/CONTRIBUTING.md"
+"/about/design.html" = "https://github.com/lijunzh/hunch/blob/main/CONTRIBUTING.md"
+"/about/migration-v2.html" = "https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md#200---2026-04-20"
+"/about/security.html" = "https://github.com/lijunzh/hunch/blob/main/SECURITY.md"
+"/contributor-guide/coverage.html" = "https://github.com/lijunzh/hunch/blob/main/CONTRIBUTING.md"
+"/contributor-guide/mutation-baseline.html" = "https://github.com/lijunzh/hunch/blob/main/CONTRIBUTING.md"
+"/reference/public-api.html" = "https://docs.rs/hunch"
+"/user-guide/compatibility.html" = "known-limitations.html"
 
 [output.html.search]
 enable             = true

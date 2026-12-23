@@ -12,7 +12,7 @@
 //!
 //! Whether a folder holds extras depends on the folder above it, and the
 //! file's own name must be claimed as a whole before its words are read as
-//! tags. See DESIGN.md D2 decision table → "cross-pattern coordination".
+//! tags.
 
 use std::sync::LazyLock;
 

@@ -3,17 +3,15 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/lijunzh/hunch/ci.yml?branch=main&label=CI&logo=github)](https://github.com/lijunzh/hunch/actions/workflows/ci.yml)
 [![Crates.io](https://img.shields.io/crates/v/hunch.svg)](https://crates.io/crates/hunch)
 [![Docs](https://img.shields.io/docsrs/hunch)](https://docs.rs/hunch)
-[![License](https://img.shields.io/crates/l/hunch.svg)](LICENSE)
+[![License](https://img.shields.io/crates/l/hunch.svg)](https://github.com/lijunzh/hunch/blob/main/LICENSE)
 
-**A fast, offline media filename parser for Rust — extract title, year,
-season, episode, codec, language and more than 50 properties in all from
-messy filenames.**
+**A fast, offline media filename parser: title, year, season, episode, codec,
+language and more than 50 properties in all, from messy file names.**
 
-A Rust rewrite of Python's [guessit](https://github.com/guessit-io/guessit).
-Pure, deterministic, single-binary, linear-time regex only (ReDoS-immune).
-
-The 2.x API is stable, and no breaking release is planned. See
-[SECURITY.md](SECURITY.md) to report a vulnerability.
+Inspired by Python's [guessit](https://github.com/guessit-io/guessit), but a
+parser of its own, with its own rules. The same name always gives the same
+result: no network, no database, one binary, and only linear-time regexes
+(ReDoS-immune).
 
 ## Quick Start
 
@@ -54,6 +52,10 @@ such as `{tmdb-12345}` and `{imdb-tt0133093}` come back as `tmdb_id` and
 
 ### Library
 
+```bash
+cargo add hunch
+```
+
 ```rust
 use hunch::hunch;
 
@@ -65,30 +67,11 @@ assert_eq!(result.episode(), Some(3));
 
 ## Documentation
 
-📖 **Full documentation site:** <https://lijunzh.github.io/hunch>
-
 | Document | What's there |
 |---|---|
-| [**User Manual**](https://lijunzh.github.io/hunch/user-guide/user-manual.html) | Install, CLI, library API, every property, batch parsing, cross-file context |
-| [**guessit Compatibility**](https://lijunzh.github.io/hunch/user-guide/compatibility.html) | Pass rates per property, methodology |
-| [**Known Limitations**](https://lijunzh.github.io/hunch/user-guide/known-limitations.html) | Edge cases that remain difficult to handle |
-| [**Migrating to v2.0.0**](https://lijunzh.github.io/hunch/about/migration-v2.html) | Breaking-change guide |
-| [**Design**](https://lijunzh.github.io/hunch/about/design.html) | Principles, architecture, key decisions |
-| [**API Reference**](https://docs.rs/hunch) | Full Rust API docs |
-| [**Changelog**](CHANGELOG.md) | Version history |
-
-## Accuracy
-
-hunch passes **80.0%** of guessit v4.5.5's 1,629 test cases (December
-2026); per-property rates and the intentional divergences are in the
-[compatibility report](https://lijunzh.github.io/hunch/user-guide/compatibility.html).
-That suite is a reference, not the goal: hunch's own set of labelled names
-decides what is right. Every change is checked against both, and against 4,404
-generated names from [Kinolune](https://github.com/DenisHumen/kinolune), and
-fails if any name gets worse unnoticed.
-
-A monthly workflow compares the guessit copy with its latest release, and
-`cargo test compatibility_report --release -- --ignored --nocapture`
-reproduces the numbers. Edge cases that remain difficult are documented
-under
-[Known Limitations](https://lijunzh.github.io/hunch/user-guide/known-limitations.html).
+| [**User Manual**](https://lijunzh.github.io/hunch/user-guide/user-manual.html) | Every option and property, whole libraries, the Rust API with examples, what stays stable |
+| [**Accuracy and Limitations**](https://lijunzh.github.io/hunch/user-guide/known-limitations.html) | How hunch is checked, how it compares with guessit, what it can't read |
+| [**API Reference**](https://docs.rs/hunch) | Every type and function |
+| [**Changelog**](https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md) | What changed in each version, and how to move from 1.x to 2.x |
+| [**Contributing**](https://github.com/lijunzh/hunch/blob/main/CONTRIBUTING.md) | Report a name that hunch gets wrong, or fix it |
+| [**Security**](https://github.com/lijunzh/hunch/blob/main/SECURITY.md) | Report a vulnerability |

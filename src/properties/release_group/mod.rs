@@ -7,9 +7,7 @@
 //!
 //! Positional context (start vs end of filename) drives priority among
 //! ~9 fallback patterns; the *first* match wins, not the longest. That
-//! ordering is logic, not vocabulary. See DESIGN.md "D2: Vocabulary in
-//! TOML, logic in Rust" → "multiple regex variants with different
-//! output meanings" + "cross-pattern coordination" rows.
+//! ordering is logic, not vocabulary.
 //!
 //! ## v0.3 change: Two-pass pipeline
 //!

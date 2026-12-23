@@ -7,8 +7,7 @@
 //!
 //! Post-match arithmetic (WxH → ratio float, formatted to 3 decimal
 //! places) is the entire point of this module — the regex just
-//! captures the two integers. See DESIGN.md D2 decision table →
-//! "requires post-match arithmetic".
+//! captures the two integers.
 
 use regex::Regex;
 

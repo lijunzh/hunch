@@ -1,37 +1,7 @@
 # User Manual — Hunch
 
-> Installation, CLI usage, library API, and every property.
-
----
-
-## Installation
-
-### Homebrew (macOS / Linux)
-
-```bash
-brew install lijunzh/hunch/hunch
-```
-
-### Cargo (from source)
-
-```bash
-cargo install hunch
-```
-
-### Pre-built binaries
-
-Download from [GitHub Releases](https://github.com/lijunzh/hunch/releases).
-Also supports [`cargo-binstall`](https://github.com/cargo-bins/cargo-binstall):
-
-```bash
-cargo binstall hunch
-```
-
-### As a library
-
-```bash
-cargo add hunch
-```
+> Every option and property, the Rust API, and what stays stable. To install
+> hunch, see [the first page](../introduction.md).
 
 ---
 
@@ -39,25 +9,10 @@ cargo add hunch
 
 ### Basic
 
-```bash
-$ hunch "The.Walking.Dead.S05E03.720p.BluRay.x264-DEMAND.mkv"
-{
-  "container": "mkv",
-  "episode": 3,
-  "mimetype": "video/x-matroska",
-  "release_group": "DEMAND",
-  "screen_size": "720p",
-  "season": 5,
-  "source": "Blu-ray",
-  "title": "The Walking Dead",
-  "type": "episode",
-  "video_codec": "H.264"
-}
-```
-
-Multiple files:
+One name, or several:
 
 ```bash
+hunch "The.Walking.Dead.S05E03.720p.BluRay.x264-DEMAND.mkv"
 hunch "Movie.2024.1080p.mkv" "Show.S01E01.mkv"
 ```
 
@@ -290,6 +245,29 @@ See **[docs.rs/hunch](https://docs.rs/hunch)** for all
 variants and
 [`HunchResult`](https://docs.rs/hunch/latest/hunch/struct.HunchResult.html)
 accessors.
+
+---
+
+## What stays stable
+
+hunch follows [Semantic Versioning](https://semver.org/) for its Rust API,
+which is everything that `src/lib.rs` exports. Within `2.x` it doesn't break: no
+public item is removed or renamed, and no signature changes. No breaking release
+is planned.
+
+These can change in any minor or patch release. The changelog names the changes
+that users notice:
+
+- **The result for a name.** Better rules give a different title, episode or
+  type for some names. That is the point of an update.
+- **The confidence of a name**, and which properties a name gives.
+- **New values and fields:** new variants of `Property`, `MediaType` and
+  `Confidence` (they are `#[non_exhaustive]`, so a `match` needs a `_` arm), and
+  new JSON fields, which programs should ignore if they don't know them.
+- **The wording and layout** of what the program prints for people.
+
+JSON fields of `hunch -j` are not renamed or removed without a note in the
+changelog under "CLI output".
 
 ---
 
