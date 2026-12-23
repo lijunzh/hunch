@@ -16,6 +16,8 @@ on:
   pull_request:
     types: [closed]
     branches: [main]
+    # Every release changes the version, and few other PRs touch this file.
+    paths: [Cargo.toml]
 
 permissions:
   contents: read
@@ -28,6 +30,7 @@ jobs:
       startsWith(github.event.pull_request.head.ref, 'release/v') &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
       actions: write

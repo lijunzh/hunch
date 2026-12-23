@@ -33,6 +33,7 @@ jobs:
   build-and-deploy:
     name: Build mdbook + deploy to gh-pages
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     # contents: write is needed to push to gh-pages.
     permissions:
       contents: write
