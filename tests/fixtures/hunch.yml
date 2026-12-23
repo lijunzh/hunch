@@ -2805,3 +2805,37 @@
 ? Dark Harbor/Season 02/06-05.mkv
 : title: Dark Harbor
   season: 2
+
+# A group with tags behind it, as subtitles and some releases have.
+? Dark.Harbor.S01E05.1080p.WEB-DL.AV1-GRP.IMAX
+? Dark.Harbor.S01E05.1080p.WEB-DL.AV1-GRP.IMAX.mkv
+? Dark.Harbor.S01E05.1080p.WEB-DL.AV1-GRP.IMAX.tr
+? Dark.Harbor.S01E05.1080p.WEB-DL.AV1-GRP.IMAX.tr.srt
+? Dark.Harbor.S01E05.1080p.WEB-DL.AV1-GRP.IMAX.HDR.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  release_group: GRP
+  edition: IMAX
+
+? Night.Ferry.2017.WEB-DL.x264-GRP.720p
+? Night.Ferry.2017.WEB-DL.x264-GRP.720p.mkv
+? Night.Ferry.2017.WEB-DL.x264-GRP.Extended.720p.en.forced
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+  screen_size: 720p
+
+# Behind an episode or a year alone, the word after a hyphen is still a title.
+? Dark.Harbor.S01E05.Spider-Man.1080p.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Spider-Man
+
+? Spider-Man.1080p.mkv
+: title: Spider-Man
+
+? Night.Ferry.2017.1080p.WEB-DL.DTS-HD.MA.5.1.mkv
+: title: Night Ferry
+  year: 2017

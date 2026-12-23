@@ -130,6 +130,38 @@ fn looks_like_natural_language_title(candidate: &str) -> bool {
     words.iter().filter(|word| word.len() >= 2).count() >= 4
 }
 
+/// The name up to its group if tags follow that: `x264-GRP.IMAX.HDR`.
+///
+/// Only with a tag before the group, too. Behind an episode or a year alone, the
+/// word is title: `S01E05.Spider-Man.1080p`.
+fn group_before_tags<'a>(
+    filename: &'a str,
+    filename_start: usize,
+    resolved: &[MatchSpan],
+) -> Option<&'a str> {
+    let is_tag = |start: usize, end: usize| {
+        is_position_claimed(filename_start + start, filename_start + end, resolved)
+    };
+    let mut name = filename;
+    while let Some(dot) = name.rfind('.') {
+        // `WEB-DL` is a tag, `x264-GRP` is one and a group.
+        let last_word = name.rfind(['.', '-']).unwrap_or(dot);
+        if !is_tag(dot + 1, name.len()) || !is_tag(last_word + 1, name.len()) {
+            break;
+        }
+        name = &name[..dot];
+    }
+    let group_start = filename_start + name.rfind('-')?;
+    let has_tag = resolved.iter().any(|m| {
+        let is_tag = matches!(
+            m.property,
+            Property::ScreenSize | Property::Source | Property::VideoCodec | Property::AudioCodec
+        );
+        is_tag && filename_start <= m.start && m.end <= group_start
+    });
+    (has_tag && name.len() < filename.len()).then_some(name)
+}
+
 /// Find release group matches using resolved tech match positions.
 ///
 /// This runs in Pass 2 of the pipeline, AFTER conflict resolution.
@@ -205,8 +237,9 @@ pub fn find_matches(
 
     // 2. `-GROUP` at end with optional bracket suffix.
     if matches.is_empty() {
-        let candidates = [cleaned_filename.as_str(), filename];
-        for fname in candidates {
+        let untagged = group_before_tags(filename, filename_start, resolved);
+        let candidates = [Some(cleaned_filename.as_str()), Some(filename), untagged];
+        for fname in candidates.into_iter().flatten() {
             if !matches.is_empty() {
                 break;
             }
