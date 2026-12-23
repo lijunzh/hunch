@@ -119,6 +119,10 @@ fn a_season_with_more_than_a_hundred_episodes_is_not_split() {
         episodes("Season 1", &["1", "99", "100", "101", "102 - Low Tide"]),
         [Some(1), Some(99), Some(100), Some(101), Some(102)]
     );
+    assert_eq!(
+        episodes("Season 1", &["998", "999", "1000", "1001 - Low Tide"]),
+        [Some(998), Some(999), Some(1000), Some(1001)]
+    );
     // Only the latest episodes are there.
     assert_eq!(
         episodes("Season 1", &["150", "151", "152"]),
@@ -130,6 +134,7 @@ fn a_season_with_more_than_a_hundred_episodes_is_not_split() {
     );
     // Alone, nothing tells.
     assert_eq!(episodes("Season 1", &["101"]), [Some(101)]);
+    assert_eq!(episodes("Season 1", &["1005"]), [Some(1005)]);
     // Counted through, over the seasons.
     assert_eq!(
         episodes("Season 2", &["199", "200", "201", "202"]),

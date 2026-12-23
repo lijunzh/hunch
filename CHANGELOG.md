@@ -32,6 +32,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   many shows count on in one season for years. `--batch` and `--context` go by
   the other files: 101 is episode 1 if the folder's numbers begin there, and
   205 stays whole beside 199.
+- **Episode numbers with four digits** in season folders: `Season 1/1005.mkv`
+  had no episode. Numbers from 1920 to 2039 still don't count, because they look
+  like years.
 
 ### Changed
 

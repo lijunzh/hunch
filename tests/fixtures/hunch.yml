@@ -290,6 +290,40 @@
   episode: 5
   version: 2
 
+# Past 999, and numbers with four digits from the start.
+? Dark Harbor/Season 1/1005.mkv
+? Dark Harbor/S01/1005.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1005
+
+? Dark Harbor/Season 1/1005 - Low Tide.mkv
+? Dark Harbor/Season 1/1005.Low.Tide.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1005
+  episode_title: Low Tide
+
+? Dark Harbor/Season 21/1005.mkv
+: title: Dark Harbor
+  season: 21
+  episode: 1005
+
+? Dark Harbor/Season 1/0005.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+
+# Years, and a show with a number for a name.
+? Dark Harbor/Season 1/1999.mkv
+: title: Dark Harbor
+  year: 1999
+  season: 1
+
+? 1883/Season 1/1883.mkv
+: title: 1883
+  season: 1
+
 # Not the season: a show that counts its episodes through.
 ? Dark Harbor/Season 02/112.mkv
 : title: Dark Harbor

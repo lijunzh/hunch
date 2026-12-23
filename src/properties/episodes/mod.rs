@@ -1465,13 +1465,15 @@ pub(crate) fn leading_number(input: &str) -> Option<std::ops::Range<usize>> {
     Some(fn_start..fn_start + number.end())
 }
 
-/// `Season 2/205.mkv`, `Season 10/1005 - Low Tide.mkv`: a number that starts
-/// with the season of its folder has two digits for the episode after it.
+/// A number with three or four digits, directly in a season folder.
 ///
-/// `Season 2/112.mkv` is episode 112 of a show that counts its episodes
-/// through. `Season 1/101.mkv` stays 101 here: many shows, anime above all,
-/// count on in one season for years. The other files in the folder can tell,
-/// for season 1 and the others (see `classify_season_number`).
+/// If it starts with the season, two digits for the episode follow:
+/// `Season 2/205.mkv`, `Season 10/1005 - Low Tide.mkv`. If not, the show counts
+/// its episodes through: `Season 2/112.mkv`, `Season 1/1005.mkv`.
+///
+/// `Season 1/101.mkv` stays 101 here: many shows, anime above all, count on in
+/// one season for years. The other files in the folder can tell, for season 1
+/// and the others (see `classify_season_number`).
 fn read_number_in_season_folder(input: &str, matches: &mut Vec<MatchSpan>) {
     let Some((folder_start, folder_end)) = parent_folder(input) else {
         return;
@@ -1479,29 +1481,35 @@ fn read_number_in_season_folder(input: &str, matches: &mut Vec<MatchSpan>) {
     let Some(number) = leading_number(input).filter(|n| n.len() >= 3) else {
         return;
     };
-    let (season, episode) = input[number.clone()].split_at(number.len() - 2);
-    let (Ok(season), Ok(episode)) = (season.parse::<u32>(), episode.parse::<u32>()) else {
+    let Ok(value) = input[number.clone()].parse::<u32>() else {
         return;
     };
-    let mut folder_seasons = matches
+    let (season, episode) = (value / 100, value % 100);
+    let folder_seasons: Vec<u32> = matches
         .iter()
         .filter(|m| {
             m.property == Property::Season && m.start >= folder_start && m.start < folder_end
         })
-        .map(|m| m.value.parse() == Ok(season))
-        .peekable();
-    let is_folder_season = folder_seasons.peek().is_some() && folder_seasons.all(|same| same);
+        .filter_map(|m| m.value.parse().ok())
+        .collect();
+    let starts_with_season = episode != 0 && folder_seasons.iter().all(|&s| s == season);
     let is_marked_elsewhere = matches
         .iter()
         .any(|m| m.property == Property::Episode && !number.contains(&m.start));
-    if !is_folder_season
-        || episode == 0
+    if folder_seasons.is_empty()
+        || value == 0
         || is_marked_elsewhere
         || names_the_show(&input[..folder_end], &input[number.clone()])
     {
         return;
     }
-    let episode = if season == 1 { 100 + episode } else { episode };
+    let episode = if starts_with_season && season != 1 {
+        episode
+    } else if (1920..=2039).contains(&value) {
+        return; // A year.
+    } else {
+        value
+    };
     // `205v2` ends after the version.
     let end = matches
         .iter()

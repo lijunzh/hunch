@@ -64,6 +64,9 @@ The other files in the folder can tell, so use `--batch` or `--context`:
 - Beside `Season 2/199.mkv`, `Season 2/205.mkv` is episode 205.
 - In season 1, `101.mkv` is episode 1 if the numbers in the folder begin at 101.
 
+Numbers with four digits are episodes, too (`Season 1/1005.mkv`), except from
+1920 to 2039, because those look like years.
+
 ## Malformed filenames
 
 hunch assumes that a name has some structure to recover. From a name without
