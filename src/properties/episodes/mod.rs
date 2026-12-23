@@ -8,9 +8,7 @@
 //! Sequential parsing with range expansion (S01E02-04 → [2, 3, 4]),
 //! cross-pattern span deduplication, and anime-numbering edge cases.
 //! Multiple regex variants emit different output meanings (season vs
-//! episode vs both). See DESIGN.md "D2: Vocabulary in TOML, logic in
-//! Rust" → the decision table flags this on the "multiple variants /
-//! cross-pattern coordination" rows.
+//! episode vs both).
 //!
 //! The main `find_matches` orchestrates pattern groups in priority order:
 //! 1. SxxExx family (structural: S01E02, S03-E01, etc.)
@@ -20,15 +18,15 @@
 //! 5. Digit decomposition (101→S1E01)  ⚠️ HEURISTIC — see note below
 //! 6. Post-processing (absolute episodes, week detection)
 //!
-//! ## Principle alignment (D6: Dumb engine, smart context)
+//! ## Fragile heuristics
 //!
 //! Groups 1–2 are **structural patterns** — unambiguous, context-free.
 //! Groups 3–4 are **vocabulary patterns** — keyword-driven, low risk.
 //! Group 5 (digit decomposition) and parts of Group 4 (anime detection
 //! via `filename.starts_with('[')`) are **fragile heuristics** that
 //! guess based on position and format conventions. These should be
-//! superseded by cross-file context when available (see DESIGN.md
-//! context when available (see DESIGN.md, Cross-file context).
+//! superseded by cross-file context when available (see
+//! `pipeline/invariance.rs`).
 //! Until then, they run at low priority as last-resort fallbacks.
 
 mod multilingual;
@@ -1223,14 +1221,14 @@ fn try_cjk_cumulative_episode(input: &str, matches: &mut Vec<MatchSpan>) {
 
 /// 3/4-digit decomposition: 101→S1E01, 2401→S24E01.
 ///
-/// ⚠️ **Fragile heuristic** (D6 violation) — this guesses season/episode
+/// ⚠️ **Fragile heuristic** — this guesses season/episode
 /// from bare numbers using digit splitting. It's a last-resort fallback
 /// that only runs when no structural patterns (SxxExx, NxN) matched.
 ///
 /// The `is_anime_style` check (`filename.starts_with('[')`) is also
 /// fragile — it assumes bracket-prefixed filenames are anime.
 ///
-/// **Principled fix:** Use cross-file context (DESIGN.md, Cross-file context) to
+/// **Principled fix:** Use cross-file context (`pipeline/invariance.rs`) to
 /// detect episode numbering patterns across siblings instead of guessing
 /// from digit positions in a single filename.
 fn try_digit_decomposition(input: &str, matches: &mut Vec<MatchSpan>) {

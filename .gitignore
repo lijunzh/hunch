@@ -1,5 +1,5 @@
 /target/
-# cargo-mutants output (see docs/src/contributor-guide/mutation-baseline.md)
+# cargo-mutants output
 /mutants.out/
 /mutants.out.old/
 *.db

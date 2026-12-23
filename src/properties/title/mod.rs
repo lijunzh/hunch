@@ -10,9 +10,8 @@
 //! pattern because its definition is "the substring no other property
 //! claimed". The cleanup phase then applies algorithmic post-processing
 //! (separator normalization, bracket stripping, casing rules) that's
-//! pure logic, not vocabulary. See DESIGN.md D2 decision table →
-//! "cross-pattern coordination" (depends on every other matcher's
-//! output spans).
+//! pure logic, not vocabulary, and depends on every other matcher's
+//! output spans.
 
 mod clean;
 mod secondary;

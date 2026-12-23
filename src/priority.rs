@@ -2,7 +2,7 @@
 //!
 //! Higher values win when two matches of the same property overlap.
 //! These constants replace magic integer literals throughout the
-//! codebase to make the priority system self-documenting (P1).
+//! codebase to make the priority system self-documenting.
 //!
 //! ## Tier overview
 //!

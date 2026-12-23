@@ -7,7 +7,6 @@
 //! UUID format validation (32 hex chars in canonical hyphenation, or
 //! the bare 32-char form) requires post-match checks beyond what regex
 //! alone can express, plus normalization to a single output format.
-//! See DESIGN.md D2 decision table → "validation beyond regex".
 
 use regex::Regex;
 

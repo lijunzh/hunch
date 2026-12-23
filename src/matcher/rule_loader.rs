@@ -91,7 +91,7 @@ struct PatternRule {
 /// How a TOML rule set interacts with the ZoneMap.
 ///
 /// Controls whether matches are suppressed based on their position
-/// relative to the title zone boundary. See DESIGN.md D4.
+/// relative to the title zone boundary.
 ///
 /// `#[non_exhaustive]` so future scope policies can be added in minor
 /// releases without a SemVer break.

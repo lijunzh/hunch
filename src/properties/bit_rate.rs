@@ -20,9 +20,7 @@
 //!
 //! Float parsing of the numeric capture, unit-based property routing
 //! (Kbps → audio, Mbps → video), and the disambiguation heuristic above
-//! are all logic the regex can't express on its own. See DESIGN.md D2
-//! decision table → "requires post-match arithmetic" + "multiple regex
-//! variants with different output meanings".
+//! are all logic the regex can't express on its own.
 
 use regex::Regex;
 

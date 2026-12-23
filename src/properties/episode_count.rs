@@ -8,8 +8,7 @@
 //!
 //! A single regex match emits *two* properties (e.g., `episode` AND
 //! `episode_count`) and the season-count vs episode-count distinction
-//! requires cross-pattern span tracking to avoid double-counting. See
-//! DESIGN.md D2 decision table → "cross-pattern coordination" row.
+//! requires cross-pattern span tracking to avoid double-counting.
 //! - `14.of.21` → episode=14, episode_count=21
 
 use regex::Regex;

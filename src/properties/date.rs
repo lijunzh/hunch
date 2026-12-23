@@ -9,8 +9,7 @@
 //! consumer code reads `(?P<year>...)`/`(?P<month>...)`/`(?P<day>...)`
 //! to construct `Date` objects with disambiguation rules. The regex
 //! *shape* is the data, not the regex string — moving the strings to
-//! TOML wouldn't move the consumer logic. See DESIGN.md D2 decision
-//! table → "multiple regex variants with different output meanings".
+//! TOML wouldn't move the consumer logic.
 
 use regex::Regex;
 

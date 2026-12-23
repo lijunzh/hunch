@@ -7,8 +7,7 @@
 //! Roman numeral conversion (`IV` → 4), French number-words (`trois` →
 //! 3), and multi-disc range expansion (`Disc.1-3` → [1, 2, 3]) are
 //! type conversions and arithmetic that TOML's `value = "{1}"`
-//! template can't express. See DESIGN.md D2 decision table →
-//! "requires type conversion" row.
+//! template can't express.
 
 use regex::Regex;
 
@@ -211,8 +210,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
 /// title content rather than a standalone part property. The Episode is
 /// the real structural boundary. Marking Part as reclaimable lets the
 /// existing `title::absorb_reclaimable` step handle absorption uniformly
-/// — no custom post-hoc corrector needed (see #128 D10 tripwire on
-/// post-hoc correctors).
+/// — no custom post-hoc corrector needed (see #128).
 ///
 /// For movie-style files (`Movie.Part.3.mkv`) there is no Episode match,
 /// so Part stays confident and remains the title boundary.

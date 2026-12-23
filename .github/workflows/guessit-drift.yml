@@ -92,7 +92,7 @@ jobs:
                 "`python3 .github/scripts/refresh-guessit-fixtures.py <checkout> <tag>`, "
                 "fix what is worth fixing, update the list of wrong names with "
                 "`HUNCH_UPDATE_WRONG=1 cargo test --test guessit_regression`, "
-                "and update `docs/src/user-guide/compatibility.md`. Close this issue when merged.")
+                "and update `docs/src/user-guide/known-limitations.md`. Close this issue when merged.")
           PY
           cat body.md >> "$GITHUB_STEP_SUMMARY"
           gh label create guessit-drift --color 0E8A16 \

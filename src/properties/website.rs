@@ -7,7 +7,7 @@
 //! Multi-part TLD validation (e.g., distinguishing `.co.uk` from a
 //! language code) requires logic beyond a regex match — it disqualifies
 //! false positives like `s02e20.ru` matching as a `.ru` website (issue
-//! #163). See DESIGN.md D2 decision table → "validation beyond regex".
+//! #163).
 
 use regex::Regex;
 

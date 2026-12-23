@@ -17,8 +17,8 @@
 //! 6. [`strip_trailing_keywords`] — drop trailing `Part N`, `Season N`,
 //!    `Episode`, `-xNN` bonus markers (caller opt-in).
 //!
-//! See `D10: Refactor before accreting` in `DESIGN.md` — this module
-//! exists because we hit the "2nd cleaning mode + bool flag" tripwire.
+//! The steps are separate functions, so that a new kind of cleaning is a new
+//! combination of them, not one more flag.
 
 use super::{BRACKETS, SEPS};
 
@@ -521,7 +521,7 @@ pub(super) fn is_abbreviated(title: &str) -> bool {
 /// each branch's exact return value gets pinned (rather than only being
 /// observable through the comparison in `pick_better_casing`). This
 /// shape was the highest-leverage mutation-testing finding from the
-/// first nightly run — see docs/src/contributor-guide/mutation-baseline.md, three function-
+/// first nightly run, three function-
 /// stub mutants survived because no test pinned the actual scores.
 ///
 /// Scoring rationale:
@@ -874,7 +874,7 @@ mod tests {
         // but no single test caught "Step 2 strips the year that Step 4
         // expected to see, leaving Step 4 a no-op". This test pins the
         // full chain end-to-end so any future re-decomposition of
-        // `clean.rs` (and there will be one — see DESIGN D10) cannot
+        // `clean.rs` (and there will be one) cannot
         // silently change interaction order.
         //
         // Composition under exercise (left to right, all in one input):

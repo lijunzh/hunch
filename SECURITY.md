@@ -21,9 +21,9 @@ and symlink-skipping. See the rustdoc on
 
 Security fixes are applied to the **latest minor release** on the
 `2.x` line. Older minor releases (including the `1.x` line) are not
-patched — please upgrade to `2.x`. See the
-[v2.0.0 migration guide](https://lijunzh.github.io/hunch/about/migration-v2.html)
-for breaking changes.
+patched — please upgrade to `2.x`. The
+[changelog](https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md#200---2026-04-20) shows the two breaking changes in
+2.0.0.
 
 | Version | Supported          |
 | ------- | ------------------ |

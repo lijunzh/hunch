@@ -734,7 +734,7 @@ pub fn infer_media_type(input: &str, matches: &[MatchSpan]) -> &'static str {
         return "movie";
     }
 
-    // 4. Path-based context (D6: smart context overrides dumb engine).
+    // 4. Path-based context.
     //    Episode directory context promotes to episode even without structural markers.
     if path_hints_episode(input) {
         return "episode";
