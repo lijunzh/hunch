@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, accuracy report, and contributor guides.">
+        <meta name="description" content="hunch, a fast, offline media filename parser: user manual, accuracy and limitations.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-4c79cb55.js";
+            window.path_to_searchindex_js = "../searchindex-666959e0.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-8a688177.js"></script>
+        <script src="../toc-a419962a.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -182,43 +182,15 @@
                     <main>
                         <h1 id="user-manual--hunch"><a class="header" href="#user-manual--hunch">User Manual — Hunch</a></h1>
 <blockquote>
-<p>Installation, CLI usage, library API, and every property.</p>
+<p>Every option and property, the Rust API, and what stays stable. To install
+hunch, see <a href="../introduction.html">the first page</a>.</p>
 </blockquote>
-<hr>
-<h2 id="installation"><a class="header" href="#installation">Installation</a></h2>
-<h3 id="homebrew-macos--linux"><a class="header" href="#homebrew-macos--linux">Homebrew (macOS / Linux)</a></h3>
-<pre><code class="language-bash">brew install lijunzh/hunch/hunch
-</code></pre>
-<h3 id="cargo-from-source"><a class="header" href="#cargo-from-source">Cargo (from source)</a></h3>
-<pre><code class="language-bash">cargo install hunch
-</code></pre>
-<h3 id="pre-built-binaries"><a class="header" href="#pre-built-binaries">Pre-built binaries</a></h3>
-<p>Download from <a href="https://github.com/lijunzh/hunch/releases">GitHub Releases</a>.
-Also supports <a href="https://github.com/cargo-bins/cargo-binstall"><code>cargo-binstall</code></a>:</p>
-<pre><code class="language-bash">cargo binstall hunch
-</code></pre>
-<h3 id="as-a-library"><a class="header" href="#as-a-library">As a library</a></h3>
-<pre><code class="language-bash">cargo add hunch
-</code></pre>
 <hr>
 <h2 id="cli-usage"><a class="header" href="#cli-usage">CLI Usage</a></h2>
 <h3 id="basic"><a class="header" href="#basic">Basic</a></h3>
-<pre><code class="language-bash">$ hunch "The.Walking.Dead.S05E03.720p.BluRay.x264-DEMAND.mkv"
-{
-  "container": "mkv",
-  "episode": 3,
-  "mimetype": "video/x-matroska",
-  "release_group": "DEMAND",
-  "screen_size": "720p",
-  "season": 5,
-  "source": "Blu-ray",
-  "title": "The Walking Dead",
-  "type": "episode",
-  "video_codec": "H.264"
-}
-</code></pre>
-<p>Multiple files:</p>
-<pre><code class="language-bash">hunch "Movie.2024.1080p.mkv" "Show.S01E01.mkv"
+<p>One name, or several:</p>
+<pre><code class="language-bash">hunch "The.Walking.Dead.S05E03.720p.BluRay.x264-DEMAND.mkv"
+hunch "Movie.2024.1080p.mkv" "Show.S01E01.mkv"
 </code></pre>
 <h3 id="cross-file-context"><a class="header" href="#cross-file-context">Cross-file context</a></h3>
 <p>For CJK, anime, or ambiguous filenames, sibling files improve accuracy:</p>
@@ -416,6 +388,25 @@ variants and
 <a href="https://docs.rs/hunch/latest/hunch/struct.HunchResult.html"><code>HunchResult</code></a>
 accessors.</p>
 <hr>
+<h2 id="what-stays-stable"><a class="header" href="#what-stays-stable">What stays stable</a></h2>
+<p>hunch follows <a href="https://semver.org/">Semantic Versioning</a> for its Rust API,
+which is everything that <code>src/lib.rs</code> exports. Within <code>2.x</code> it doesn’t break: no
+public item is removed or renamed, and no signature changes. No breaking release
+is planned.</p>
+<p>These can change in any minor or patch release. The changelog names the changes
+that users notice:</p>
+<ul>
+<li><strong>The result for a name.</strong> Better rules give a different title, episode or
+type for some names. That is the point of an update.</li>
+<li><strong>The confidence of a name</strong>, and which properties a name gives.</li>
+<li><strong>New values and fields:</strong> new variants of <code>Property</code>, <code>MediaType</code> and
+<code>Confidence</code> (they are <code>#[non_exhaustive]</code>, so a <code>match</code> needs a <code>_</code> arm), and
+new JSON fields, which programs should ignore if they don’t know them.</li>
+<li><strong>The wording and layout</strong> of what the program prints for people.</li>
+</ul>
+<p>JSON fields of <code>hunch -j</code> are not renamed or removed without a note in the
+changelog under “CLI output”.</p>
+<hr>
 <h2 id="all-properties"><a class="header" href="#all-properties">All properties</a></h2>
 <p>A property that a name gives more than once comes back as a JSON array:
 <code>Show.S01E02E03.mkv</code> has <code>"episode": [2, 3]</code>.</p>
@@ -610,7 +601,7 @@ RUST_LOG=hunch=trace hunch "problematic.filename.mkv"
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
-                            <a rel="next prefetch" href="../user-guide/compatibility.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="../user-guide/known-limitations.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -624,7 +615,7 @@ RUST_LOG=hunch=trace hunch "problematic.filename.mkv"
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
-                    <a rel="next prefetch" href="../user-guide/compatibility.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="../user-guide/known-limitations.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>

@@ -3,12 +3,12 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Introduction - hunch — Documentation</title>
+        <title>hunch - hunch — Documentation</title>
 
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Complete reference for the hunch media-filename parser: user manual, accuracy report, and contributor guides.">
+        <meta name="description" content="hunch, a fast, offline media filename parser: user manual, accuracy and limitations.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-4c79cb55.js";
+            window.path_to_searchindex_js = "searchindex-666959e0.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-8a688177.js"></script>
+        <script src="toc-a419962a.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -180,57 +180,74 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="hunch"><a class="header" href="#hunch">hunch</a></h1>
-<blockquote>
-<p>A fast, offline media-filename parser for Rust. Extracts more than 50
-properties from movie, TV and anime release names.</p>
-</blockquote>
-<p>This site is the canonical home for hunch’s user documentation, accuracy
-report and contributor guides. The source lives in
-<a href="https://github.com/lijunzh/hunch/tree/main/docs/src"><code>docs/src/</code></a> — every
-page has an “edit this page” link in the top right.</p>
-<h2 id="where-to-start"><a class="header" href="#where-to-start">Where to start</a></h2>
+                        <h1 id="-hunch"><a class="header" href="#-hunch">🔍 Hunch</a></h1>
+<p><a href="https://github.com/lijunzh/hunch/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/lijunzh/hunch/ci.yml?branch=main&amp;label=CI&amp;logo=github" alt="CI"></a>
+<a href="https://crates.io/crates/hunch"><img src="https://img.shields.io/crates/v/hunch.svg" alt="Crates.io"></a>
+<a href="https://docs.rs/hunch"><img src="https://img.shields.io/docsrs/hunch" alt="Docs"></a>
+<a href="https://github.com/lijunzh/hunch/blob/main/LICENSE"><img src="https://img.shields.io/crates/l/hunch.svg" alt="License"></a></p>
+<p><strong>A fast, offline media filename parser: title, year, season, episode, codec,
+language and more than 50 properties in all, from messy file names.</strong></p>
+<p>Inspired by Python’s <a href="https://github.com/guessit-io/guessit">guessit</a>, but a
+parser of its own, with its own rules. The same name always gives the same
+result: no network, no database, one binary, and only linear-time regexes
+(ReDoS-immune).</p>
+<h2 id="quick-start"><a class="header" href="#quick-start">Quick Start</a></h2>
+<pre><code class="language-bash">brew install lijunzh/hunch/hunch   # macOS/Linux
+cargo install hunch                 # from source
+cargo binstall hunch                # pre-built binary
+</code></pre>
+<h3 id="cli"><a class="header" href="#cli">CLI</a></h3>
+<pre><code class="language-bash">$ hunch "The.Walking.Dead.S05E03.720p.BluRay.x264-DEMAND.mkv"
+{
+  "container": "mkv",
+  "episode": 3,
+  "mimetype": "video/x-matroska",
+  "release_group": "DEMAND",
+  "screen_size": "720p",
+  "season": 5,
+  "source": "Blu-ray",
+  "title": "The Walking Dead",
+  "type": "episode",
+  "video_codec": "H.264"
+}
+</code></pre>
+<p>For batch parsing across a media library and cross-file context for
+ambiguous CJK / anime filenames, see the
+<a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html">User Manual</a>.</p>
+<p><strong>From scripts and AI agents:</strong> <code>hunch -j</code> prints one JSON object per
+line, with <code>_confidence</code> (<code>high</code>, <code>medium</code> or <code>low</code>) so the caller knows
+when to retry with <code>--context</code> or check the result. Plex/Jellyfin tags
+such as <code>{tmdb-12345}</code> and <code>{imdb-tt0133093}</code> come back as <code>tmdb_id</code> and
+<code>imdb_id</code>. See
+<a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#scripts-and-ai-agents">Scripts and AI agents</a>.</p>
+<h3 id="library"><a class="header" href="#library">Library</a></h3>
+<pre><code class="language-bash">cargo add hunch
+</code></pre>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use hunch::hunch;
+
+let result = hunch("The.Walking.Dead.S05E03.720p.BluRay.x264-DEMAND.mkv");
+assert_eq!(result.title(), Some("The Walking Dead"));
+assert_eq!(result.season(), Some(5));
+assert_eq!(result.episode(), Some(3));
+<span class="boring">}</span></code></pre>
+<h2 id="documentation"><a class="header" href="#documentation">Documentation</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>You are…</th><th>Start here</th></tr>
+<tr><th>Document</th><th>What’s there</th></tr>
 </thead>
 <tbody>
-<tr><td>A user (CLI or library)</td><td><a href="./user-guide/user-manual.html">User Manual</a></td></tr>
-<tr><td>Evaluating accuracy vs guessit</td><td><a href="./user-guide/compatibility.html">guessit Compatibility</a></td></tr>
-<tr><td>Auditing the public API surface</td><td><a href="./reference/public-api.html">Public API Surface</a></td></tr>
-<tr><td>Contributing tests</td><td><a href="./contributor-guide/mutation-baseline.html">Mutation Testing</a>, <a href="./contributor-guide/coverage.html">Coverage</a></td></tr>
+<tr><td><a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html"><strong>User Manual</strong></a></td><td>Every option and property, whole libraries, the Rust API with examples, what stays stable</td></tr>
+<tr><td><a href="https://lijunzh.github.io/hunch/user-guide/known-limitations.html"><strong>Accuracy and Limitations</strong></a></td><td>How hunch is checked, how it compares with guessit, what it can’t read</td></tr>
+<tr><td><a href="https://docs.rs/hunch"><strong>API Reference</strong></a></td><td>Every type and function</td></tr>
+<tr><td><a href="https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md"><strong>Changelog</strong></a></td><td>What changed in each version, and how to move from 1.x to 2.x</td></tr>
+<tr><td><a href="https://github.com/lijunzh/hunch/blob/main/CONTRIBUTING.md"><strong>Contributing</strong></a></td><td>Report a name that hunch gets wrong, or fix it</td></tr>
+<tr><td><a href="https://github.com/lijunzh/hunch/blob/main/SECURITY.md"><strong>Security</strong></a></td><td>Report a vulnerability</td></tr>
 </tbody>
 </table>
 </div>
-<h2 id="how-the-quality-stack-fits-together"><a class="header" href="#how-the-quality-stack-fits-together">How the quality stack fits together</a></h2>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Layer</th><th>Catches</th><th>Where</th></tr>
-</thead>
-<tbody>
-<tr><td><strong>Labelled names</strong></td><td>Names that hunch reads differently than before</td><td><a href="./about/contributing.html#when-a-name-gets-better-or-worse">CONTRIBUTING.md</a></td></tr>
-<tr><td><strong>Coverage</strong> (<a href="https://github.com/lijunzh/hunch/issues/168">#168</a>)</td><td>Which lines are exercised at all</td><td><a href="./contributor-guide/coverage.html">coverage.md</a></td></tr>
-<tr><td><strong>Mutation testing</strong> (<a href="https://github.com/lijunzh/hunch/issues/146">#146</a>)</td><td>Whether tests actually catch bugs</td><td><a href="./contributor-guide/mutation-baseline.html">mutation-baseline.md</a></td></tr>
-<tr><td><strong>Public API surface</strong> (<a href="https://github.com/lijunzh/hunch/issues/144">#144</a>)</td><td>SemVer-relevant public-surface drift</td><td><a href="./reference/public-api.html">public-api.md</a></td></tr>
-</tbody>
-</table>
-</div>
-<p>The labelled names run on every change, and so does a SemVer check of the
-public API; the other tools are run by hand.
-Each layer is independently honest: coverage tells you what code runs,
-but a 100%-covered codebase can still have zero meaningful assertions —
-that’s what mutation testing exists for.</p>
-<h2 id="project-links"><a class="header" href="#project-links">Project links</a></h2>
-<ul>
-<li>🐙 <strong>Repository</strong>: <a href="https://github.com/lijunzh/hunch">https://github.com/lijunzh/hunch</a></li>
-<li>📦 <strong>crates.io</strong>: <a href="https://crates.io/crates/hunch">https://crates.io/crates/hunch</a></li>
-<li>📚 <strong>Rust API docs</strong>: <a href="https://docs.rs/hunch">https://docs.rs/hunch</a></li>
-<li>📝 <strong>Changelog</strong>: <a href="https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
-<li>🏗️ <strong>Design notes</strong>: <a href="https://github.com/lijunzh/hunch/blob/main/DESIGN.md">DESIGN.md</a></li>
-<li>🔒 <strong>Security policy</strong>: <a href="https://github.com/lijunzh/hunch/blob/main/SECURITY.md">SECURITY.md</a></li>
-</ul>
 
                     </main>
 
