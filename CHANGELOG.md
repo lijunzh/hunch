@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.10.1] - 2026-12-23
+
+Keeps the whole title of names without a file extension, and fixes a dozen small mistakes in titles, episodes, release groups and bonus titles.
+
 ### Fixed
 
 - **Names without a file extension that end in a year or a tag** keep their
@@ -1778,6 +1782,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.10.1]: https://github.com/lijunzh/hunch/releases/tag/v2.10.1
 [2.10.0]: https://github.com/lijunzh/hunch/releases/tag/v2.10.0
 [2.9.0]: https://github.com/lijunzh/hunch/releases/tag/v2.9.0
 [2.8.3]: https://github.com/lijunzh/hunch/releases/tag/v2.8.3
