@@ -17,8 +17,8 @@ hunch is inspired by [guessit](https://github.com/guessit-io/guessit), but
 matching it is not the goal. Where the two disagree, hunch prefers what is more
 useful for real media libraries.
 
-hunch passes **1,303 of the 1,629 cases (80.0%)** in the test suite of guessit
-v4.5.5 (December 2026, hunch v2.10.0). By property:
+hunch passes **1,305 of the 1,629 cases (80.1%)** in the test suite of guessit
+v4.5.5 (December 2026, hunch after v2.10.0). By property:
 
 | Property | Right |
 |---|---|
@@ -110,8 +110,9 @@ The other files in the folder can tell, so use `--batch` or `--context`:
 - In season 1, `101.mkv` is episode 1 if the numbers in the folder begin at 101.
 
 Numbers with four digits are episodes, too (`Season 1/1005.mkv`), except from
-1920 to 2039, because those look like years. Two episodes in one file, such as
-`205-206.mkv`, aren't read without a marker like `S02E05-E06`.
+1920 to 2039, because those look like years. Two to four episodes in one file,
+such as `205-206.mkv`, follow the same rules; a longer run needs a marker like
+`S02E05-E10`.
 
 ### Numbered films without a year
 

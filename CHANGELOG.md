@@ -27,6 +27,22 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   hunch are affected most.
 - **Release groups in small letters** at the end of such names are found:
   `night.ferry.2017.1080p.x264.grp`.
+- **Two or more episodes in one file** in a season folder:
+  `Season 02/205-206.mkv`, `Season 02/05-06 - Low Tide.mkv` and
+  `Season 02/Dark Harbor 05-06.mkv` have episodes 5 and 6. Up to four count, so
+  `12-25.mkv` still has none.
+- **Titles with a number from 2040 to 2099**: `Night.Ferry.2049` was season 20,
+  episode 49.
+- **`Movie.15`** keeps its number in the title: `Night.Ferry.Movie.15.Low.Tide`.
+- **`F1` and `X2` as titles or folders** aren't film 1 and bonus 2:
+  `F1/Season 1/F1.S01E05.mkv` had a `film`, and `X2 (2003).mkv` had no title.
+- **DVD files** get the title from their folder: `VIDEO_TS/VTS_01_1.VOB` was
+  "01 1".
+- **Bonus titles**: every `1x05` name had one, such as "mkv". Others end before
+  the tags and the extension now.
+- **Languages and title words aren't release groups**: `Night Ferry (2017).en`
+  had the group "en", and `Night Ferry (2017)-x01-Low Tide.mkv` "Tide".
+- **Sizes behind a year**: `Night.Ferry.2024.700MB` had the size "2024.700MB".
 
 ## [2.10.0] - 2026-12-23
 

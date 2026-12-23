@@ -170,6 +170,32 @@ fn numbers_behind_the_shows_name_follow_the_same_rules() {
 }
 
 #[test]
+fn two_episodes_in_one_file_follow_the_same_rules() {
+    let all = |folder: &str, names: &[&str]| -> Vec<String> {
+        let files: Vec<String> = names
+            .iter()
+            .map(|name| format!("Dark Harbor/{folder}/{name}.mkv"))
+            .collect();
+        let results = Pipeline::new().run_batch(&files, None);
+        let episodes = |r: &hunch::HunchResult| r.all(hunch::Property::Episode).join(" ");
+        results.iter().map(episodes).collect()
+    };
+    assert_eq!(all("Season 2", &["201-202", "203"]), ["1 2", "3"]);
+    assert_eq!(all("Season 2", &["199", "201-202"]), ["199", "201 202"]);
+    assert_eq!(
+        all("Season 1", &["101", "102", "103-104"]),
+        ["1", "2", "3 4"]
+    );
+    assert_eq!(all("Season 1", &["101-102", "103-104"]), ["1 2", "3 4"]);
+    assert_eq!(all("Season 1", &["99", "101-102"]), ["99", "101 102"]);
+    assert_eq!(
+        all("Season 1", &["Dark Harbor 101", "Dark Harbor 102-103"]),
+        ["1", "2 3"]
+    );
+    assert_eq!(all("Season 1", &["01-02", "03", "04"]), ["1 2", "3", "4"]);
+}
+
+#[test]
 fn siblings_without_their_folder_settle_it_too() {
     // `hunch --context <dir> <path>` passes the names in the folder only.
     let episode =

@@ -270,6 +270,11 @@ const COMPLETE: &[&str] = &[
     "episode_title",
     "part",
     "release_group",
+    "bonus",
+    "bonus_title",
+    "film",
+    "film_title",
+    "size",
 ];
 
 /// hunch's own names decide what is right. The list of wrong ones is work to
@@ -303,11 +308,7 @@ fn own_names_wrong_are_the_known_ones() {
 fn own_names_read_the_same_without_their_extension() {
     for case in load_test_cases("tests/fixtures/hunch.yml") {
         let name = case.filename.as_str();
-        // `24.Redemption` alone looks like episode 24, in the folder of "24" too.
-        let Some(stem) = name
-            .strip_suffix(".mkv")
-            .filter(|s| !s.ends_with("24.Redemption"))
-        else {
+        let Some(stem) = name.strip_suffix(".mkv") else {
             continue;
         };
         let (with, without) = (hunch(name).to_flat_map(), hunch(stem).to_flat_map());

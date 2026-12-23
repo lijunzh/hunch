@@ -2624,3 +2624,184 @@
 : title: Night Ferry
   year: 2017
   release_group: grp
+
+# The x of 1x05 isn't a bonus number, and a bonus title has no extension or tags.
+? Dark Harbor 1x05.mkv
+? Dark Harbor 1x05
+: title: Dark Harbor
+  season: 1
+  episode: 5
+
+? Night Ferry x02.mkv
+: title: Night Ferry
+  bonus: 2
+
+? X2 (2003).mkv
+? X2 (2003)/X2 (2003).mkv
+? X2.2003.1080p.mkv
+: title: X2
+  year: 2003
+
+? Night Ferry (2017)/x01 - Low Tide.mkv
+: title: Night Ferry
+  year: 2017
+  bonus: 1
+  bonus_title: Low Tide
+
+? Night.Ferry.2017.x01.Low.Tide.720p.x264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  bonus: 1
+  bonus_title: Low Tide
+  release_group: GRP
+
+? Night Ferry (2017)-x01-Low Tide.mkv
+? Night Ferry (2017)-x01-Low Tide
+? Night.Ferry.2017.x01.Low.Tide.mkv
+: title: Night Ferry
+  year: 2017
+  bonus: 1
+  bonus_title: Low Tide
+
+# A language and its flags, as subtitles have them. Not a group.
+? Night Ferry (2017).en
+? Night Ferry (2017).en.forced
+? Night Ferry (2017).en.sdh
+? Night Ferry (2017).pt-BR
+? Night.Ferry.2017.en
+? Night.Ferry.2017.1080p.x264.en
+: title: Night Ferry
+  year: 2017
+
+? Dark.Harbor.S01E05.en
+? Dark Harbor - S01E05.en.forced
+: title: Dark Harbor
+  season: 1
+  episode: 5
+
+? Night.Ferry.2017.1080p.x264.YTS.LT
+: title: Night Ferry
+  year: 2017
+  release_group: YTS.LT
+
+# The year isn't part of the size.
+? Night.Ferry.2024.700MB.mkv
+: title: Night Ferry
+  year: 2024
+  size: 700MB
+
+? Night.Ferry.2024.1.4GB.mkv
+: title: Night Ferry
+  year: 2024
+  size: 1.4GB
+
+# The files of a DVD all have the same names.
+? Night Ferry (2017)/VIDEO_TS/VTS_01_1.VOB
+? Night Ferry (2017)/VIDEO_TS/VTS_01_1
+? Night Ferry (2017)/VIDEO_TS/VIDEO_TS.VOB
+? Night Ferry (2017)/VTS_01_1.VOB
+: title: Night Ferry
+  year: 2017
+
+? Dark Harbor/Season 1/Disc 2/VIDEO_TS/VTS_02_1.VOB
+: title: Dark Harbor
+  season: 1
+  disc: 2
+
+# A film's number is in the file's name, with a title before it.
+? f20/Night Ferry (2017).mkv
+? Films/F1/Night Ferry (2017).mkv
+: title: Night Ferry
+  year: 2017
+
+? F1/Season 1/F1.S01E05.mkv
+: title: F1
+  season: 1
+  episode: 5
+
+? F9 (2021)/F9.mkv
+: title: F9
+  year: 2021
+
+# 2040 to 2099 sound like the future, not like season 20.
+? Night.Ferry.2049.mkv
+? Night Ferry 2049.mkv
+? Night.Ferry.2049
+: title: Night Ferry 2049
+
+? Night.Ferry.2049.1080p.BluRay.x264-GRP.mkv
+: title: Night Ferry 2049
+  release_group: GRP
+
+? Dark Harbor/Season 20/Dark.Harbor.2045.hdtv-GRP.mkv
+: title: Dark Harbor
+  season: 20
+  episode: 45
+  release_group: GRP
+
+? "[GRP] Dark Harbor - 2049 [1080p].mkv"
+: title: Dark Harbor
+  episode: 2049
+  release_group: GRP
+
+? Dark.Harbor.2105.hdtv-GRP.mkv
+: title: Dark Harbor
+  season: 21
+  episode: 5
+  release_group: GRP
+
+# The number of a film in a series.
+? Night.Ferry.Movie.15.Low.Tide.2011.720p.BluRay.x264-GRP.mkv
+: title: Night Ferry Movie 15 Low Tide
+  year: 2011
+  release_group: GRP
+
+? Dark Harbor/Season 1/Movie.05.Low.Tide.mkv
+: title: Movie
+  season: 1
+  episode: 5
+  episode_title: Low Tide
+
+? Night.Ferry.Movie.15.Low.Tide.mkv
+? Night Ferry Movie 15 Low Tide.mkv
+: title: Night Ferry Movie 15 Low Tide
+
+# Two episodes in one file, in a season folder.
+? Dark Harbor/Season 02/05-06.mkv
+? Dark Harbor/Season 02/205-206.mkv
+? Dark Harbor/Season 02/Dark Harbor 05-06.mkv
+? Dark Harbor/Season 02/Dark Harbor 205-206 [1080p].mkv
+? Dark Harbor/Season 02/Dark.Harbor.205-206.720p.HDTV.x264.mkv
+: title: Dark Harbor
+  season: 2
+  episode: [5, 6]
+
+? Dark Harbor/Season 02/05-06 - Low Tide.mkv
+? Dark Harbor/Season 02/05-06 Low Tide.mkv
+? Dark Harbor/Season 02/205-206 - Low Tide.mkv
+? Dark Harbor/Season 02/Dark Harbor 205-206 - Low Tide.mkv
+: title: Dark Harbor
+  season: 2
+  episode: [5, 6]
+  episode_title: Low Tide
+
+? Dark Harbor/Season 02/05-07.mkv
+: title: Dark Harbor
+  season: 2
+  episode: [5, 6, 7]
+
+? Dark Harbor/Season 02/112-113.mkv
+: title: Dark Harbor
+  season: 2
+  episode: [112, 113]
+
+? Dark Harbor/Season 1/101-102.mkv
+: title: Dark Harbor
+  season: 1
+  episode: [101, 102]
+
+# Too far apart, or backwards: a date, or something else.
+? Dark Harbor/Season 02/12-25.mkv
+? Dark Harbor/Season 02/06-05.mkv
+: title: Dark Harbor
+  season: 2

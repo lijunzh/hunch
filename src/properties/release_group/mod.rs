@@ -33,6 +33,7 @@ use regex::{Captures, Regex};
 use crate::matcher::span::{MatchSpan, Property};
 use crate::pipeline::zone_rules::{is_in_capitals, words_after_year, year_that_ends_title};
 use crate::properties::extras::ending_after_tags;
+use crate::properties::subtitle_language::language_ending;
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
 use std::sync::LazyLock;
@@ -149,6 +150,13 @@ pub fn find_matches(
     let extension = token_stream.extension.as_ref().map_or(0, |e| e.len() + 1);
     let name_end = ending_after_tags(input, resolved).unwrap_or(input.len() - extension);
     let filename = &input[filename_start..name_end];
+    // `Night Ferry (2017).en.forced`: a language right behind a tag is no group.
+    let filename = language_ending(filename)
+        .filter(|&end| {
+            filename[..end].ends_with([')', ']'])
+                || resolved.iter().any(|m| m.end == filename_start + end)
+        })
+        .map_or(filename, |end| &filename[..end]);
     let cleaned_filename = strip_trailing_metadata(filename);
     // An extension the tokenizer doesn't know, `-GRP.cb7`, but not the tag in
     // `Spider-Man.1080p`.

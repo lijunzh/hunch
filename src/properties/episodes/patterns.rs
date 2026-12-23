@@ -168,6 +168,14 @@ pub(super) static NO_EPISODE_NUMBER: LazyLock<regex::Regex> = LazyLock::new(|| {
         .expect("NO_EPISODE_NUMBER regex is valid")
 });
 
+/// Two numbers for the episodes in one file: `205-206`, `05-06 - Low Tide`.
+pub(super) static EPISODE_PAIR: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(
+        r"^(?P<first>\d{2,4})-(?P<last>\d{2,4})(?:\.[a-zA-Z0-9]{2,4}$|$|[\s._-]+(?:[\p{Alphabetic}\[(]|\d{3,4}[pi]))",
+    )
+    .expect("EPISODE_PAIR regex is valid")
+});
+
 /// What a folder or file has behind the show's name: `(2015) {tvdb-12345} [1080p]`.
 pub(super) static FOLDER_DETAILS: LazyLock<regex::Regex> = LazyLock::new(|| {
     regex::Regex::new(r"[\s._]*[(\[{].*$").expect("FOLDER_DETAILS regex is valid")
