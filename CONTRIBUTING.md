@@ -116,7 +116,8 @@ is Rust code in `src/properties/`.
 
 Pull requests are tested on Linux. macOS and Windows follow on `main` after the
 merge. If your change touches paths, files or line endings, a maintainer can test
-the branch on all three first: `gh workflow run ci.yml --ref <branch>`.
+the branch there first:
+`gh workflow run test-macos-windows.yml --ref <branch>`.
 
 ## Breaking Changes
 

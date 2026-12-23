@@ -2,8 +2,9 @@
 """Prepare a release commit: bump Cargo.toml and date the changelog.
 
 Used by .github/workflows/release-pr.yml; also runs locally from the repo
-root. It edits Cargo.toml and CHANGELOG.md only; the workflow refreshes
-Cargo.lock with `cargo update --workspace` afterwards.
+root. It edits Cargo.toml, CHANGELOG.md and, if the accuracy numbers there were
+measured after the last release, the version beside them in the docs. The
+workflow refreshes Cargo.lock with `cargo update --workspace` afterwards.
 
     python3 .github/scripts/prepare-release.py patch "Picks up the regex fix"
 
@@ -19,6 +20,7 @@ import subprocess
 import sys
 
 REPO_URL = "https://github.com/lijunzh/hunch"
+ACCURACY_PAGE = "docs/src/user-guide/known-limitations.md"
 
 
 def git(*args):
@@ -92,6 +94,12 @@ def main():
     new_link = f"[{new}]: {REPO_URL}/releases/tag/v{new}\n"
     log = log[: link.start()] + new_link + log[link.start():] if link else log + new_link
 
+    # "hunch after v2.10.0" becomes "hunch v2.10.1". A second commit for that
+    # would start CI on the release PR twice.
+    page = open(ACCURACY_PAGE, encoding="utf-8").read()
+    page = re.sub(r"\bhunch after(\s+)v\d+\.\d+\.\d+", rf"hunch\g<1>v{new}", page)
+
+    open(ACCURACY_PAGE, "w", encoding="utf-8").write(page)
     open("Cargo.toml", "w", encoding="utf-8").write(cargo)
     open("CHANGELOG.md", "w", encoding="utf-8").write(log)
 
