@@ -640,14 +640,7 @@ pub(crate) fn is_generic_dir(name: &str) -> bool {
     }
 
     // Prefix matches (e.g., "Season 1", "Disc 2", "CD1").
-    if lower.starts_with("season")
-        || lower.starts_with("saison")
-        || lower.starts_with("temporada")
-        || lower.starts_with("stagione")
-        || lower.starts_with("disc")
-        || lower.starts_with("disk")
-        || lower.starts_with("dvd")
-    {
+    if lower.starts_with("dvd") || is_numbered(name) {
         return true;
     }
 
@@ -666,6 +659,30 @@ pub(crate) fn is_generic_dir(name: &str) -> bool {
     }
 
     false
+}
+
+/// Whether a folder is one of several: `Season 1`, `Disc One`, `Season Extras`.
+/// `Season of the Witch (2011)` and `Disclosure` are titles.
+pub(crate) fn is_numbered(name: &str) -> bool {
+    let lower = name.trim().to_lowercase();
+    const KINDS: &[&str] = &["season", "saison", "temporada", "stagione", "disc", "disk"];
+    const NUMBERS: &[&str] = &[
+        "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+    ];
+    let Some(rest) = KINDS.iter().find_map(|kind| lower.strip_prefix(kind)) else {
+        return false;
+    };
+    let rest = rest.strip_prefix('s').unwrap_or(rest);
+    if rest.starts_with(char::is_alphabetic) {
+        return false;
+    }
+    let mut words = rest
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty());
+    let first = words.next().unwrap_or_default();
+    first.starts_with(|c: char| c.is_ascii_digit())
+        || NUMBERS.contains(&first)
+        || words.next().is_none()
 }
 
 #[cfg(test)]
@@ -882,6 +899,12 @@ mod tests {
         assert!(is_generic_dir("tv"));
         assert!(is_generic_dir("Season 1"));
         assert!(is_generic_dir("Saison 03"));
+        assert!(is_generic_dir("Season1"));
+        assert!(is_generic_dir("Seasons 1-3"));
+        assert!(is_generic_dir("Season Two (Uncut)"));
+        assert!(is_generic_dir("Disc 2"));
+        assert!(!is_generic_dir("Season of the Harbor (2011)"));
+        assert!(!is_generic_dir("Disclosure"));
     }
 
     #[test]

@@ -1644,6 +1644,312 @@
   year: 2017
   subtitle_language: pt-BR
 
+# --- Titles that contain a word that is also a tag ---
+
+# More of the title follows the word.
+? A.Complete.Harbor.2019.1080p.BluRay.x264-GRP.mkv
+? a.complete.harbor.2019.1080p.bluray.x264-grp.mkv
+: title: A Complete Harbor
+  year: 2019
+  release_group: GRP
+  other: !!null
+
+? A Complete Harbor (2019).mkv
+? A Complete Harbor (2019)/A Complete Harbor (2019).mkv
+: title: A Complete Harbor
+  year: 2019
+  other: !!null
+
+? Internal.Tides.2019.1080p.BluRay.x264-GRP.mkv
+: title: Internal Tides
+  year: 2019
+  release_group: GRP
+  other: !!null
+
+? Pal.Harbor.1957.1080p.BluRay.x264-GRP.mkv
+: title: Pal Harbor
+  year: 1957
+  release_group: GRP
+  other: !!null
+
+? Web of Tides (2009).mkv
+: title: Web of Tides
+  year: 2009
+  source: !!null
+
+? Amazon.Ferries.on.the.Moon.1987.720p.BluRay.x264-GRP.mkv
+: title: Amazon Ferries on the Moon
+  year: 1987
+  release_group: GRP
+  streaming_service: !!null
+
+? The Extra-Harbor (1982).mkv
+: title: The Extra-Harbor
+  year: 1982
+  other: !!null
+
+? Proper.Harbors.S01E05.720p.WEB-DL.x264-GRP.mkv
+: title: Proper Harbors
+  season: 1
+  episode: 5
+  release_group: GRP
+  other: !!null
+
+? The Complete Ferry Guide - S01E05 - Low Tide.mkv
+: title: The Complete Ferry Guide
+  season: 1
+  episode: 5
+  episode_title: Low Tide
+  other: !!null
+
+? Web Harbor/Season 1/Web Harbor - S01E05.mkv
+? Web Harbor/Season 1/S01E05.mkv
+: title: Web Harbor
+  season: 1
+  episode: 5
+  source: !!null
+
+? Internal Tides.mkv
+? Internal.Tides.mkv
+: title: Internal Tides
+  other: !!null
+
+? Danish.Harbor.1080p.BluRay.x264-GRP.mkv
+: title: Danish Harbor
+  release_group: GRP
+  language: !!null
+
+? Danish Harbor.mkv
+? Danish Harbor/Danish Harbor.mkv
+: title: Danish Harbor
+  language: !!null
+
+? Danish Harbor/Season 1/S01E05.mkv
+: title: Danish Harbor
+  season: 1
+  episode: 5
+  language: !!null
+
+# The title ends with the word.
+? The.Harbor.Web.2006.1080p.BluRay.x264-GRP.mkv
+: title: The Harbor Web
+  year: 2006
+  release_group: GRP
+  source: Blu-ray
+
+? Ferryman's Web (2006).mkv
+? Ferryman's Web (2006)/Ferryman's Web (2006).mkv
+: title: Ferryman's Web
+  year: 2006
+  source: !!null
+
+? Ferryman's Web.mkv
+: title: Ferryman's Web
+  source: !!null
+
+? The.Menu.2022.1080p.WEB-DL.x264-GRP.mkv
+: title: The Menu
+  year: 2022
+  release_group: GRP
+
+? The Dinner Menu - S01E05.mkv
+: title: The Dinner Menu
+  season: 1
+  episode: 5
+
+? A Little Something Extra (2024).mkv
+: title: A Little Something Extra
+  year: 2024
+  other: !!null
+
+# The word is the whole title.
+? Extras - S01E05.mkv
+? Extras/Season 1/Extras - S01E05.mkv
+: title: Extras
+  season: 1
+  episode: 5
+  other: !!null
+
+? Extras.S01E05.720p.WEB-DL.x264-GRP.mkv
+: title: Extras
+  season: 1
+  episode: 5
+  release_group: GRP
+  other: !!null
+
+? The Extras - S01E05.mkv
+: title: The Extras
+  season: 1
+  episode: 5
+  other: !!null
+
+? Hybrid (2010).mkv
+? Hybrid (2010)/Hybrid (2010).mkv
+: title: Hybrid
+  year: 2010
+  other: !!null
+
+? Hybrid.2010.1080p.BluRay.x264-GRP.mkv
+: title: Hybrid
+  year: 2010
+  release_group: GRP
+  other: !!null
+
+? Festival (2018).mkv
+: title: Festival
+  year: 2018
+  edition: !!null
+
+? Cam.2018.1080p.WEB-DL.x264-GRP.mkv
+: title: Cam
+  year: 2018
+  release_group: GRP
+  source: Web
+
+? Redux Redux (2025).mkv
+: title: Redux Redux
+  year: 2025
+  edition: !!null
+
+# A show's folder that begins like `Disc 1`.
+? Disclosure Harbor/Season 1/S01E05.mkv
+: title: Disclosure Harbor
+  season: 1
+  episode: 5
+
+? Season of the Harbor (2011)/film.mkv
+: title: Season of the Harbor
+  year: 2011
+
+? Ultimate Harbor/Season 1/S01E05.mkv
+: title: Ultimate Harbor
+  season: 1
+  episode: 5
+  edition: !!null
+
+? Night Ferry/Disc 1/S01E05.mkv
+: title: Night Ferry
+  season: 1
+  episode: 5
+
+# Still tags: after the year or the episode, in capitals, or in brackets.
+? GERMAN.Night.Ferry.1080p.BluRay.x264-GRP.mkv
+: title: Night Ferry
+  release_group: GRP
+  language: German
+
+? Night Ferry (2017)/GERMAN Forced.mkv
+: title: Night Ferry
+  year: 2017
+  language: German
+
+? Night.Ferry.2017.iNTERNAL.1080p.BluRay.x264-GRP.mkv
+? Night.Ferry.2017.Internal.1080p.BluRay.x264-GRP.mkv
+? Night.Ferry.INTERNAL.2017.1080p.BluRay.x264-GRP.mkv
+? INTERNAL.Night.Ferry.2017.1080p.BluRay.x264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+  other: Internal
+
+? PROPER.Dark.Harbor.S01E05.720p.WEB-DL.x264-GRP.mkv
+? Dark.Harbor.PROPER.S01E05.720p.WEB-DL.x264-GRP.mkv
+? Dark.Harbor.Proper.S01E05.720p.WEB-DL.x264-GRP.mkv
+? Dark.Harbor.S01E05.Proper.720p.WEB-DL.x264-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  release_group: GRP
+  other: Proper
+
+? Dark.Harbor.WEB.S01E05.720p.x264-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  release_group: GRP
+  source: Web
+
+? Dark.Harbor.Complete.S01.720p.BluRay.x264-GRP
+? Dark.Harbor.Complete.Series.S01.720p.BluRay.x264-GRP
+: title: Dark Harbor
+  season: 1
+  release_group: GRP
+  other: Complete
+
+? Night.Ferry.Web.1080p.x264-GRP.mkv
+: title: Night Ferry
+  release_group: GRP
+  source: Web
+
+# The only source, service or codec in a name with tags is one.
+? Night.Ferry.Web.2017.1080p.x264-GRP.mkv
+? Night.Ferry.WEB.2017.1080p.x264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+  source: Web
+
+? Night.Ferry.Web-GRP.mkv
+: title: Night Ferry
+  release_group: GRP
+  source: Web
+
+? Dark.Harbor.Amazon.S01E05.1080p.WEB-DL.x264-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  release_group: GRP
+  streaming_service: Amazon Prime
+
+? Night Ferry Cam.mkv
+: title: Night Ferry
+  source: Camera
+
+# "The" belongs to "Complete Series".
+? Dark.Harbor.The.Complete.Series.S01-S03.1080p.BluRay.x264-GRP
+: title: Dark Harbor
+  season: [1, 2, 3]
+  release_group: GRP
+  other: Complete
+
+? Dark Harbor - The Complete Series (2017)/Season 1/S01E05.mkv
+: title: Dark Harbor
+  year: 2017
+  season: 1
+  episode: 5
+  other: Complete
+
+? Complete Dark Harbor Collection 1080p.mkv
+: title: Dark Harbor Collection
+  other: Complete
+
+# A disc's menus and other extras, and what a dash sets off.
+? Dark Harbor/Menu/Menu 01.mkv
+? Dark Harbor/Menu/Menu Loop.mkv
+? Dark Harbor - Menu.mkv
+: title: Dark Harbor
+  episode_details: Menu
+
+? Night Ferry - Extra (2017).mkv
+: title: Night Ferry
+  year: 2017
+  other: Extras
+
+? Dark Harbor/Extras/Extras - S01E05.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  other: Extras
+
+? "[Hybrid] Night Ferry (2017).mkv"
+: title: Night Ferry
+  year: 2017
+
+? Night Ferry (2017)/Uncut.2017.mkv
+: title: Night Ferry
+  year: 2017
+  edition: Uncut
+
 # --- Reported by users ---
 
 # Regression: #237 — bare "AVC" token must NOT produce video_profile=AVCHD.

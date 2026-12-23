@@ -21,10 +21,21 @@ fn article_plus_other_word_is_the_title() {
 }
 
 #[test]
-fn bare_edition_or_other_word_keeps_its_property() {
-    // Without a leading article the word is metadata, as in guessit.
+fn word_before_the_year_is_the_title_if_nothing_else_is() {
+    // guessit reads the word as a tag and gives no title. `Festival (2018)` and
+    // `Hybrid (2010)` are films, and a film without a title helps nobody.
     let r = hunch("Extended.2019.1080p.mkv");
+    assert_eq!(r.title(), Some("Extended"));
+    assert!(r.first(hunch::Property::Edition).is_none());
+
+    // A folder that names the film, or capitals, say that it is a tag.
+    let r = hunch("Night Ferry (2019)/Extended.2019.1080p.mkv");
+    assert_eq!(r.title(), Some("Night Ferry"));
     assert_eq!(r.first(hunch::Property::Edition), Some("Extended"));
+    let r = hunch("EXTENDED.2019.1080p.mkv");
+    assert_eq!(r.first(hunch::Property::Edition), Some("Extended"));
+
+    // This is no word.
     let r = hunch("3D.2019");
     assert_eq!(r.first(hunch::Property::Other), Some("3D"));
 }

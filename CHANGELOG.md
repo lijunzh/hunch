@@ -19,6 +19,27 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- **Titles that contain a word that is also a tag** were cut or lost:
+  `Charlotte's Web (2006)` gave "Charlotte's", `A Complete Unknown (2024)` "A",
+  `The Menu (2022)` "The", `Internal Affairs (1990)` "Affairs", and
+  `Extras - S01E01` and `Hybrid (2010)` no title. Most were as old as the
+  tags; `Redux Redux (2025)` broke in 2.7.0. A word still is a tag in capitals,
+  in brackets, or where only a tag makes sense: `Show.Name.PROPER.S01E05`,
+  `Film.INTERNAL.2019`, `Film.Name.Web.2019.1080p.x264`.
+- **`Show.Name.The.Complete.Series.S01-S05`** has the title "Show Name", without
+  "The".
+- **`GERMAN Film Name 1080p`**, a name that starts with a language, has a title.
+- **Folders such as `Season of the Witch (2011)/` and `Disclosure (1994)/`** are
+  no longer taken for `Season 1/` and `Disc 1/`.
+
+### Changed
+
+- **A single word before the year is the title**, even if it is also a tag, when
+  no folder names the film: `Extended.2019.1080p.mkv`. guessit gives no title
+  there.
+
 ## [2.8.1] - 2026-12-22
 
 Fixes tags that were lost or misread beside other tags: MULTi in WEB-DL releases, codec and channels in DTS-HD.MA.5.1.H.264, and H 264 with a space.

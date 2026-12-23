@@ -28,11 +28,11 @@ use crate::FILENAME_SEPS as SEPS;
 use crate::matcher::span::{MatchSpan, Property};
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
-pub(crate) use clean::clean_title;
 use clean::{
     clean_dashed_title, clean_title_before_year, is_abbreviated, is_likely_extension,
     pick_better_casing,
 };
+pub(crate) use clean::{clean_title, is_generic_dir, is_numbered};
 use strategies::{StrategyContext, TitleStrategy};
 
 /// Characters we strip from title boundaries.
@@ -274,32 +274,9 @@ fn handle_empty_title(
         return Some(TitleExtraction::new(title, TitleConfidence::Strong));
     }
     // Leading tech tokens at filename start (e.g., "h265 - HEVC Riddick...").
-    // Skip past all contiguous tech matches at the start to find the title gap.
-    if let Some(first_m) = first_match_in_filename
-        && first_m.start == filename_start
-        && is_tech_property(first_m.property)
-    {
-        // Find the end of the last contiguous tech match at the start.
-        let mut skip_end = first_m.end;
-        loop {
-            let next = matches.iter().find(|m| {
-                m.start >= skip_end
-                    && m.start <= skip_end + 3 // allow small separator gap
-                    && m.start < filename_start + filename.len()
-                    && !m.is_extension
-                    && is_tech_property(m.property)
-            });
-            match next {
-                Some(m) => skip_end = m.end,
-                None => break,
-            }
-        }
-        if let Some(title) =
-            extract_title_after_position(input, skip_end, filename_start, filename, matches)
-        {
-            // Bounded by tech only — weak (residual extraction).
-            return Some(TitleExtraction::new(title, TitleConfidence::Weak));
-        }
+    if let Some(title) = title_after_tags(input, filename_start, matches, is_tech_property) {
+        // Bounded by tech only — weak (residual extraction).
+        return Some(TitleExtraction::new(title, TitleConfidence::Weak));
     }
     // Single short word with no path/extension → treat as title.
     if !input.contains(['/', '\\']) && !input.contains('.') && input.len() <= 10 {
@@ -325,9 +302,36 @@ fn handle_empty_title(
             strategies::UnclaimedBracket.confidence(),
         ));
     }
-    strategies::ParentDir
-        .try_extract(&ctx)
-        .map(|t| TitleExtraction::new(t, strategies::ParentDir.confidence()))
+    if let Some(title) = strategies::ParentDir.try_extract(&ctx) {
+        let confidence = strategies::ParentDir.confidence();
+        return Some(TitleExtraction::new(title, confidence));
+    }
+    // `GERMAN Night Ferry 1080p`, if no folder has the title.
+    let is_tag = |p| is_tech_property(p) || p == Property::Language;
+    title_after_tags(input, filename_start, matches, is_tag)
+        .map(|title| TitleExtraction::new(title, TitleConfidence::Weak))
+}
+
+/// The title after the tags that a filename starts with, up to the next match.
+fn title_after_tags(
+    input: &str,
+    filename_start: usize,
+    matches: &[MatchSpan],
+    is_tag: impl Fn(Property) -> bool,
+) -> Option<MatchSpan> {
+    let mut tags_end = filename_start;
+    // Small gaps between the tags are separators.
+    while let Some(tag) = matches.iter().find(|m| {
+        let gap = if tags_end == filename_start { 0 } else { 3 };
+        let follows = tags_end <= m.start && m.start <= tags_end + gap;
+        follows && tags_end < m.end && !m.is_extension && is_tag(m.property)
+    }) {
+        tags_end = tag.end;
+    }
+    let filename = &input[filename_start..];
+    (tags_end > filename_start)
+        .then(|| extract_title_after_position(input, tags_end, filename_start, filename, matches))
+        .flatten()
 }
 
 /// Extract title from position `start` to the next match in the filename.
