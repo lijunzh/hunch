@@ -342,6 +342,21 @@ A property that a name gives more than once comes back as a JSON array:
 | `edition` | Director's Cut | `Directors.Cut` |
 | `other` | Proper, 3D, Remux, ... | `PROPER`, `3D`, `Remux` |
 
+#### HDR
+
+The dynamic range is reported in `other`, always with these values:
+
+| Value | In the name |
+|---|---|
+| HDR10 | `HDR10`, `HDR` |
+| HDR10+ | `HDR10+` |
+| Dolby Vision | `DV`, `DoVi`, `Dolby.Vision` |
+| HLG | `HLG`, `HDR.HLG` |
+| Standard Dynamic Range | `SDR` |
+
+A name with several tags gives several values: `DV.HDR10` is Dolby Vision and
+HDR10. A name without one gives none, which doesn't mean that the video is SDR.
+
 ### Release metadata
 
 | Property | Example value | Example input |
