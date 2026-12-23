@@ -1,10 +1,11 @@
 //! Hunch CLI — parse media filenames from the command line.
 
 use std::collections::BTreeMap;
-use std::io::Write;
+use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 
-use clap::Parser;
+use clap::error::ErrorKind;
+use clap::{CommandFactory, Parser};
 use hunch::{Confidence, Pipeline};
 
 /// Media file extensions recognized for batch/context scanning.
@@ -32,6 +33,9 @@ const MEDIA_EXTENSIONS: &[&str] = &[
   Parse with sibling context (improves title detection):
     hunch 'S01E03.mkv' --context /path/to/show/
 
+  Parse many names, one per line, from a file or another program:
+    hunch -j - < names.txt
+
   Batch-parse a single directory:
     hunch --batch /path/to/show/ -j
 
@@ -48,7 +52,8 @@ const MEDIA_EXTENSIONS: &[&str] = &[
 )]
 #[command(version)]
 struct Cli {
-    /// Filename or release name to parse.
+    /// Filename or release name to parse; with -j, `-` reads them from
+    /// standard input, one per line.
     #[arg(conflicts_with = "batch_dir")]
     filename: Vec<String>,
 
@@ -82,6 +87,15 @@ struct Cli {
 fn main() {
     let cli = Cli::parse();
 
+    let names_from_stdin = cli.filename.iter().any(|name| name == "-");
+    if names_from_stdin && (cli.filename.len() > 1 || cli.context_dir.is_some() || !cli.json) {
+        let message = "'-' reads names from standard input and only works as 'hunch -j -'. \
+                       For a file called '-', write './-'";
+        Cli::command()
+            .error(ErrorKind::ArgumentConflict, message)
+            .exit();
+    }
+
     // Initialise logging: --verbose enables debug level for the hunch crate.
     if cli.verbose {
         env_logger::Builder::new()
@@ -99,10 +113,16 @@ fn main() {
         return;
     }
 
+    if names_from_stdin {
+        run_stdin(&pipeline);
+        return;
+    }
+
     // ── Normal / context mode ──────────────────────────────────────────
     if cli.filename.is_empty() {
         eprintln!("Usage: hunch <filename>");
         eprintln!("       hunch --batch <dir>");
+        eprintln!("       hunch -j -   (reads names from standard input)");
         std::process::exit(1);
     }
 
@@ -142,6 +162,28 @@ fn main() {
             let file = shell_arg(filename, "<filename>");
             eprintln!("\u{26a0} Low confidence result. Try: hunch --context . {file}");
             eprintln!("  (sibling files can improve title detection)");
+        }
+    }
+}
+
+// ── Names from standard input ───────────────────────────────────────────
+
+/// Parse one name per line from stdin and answer each with one line of JSON.
+///
+/// The caller can only match the two by their order, so every line needs
+/// exactly one answer, whatever is in it. It may also wait for that answer
+/// before it writes the next name.
+fn run_stdin(pipeline: &Pipeline) {
+    for line in std::io::stdin().lock().split(b'\n') {
+        let line = line.unwrap_or_else(|e| {
+            eprintln!("Error: cannot read standard input: {e}");
+            std::process::exit(1);
+        });
+        // Programs on Windows end their lines with "\r\n".
+        let name = line.strip_suffix(b"\r").unwrap_or(&line);
+        match std::str::from_utf8(name) {
+            Ok(name) => print_result(name, &pipeline.run(name), true, false),
+            Err(_) => print_line(r#"{"_error":"not valid UTF-8"}"#),
         }
     }
 }
@@ -392,12 +434,13 @@ fn print_result(filename: &str, result: &hunch::HunchResult, json: bool, named: 
     }
 }
 
-/// Print one line to stdout.
+/// Print one line to stdout, without holding it back in a buffer.
 ///
 /// `println!` panics when the reader has gone away, as in `hunch … | head -1`.
 /// That is a normal way to stop early, so end quietly instead.
 fn print_line(line: &str) {
-    if let Err(e) = writeln!(std::io::stdout(), "{line}") {
+    let mut stdout = std::io::stdout();
+    if let Err(e) = writeln!(stdout, "{line}").and_then(|()| stdout.flush()) {
         if e.kind() == std::io::ErrorKind::BrokenPipe {
             std::process::exit(0);
         }

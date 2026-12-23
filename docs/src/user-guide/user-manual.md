@@ -16,6 +16,9 @@ hunch "The.Walking.Dead.S05E03.720p.BluRay.x264-DEMAND.mkv"
 hunch "Movie.2024.1080p.mkv" "Show.S01E01.mkv"
 ```
 
+To use hunch from a program of yours, or for a long list of names, start with
+[From Python or another language](#from-python-or-another-language).
+
 ### Cross-file context
 
 For CJK, anime, or ambiguous filenames, sibling files improve accuracy:
@@ -52,19 +55,22 @@ hunch --batch /path/to/movies/ -r -j
 | `--batch <DIR>` | Parse all media files in a directory |
 | `-r`, `--recursive` | Recurse into subdirectories (with `--batch`). Symlinks are skipped (loop-safe, sandbox-safe), and traversal stops at 32 levels deep. |
 | `-j`, `--json` | Compact JSON output, one object per line (default is pretty-printed) |
+| `-j -` | Read the names from standard input, one per line ([example](#from-python-or-another-language)) |
 | `-v`, `--verbose` | Enable debug logging |
 
 ### Scripts and AI agents
 
 With `-j`, each result is one JSON object per line. Besides the parsed
-properties, it carries two fields that start with an underscore:
+properties, it carries fields that start with an underscore:
 
 | Field | Meaning |
 |---|---|
 | `_filename` | The input exactly as given. With `--batch`, the file's name; with `--batch -r`, its path from the folder |
 | `_confidence` | `high`, `medium` or `low`. On `low`, retry with `--context <dir>` or `--batch`, or check the result before acting on it |
+| `_error` | Only with `hunch -j -`: why this line has no result. There is no other field then |
 
-Files whose names are not valid UTF-8 are skipped, with a warning on stderr.
+With `--batch`, files whose names are not valid UTF-8 are skipped, with a
+warning on stderr.
 
 ```bash
 $ hunch -j "The Matrix (1999) {imdb-tt0133093}.mkv"
@@ -74,6 +80,50 @@ $ hunch -j "The Matrix (1999) {imdb-tt0133093}.mkv"
 Plex/Jellyfin-style database tags (`{tmdb-…}`, `{imdb-tt…}`,
 `[tvdbid-…]`) come back as `tmdb_id`, `imdb_id` and `tvdb_id`, so a
 renamed library can be matched to its database entries without a lookup.
+
+#### From Python or another language
+
+Keep one `hunch -j -` open for all names (hunch 2.11 or later). It reads them
+from standard input, one name or path per line, and answers each at once with
+one line of JSON. The rules are loaded only once that way, not for every name.
+In Python:
+
+```python
+import json
+import subprocess
+
+hunch = subprocess.Popen(
+    ["hunch", "-j", "-"],
+    stdin=subprocess.PIPE,
+    stdout=subprocess.PIPE,
+    encoding="utf-8",
+)
+
+def parse(name):
+    hunch.stdin.write(name.replace("\n", " ") + "\n")
+    hunch.stdin.flush()
+    return json.loads(hunch.stdout.readline())
+
+print(parse("Night.Ferry.2017.1080p.mkv")["year"])     # 2017
+print(parse("Dark Harbor/Season 2/205.mkv")["title"])  # Dark Harbor
+
+hunch.communicate()  # closes its input, which ends it
+```
+
+For names in a file, the shell is enough: `hunch -j - < names.txt`.
+
+- **Every line gets exactly one answer,** in the same order. An empty line is
+  answered like `hunch -j ""`, and a line that is not valid UTF-8 with
+  `{"_error":"not valid UTF-8"}`.
+- **Each name is read by itself,** without the other lines as context. For the
+  files of a folder, `--batch` is more accurate.
+- **Read each answer before you write the next name,** or read them in a second
+  thread. If nobody reads, hunch stops when the pipe is full, and both programs
+  wait for each other.
+- **A line break in a name** would make two names of it, so replace it, as the
+  example does.
+- **`-` only works as `hunch -j -`,** without other names, `--context` or
+  `--batch`. A file that is really called `-` is `./-`.
 
 ### Logging
 
@@ -409,8 +459,9 @@ the same in every sibling is read as title. Anywhere else, as in
 
 Loading the rules takes about 20 ms, once per program. After that a name takes
 20 to 60 µs on an Apple M4 Max, so `--batch` spends most of its time listing
-the folders when they are on a network drive. All regex is linear-time. No
-backtracking, ever.
+the folders when they are on a network drive. A program with many names should
+[keep hunch open](#from-python-or-another-language) instead of starting it for
+each. All regex is linear-time. No backtracking, ever.
 
 At most 4,096 bytes of an input are read, the longest path Linux accepts, so
 one name costs tens of milliseconds at worst. See
