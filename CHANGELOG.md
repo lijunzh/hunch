@@ -19,6 +19,20 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Added
+
+- **hunch from Python or any other language:** `hunch -j -` reads one name or
+  path per line from standard input and answers each at once with one line of
+  JSON, so a program can keep it open. 10,000 names take half a second that way
+  on an Apple M4 Max, and over three minutes with a start of hunch for each. The
+  [User Manual](https://lijunzh.github.io/hunch/user-guide/user-manual.html#from-python-or-another-language)
+  has an example in Python.
+
+### Changed
+
+- **`-` is no longer a file name.** `hunch -j -` gave a result without a title
+  for it before. A file that is really called `-` is `./-`.
+
 ### Dependencies
 
 - hunch no longer depends on `aho-corasick` directly. Results and speed are the
