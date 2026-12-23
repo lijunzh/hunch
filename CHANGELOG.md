@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.8.2] - 2026-12-23
+
+Titles that contain a word that is also a tag, such as Charlotte's Web and The Menu, are no longer cut or lost.
+
 ### Fixed
 
 - **Titles that contain a word that is also a tag** were cut or lost:
@@ -1667,6 +1671,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.8.2]: https://github.com/lijunzh/hunch/releases/tag/v2.8.2
 [2.8.1]: https://github.com/lijunzh/hunch/releases/tag/v2.8.1
 [2.8.0]: https://github.com/lijunzh/hunch/releases/tag/v2.8.0
 [2.7.0]: https://github.com/lijunzh/hunch/releases/tag/v2.7.0
