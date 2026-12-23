@@ -27,12 +27,6 @@ static ALPHA_DIGIT_BOUNDARY: BoundarySpec = BoundarySpec {
     right: Some(CharClass::AlphaDigit),
 };
 
-/// A day or month that a date starts with isn't part of a marker: `S01-03.2019`.
-static DAY_FIRST_BOUNDARY: BoundarySpec = BoundarySpec {
-    left: Some(CharClass::AlphaDigit),
-    right: Some(CharClass::Digit),
-};
-
 /// YYYY.MM.DD, YYYY-MM-DD, `YYYY MM DD` or YYYY_MM_DD.
 static DATE_YMD: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
@@ -181,7 +175,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
             cap.name("month"),
             cap.name("day"),
         )
-        && check_boundary(bytes, full.start(), full.end(), &DAY_FIRST_BOUNDARY)
+        && check_boundary(bytes, full.start(), full.end(), &DIGIT_BOUNDARY)
     {
         matches.push(
             MatchSpan::new(
@@ -203,7 +197,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
             cap.name("month"),
             cap.name("day"),
         )
-        && check_boundary(bytes, full.start(), full.end(), &DAY_FIRST_BOUNDARY)
+        && check_boundary(bytes, full.start(), full.end(), &DIGIT_BOUNDARY)
     {
         matches.push(
             MatchSpan::new(
@@ -243,7 +237,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
         && let Some(cap) = DATE_2DIGIT.captures(input)
         && let (Some(full), Some(a), Some(b), Some(c)) =
             (cap.get(0), cap.name("a"), cap.name("b"), cap.name("c"))
-        && check_boundary(bytes, full.start(), full.end(), &DAY_FIRST_BOUNDARY)
+        && check_boundary(bytes, full.start(), full.end(), &DIGIT_BOUNDARY)
     {
         let av: u32 = a.as_str().parse().unwrap_or(0);
         let bv: u32 = b.as_str().parse().unwrap_or(0);

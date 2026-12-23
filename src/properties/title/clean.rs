@@ -706,7 +706,7 @@ pub(crate) fn is_generic_dir(name: &str) -> bool {
 
 /// Whether a title is only the name of a season's folder that isn't on the
 /// lists above: `S01`, `1st Season`, `Series 1`.
-pub(crate) fn is_season_name(title: &str) -> bool {
+pub(super) fn is_season_name(title: &str) -> bool {
     static SEASON: LazyLock<regex::Regex> = LazyLock::new(|| {
         regex::Regex::new(
             r"(?i)^(?:S\d{1,3}|\d{1,2}(?:st|nd|rd|th) Season|Series (?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten))$",

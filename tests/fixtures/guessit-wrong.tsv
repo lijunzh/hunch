@@ -96,6 +96,7 @@ episode_title	episodes.yml	Something.Season.2.1of4.Ep.Title.HDTV.torrent
 episode,episode_title,season,type	episodes.yml	Something.Season.2of5.3of9.Ep.Title.HDTV.torrent
 season	episodes.yml	Something.Other.Season.3of5.Complete.HDTV.torrent
 episode,title,type	episodes.yml	FooBar.7.PDTV-FlexGet
+other,season,title,type	episodes.yml	Something Seasons 4 Complete
 season,title	episodes.yml	Something.1xAll.Season.Complete-FlexGet
 other,season,title,type	episodes.yml	Something.1xAll-FlexGet
 year	episodes.yml	FlexGet.US.S2013E14.Title.Here.720p.HDTV.AAC5.1.x264-NOGRP
@@ -123,7 +124,7 @@ alternative_title,title	episodes.yml	[SubsPlease] Fairy Tail - 100 Years Quest -
 season	episodes.yml	[Hatsuyuki] Dragon Ball Kai (2014) - 002 (100) test
 episode,episode_title,title	episodes.yml	[Deep] Tegami Bachi (REVERSE) - Letter Bee - 29 (04) test
 subtitle_language	episodes.yml	[Erai-raws] Granblue Fantasy The Animation Season 2 - 08 [1080p][Multiple Subtitle].mkv
-other,subtitle_language	episodes.yml	[HR] Boku no Hero Academia 87 (S4-24) [1080p HEVC Multi-Subs] HR-GZ
+episode,other,subtitle_language	episodes.yml	[HR] Boku no Hero Academia 87 (S4-24) [1080p HEVC Multi-Subs] HR-GZ
 release_group	episodes.yml	[0x539] Somali and the Forest Spirit - S01E01 (WEB 1080p test)
 year	episodes.yml	Once Upon a Time [S01-07] (2011-2017) WEB-DLRip by Generalfilm
 episode,title	episodes.yml	Show 12 - 24
@@ -221,6 +222,8 @@ episode_title	episodes.yml	Total.Forgiveness.S00E01.INTERNAL.Grant.OBrien.1080p.
 episode_title,source	episodes.yml	Show.S01E01.Cam.mkv
 other,title	episodes.yml	Westworld.S02E03.720p.WEB-DL/sample/sample-westworld.s01e01.mkv
 date,episode_title,streaming_service	episodes.yml	A.Place.in.the.Sun.S2025E01.Thu.2.Jan.2025.Mar.Menor.Spain.1080p.ALL4.WEB-DL.AAC2.0.H.264-TBN
+episode,season,type	episodes.yml	My Little Pony - T02E22.mp4
+episode,season,type	episodes.yml	30 M0N3D4S ESP T01XE08.mkv
 episode,season	episodes.yml	Sorozat 2. évad 5. rész
 alternative_title,title	episodes.yml	超能警探.Memorist.S01E01.2160p.WEB-DL.H265.AAC-FLTTH.mkv
 episode,season,title,type	episodes.yml	Show Name 1 x 03 HDTV.avi

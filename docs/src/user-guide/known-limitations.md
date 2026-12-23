@@ -2,8 +2,8 @@
 
 ## How accurate hunch is
 
-On 226 names that it isn't tuned on, hunch gets **90.7%** completely right: the
-title, and the season, episode, date or year (December 2026, hunch after
+On 226 names that it isn't tuned on, hunch gets **89.8%** completely right: the
+title, and the season, episode, date or year (December 2026, hunch
 v2.10.1). The names come from the parser tests of
 [Sonarr](https://github.com/Sonarr/Sonarr) and
 [Radarr](https://github.com/Radarr/Radarr), so many are hard cases. They are only
@@ -32,7 +32,7 @@ On the 226 names above:
 
 | | hunch | guessit 4.5.5 | guessit-js 5.5.1 |
 |---|---|---|---|
-| Names completely right | **90.7%** | 85.0% | 85.0% |
+| Names completely right | **89.8%** | 85.0% | 85.0% |
 | Time per name | 0.04 ms | 2.4 ms | 0.9 ms |
 | Made for | Rust, command line | Python, command line | JavaScript, WASM, command line |
 | Reads the files of a folder together | yes | no | no |
@@ -40,22 +40,22 @@ On the 226 names above:
 | Can be told whether a name is a film or an episode | no | yes | yes |
 | License | MIT | LGPL-3.0 | LGPL-3.0 |
 
-hunch alone is right on 22 of these names, guessit alone on 9. Both miss 12.
+hunch alone is right on 21 of these names, guessit alone on 10. Both miss 13.
 [guessit-js](https://github.com/opensubtitles/guessit-js) is OpenSubtitles' port
 of guessit. The times are processor time on an M4 Max, without the start of the
 program. `python3 .github/scripts/exam.py <hunch program> <guessit program>`
 repeats the first row.
 
-hunch passes **1,311 of the 1,629 cases (80.5%)** in the test suite of guessit
+hunch passes **1,308 of the 1,629 cases (80.3%)** in the test suite of guessit
 v4.5.5 (December 2026, hunch after v2.10.1). By property:
 
 | Property | Right |
 |---|---|
 | `video_codec` | 98.4% |
 | `source` | 97.0% |
-| `season` | 96.3% |
-| `type` | 96.2% |
-| `episode` | 94.6% |
+| `type` | 96.0% |
+| `season` | 95.8% |
+| `episode` | 94.2% |
 | `release_group` | 91.3% |
 | `title` | 90.9% |
 | `episode_title` | 77.6% |
@@ -142,14 +142,6 @@ Numbers with four digits are episodes, too (`Season 1/1005.mkv`), except from
 1920 to 2039, because those look like years. Two to four episodes in one file,
 such as `205-206.mkv`, follow the same rules; a longer run needs a marker like
 `S02E05-E10`.
-
-### Names with nothing but a number
-
-`1936.mkv` can be a show or a film called "1936", or something from that year.
-hunch reads a year and no title, with `low` confidence. The number is the title
-if something says that it's a show: a season or an episode (`1936.S02E05.mkv`), a
-season's folder (`1936/Season 2/05.mkv`), "Complete Series", or a folder of the
-same name among shows (`TV Shows/1936/1936 - Low Tide.mkv`).
 
 ### Numbered films without a year
 

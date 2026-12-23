@@ -427,8 +427,7 @@ fn classify_year_signals(
 /// it is title content, not release metadata.
 ///
 /// A shared year anywhere else is no such sign: every episode of
-/// `Show (2008)` carries the show's year. Nor is it if the files are in the
-/// folder of that year: `2017/2017 - Night Ferry.mkv`.
+/// `Show (2008)` carries the show's year.
 fn classify_claimed_year_signals(
     target: &FileAnalysis<'_>,
     siblings: &[&FileAnalysis<'_>],
@@ -437,14 +436,10 @@ fn classify_claimed_year_signals(
 
     let mut signals = Vec::new();
     let name_start = crate::filename_start(target.input);
-    let is_own_folder = |year: &MatchSpan| {
-        let mut folders = target.input[..name_start].split(['/', '\\']);
-        folders.any(|folder| folder == year.value)
-    };
 
     // Find a Year match that opens the target's name.
     for tm in target.matches {
-        if tm.property != Property::Year || tm.start != name_start || is_own_folder(tm) {
+        if tm.property != Property::Year || tm.start != name_start {
             continue;
         }
         let target_value: u32 = match tm.value.parse() {

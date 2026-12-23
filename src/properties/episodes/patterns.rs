@@ -47,28 +47,6 @@ pub(super) static SXX_DASH_XXX: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)(?<![a-z0-9])S(?P<season>\d{1,3})[-. ]+[xX](?P<episode>\d{1,2})(?![a-z0-9])")
 });
 
-/// `T02E05` (Temporada), `T02xE05`.
-pub(super) static TXX_EXX: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)(?<![a-z0-9])T(?P<season>\d{1,2})x?E(?P<episode>\d{2,3})(?![a-z0-9])")
-});
-
-/// `02E05`. Two digits for both, so that it can't be part of a checksum or id.
-pub(super) static XX_EXX: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)(?<![a-z0-9])(?P<season>\d{2})E(?P<episode>\d{2,3})(?![a-z0-9])")
-});
-
-/// `S2-05`. With as many digits for both it's a run of seasons: `S02-05`.
-pub(super) static SX_DASH_XX: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)(?<![a-z0-9])S(?P<season>\d)-(?P<episode>\d{2})(?![a-z0-9])")
-});
-
-/// `Episode #2.5`: IMDb's name for an episode without a title.
-pub(super) static IMDB_EPISODE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-        r"(?i)(?<![a-z])Ep(?:isode)?[\s._]*#(?P<season>\d{1,2})\.(?P<episode>\d{1,3})(?![a-z0-9])",
-    )
-});
-
 // ── NxN patterns ──
 
 /// NxN format: 1x03, 5x9, 5x44x45, 4x05-06, 4x05-x06, 2017x118.
@@ -83,14 +61,14 @@ pub(super) static NXN: LazyLock<Regex> = LazyLock::new(|| {
 /// E01, Ep01, E02-03, E02-E03, E01 02 03 (space-separated zero-padded), etc.
 pub(super) static EP_ONLY: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z0-9])(?:E|Ep\.?)[\s_]*#?(?P<ep_start>\d{1,5})(?P<ep_rest>(?:(?:[-+]E|[. ]E|E)\d{1,5}|[-+]\d{1,4})+)?(?:v\d{1,2})?(?P<end>[^a-z0-9]|$)",
+        r"(?i)(?<![a-z0-9])(?:E|Ep\.?)\s*(?P<ep_start>\d{1,5})(?P<ep_rest>(?:(?:[-+]E|[. ]E|E)\d{1,5}|[-+]\d{1,4})+)?(?:v\d{1,2})?(?P<end>[^a-z0-9]|$)",
     )
 });
 
 /// Episode 1, Episode.01.
 pub(super) static EPISODE_WORD: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z])Episodes?[\s._]*(?P<episode>\d{1,4})(?:\s*[-~]\s*(?P<ep_end>\d{1,4}))?(?![a-z0-9])",
+        r"(?i)(?<![a-z])Episodes?\s*\.?\s*(?P<episode>\d{1,4})(?:\s*[-~]\s*(?P<ep_end>\d{1,4}))?(?![a-z0-9])",
     )
 });
 
@@ -101,15 +79,9 @@ pub(super) static EPISODE_OF: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
-/// Versioned episode: `07v4`, `312V1`.
+/// Versioned episode: `07v4`, `312v1`.
 pub(super) static VERSIONED_EPISODE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?i)(?<![a-z0-9])(?P<episode>\d{1,4})v\d{1,2}(?![a-z0-9])"));
-
-/// `Title #05`, only in names that start with a group.
-pub(super) static NUMBER_SIGN: LazyLock<regex::Regex> = LazyLock::new(|| {
-    regex::Regex::new(r"[\s_](?P<mark>#(?P<episode>\d{2,4})(?:v\d{1,2})?)(?:[\s_.\[(]|$)")
-        .expect("NUMBER_SIGN regex is valid")
-});
+    LazyLock::new(|| Regex::new(r"(?<![a-z0-9])(?P<episode>\d{1,4})v\d{1,2}(?![a-z0-9])"));
 
 /// Season folders in British English: `Show/Series 1/`.
 pub(super) static SERIES_DIR: LazyLock<regex::Regex> = LazyLock::new(|| {
@@ -157,11 +129,10 @@ pub(super) static WORDS_THEN_YEAR: LazyLock<regex::Regex> = LazyLock::new(|| {
 });
 
 /// Fansub names without a dash: the last number before the tags, or a run of
-/// numbers: `Title 05 [1080p]`, `Title (01-12) [1080p]`, `Title 01 ~ 12 [`,
-/// `Title_12_v2_[1080p]`.
+/// numbers: `Title 05 [1080p]`, `Title (01-12) [1080p]`, `Title 01 ~ 12 [`.
 pub(super) static NUMBER_BEFORE_TAGS: LazyLock<regex::Regex> = LazyLock::new(|| {
     regex::Regex::new(
-        r"[\s_]\(?(?P<start>\d{2,4})(?:(?:-|[\s_]?~[\s_]?)(?P<end>\d{2,4}))?\)?(?P<version>[\s_]?v\d{1,2})?[\s_]*(?:[\[(]|$)",
+        r"[\s_]\(?(?P<start>\d{2,4})(?:(?:-|[\s_]?~[\s_]?)(?P<end>\d{2,4}))?\)?[\s_]*(?:[\[(]|$)",
     )
     .expect("NUMBER_BEFORE_TAGS regex is valid")
 });
@@ -232,43 +203,15 @@ pub(super) static BARE_EPISODE: LazyLock<Regex> =
 
 // ── Season patterns ──
 
-/// What stands between two numbers of a list: `1-3`, `1, 2 & 3`, `1 to 3`,
-/// `1 2 3`. `list_numbers` decides which of these is a list.
-const BETWEEN: &str = r"(?:(?:[\s._]*[-~&+,][\s._]*|[\s._]+)(?:(?:to|and|a|à|y|(?-i:e)|et|und|и)[\s._]+)?|[\s._]*to[\s._]*)";
-
-/// One of `words` and the numbers behind it, in a `list` group. An `end` group
-/// holds the character after them, as in the SxxExx patterns.
-pub(super) fn season_list(words: &str) -> regex::Regex {
-    regex::Regex::new(&format!(
-        r"(?i)(?:{words})[\s._]*(?:[:(№][\s._]*)?(?P<list>\d{{1,2}}(?:{BETWEEN}\d{{1,2}})*)(?P<end>[^\p{{L}}\p{{N}}]|$)"
-    ))
-    .expect("season list regex is valid")
-}
-
-/// `Season 2`, `Temporadas 1-3`, `All Seasons (1-9)`. Other languages are in
-/// `multilingual.rs`.
-pub(super) static SEASON_LIST: LazyLock<regex::Regex> = LazyLock::new(|| {
-    season_list(r"(?:all[\s._]+)?seasons?|saisons?|temporadas?|stagion[ei]|temp?")
-});
-
-/// `S01-S09`, `S01S02S03`, `S01-09`, `S01 02 03`. A number without its own S
-/// needs two digits, like the first: `S4-24` is an episode.
-pub(super) static S_LIST: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(&format!(
-        r"(?i)(?<![a-z0-9])S(?P<list>\d{{1,3}}(?:{BETWEEN}?S\d{{1,3}})+|\d{{2}}(?:{BETWEEN}(?:S\d{{1,3}}|\d{{2}}))+)(?P<end>[^\p{{L}}\p{{N}}]|$)"
-    ))
-});
-
-/// An episode right behind its season: `Season 2 05`, `S02.05`. Without the
-/// zero it could be a title: `Season 2 12 Boats`.
-pub(super) static EPISODE_AFTER_SEASON: LazyLock<regex::Regex> = LazyLock::new(|| {
-    regex::Regex::new(r"^[\s_.]+(?P<mark>(?P<episode>0\d)(?:v\d{1,2})?)(?:[\s_.\-\[(]|$)")
-        .expect("EPISODE_AFTER_SEASON regex is valid")
+pub(super) static SEASON_ONLY: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?i)(?<![a-z])(?:Season|Saison|Temporada|Stagione|Temp?\.?)\s*\.?\s*(?P<season>\d{1,2})(?![a-z0-9])",
+    )
 });
 
 pub(super) static SEASON_ROMAN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z])(?:Season|Saison|Temporada|Stagione)[\s._]*(?P<season>(?:X{0,3})(?:IX|IV|V?I{0,3}))(?![a-z])",
+        r"(?i)(?<![a-z])(?:Season|Saison|Temporada|Stagione)\s*\.?\s*(?P<season>(?:X{0,3})(?:IX|IV|V?I{0,3}))(?![a-z])",
     )
 });
 
@@ -280,9 +223,56 @@ pub(super) static SEASON_DIR: LazyLock<Regex> = LazyLock::new(|| {
 pub(super) static S_ONLY: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)(?<![a-z0-9])S(?P<season>\d{1,3})"));
 
+pub(super) static S_RANGE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)(?<![a-z0-9])S(?P<s1>\d{1,3})[-]S(?P<s2>\d{1,3})(?![a-z0-9])")
+});
+
+/// `S01-09`, the same without the second S.
+pub(super) static S_DASH_RANGE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)(?<![a-z0-9])S(?P<s1>\d{2})(?:-\d{2})*-(?P<s2>\d{2})(?P<end>[^a-z0-9]|$)")
+});
+
 /// `2nd Season`.
 pub(super) static ORDINAL_SEASON: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)(?<![a-z0-9])(?P<season>\d{1,2})(?:st|nd|rd|th)[\s._]Season(?![a-z0-9])")
+});
+
+/// `Season 1-3`, `Season 1&3`, `Season 1 - 4`. After a dash with spaces, two
+/// digits are an episode: `Season 2 - 08`.
+pub(super) static SEASON_MULTI: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?i)(?<![a-z])(?:Seasons?|Saison|Temporada|Stagione)\s*\.?\s*(?P<seasons>\d{1,2}(?:\s*[&.,]\s*\d{1,2}\b|-\s*\d{1,2}\b|\s+-\s*\d\b)+)(?![a-z0-9])",
+    )
+});
+
+pub(super) static SEASON_MULTI_RANGE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?i)(?<![a-z])(?:Seasons?|Saison|Temporada|Stagione)\s*\.?\s*(?P<prefix>\d{1,2}(?:[. ]\d{1,2})*)\s*[. ]?\s*(?:~|to)\s*\.?\s*(?P<end>\d{1,2})(?![a-z0-9])",
+    )
+});
+
+pub(super) static SEASON_RANGE_WORD: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?i)(?<![a-z])(?:Seasons?|Saison|Temporada|Stagione)\s*\.?\s*(?P<s1>\d{1,2})\s*\.?\s*(?:to|~|a|\.\.)\s*\.?\s*(?P<s2>\d{1,2})(?![a-z0-9])",
+    )
+});
+
+pub(super) static S_CONCAT: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)(?<![a-z0-9])S(?P<first>\d{1,3})(?:S(?P<rest>\d{1,3}))+(?![a-z0-9])")
+});
+
+pub(super) static S_MULTI_NUM: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)(?<![a-z0-9])S(?P<seasons>\d{2,3}(?:[-. ]\d{2,3})+)(?![a-z0-9])")
+});
+
+pub(super) static S_TO_S: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)(?<![a-z0-9])S(?P<s1>\d{1,3})\.?(?:to|\.to\.)\.?S(?P<s2>\d{1,3})(?![a-z0-9])")
+});
+
+pub(super) static SEASON_LIST_AND: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?i)(?<![a-z])(?:Seasons?|Saison|Temporada|Stagione)\s*\.?\s*(?P<nums>\d{1,2}(?:[. ]\d{1,2})*)[. ](?:and|&)\s*(?P<last>\d{1,2})(?![a-z0-9])",
+    )
 });
 
 // ── Spanish Cap patterns ──

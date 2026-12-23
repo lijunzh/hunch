@@ -138,12 +138,16 @@ fn match_anime_episode(input: &str, matches: &mut Vec<MatchSpan>) {
     // `Season 1 - 4` is a run of seasons, `- 2049 (2017)` is part of a title,
     // and so is the number in `- 10 Years Later (2017)`: a number without a
     // leading zero, then words, then the year of a film.
+    let in_season = |start: usize| {
+        let mut seasons = matches.iter().filter(|m| m.property == Property::Season);
+        seasons.any(|m| m.start <= start && start < m.end)
+    };
     let is_title = |cap: &regex::Captures| {
         cap.name("episode").is_some_and(|number| {
             let n: u32 = number.as_str().parse().unwrap_or(0);
             let rest = &input[number.end()..];
             (1900..=2099).contains(&n)
-                || in_season(matches, number.start())
+                || in_season(number.start())
                 || (!number.as_str().starts_with('0') && WORDS_THEN_YEAR.is_match(rest))
         })
     };
@@ -162,93 +166,37 @@ fn match_anime_episode(input: &str, matches: &mut Vec<MatchSpan>) {
     }
 }
 
-/// What follows the group in a name that starts with one, without the
-/// extension, and where it starts: ` Show 05 [1080p]`.
-fn after_group(input: &str) -> Option<(usize, &str)> {
-    let fn_start = crate::filename_start(input);
-    let (stem, _) = crate::tokenizer::split_extension(&input[fn_start..]);
-    let title_start = stem.strip_prefix('[')?.find(']')? + 2;
-    Some((fn_start + title_start, &stem[title_start..]))
-}
-
-/// `[Group] Show 05 [1080p]`, `[Group]_Show_05.mkv`, `[Group] Show (01-12)`.
+/// `[Group] Show 05 [1080p]`, `[Group] Show (01-12) [1080p]`.
 ///
-/// Only for names that start with a group. A single number needs a leading zero
-/// or a version, because titles end in numbers too: `[Group] Apollo 13 [1080p]`.
+/// Only for names that start with a group. A single number needs a leading
+/// zero, because titles end in numbers too: `[Group] Apollo 13 [1080p]`.
 fn match_number_before_tags(re: &regex::Regex, input: &str, matches: &mut Vec<MatchSpan>) {
-    let Some((offset, name)) = after_group(input) else {
+    let fn_start = crate::filename_start(input);
+    let filename = &input[fn_start..];
+    let Some(title_start) = filename.strip_prefix('[').and_then(|f| f.find(']')) else {
         return;
     };
-    let Some(cap) = re.captures(name) else {
+    let offset = fn_start + title_start + 2;
+    let Some(cap) = re.captures(&input[offset..]) else {
         return;
     };
     let first = cap.name("start").expect("start always present");
     let last = cap.name("end").unwrap_or(first);
     let start: u32 = first.as_str().parse().unwrap_or(0);
     let end: u32 = last.as_str().parse().unwrap_or(0);
-    let version = cap.name("version");
-    let is_clear = first.as_str().starts_with('0') || version.is_some();
-    let is_episode = end > start || (start == end && start > 0 && is_clear);
-    // `Film (2016) v2` and `Show 1999-2003` have years.
-    if is_episode && !(1900..=2099).contains(&start) {
+    let is_run = end > start && !(1900..=2099).contains(&start);
+    let is_padded = start == end && start > 0 && first.as_str().starts_with('0');
+    if is_run || is_padded {
         let used = matches.len();
         matches.extend(episode_range(
             start,
             end,
             offset + first.start(),
-            offset + version.unwrap_or(last).end(),
+            offset + last.end(),
             crate::priority::VOCABULARY,
             used,
         ));
     }
-}
-
-/// `[Group] Show #05 [1080p]`, `[Group] Show #05 Low Tide`.
-fn match_number_sign(input: &str, matches: &mut Vec<MatchSpan>) {
-    if let Some((offset, name)) = after_group(input)
-        && let Some(cap) = NUMBER_SIGN.captures(name)
-        && let Some(mark) = cap.name("mark")
-    {
-        matches.push(
-            MatchSpan::new(
-                offset + mark.start(),
-                offset + mark.end(),
-                Property::Episode,
-                parse_num(&cap, "episode"),
-            )
-            .with_priority(crate::priority::VOCABULARY),
-        );
-    }
-}
-
-/// `Season 2 05`, `S02.05`: the number right behind the season. Not the day in
-/// `S02.05.12.2019`.
-fn match_episode_after_season(input: &str, matches: &mut Vec<MatchSpan>) {
-    let seasons = matches.iter().filter(|m| m.property == Property::Season);
-    let Some(season_end) = seasons.map(|m| m.end).max() else {
-        return;
-    };
-    let rest = &input[season_end..];
-    if let Some(cap) = EPISODE_AFTER_SEASON.captures(rest)
-        && let Some(mark) = cap.name("mark")
-        && !in_date(input, &(season_end + mark.start()..season_end + mark.end()))
-    {
-        matches.push(
-            MatchSpan::new(
-                season_end + mark.start(),
-                season_end + mark.end(),
-                Property::Episode,
-                parse_num(&cap, "episode"),
-            )
-            .with_priority(crate::priority::VOCABULARY),
-        );
-    }
-}
-
-/// Whether a position is inside the marker of a season.
-fn in_season(matches: &[MatchSpan], position: usize) -> bool {
-    let mut seasons = matches.iter().filter(|m| m.property == Property::Season);
-    seasons.any(|m| m.start <= position && position < m.end)
 }
 
 fn has_property(matches: &[MatchSpan], property: Property) -> bool {
@@ -463,7 +411,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
 
 // ── Group 1: SxxExx family ───────────────────────────────────────────
 
-/// S01E02, S01E02-E05, S03-E01, S06xE01, T02E05, S03-X01.
+/// S01E02, S01E02-E05, S03-E01, S06xE01, S03-X01.
 fn try_sxxexx_family(input: &str, matches: &mut Vec<MatchSpan>) {
     // S01E01-S01E21 full range (must come before SxxExx to win).
     for cap in SXXEXX_TO_SXXEXX.captures_iter(input) {
@@ -533,11 +481,9 @@ fn try_sxxexx_family(input: &str, matches: &mut Vec<MatchSpan>) {
             matches,
         );
     }
-    // S06xE01, T02E05, 02E05, S2-05, Episode #2.5.
-    for form in [&SXX_X_EXX, &TXX_EXX, &XX_EXX, &SX_DASH_XX, &IMDB_EPISODE] {
-        if matches.is_empty() {
-            match_season_episode(form, input, crate::priority::STRUCTURAL - 1, matches);
-        }
+    // S06xE01.
+    if matches.is_empty() {
+        match_season_episode(&SXX_X_EXX, input, crate::priority::STRUCTURAL - 1, matches);
     }
     // S03-X01 for bonus.
     if matches.is_empty() {
@@ -643,26 +589,9 @@ fn try_nxn(input: &str, matches: &mut Vec<MatchSpan>) {
 
 /// Season ranges, concatenated, word-based, roman, path-based.
 fn try_season_patterns(input: &str, matches: &mut Vec<MatchSpan>) {
-    // `S01-S10`, `S01-09` (must come before a single season).
+    // Multi-season S-prefixed patterns (must come before single season).
     if !has_property(matches, Property::Season) {
-        // `S02.05.12.2019` has a date behind it, `S01-03.2019` hasn't.
-        let dates = crate::properties::date::find_matches(input);
-        let mut lists = S_LIST.captures_iter(input);
-        lists.retain(|cap| {
-            let list = cap.name("list").expect("list always present");
-            let is_set_off = |at: usize| input[..at].ends_with(['.', ' ', '_']);
-            let leads_to = |date: &MatchSpan| {
-                date.start < list.end() && list.end() < date.end && is_set_off(date.start)
-            };
-            !dates.iter().any(leads_to)
-        });
-        let lists = season_lists(lists.into_iter());
-        for list in lists
-            .into_iter()
-            .filter(|(_, _, seasons)| seasons.len() > 1)
-        {
-            push_seasons(matches, list);
-        }
+        try_s_prefix_ranges(input, matches);
     }
 
     // Word-based season patterns.
@@ -725,94 +654,211 @@ fn try_season_patterns(input: &str, matches: &mut Vec<MatchSpan>) {
     }
 }
 
-/// The numbers of a list such as `1-3`, `1, 2 & 4`, `1 2 3` or `01-S03`, and
-/// where the last of them ends. A dash or "to" stands for all between two.
-///
-/// Each number is larger than the one before. Numbers with only a space or a
-/// dot between them are a list from three on, because `Season 2 5.1` and
-/// `Season 1-3 5.1` have the channels behind them. In `2 - 08` and `2-08` the
-/// second is an episode.
-pub(super) fn list_numbers(list: &str) -> (Vec<u32>, usize) {
-    static NUMBER: LazyLock<regex::Regex> =
-        LazyLock::new(|| regex::Regex::new(r"\d+").expect("NUMBER regex is valid"));
-    let mut found: Vec<(u32, usize)> = Vec::new();
-    // How many numbers there are before the first space or dot.
-    let mut sure = None;
-    let mut has_sign = false;
-    for number in NUMBER.find_iter(list) {
-        let value = number.as_str().parse().unwrap_or(0);
-        if let Some(&(last, end)) = found.last() {
-            let between = list[end..number.start()].to_lowercase();
-            let has_s = between.ends_with('s');
-            let sign = between.trim_matches([' ', '.', '_', 's']);
-            let is_set_off = between.starts_with([' ', '.', '_']) && number.len() == 2;
-            let is_padded = number.as_str().starts_with('0') && !list.starts_with('0');
-            let is_episode = sign == "-" && !has_s && (is_set_off || is_padded);
-            if value <= last || is_episode {
-                break;
-            }
-            if sign.is_empty() && !has_s {
-                // Not the last number in `Season 1 2 3 10 bit`.
-                if has_sign || (found.len() >= 3 && value != last + 1) {
-                    break;
-                }
-                sure = sure.or(Some(found.len()));
-            } else {
-                has_sign = true;
-            }
-            if sign.starts_with(['-', '~']) || matches!(sign, "to" | "a" | "à") {
-                found.extend((last + 1..value).map(|n| (n, end)));
+/// S01-S10, S01.to.S04, S01S02S03, S01-02-03, etc.
+fn try_s_prefix_ranges(input: &str, matches: &mut Vec<MatchSpan>) {
+    // S01-S10 range.
+    if let Some(cap) = S_RANGE.captures(input) {
+        let full = cap.get(0).expect("group 0 always present");
+        let s1: u32 = parse_num(&cap, "s1").parse().unwrap_or(0);
+        let s2: u32 = parse_num(&cap, "s2").parse().unwrap_or(0);
+        for s in s1..=s2 {
+            matches.push(
+                MatchSpan::new(full.start(), full.end(), Property::Season, s.to_string())
+                    .with_priority(crate::priority::VOCABULARY),
+            );
+        }
+        return;
+    }
+
+    // S01.to.S04 range.
+    if let Some(cap) = S_TO_S.captures(input) {
+        let full = cap.get(0).expect("group 0 always present");
+        let s1: u32 = parse_num(&cap, "s1").parse().unwrap_or(0);
+        let s2: u32 = parse_num(&cap, "s2").parse().unwrap_or(0);
+        for s in s1..=s2 {
+            matches.push(
+                MatchSpan::new(full.start(), full.end(), Property::Season, s.to_string())
+                    .with_priority(crate::priority::VOCABULARY),
+            );
+        }
+        return;
+    }
+
+    // S01-09 range. Only in the last part of a path, because the files in a
+    // pack's folder are in one season each.
+    let fn_start = crate::filename_start(input);
+    if let Some(cap) = S_DASH_RANGE.captures(&input[fn_start..]) {
+        let span = marker_span(&cap);
+        let s1: u32 = parse_num(&cap, "s1").parse().unwrap_or(0);
+        let s2: u32 = parse_num(&cap, "s2").parse().unwrap_or(0);
+        for s in s1..=s2 {
+            matches.push(
+                MatchSpan::new(
+                    fn_start + span.start,
+                    fn_start + span.end,
+                    Property::Season,
+                    s.to_string(),
+                )
+                .with_priority(crate::priority::VOCABULARY),
+            );
+        }
+        if s1 <= s2 {
+            return;
+        }
+    }
+
+    // S01S02S03 concatenated.
+    static S_NUM_RE: LazyLock<regex::Regex> =
+        LazyLock::new(|| regex::Regex::new(r"(?i)S(\d{1,3})").unwrap());
+    if let Some(cap) = S_CONCAT.captures(input) {
+        let full = cap.get(0).expect("group 0 always present");
+        let text = &input[full.start()..full.end()];
+        for num_cap in S_NUM_RE.captures_iter(text) {
+            if let Ok(s) = num_cap[1].parse::<u32>() {
+                matches.push(
+                    MatchSpan::new(full.start(), full.end(), Property::Season, s.to_string())
+                        .with_priority(crate::priority::VOCABULARY),
+                );
             }
         }
-        found.push((value, number.end()));
+        return;
     }
-    if let Some(sure) = sure.filter(|_| found.len() < 3) {
-        found.truncate(sure);
+
+    // S01-02-03 (S prefix + dash/space separated numbers).
+    if let Some(cap) = S_MULTI_NUM.captures(input) {
+        let full = cap.get(0).expect("group 0 always present");
+        let seasons_str = cap.name("seasons").unwrap().as_str();
+        let nums: Vec<u32> = seasons_str
+            .split(|c: char| !c.is_ascii_digit())
+            .filter(|s| !s.is_empty())
+            .filter_map(|s| s.parse().ok())
+            .collect();
+        for s in &nums {
+            matches.push(
+                MatchSpan::new(full.start(), full.end(), Property::Season, s.to_string())
+                    .with_priority(crate::priority::VOCABULARY),
+            );
+        }
     }
-    let end = found.last().map_or(0, |&(_, end)| end);
-    (found.into_iter().map(|(n, _)| n).collect(), end)
 }
 
-/// The seasons that a pattern with a `list` group finds: the span of each
-/// marker and its numbers. Several seasons only count in the last marker: in
-/// `Show Seasons 1-3/Season 2/` the file is in season 2.
-fn season_lists<'a>(
-    captures: impl Iterator<Item = regex::Captures<'a>>,
-) -> Vec<(usize, usize, Vec<u32>)> {
-    let mut lists: Vec<_> = captures
-        .filter_map(|cap| {
-            let (full, list) = (cap.get(0)?, cap.name("list")?);
-            let (numbers, end) = list_numbers(list.as_str());
-            Some((full.start(), list.start() + end, numbers))
-        })
-        .collect();
-    let last = lists.last().map(|list| list.0);
-    lists.retain(|(start, _, numbers)| numbers.len() == 1 || Some(*start) == last);
-    lists
-}
-
-fn push_seasons(matches: &mut Vec<MatchSpan>, (start, end, seasons): (usize, usize, Vec<u32>)) {
-    matches.extend(seasons.into_iter().map(|season| {
-        MatchSpan::new(start, end, Property::Season, season.to_string())
-            .with_priority(crate::priority::KEYWORD)
-    }));
-}
-
-/// `Season 1`, `Seasons 1-3`, `2nd Season`, `Season VII`.
+/// "Season 1", "Saison VII", "Season 1-3", "Season 1&3", "Season 1.2.3~5", etc.
 fn try_season_words(input: &str, matches: &mut Vec<MatchSpan>) {
+    // Season 1 to 3, Saison 1~3 (word-based range).
+    if let Some(cap) = SEASON_RANGE_WORD.captures(input) {
+        let full = cap.get(0).expect("group 0 always present");
+        let s1: u32 = parse_num(&cap, "s1").parse().unwrap_or(0);
+        let s2: u32 = parse_num(&cap, "s2").parse().unwrap_or(0);
+        if s2 > s1 {
+            for s in s1..=s2 {
+                matches.push(
+                    MatchSpan::new(full.start(), full.end(), Property::Season, s.to_string())
+                        .with_priority(crate::priority::VOCABULARY),
+                );
+            }
+            return;
+        }
+    }
+
+    // Season 1.3 and 5, Season 1.3&5.
+    if let Some(cap) = SEASON_LIST_AND.captures(input) {
+        let full = cap.get(0).expect("group 0 always present");
+        let nums_str = cap.name("nums").unwrap().as_str();
+        let last: u32 = parse_num(&cap, "last").parse().unwrap_or(0);
+        let mut nums: Vec<u32> = nums_str
+            .split(|c: char| !c.is_ascii_digit())
+            .filter(|s| !s.is_empty())
+            .filter_map(|s| s.parse().ok())
+            .collect();
+        nums.push(last);
+        for s in &nums {
+            matches.push(
+                MatchSpan::new(full.start(), full.end(), Property::Season, s.to_string())
+                    .with_priority(crate::priority::VOCABULARY),
+            );
+        }
+        return;
+    }
+
+    // Season 1.2.3~5 (discrete prefix + range end).
+    if let Some(cap) = SEASON_MULTI_RANGE.captures(input) {
+        let full = cap.get(0).expect("group 0 always present");
+        let prefix_str = cap.name("prefix").unwrap().as_str();
+        let end: u32 = parse_num(&cap, "end").parse().unwrap_or(0);
+        let prefix_nums: Vec<u32> = prefix_str
+            .split(|c: char| !c.is_ascii_digit())
+            .filter(|s| !s.is_empty())
+            .filter_map(|s| s.parse().ok())
+            .collect();
+        for s in &prefix_nums {
+            matches.push(
+                MatchSpan::new(full.start(), full.end(), Property::Season, s.to_string())
+                    .with_priority(crate::priority::VOCABULARY),
+            );
+        }
+        if let Some(&last) = prefix_nums.last() {
+            for s in (last + 1)..=end {
+                matches.push(
+                    MatchSpan::new(full.start(), full.end(), Property::Season, s.to_string())
+                        .with_priority(crate::priority::VOCABULARY),
+                );
+            }
+        }
+        return;
+    }
+
+    // Season 1-3, Season 1&3, Season 1.3.4 (generic multi-season).
+    if let Some(cap) = SEASON_MULTI.captures(input) {
+        let full = cap.get(0).expect("group 0 always present");
+        let seasons_str = cap.name("seasons").unwrap().as_str();
+        let nums: Vec<u32> = seasons_str
+            .split(|c: char| !c.is_ascii_digit())
+            .filter(|s| !s.is_empty())
+            .filter_map(|s| s.parse().ok())
+            .collect();
+        // The separator between the last two numbers.
+        let before_last = seasons_str.trim_end_matches(|c: char| c.is_ascii_digit());
+        let last_sep = before_last
+            .trim_end_matches(|c: char| !c.is_ascii_digit())
+            .len();
+        let last_sep_is_range = before_last[last_sep..].contains(['-', '~']);
+
+        if last_sep_is_range && nums.len() >= 2 {
+            let range_start = nums[nums.len() - 2];
+            let range_end = nums[nums.len() - 1];
+            for s in &nums[..nums.len() - 2] {
+                matches.push(
+                    MatchSpan::new(full.start(), full.end(), Property::Season, s.to_string())
+                        .with_priority(crate::priority::VOCABULARY),
+                );
+            }
+            if range_end > range_start {
+                for s in range_start..=range_end {
+                    matches.push(
+                        MatchSpan::new(full.start(), full.end(), Property::Season, s.to_string())
+                            .with_priority(crate::priority::VOCABULARY),
+                    );
+                }
+            }
+        } else {
+            for s in &nums {
+                matches.push(
+                    MatchSpan::new(full.start(), full.end(), Property::Season, s.to_string())
+                        .with_priority(crate::priority::VOCABULARY),
+                );
+            }
+        }
+        return;
+    }
+
     // `2nd Season`, before the words that expect the number after them.
     match_season(&ORDINAL_SEASON, input, 2, matches);
     if has_property(matches, Property::Season) {
         return;
     }
 
-    let is_word = |cap: &regex::Captures| {
-        let start = cap.get(0).map_or(0, |full| full.start());
-        !input[..start].ends_with(char::is_alphabetic)
-    };
-    for list in season_lists(SEASON_LIST.captures_iter(input).filter(is_word)) {
-        push_seasons(matches, list);
-    }
+    // Standalone: Season N, Saison N.
+    match_season(&SEASON_ONLY, input, 2, matches);
     if has_property(matches, Property::Season) {
         return;
     }
@@ -996,13 +1042,6 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
         }
     }
 
-    if !has_property(matches, Property::Episode) {
-        match_episode_after_season(input, matches);
-    }
-    if !has_property(matches, Property::Episode) {
-        match_number_sign(input, matches);
-    }
-
     // Anime-style: `Show - 03`.
     if !has_property(matches, Property::Episode) {
         match_number_before_tags(&SPACED_RUN_BEFORE_TAGS, input, matches);
@@ -1025,12 +1064,22 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
     // Bare episode after dots: `Show.05.Title`.
     // The day in `Show.2024.03.15.Guest` is not one, nor the season's number in
     // `Season.02.DVDRip`, and `Movie.15` is a film.
+    let is_season = |number: &regex::Match| {
+        let mut seasons = matches.iter().filter(|m| m.property == Property::Season);
+        seasons.any(|m| {
+            // Not the 07 in `S01.07`, where the season has its own number.
+            let is_first = |marker: &str| !marker.contains(|c: char| c.is_ascii_digit());
+            m.start <= number.start()
+                && number.end() <= m.end
+                && is_first(&input[m.start..number.start()])
+        })
+    };
     if !is_title
         && !has_property(matches, Property::Episode)
         && let Some(cap) = BARE_EPISODE.captures(input)
         && let full = cap.get(0).expect("group 0 always present")
         && !in_date(input, &full.range())
-        && !in_season(matches, full.start() + 1)
+        && !cap.name("episode").as_ref().is_some_and(is_season)
         && (has_property(matches, Property::Season)
             || !input[..full.start()].to_lowercase().ends_with("movie"))
     {

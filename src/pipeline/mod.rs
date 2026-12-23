@@ -469,7 +469,6 @@ impl Pipeline {
             .map(|m| (m.start, m.end));
         all_matches.retain(|m| m.property != Property::Year || Some((m.start, m.end)) != episode);
         folder_years::drop_years_in_folder_titles(input, &mut all_matches);
-        folder_years::drop_years_that_name_a_show(input, &mut all_matches);
 
         // Step 3: Resolve overlapping conflicts.
         let pre_resolve_count = all_matches.len();

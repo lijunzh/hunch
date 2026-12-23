@@ -84,7 +84,7 @@ impl TitleStrategy for ParentDir {
                     if after_end > after {
                         let raw = &input[after..after_end];
                         let cleaned = clean_title(raw);
-                        if !cleaned.is_empty() {
+                        if !cleaned.is_empty() && !is_season_name(&cleaned) {
                             return Some(MatchSpan::new(
                                 after,
                                 after_end,

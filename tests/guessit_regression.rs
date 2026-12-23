@@ -64,7 +64,7 @@ const LANG_PROPS: &[&str] = &["language", "subtitle_language"];
 
 /// Intentional divergences from guessit: (filename, property) pairs where
 /// hunch deliberately answers differently. Each one is listed in
-/// docs/src/user-guide/known-limitations.md with its reason. Keep this short.
+/// docs/src/user-guide/compatibility.md with its reason. Keep this short.
 const DIVERGENCES: &[(&str, &str)] = &[
     // #237: AVC is the codec (H.264), not the AVCHD camcorder format.
     ("mpeg4-AVC", "video_profile"),
