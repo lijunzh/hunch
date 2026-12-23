@@ -19,6 +19,14 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Changed
+
+- **Parsing many names takes about half the time**, with the same results:
+  10,000 episode names in `--batch` went from 1.09 s to 0.58 s. Most words of a
+  name match no rule, and hunch now finds that out with one search per rule set
+  instead of one per pattern. Loading the rules, once per program, takes about
+  3 ms longer, so `hunch <name>` for a single file takes 20 ms instead of 17.
+
 ## [2.8.3] - 2026-12-23
 
 Titles such as Open Season and The Four Seasons are whole. Two-letter abbreviations keep their dots in names written with spaces (L.A. Confidential), which apps that compare titles as text will notice.

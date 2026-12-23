@@ -21,7 +21,7 @@
 //! A value without `{N}` is returned as-is (static value).
 
 use aho_corasick::{AhoCorasick, AhoCorasickBuilder};
-use regex::Regex;
+use regex::{Regex, RegexSet};
 use serde::Deserialize;
 use std::borrow::Cow;
 use std::collections::HashMap;
@@ -130,6 +130,8 @@ pub struct RuleSet {
     exact_sensitive: HashMap<String, String>,
     /// Compiled regex patterns with their output values.
     patterns: Vec<PatternRule>,
+    /// Finds out with one search whether any of `patterns` matches.
+    any_pattern: RegexSet,
 }
 
 /// Raw TOML structure for deserialization.
@@ -244,6 +246,9 @@ impl RuleSet {
             })
             .collect();
 
+        let any_pattern = RegexSet::new(patterns.iter().map(|p| p.regex.as_str()))
+            .expect("each pattern compiled on its own");
+
         Self {
             property: raw.property,
             zone_scope,
@@ -251,6 +256,7 @@ impl RuleSet {
             exact_values,
             exact_sensitive: raw.exact_sensitive,
             patterns,
+            any_pattern,
         }
     }
 
@@ -277,6 +283,11 @@ impl RuleSet {
             return Some(TokenMatch::exact(Cow::Borrowed(
                 self.exact_values[m.pattern()].as_str(),
             )));
+        }
+
+        // Most tokens match no pattern, and one search is enough to know that.
+        if !self.any_pattern.is_match(token) {
+            return None;
         }
 
         // Regex patterns.
