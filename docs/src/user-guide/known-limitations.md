@@ -18,7 +18,7 @@ matching it is not the goal. Where the two disagree, hunch prefers what is more
 useful for real media libraries.
 
 hunch passes **1,303 of the 1,629 cases (80.0%)** in the test suite of guessit
-v4.5.5 (December 2026, hunch after v2.9.0). By property:
+v4.5.5 (December 2026, hunch v2.10.0). By property:
 
 | Property | Right |
 |---|---|
