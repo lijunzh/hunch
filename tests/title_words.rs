@@ -108,3 +108,17 @@ fn tags_stay_tags() {
         wrong.join("\n")
     );
 }
+
+#[test]
+fn abbreviations_of_two_letters_keep_their_dots() {
+    // Some of them are tags without the dots: "TS", "DV", "HC".
+    for first in 'A'..='Z' {
+        for second in 'A'..='Z' {
+            let short = format!("{first}.{second}.");
+            let film = hunch(&format!("{short} Harbor (2019).mkv"));
+            assert_eq!(film.title(), Some(format!("{short} Harbor").as_str()));
+            let show = hunch(&format!("Harbor {short} - S01E05.mkv"));
+            assert_eq!(show.title(), Some(format!("Harbor {short}").as_str()));
+        }
+    }
+}

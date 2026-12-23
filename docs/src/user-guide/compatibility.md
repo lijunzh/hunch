@@ -23,8 +23,8 @@ cargo test compatibility_report --release -- --ignored --nocapture
 Results against guessit **v4.5.5**'s suites (1,629 cases, about 300 more
 than the February 2026 copy):
 
-- **1,298 / 1,629** cases passed
-- **79.7%** overall compatibility (71.6% before the November 2026 fixes)
+- **1,300 / 1,629** cases passed
+- **79.8%** overall compatibility (71.6% before the November 2026 fixes)
 - **2 intentional divergences** (below)
 
 The refresh added harder cases, so the rate is lower than the 81.8% the

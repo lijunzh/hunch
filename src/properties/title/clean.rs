@@ -251,6 +251,10 @@ pub(super) fn normalize_separators(s: &str, dash: DashPolicy) -> String {
     let in_protected = |pos: usize| -> bool { position_in_any_range(pos, &protected_ranges) };
 
     let chars: Vec<char> = s.chars().collect();
+    // If so, a dot between two letters is part of a word. So it is in a title
+    // that is nothing else: `E.T.`
+    let has_spaces =
+        s.contains([' ', '_']) || chars.iter().filter(|c| c.is_alphanumeric()).count() == 2;
     let mut byte_positions: Vec<usize> = Vec::with_capacity(chars.len());
     let mut byte_pos = 0;
     for &c in &chars {
@@ -279,8 +283,9 @@ pub(super) fn normalize_separators(s: &str, dash: DashPolicy) -> String {
                 }
             }
             '.' if in_protected(byte_positions[i]) => out.push('.'),
-            // `Night Ferry 2.0`: spaces separate the words, so this dot doesn't.
+            // `Night Ferry 2.0`, `L.A. Harbor`
             '.' if s.contains(' ') && between_digits(&chars, i) => out.push('.'),
+            '.' if has_spaces && in_initials(&chars, i) => out.push('.'),
             ch if SEPS.contains(&ch) || BRACKETS.contains(&ch) || ch == '*' => out.push(' '),
             ch => out.push(ch),
         }
@@ -294,6 +299,22 @@ pub(super) fn normalize_separators(s: &str, dash: DashPolicy) -> String {
 fn between_digits(chars: &[char], i: usize) -> bool {
     let is_digit = |c: Option<&char>| c.is_some_and(char::is_ascii_digit);
     i > 0 && is_digit(chars.get(i - 1)) && is_digit(chars.get(i + 1))
+}
+
+/// Whether the dot at `i` belongs to an abbreviation of two letters: `L.A.`,
+/// `E.T`. Longer ones keep their dots in any name (`RE_DOT_ACRONYM`).
+fn in_initials(chars: &[char], i: usize) -> bool {
+    let at = |i: Option<usize>| i.and_then(|i| chars.get(i)).copied();
+    let is_letter = |c: Option<char>| c.is_some_and(|c| c.is_uppercase() || c.is_lowercase());
+    let is_edge = |c: Option<char>| !c.is_some_and(char::is_alphanumeric);
+    let before = |n: usize| at(i.checked_sub(n));
+    let after = |n: usize| at(i.checked_add(n));
+    // Not in `E.T.The Extra`, where the second dot is a separator.
+    let ends = after(2) != Some('.') || is_edge(after(3));
+    let is_first = is_edge(before(2)) && is_letter(after(1)) && is_edge(after(2)) && ends;
+    let is_last =
+        before(2) == Some('.') && is_letter(before(3)) && is_edge(before(4)) && is_edge(after(1));
+    is_letter(before(1)) && (is_first || is_last)
 }
 
 /// Classification of a `-` character based on the chars immediately
@@ -338,8 +359,14 @@ pub(super) fn trim_trailing_punct(s: &str) -> String {
 
 // ── Step 6: trailing keywords ──────────────────────────────────────────────
 
+// These words need a number to be markers. `Open Season`, `The Last Episode` and
+// `The Best Part` are titles.
+
+/// `2`, `II`
+const NUMBER: &str = r"(?:I{1,4}|IV|VI{0,3}|IX|X{1,3}|[0-9]+)";
+
 static RE_TRAILING_PART: LazyLock<regex::Regex> = LazyLock::new(|| {
-    regex::Regex::new(r"(?i)\s+Part\s*(?:I{1,4}|IV|VI{0,3}|IX|X{0,3}|[0-9]+)?\s*$")
+    regex::Regex::new(&format!(r"(?i)\s+Part\s*{NUMBER}\s*$"))
         .expect("RE_TRAILING_PART regex is valid")
 });
 
@@ -350,14 +377,26 @@ static RE_TRAILING_SEASON: LazyLock<regex::Regex> = LazyLock::new(|| {
     //
     // The short form is anchored with `\b` and bounded to 1-3 digits so it
     // doesn't eat trailing words like `Inus` (which ends in `s`) or `Spider-Man`.
-    regex::Regex::new(
-        r"(?i)\s+(?:S\d{1,3}|(?:Saison|Temporada|Stagione|Tem\.?|Season|Seasons?)\s*(?:I{1,4}|IV|VI{0,3}|IX|X{0,3}|[0-9]+)?(?:\s*(?:&|and)\s*(?:I{1,4}|IV|VI{0,3}|IX|X{0,3}|[0-9]+))?)\s*$"
-    ).expect("RE_TRAILING_SEASON regex is valid")
+    regex::Regex::new(&format!(
+        r"(?i)\s+(?:S\d{{1,3}}|(?:Saison|Temporada|Stagione|Tem\.?|Seasons?)\s*{NUMBER}(?:\s*(?:&|and|to|-)\s*{NUMBER})*)\s*$"
+    ))
+    .expect("RE_TRAILING_SEASON regex is valid")
 });
 
 static RE_TRAILING_EP: LazyLock<regex::Regex> = LazyLock::new(|| {
-    regex::Regex::new(r"(?i)\s+(?:Episodes?|Ep\.?)\s*$").expect("RE_TRAILING_EP regex is valid")
+    regex::Regex::new(r"(?i)\s+Ep\.?\s*$").expect("RE_TRAILING_EP regex is valid")
 });
+
+static RE_MARKER_BEFORE_NUMBER: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(r"(?i)\s+(?:Episodes?|Seasons?|Saison|Temporada|Stagione)\s*$")
+        .expect("RE_MARKER_BEFORE_NUMBER regex is valid")
+});
+
+/// Drop the word that belongs to the number after the title: `Show Episode`,
+/// if `366v2` follows.
+pub(super) fn strip_marker_before_number(title: &str) -> String {
+    strip_if_nonempty(title, &RE_MARKER_BEFORE_NUMBER)
+}
 
 static RE_TRAILING_BONUS: LazyLock<regex::Regex> = LazyLock::new(|| {
     regex::Regex::new(r"(?i)[-]x\d{1,3}\s*$").expect("RE_TRAILING_BONUS regex is valid")
@@ -868,7 +907,12 @@ mod tests {
         // exactly; trimming is the caller's job.
         assert_eq!(strip_trailing_keywords("Show Part 2"), "Show");
         assert_eq!(strip_trailing_keywords("Show Season 3"), "Show");
-        assert_eq!(strip_trailing_keywords("Show Episode"), "Show");
+        assert_eq!(strip_trailing_keywords("Show Seasons 1-3"), "Show");
+        // Without a number the word is part of the title.
+        for title in ["Open Season", "The Last Episode", "The Best Part"] {
+            assert_eq!(strip_trailing_keywords(title), title);
+        }
+        assert_eq!(strip_marker_before_number("Show Episode"), "Show");
         assert_eq!(strip_trailing_keywords("Show -x05"), "Show ");
         // Empty fallback: don't strip if the result would be empty.
         assert_eq!(strip_trailing_keywords("Part 2"), "Part 2");

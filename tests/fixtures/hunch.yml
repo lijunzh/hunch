@@ -1950,6 +1950,127 @@
   year: 2017
   edition: Uncut
 
+# --- "Season", "Episode" and "Part" at the end of a title ---
+
+# Without a number they are words of the title.
+? Harbor Season (2006).mkv
+? Harbor Season (2006)/Harbor Season (2006).mkv
+: title: Harbor Season
+  year: 2006
+
+? Harbor.Season.2006.1080p.BluRay.x264-GRP.mkv
+: title: Harbor Season
+  year: 2006
+  release_group: GRP
+
+? 漫长的渡口 The Long Ferry Season (2023).mkv
+: title: 漫长的渡口 The Long Ferry Season
+  year: 2023
+
+? The Season (2019).mkv
+: title: The Season
+  year: 2019
+
+? Harbor Season.mkv
+: title: Harbor Season
+
+? Harbor Season - S01E05.mkv
+? Harbor Season/Season 1/S01E05.mkv
+? Harbor Season/Season 1/Harbor Season - S01E05.mkv
+: title: Harbor Season
+  season: 1
+  episode: 5
+
+? The Four Seasons (2019).mkv
+: title: The Four Seasons
+  year: 2019
+
+? Dark Harbor The Final Season (2020).mkv
+: title: Dark Harbor The Final Season
+  year: 2020
+
+? The Last Episode (2012).mkv
+: title: The Last Episode
+  year: 2012
+
+? The Best Part (2019).mkv
+: title: The Best Part
+  year: 2019
+
+? The Best Part - S01E05.mkv
+: title: The Best Part
+  season: 1
+  episode: 5
+
+# With a number they aren't.
+? Dark Harbor Season 1.mkv
+? Dark Harbor - Season 1.mkv
+? Dark.Harbor.Season.1.1080p.BluRay.x264.mkv
+: title: Dark Harbor
+  season: 1
+
+? Dark Harbor Season 1/S01E05.mkv
+? Dark Harbor - Season 1/S01E05.mkv
+? Dark Harbor Season 1 Episode 5.mkv
+? Dark Harbor - Season 1 - Episode 5.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+
+? Dark Harbor 2nd Season - 05.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 5
+
+? Dark Harbor Episode 366v2 VOSTFR.avi
+: title: Dark Harbor
+  episode: 366
+
+? Dark.Harbor.Seasons.1-3.1080p.BluRay.x264-GRP
+? Dark.Harbor.Season.1-3.1080p.BluRay.x264-GRP
+? Dark Harbor Seasons 1-3 1080p BluRay x264-GRP
+: title: Dark Harbor
+  season: [1, 2, 3]
+  release_group: GRP
+
+? Dark Harbor - Seasons 1-3/S01E05.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+
+# --- Abbreviations of two letters ---
+
+# In a name with spaces the dots are no separators.
+? L.A. Harbor (2019).mkv
+? L.A. Harbor (2019)/L.A. Harbor (2019).mkv
+: title: L.A. Harbor
+  year: 2019
+
+? A.B. (1982).mkv
+? A.B. (1982)/A.B. (1982).mkv
+: title: A.B.
+  year: 1982
+
+? A.B. The Extra-Harbor (1982).mkv
+: title: A.B. The Extra-Harbor
+  year: 1982
+
+? Harbor P.I. - S01E05 - Night in L.A. County.mkv
+: title: Harbor P.I.
+  season: 1
+  episode: 5
+  episode_title: Night in L.A. County
+
+? Harbor P.I./Season 1/S01E05.mkv
+: title: Harbor P.I.
+  season: 1
+  episode: 5
+
+? T.S. Harbor (2019).mkv
+: title: T.S. Harbor
+  year: 2019
+  source: !!null
+
 # --- Reported by users ---
 
 # Regression: #237 — bare "AVC" token must NOT produce video_profile=AVCHD.

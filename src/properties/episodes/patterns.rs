@@ -188,7 +188,7 @@ pub(super) static ORDINAL_SEASON: LazyLock<Regex> = LazyLock::new(|| {
 /// digits are an episode: `Season 2 - 08`.
 pub(super) static SEASON_MULTI: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z])(?:Seasons?|Saison|Temporada|Stagione)\s*\.?\s*(?P<seasons>\d{1,2}(?:\s*[&.,]\s*\d{1,2}|-\s*\d{1,2}|\s+-\s*\d)+)(?![a-z0-9])",
+        r"(?i)(?<![a-z])(?:Seasons?|Saison|Temporada|Stagione)\s*\.?\s*(?P<seasons>\d{1,2}(?:\s*[&.,]\s*\d{1,2}\b|-\s*\d{1,2}\b|\s+-\s*\d\b)+)(?![a-z0-9])",
     )
 });
 

@@ -77,7 +77,7 @@ assert_eq!(result.episode(), Some(3));
 
 ## Accuracy
 
-hunch passes **79.7%** of guessit v4.5.5's 1,629 test cases (December
+hunch passes **79.8%** of guessit v4.5.5's 1,629 test cases (December
 2026); per-property rates and the intentional divergences are in the
 [compatibility report](https://lijunzh.github.io/hunch/user-guide/compatibility.html).
 Every change is also checked against 4,404 generated names from
