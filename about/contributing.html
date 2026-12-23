@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fc2233ac.js";
+            window.path_to_searchindex_js = "../searchindex-43d870fe.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8a688177.js"></script>
@@ -262,8 +262,12 @@ test names, which hunch isn’t tuned on. Read its docstring before you use it.<
 <li>Follow the design principles in <a href="DESIGN.html">DESIGN.md</a></li>
 <li>Prefer context over heuristics (Principle 3)</li>
 </ul>
+<h2 id="ci"><a class="header" href="#ci">CI</a></h2>
+<p>Pull requests are tested on Linux. macOS and Windows follow on <code>main</code> after the
+merge. If your change touches paths, files or line endings, a maintainer can test
+the branch on all three first: <code>gh workflow run ci.yml --ref &lt;branch&gt;</code>.</p>
 <h2 id="releases"><a class="header" href="#releases">Releases</a></h2>
-<p>Maintainer-only. The standard release flow auto-extracts release notes
+<p>Maintainer-only. A release starts only when CI is green on <code>main</code>. The standard release flow auto-extracts release notes
 from the matching <code>## [X.Y.Z]</code> section of <code>CHANGELOG.md</code>.</p>
 <h3 id="optional-per-release-notes-override"><a class="header" href="#optional-per-release-notes-override">Optional: per-release notes override</a></h3>
 <p>For a one-off release (e.g., a hotfix that needs an executive summary or
