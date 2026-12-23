@@ -321,8 +321,6 @@ episode_title	rules/episodes.yml	Show Name - S32-Dummy 45-Ep 6478
 film_title,title	rules/film.yml	directory/Film Title-f01-Series Title/file.mkv
 subtitle_language,title	rules/language.yml	Dr.No.srt
 subtitle_language,title	rules/language.yml	Garfield.It.srt
-other	rules/other.yml	HDR10Plus
-other	rules/other.yml	HDR10P
 title	rules/title.yml	This T.I.T.L.E. has dots
 title	rules/title.yml	This.T.I.T.L.E..has.dots
 title	rules/title.yml	This.T.I.T.L.E..has.dots.S01E02.This E.P.T.I.T.L.E.has.dots

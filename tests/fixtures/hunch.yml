@@ -1244,6 +1244,33 @@
   other: [Dolby Vision, HLG]
   release_group: GRP
 
+# HDR10+ is also written out, or with a P.
+? Night.Ferry.2017.2160p.WEB-DL.HDR10+.HEVC-GRP.mkv
+? Night.Ferry.2017.2160p.WEB-DL.HDR10Plus.HEVC-GRP.mkv
+? Night.Ferry.2017.2160p.WEB-DL.HDR10P.HEVC-GRP.mkv
+? Night.Ferry.2017.2160p.WEB-DL.HDR10.Plus.HEVC-GRP.mkv
+? Night Ferry (2017) 2160p WEB-DL HDR10Plus HEVC-GRP.mkv
+? Night Ferry (2017) 2160p WEB-DL HDR10 Plus HEVC-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  other: HDR10+
+  release_group: GRP
+
+? Dark.Harbor.S01E05.2160p.WEB-DL.DV.HDR10Plus.H.265-GRP.mkv
+? Dark.Harbor.S01E05.2160p.WEB-DL.DV.HDR10P.H.265-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  other: [Dolby Vision, HDR10+]
+  release_group: GRP
+
+# After a dash at the end, it's a group.
+? Night.Ferry.2017.2160p.WEB-DL.HDR10-PLUS.mkv
+: title: Night Ferry
+  year: 2017
+  other: HDR10
+  release_group: PLUS
+
 # --- Cuts and editions ---
 
 ? Night.Ferry.2003.Final.Cut.1080p.BluRay-GRP.mkv

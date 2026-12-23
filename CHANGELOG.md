@@ -19,6 +19,12 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- **`HDR10Plus` and `HDR10P`** give HDR10+, like `HDR10+`. They gave nothing,
+  and could end up in the title of an episode:
+  `Dark.Harbor.S01E05.Low.Tide.HDR10P.2160p` was called "Low Tide HDR10P".
+
 ## [2.9.0] - 2026-12-23
 
 Reads HLG, and episode numbers such as 205 in season folders. Large libraries parse in about a third less time. HDR beside HLG no longer counts as HDR10, which apps that show the HDR type will notice.

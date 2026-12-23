@@ -83,6 +83,7 @@ const KINDS: &[&[Tag]] = &[
     ],
     &[
         ("HDR", &[(Other, "HDR10")]),
+        ("HDR10Plus", &[(Other, "HDR10+")]),
         ("DV", &[(Other, "Dolby Vision")]),
         ("HLG", &[(Other, "HLG")]),
         ("HYBRID", &[(Other, "Hybrid")]),

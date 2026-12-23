@@ -349,7 +349,7 @@ The dynamic range is reported in `other`, always with these values:
 | Value | In the name |
 |---|---|
 | HDR10 | `HDR10`, `HDR` |
-| HDR10+ | `HDR10+` |
+| HDR10+ | `HDR10+`, `HDR10Plus`, `HDR10P` |
 | Dolby Vision | `DV`, `DoVi`, `Dolby.Vision` |
 | HLG | `HLG`, `HDR.HLG` |
 | Standard Dynamic Range | `SDR` |
