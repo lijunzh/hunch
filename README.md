@@ -1,4 +1,3 @@
-
 # 🔍 Hunch
 
 [![CI](https://img.shields.io/github/actions/workflow/status/lijunzh/hunch/ci.yml?branch=main&label=CI&logo=github)](https://github.com/lijunzh/hunch/actions/workflows/ci.yml)
@@ -48,8 +47,8 @@ $ hunch "The.Walking.Dead.S05E03.720p.BluRay.x264-DEMAND.mkv"
 ```
 
 **A whole library:** `hunch --batch /path/to/tv/ -r -j` prints one JSON object per
-file, with `_confidence` (`high`, `medium` or `low`). The files of a folder help
-to read each other.
+media file, with `_confidence` (`high`, `medium` or `low`). The files of a folder
+help to read each other.
 
 **From Python or another language:** keep one `hunch -j -` open, write one name
 per line and read one line of JSON for each. Start with the
