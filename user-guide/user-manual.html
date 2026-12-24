@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-cf589df1.js";
+            window.path_to_searchindex_js = "../searchindex-731761ac.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-a419962a.js"></script>
@@ -244,7 +244,7 @@ properties, it carries fields that start with an underscore:</p>
 </thead>
 <tbody>
 <tr><td><code>_filename</code></td><td>The input exactly as given. With <code>--batch</code>, the file’s name; with <code>--batch -r</code>, its path from the folder</td></tr>
-<tr><td><code>_confidence</code></td><td><code>high</code>, <code>medium</code> or <code>low</code>. On <code>low</code>, retry with <code>--context &lt;dir&gt;</code> or <code>--batch</code>, or check the result before acting on it</td></tr>
+<tr><td><code>_confidence</code></td><td><code>high</code>, <code>medium</code> or <code>low</code>. On <code>low</code>, retry with <code>--context &lt;dir&gt;</code> or <code>--batch</code> (they don’t change how a song is read), or check the result before acting on it</td></tr>
 <tr><td><code>_error</code></td><td>Only with <code>hunch -j -</code>: why this line has no result. There is no other field then</td></tr>
 </tbody>
 </table>
@@ -407,7 +407,7 @@ fn main() {
         // bonus content / specials / NCOP / NCED — may not have a DB entry
     }
 }</code></pre>
-<p>All three return <code>false</code> when the media type is unknown (rather than
+<p><code>is_music()</code> (added in v2.12.0) does the same for songs. All of them return <code>false</code> when the media type is unknown (rather than
 defaulting to a guess). Callers that need to distinguish “definitely
 not X” from “unknown” should use
 <a href="https://docs.rs/hunch/latest/hunch/struct.HunchResult.html#method.media_type"><code>media_type()</code></a>
@@ -469,7 +469,7 @@ changelog under “CLI output”.</p>
 <tr><td><code>date</code></td><td>2024-03-15</td><td><code>Show.2024.03.15</code></td></tr>
 <tr><td><code>container</code></td><td>mkv</td><td><code>movie.mkv</code></td></tr>
 <tr><td><code>mimetype</code></td><td>video/x-matroska</td><td>(from the container)</td></tr>
-<tr><td><code>type</code></td><td>movie / episode / extra</td><td>(inferred)</td></tr>
+<tr><td><code>type</code></td><td>movie / episode / extra / music</td><td>(inferred)</td></tr>
 </tbody>
 </table>
 </div>
@@ -607,6 +607,55 @@ HDR10. A name without one gives none, which doesn’t mean that the video is SDR
 </tbody>
 </table>
 </div>
+<h3 id="music"><a class="header" href="#music">Music</a></h3>
+<p>hunch reads songs from version 2.12 on. A sound file has the type <code>music</code>, and
+its folders say whose song it is:</p>
+<pre><code class="language-text">Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
+  → artist=Harbor Lights, album=Night Ferry, year=2017, track=3, title=Low Tide
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Property</th><th>Example value</th><th>Example input</th></tr>
+</thead>
+<tbody>
+<tr><td><code>artist</code></td><td>Harbor Lights</td><td><code>Harbor Lights/Night Ferry/03 - Low Tide.flac</code></td></tr>
+<tr><td><code>album</code></td><td>Night Ferry</td><td>the same</td></tr>
+<tr><td><code>album_artist</code></td><td>Various Artists</td><td><code>Various Artists/Harbor Hits/06 - Mara Quill - Low Tide.mp3</code></td></tr>
+<tr><td><code>track</code></td><td>3</td><td><code>03 - Low Tide.flac</code></td></tr>
+<tr><td><code>disc</code></td><td>2</td><td><code>CD2/03 - Low Tide.flac</code>, <code>203 - Low Tide.flac</code></td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong><code>album_artist</code> is only there</strong> if the song has an artist of its own.</li>
+<li><strong>The form is the one that Plex and Jellyfin use,</strong> <code>Artist/Album/Song</code>, with
+or without a year behind the album and a folder for each disc.</li>
+<li><strong>A name without folders says less.</strong> <code>Harbor Lights - Low Tide.mp3</code> is read,
+but hunch can’t know when the artist stands behind the song.</li>
+<li><strong>A file can repeat what its folders say,</strong> as Lidarr and Bandcamp write it:
+<code>Harbor Lights/Night Ferry/Harbor Lights - Night Ferry - 03 - Low Tide.flac</code>
+gives the same.</li>
+<li><strong>hunch guesses at a folder above <code>Artist - Album</code>.</strong> In
+<code>Harbor Lights/Night Ferry - Fog/</code> it is the artist’s, in
+<code>Backup/Harbor Lights - Night Ferry/</code> it isn’t. Common names such as
+<code>Downloads</code> are known, and a year between the two, <code>[FLAC]</code> or the song’s own
+name can tell. Otherwise the folder above counts as the artist, and the
+confidence is <code>medium</code> at most.</li>
+<li><strong><code>edition</code> is what the album’s folder says,</strong> such as “2011 Remaster”.</li>
+<li><strong>Sound files are</strong> <code>.aac</code>, <code>.aif</code>, <code>.aiff</code>, <code>.ape</code>, <code>.dff</code>, <code>.dsf</code>, <code>.flac</code>,
+<code>.m4a</code>, <code>.m4b</code>, <code>.mp3</code>, <code>.oga</code>, <code>.ogg</code>, <code>.opus</code>, <code>.wav</code>, <code>.wma</code> and <code>.wv</code>.
+Audiobooks are read as music, too.</li>
+<li><strong>Some are episodes or belong to a film:</strong> those with an episode’s mark
+(<code>S01E05</code>, or <code>Episode 12</code> without a track in front), with a database id, in a
+folder called <code>Season 1</code>, or in one called <code>Podcasts</code> if hunch finds an
+episode’s number or a day in the name. So do most names of releases, which have
+dots for spaces and end with their codec: <code>Night.Ferry.2017.x264.AAC</code>.</li>
+<li><strong><code>--batch</code> reads sound files, too,</strong> each by itself. It leaves out those
+called <code>theme</code>, such as <code>theme.mp3</code>, which media servers play behind the menu
+of a film or show.</li>
+<li><strong>Videos of songs</strong> are read as films.</li>
+</ul>
 <hr>
 <h2 id="faq"><a class="header" href="#faq">FAQ</a></h2>
 <h3 id="why-is-the-title-wrong"><a class="header" href="#why-is-the-title-wrong">Why is the title wrong?</a></h3>
