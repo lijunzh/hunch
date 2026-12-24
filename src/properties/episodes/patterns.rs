@@ -148,10 +148,13 @@ pub(super) static ANIME_RANGE: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 /// The start of a file name that is an episode number and a title:
-/// `03.Low.Tide`, `03 Low Tide`. Only used in a season folder.
+/// `03.Low.Tide`, `03 Low Tide`, or a number and a tag: `03 [1080p]`,
+/// `03.1080p`. Only used in a season folder.
 pub(super) static NUMBER_AND_TITLE: LazyLock<regex::Regex> = LazyLock::new(|| {
-    regex::Regex::new(r"^(?P<episode>\d{1,3})[\s._]+\p{Alphabetic}")
-        .expect("NUMBER_AND_TITLE regex is valid")
+    regex::Regex::new(
+        r"^(?P<episode>\d{1,3})(?:[\s._]+\p{Alphabetic}|[\s._-]*[\[(](?:[^\[\]()]*[\s._-])?\d{3,4}[pPiI]\d*\b|[\s._-]+\d{3,4}[pPiI]\d*\b)",
+    )
+    .expect("NUMBER_AND_TITLE regex is valid")
 });
 
 /// A number behind a name: `Dark Harbor 05`, `Dark Harbor 205`. A single digit
@@ -182,10 +185,11 @@ pub(super) static FOLDER_DETAILS: LazyLock<regex::Regex> = LazyLock::new(|| {
 });
 
 /// A file name that is only a number, or a number and a title: `205.mkv`,
-/// `205v2.mkv`, `205 - Low Tide.mkv`. Not `205 [1080p].mkv` or a date.
+/// `205v2.mkv`, `205 - Low Tide.mkv`, `205 [1080p].mkv`. Not a date or the film
+/// `300 (2006).mkv`.
 pub(super) static LEADING_NUMBER: LazyLock<regex::Regex> = LazyLock::new(|| {
     regex::Regex::new(
-        r"^(?P<number>\d{1,4})(?:v\d)?(?:\.[a-zA-Z0-9]{2,4}$|$|[\s._-]+\p{Alphabetic})",
+        r"^(?P<number>\d{1,4})(?:v\d)?(?:\.[a-zA-Z0-9]{2,4}$|$|[\s._-]+\p{Alphabetic}|[\s._-]*[\[(](?:[^\[\]()]*[\s._-])?\d{3,4}[pPiI]\d*\b|[\s._-]+\d{3,4}[pPiI]\d*\b)",
     )
     .expect("LEADING_NUMBER regex is valid")
 });

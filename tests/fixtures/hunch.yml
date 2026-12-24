@@ -2947,3 +2947,101 @@
   season: 21
   episode: 15
   absolute_episode: 1905
+
+# A year in round brackets in front of the title.
+? (2019) Dark Harbor.mkv
+? (2019).Dark.Harbor.mkv
+? Sam Miller/(2019) Dark Harbor.mkv
+? /home/sam/tv/(2019) Dark Harbor.mkv
+? (2019) Dark Harbor/movie.mkv
+: title: Dark Harbor
+  year: 2019
+
+? (2019) Dark Harbor S01E05.mkv
+? tv/(2019) Dark Harbor S01E05.mkv
+? (2019) Dark Harbor/Season 1/05.mkv
+? tv/(2019) Dark Harbor/Season 1/05.mkv
+: title: Dark Harbor
+  year: 2019
+  season: 1
+  episode: 5
+
+# In a show's folder it is the episode's title.
+? Dark Harbor/Season 1/(2019) Low Tide.mkv
+? Dark Harbor/Staffel 1/(2019) Low Tide.mkv
+: title: Dark Harbor
+  year: 2019
+  season: 1
+
+? Dark Harbor/(2019) Season 1/05.mkv
+? Dark Harbor/(2019) Book 1/S01E05.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+
+# A number before a tag in a season folder.
+? Dark Harbor/Season 02/05 [1080p].mkv
+? Dark Harbor/Season 02/05 (1080p).mkv
+? Dark Harbor/Season 02/05 1080P.mkv
+? Dark Harbor/Season 02/05 1080p.mkv
+? Dark Harbor/Season 02/05.1080p.mkv
+? Dark Harbor/Season 02/05-1080p.mkv
+? Dark Harbor/Season 02/205 [1080p].mkv
+? Dark Harbor/Season 02/205 1080p.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 5
+  screen_size: 1080p
+
+? Dark Harbor/Specials/02 [1080p].mkv
+: title: Dark Harbor
+  season: 0
+  episode: 2
+  screen_size: 1080p
+
+? Dark Harbor/Season 02/2015 [1080p].mkv
+: title: Dark Harbor
+  season: 2
+  year: 2015
+  screen_size: 1080p
+
+? 24/Season 2/24 [1080p].mkv
+: title: "24"
+  season: 2
+  screen_size: 1080p
+
+? Dark Harbor/Season 02/1080p [HDR].mkv
+: title: Dark Harbor
+  season: 2
+  screen_size: 1080p
+  other: HDR10
+
+? Movies/Specials/300 (2006).mkv
+: title: "300"
+  year: 2006
+
+# A folder above the downloads or the library isn't the show.
+? /home/sam/Downloads/47.S02E05.mkv
+: title: "47"
+  season: 2
+  episode: 5
+
+? /home/sam/Downloads/lost.s02e05.mkv
+: title: lost
+  season: 2
+  episode: 5
+
+? /home/sam/Downloads/1936.S02E05.mkv
+? /srv/files/TV Shows/1936/Season 2/1936.S02E05.mkv
+: title: "1936"
+  season: 2
+  episode: 5
+
+? /home/sam/Downloads/Dark Harbor/47.S02E05.mkv
+? /home/sam/tv/Dark Harbor/Season 2/dh.s02e05.mkv
+? Dark Harbor/TV/dh.s02e05.mkv
+? Dark Harbor/TV/Season 2/dh.s02e05.mkv
+? Dark Harbor/TV/S02/dh.s02e05.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 5
