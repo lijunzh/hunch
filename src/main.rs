@@ -627,8 +627,8 @@ fn walk_dir_inner(dir: &Path, out: &mut Vec<PathBuf>, depth: usize) {
 
 /// Check if a path has a recognized media file extension.
 ///
-/// Not `theme.mp3` beside a film or show: media servers play it behind their
-/// menus, and it is no medium of its own.
+/// Not a sound file called `theme`: media servers play it behind the menu of the film or show
+/// beside it, and it is no medium of its own.
 fn is_media_extension(path: &Path) -> bool {
     let is_theme = path.file_stem().is_some_and(|stem| stem == "theme");
     has_extension(path, MEDIA_EXTENSIONS) || has_extension(path, SOUND_EXTENSIONS) && !is_theme

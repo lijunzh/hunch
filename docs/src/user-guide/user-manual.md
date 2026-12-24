@@ -458,15 +458,18 @@ Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
   or without a year behind the album and a folder for each disc.
 - **A name without folders says less.** `Harbor Lights - Low Tide.mp3` is read,
   but hunch can't know when the artist stands behind the song.
+- **A file can repeat its folders,** as Lidarr and Bandcamp write it:
+  `Harbor Lights - Night Ferry - 03 - Low Tide.flac` has the same title.
 - **`edition` is what the album's folder says,** such as "2011 Remaster".
 - **Sound files are** `.aac`, `.aif`, `.aiff`, `.ape`, `.dff`, `.dsf`, `.flac`,
   `.m4a`, `.m4b`, `.mp3`, `.oga`, `.ogg`, `.opus`, `.wav`, `.wma` and `.wv`.
   Audiobooks and podcasts are read as music, too.
 - **Some belong to a film or show:** those with an episode's mark (`S01E05`), in
-  a season's folder, or with a database id. So do the names of releases that end
-  with their codec: `Night.Ferry.2017.x264.AAC`.
-- **`--batch` reads sound files, too,** each by itself. It leaves out
-  `theme.mp3`, which media servers play behind the menu of a film or show.
+  a season's folder, or with a database id. So do the names of releases, which
+  have dots for spaces and end with their codec: `Night.Ferry.2017.x264.AAC`.
+- **`--batch` reads sound files, too,** each by itself. It leaves out those
+  called `theme`, such as `theme.mp3`, which media servers play behind the menu
+  of a film or show.
 - **Videos of songs** are read as films.
 
 ---

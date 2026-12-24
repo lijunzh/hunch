@@ -3472,8 +3472,18 @@
   track: 2
   type: music
 
+# As Lidarr names files
+? Harbor Lights/Night Ferry (Live) (2017)/Harbor Lights - Night Ferry (Live) - 14 - Low Tide.flac
+: title: Low Tide
+  artist: Harbor Lights
+  album: Night Ferry (Live)
+  year: 2017
+  track: 14
+  type: music
+
 ? Harbor Lights - Low Tide.mp3
 ? Harbor Lights - Low Tide [dQw4w9WgXcQ].m4a
+? Harbor Lights - Low Tide.mp4.mp3
 : title: Low Tide
   artist: Harbor Lights
   type: music
