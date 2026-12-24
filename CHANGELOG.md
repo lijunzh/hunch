@@ -39,6 +39,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- **Batch and context scans** now include OGM, MTS, VOB, DivX, 3GP, 3G2, ASF
+  and MK3D files, which were already recognized when parsed by name.
 - **Recursive batch titles** no longer leak from loose files into a different
   show's named folder. Structural season and special folders can still inherit
   a title from above, including named subfolders within a season.
