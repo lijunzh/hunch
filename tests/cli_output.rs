@@ -107,6 +107,39 @@ fn pretty_batch_output_names_each_file() {
 }
 
 #[test]
+fn batch_includes_all_recognized_video_containers() {
+    let tmp = TempDir::new().unwrap();
+    let media = [
+        "Example.2024.mkv",
+        "Example.2024.ogm",
+        "Example.2024.mts",
+        "Example.2024.vob",
+        "Example.2024.divx",
+        "Example.2024.3gp",
+        "Example.2024.3g2",
+        "Example.2024.asf",
+        "Example.2024.MK3D",
+    ];
+    touch(tmp.path(), &media);
+    touch(tmp.path(), &["Example.2024.txt"]);
+
+    for args in [
+        &["--batch", ".", "-j"][..],
+        &["--batch", ".", "-r", "-j"][..],
+    ] {
+        let out = run(args, tmp.path());
+        assert!(out.status.success());
+        let batch = results(&out);
+        assert_eq!(batch.len(), media.len(), "{args:?}");
+        for filename in media {
+            let single = results(&run(&["-j", filename], tmp.path()));
+            let entry = batch.iter().find(|v| v["_filename"] == filename).unwrap();
+            assert_eq!(entry["container"], single[0]["container"], "{filename}");
+        }
+    }
+}
+
+#[test]
 fn a_single_file_keeps_its_plain_pretty_output() {
     let out = run(&["Alien.1979.mkv"], Path::new("."));
     assert!(results(&out)[0].get("_filename").is_none());

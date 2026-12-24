@@ -1103,26 +1103,38 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
         );
     }
 
-    // Leading episode: `01 - Ep Name`.
-    let is_film = !has_property(matches, Property::Season) && numbered_film(input).is_some();
+    // Leading episode: `01 - Ep Name`, or a padded number with no dash.
+    let has_season = has_property(matches, Property::Season);
+    let is_film = !has_season && numbered_film(input).is_some();
     if !has_property(matches, Property::Episode) && !is_film {
         let fn_start = crate::filename_start(input);
         let filename = &input[fn_start..];
-        for cap in LEADING_EPISODE.captures_iter(filename) {
-            let ep_match = cap
-                .name("episode")
-                .expect("episode group always present in LEADING_EPISODE regex");
+        let episode = LEADING_EPISODE
+            .captures(filename)
+            .and_then(|cap| cap.name("episode"))
+            .or_else(|| {
+                LEADING_PADDED_EPISODE
+                    .captures(filename)
+                    .and_then(|cap| cap.name("episode"))
+                    .filter(|number| {
+                        let rest = &filename[number.end()..];
+                        has_season
+                            || (!WORDS_THEN_YEAR.is_match(rest)
+                                && !crate::properties::year::find_matches(rest)
+                                    .iter()
+                                    .any(|year| rest[..year.start].contains(char::is_alphabetic)))
+                    })
+            });
+        if let Some(ep_match) = episode {
             let ep_num: u32 = ep_match.as_str().parse().unwrap_or(0);
-            if ep_num == 0 || ep_num > 999 || (1900..=2039).contains(&ep_num) {
-                continue;
+            if (1..=999).contains(&ep_num) {
+                let abs_start = fn_start + ep_match.start();
+                let abs_end = fn_start + ep_match.end();
+                matches.push(
+                    MatchSpan::new(abs_start, abs_end, Property::Episode, ep_num.to_string())
+                        .with_priority(crate::priority::DEFAULT),
+                );
             }
-            let abs_start = fn_start + ep_match.start();
-            let abs_end = fn_start + ep_match.end();
-            matches.push(
-                MatchSpan::new(abs_start, abs_end, Property::Episode, ep_num.to_string())
-                    .with_priority(crate::priority::DEFAULT),
-            );
-            break;
         }
     }
 

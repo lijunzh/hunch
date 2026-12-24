@@ -17,7 +17,7 @@ use hunch::{Confidence, Pipeline};
 const MEDIA_EXTENSIONS: &[&str] = &[
     // Video containers
     "mkv", "mp4", "avi", "wmv", "flv", "ts", "m4v", "webm", "ogv", "mov", "mpg", "mpeg", "m2ts",
-    "iso", "img", "rmvb", "rm",
+    "iso", "img", "rmvb", "rm", "ogm", "mts", "vob", "divx", "3gp", "3g2", "asf", "mk3d",
     // External subtitle formats (most common in anime workflows)
     "srt", "ass", "ssa", "sub", "idx", "vtt", "sup", "smi",
 ];

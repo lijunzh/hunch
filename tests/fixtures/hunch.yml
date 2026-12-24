@@ -14,6 +14,74 @@
 # Names hunch still gets wrong are in hunch-wrong.tsv. Fixing a bug? Add its
 # name here.
 
+# --- Leading episode numbers without a show name ---
+
+? 05.srt
+? 05.mkv
+: episode: 5
+  type: episode
+
+? 01.srt
+: episode: 1
+  type: episode
+
+? 09.srt
+: episode: 9
+  type: episode
+
+? 05.en.srt
+: episode: 5
+  subtitle_language: en
+  type: episode
+
+? 05 Low Tide.srt
+? 05.Low.Tide.srt
+? 05 - Low Tide.srt
+? 05. Low Tide.srt
+: episode: 5
+  episode_title: Low Tide
+  type: episode
+
+? Season 1/05.srt
+: season: 1
+  episode: 5
+  type: episode
+
+? 00.srt
+: title: 00
+  type: movie
+
+? 10 Low Tide.mkv
+: title: 10 Low Tide
+  type: movie
+
+? 007 Low Tide.mkv
+: title: 007 Low Tide
+  type: movie
+
+? 01 Night Ferry (2017).mkv
+? 01.Night.Ferry.2017.mkv
+? 01 Night Ferry [2017].mkv
+? 01.Night.Ferry.[2017].mkv
+? 01.Night.Ferry.[HDR].2017.mkv
+? 01.Night.Ferry.2017.[HDR].mkv
+: title: 01 Night Ferry
+  year: 2017
+  type: movie
+
+? Season 1/01 Low Tide [2017].srt
+: season: 1
+  episode: 1
+  episode_title: Low Tide
+  year: 2017
+  type: episode
+
+? 01 Low Tide 1920x1080.mkv
+: episode: 1
+  episode_title: Low Tide
+  screen_size: 1080p
+  type: episode
+
 # --- Shows: SxxEyy ---
 
 ? Dark.Harbor.S01E05.720p.BluRay.x264-GRP.mkv
@@ -1004,6 +1072,24 @@
   episode: 5
   subtitle_language: fr
   release_group: GRP
+
+? Dark.Harbor.S01E01.FRENCHSUB.1080p.mkv
+? Dark.Harbor.S01E01.FRESUB.1080p.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  subtitle_language: fr
+  screen_size: 1080p
+  type: episode
+
+? Dark.Harbor.S01E01.NLSUBBED.1080p.mkv
+? Dark.Harbor.S01E01.NLSUBS.1080p.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  subtitle_language: nl
+  screen_size: 1080p
+  type: episode
 
 # --- Hyphens in titles ---
 

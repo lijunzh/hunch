@@ -93,6 +93,10 @@ pub(super) static SERIES_DIR: LazyLock<regex::Regex> = LazyLock::new(|| {
 pub(super) static LEADING_EPISODE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^(?P<episode>0\d{1,3}|\d{1,3})(?:\s*[-.]\s+[A-Za-z])"));
 
+/// A two-digit, zero-padded episode at the start: `05.srt`, `05.Low.Tide.srt`.
+pub(super) static LEADING_PADDED_EPISODE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^(?P<episode>0[1-9])(?:[. ]+\p{Alphabetic}|$)"));
+
 /// A film with its place in a collection: `01 - Night Ferry (2017)`.
 pub(super) static NUMBERED_FILM: LazyLock<regex::Regex> = LazyLock::new(|| {
     regex::Regex::new(r"^\d{1,2}(?:\.|\s*-)\s+(?P<title>\p{Alphabetic}[^\[(]*\((?:19|20)\d{2}\))")
