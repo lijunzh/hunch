@@ -95,20 +95,33 @@ recognized. Some names are also names of collections: `Interviews/`,
 `Scenes/`, `Shorts/`, `Clips/` and `Other/` only count when the folder above
 has a year, a season or tags in its name.
 
-### Sample / preview clips
+A sample is an extra, too, if its own name says so: `sample.mkv`, a release's
+name that begins or ends with the word, and `Sample/nf-sample.mkv`. It has
+`other=Sample` and keeps its season, episode and tags. `Sample (2019).mkv` is a
+film, and a word hunch can't tell from a title stays in it (`Night Ferry
+sample.mkv`). A folder called `Sample/` alone isn't enough, because some
+releases have the film itself in it.
 
-A clip in a `Sample/` or `Samples/` folder is not told apart from real media: it
-has the type `movie` or `episode`, never `extra`.
+### Titles of videos
+
+What people add to a title on YouTube is left out from hunch 2.12 on, if the
+name has the video's id, as yt-dlp writes it (most are recognized), or words such as `Official
+Trailer` and `Full Movie`. Trailers and clips have the type `extra`:
 
 ```text
-Night Ferry (2017)/Samples/Sample1.mkv
-  → title=Sample1, type=movie, year=2017
+Night Ferry ｜ Official Trailer HD ｜ Harbor Films [dQw4w9WgXcQ].mp4
+  → title=Night Ferry, other=[Trailer, HD], type=extra
 ```
 
-**Why this is low priority:** sample files are typically release
-artifacts rather than meaningful library entries. Reliable detection
-would require special-casing many filename and directory conventions
-that vary across release groups.
+- **Many videos don't name their show.** Save each playlist into a folder of
+  its own and use `--batch`: hunch takes the title that the names share, if
+  they have an episode's number or `Full Episode`.
+- **Without the video's id, names from a library stay as they are:** those with
+  an episode, a codec, a source, a release group or a database id
+  (`Night Ferry - S01E05 - The Short Film.mkv`).
+- **The first part counts as the title.** `Mara Quill ｜ Night Ferry ｜ Full
+  Movie` gives "Mara Quill".
+- **Music isn't covered.**
 
 ### Ambiguous special / episode cross-references
 

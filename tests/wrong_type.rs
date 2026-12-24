@@ -365,3 +365,9 @@ fn lowercase_sp_not_matched() {
     let r = hunch("The.Spanish.Prisoner.1997.1080p.mkv");
     assert!(r.first(Property::EpisodeDetails).is_none());
 }
+
+#[test]
+fn sample_as_a_word_of_an_episode_title_is_an_episode() {
+    let r = hunch::hunch("Dark.Harbor.S01E05.Sample.Size.1080p.WEB.x264-GRP.mkv");
+    assert_eq!(r.media_type(), Some(MediaType::Episode));
+}

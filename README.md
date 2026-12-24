@@ -54,6 +54,10 @@ such as `{tmdb-12345}` and `{imdb-tt0133093}` come back as `tmdb_id` and
 per line and read one line of JSON for each. Start with the
 [example in Python](https://lijunzh.github.io/hunch/user-guide/user-manual.html#from-python-or-another-language).
 
+**Videos from YouTube:** `Official Trailer`, `Full Movie` and the like are no part
+of the title, and trailers have the type `extra`. See
+[Titles of videos](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#titles-of-videos).
+
 ### Library
 
 ```bash
