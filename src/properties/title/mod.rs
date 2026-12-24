@@ -155,7 +155,7 @@ pub fn extract_title(
         && is_bracketed_year(input, filename_start, year)
         && let Some(title) = title_after_bracketed_year(input, filename_start, year, matches)
     {
-        return Some(TitleExtraction::new(title, TitleConfidence::Strong));
+        return Some(title);
     }
 
     let raw_title = &input[filename_start..title_end_abs];
@@ -414,19 +414,29 @@ fn title_after_bracketed_year(
     filename_start: usize,
     year: &MatchSpan,
     matches: &[MatchSpan],
-) -> Option<MatchSpan> {
+) -> Option<TitleExtraction> {
     let ctx = StrategyContext {
         input,
         matches,
         filename_start,
     };
-    is_in_show(input, filename_start, matches)
-        .then(|| strategies::ParentDir.try_extract(&ctx))
-        .flatten()
-        .or_else(|| {
-            let filename = &input[filename_start..];
-            extract_title_after_position(input, year.end + 1, filename_start, filename, matches)
-        })
+    if is_in_show(input, filename_start, matches)
+        && let Some(title) = strategies::ParentDir.try_extract(&ctx)
+    {
+        // With `--batch`, other files can know the title behind a folder `dh`.
+        // A number is a whole title, like `24`.
+        let is_short_form =
+            is_abbreviated(&title.value) && title.value.contains(char::is_alphabetic);
+        let confidence = if is_short_form {
+            TitleConfidence::Weak
+        } else {
+            TitleConfidence::Strong
+        };
+        return Some(TitleExtraction::new(title, confidence));
+    }
+    let filename = &input[filename_start..];
+    extract_title_after_position(input, year.end + 1, filename_start, filename, matches)
+        .map(|title| TitleExtraction::new(title, TitleConfidence::Strong))
 }
 
 /// Whether a file is in a season's folder or the specials, or in some folder of
