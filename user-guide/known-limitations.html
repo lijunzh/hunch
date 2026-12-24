@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-39c79887.js";
+            window.path_to_searchindex_js = "../searchindex-eed8ef47.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-a419962a.js"></script>
@@ -277,16 +277,27 @@ and the file’s own name is the <code>bonus_title</code>:</p>
 recognized. Some names are also names of collections: <code>Interviews/</code>,
 <code>Scenes/</code>, <code>Shorts/</code>, <code>Clips/</code> and <code>Other/</code> only count when the folder above
 has a year, a season or tags in its name.</p>
-<h3 id="sample--preview-clips"><a class="header" href="#sample--preview-clips">Sample / preview clips</a></h3>
-<p>A clip in a <code>Sample/</code> or <code>Samples/</code> folder is not told apart from real media: it
-has the type <code>movie</code> or <code>episode</code>, never <code>extra</code>.</p>
-<pre><code class="language-text">Night Ferry (2017)/Samples/Sample1.mkv
-  → title=Sample1, type=movie, year=2017
+<p>A sample is an extra, too, if its own name says so: <code>sample.mkv</code>, a release’s
+name that begins or ends with the word, and <code>Sample/nf-sample.mkv</code>. It has
+<code>other=Sample</code> and keeps its season, episode and tags. <code>Sample (2019).mkv</code> is a
+film, and a word hunch can’t tell from a title stays in it (<code>Night Ferry sample.mkv</code>). A folder called <code>Sample/</code> alone isn’t enough, because some
+releases have the film itself in it.</p>
+<h3 id="titles-of-videos"><a class="header" href="#titles-of-videos">Titles of videos</a></h3>
+<p>What people add to a title on YouTube is left out from hunch 2.12 on, if the
+name has the video’s id, as yt-dlp writes it (most are recognized), or words such as <code>Official Trailer</code> and <code>Full Movie</code>. Trailers and clips have the type <code>extra</code>:</p>
+<pre><code class="language-text">Night Ferry ｜ Official Trailer HD ｜ Harbor Films [dQw4w9WgXcQ].mp4
+  → title=Night Ferry, other=[Trailer, HD], type=extra
 </code></pre>
-<p><strong>Why this is low priority:</strong> sample files are typically release
-artifacts rather than meaningful library entries. Reliable detection
-would require special-casing many filename and directory conventions
-that vary across release groups.</p>
+<ul>
+<li><strong>Many videos don’t name their show.</strong> Save each playlist into a folder of
+its own and use <code>--batch</code>: hunch takes the title that the names share, if
+they have an episode’s number or <code>Full Episode</code>.</li>
+<li><strong>Without the video’s id, names from a library stay as they are:</strong> those with
+an episode, a codec, a source, a release group or a database id
+(<code>Night Ferry - S01E05 - The Short Film.mkv</code>).</li>
+<li><strong>The first part counts as the title.</strong> <code>Mara Quill ｜ Night Ferry ｜ Full Movie</code> gives “Mara Quill”.</li>
+<li><strong>Music isn’t covered.</strong></li>
+</ul>
 <h3 id="ambiguous-special--episode-cross-references"><a class="header" href="#ambiguous-special--episode-cross-references">Ambiguous special / episode cross-references</a></h3>
 <p>Some filenames contain both special markers (<code>SP</code>) and episode markers
 (<code>EP</code>), where the episode number refers to a related TV episode rather
