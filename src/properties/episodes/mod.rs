@@ -965,6 +965,10 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
         for cap in EPISODE_WORD.captures_iter(input) {
             let full = cap.get(0).expect("group 0 always present");
             let ep_start: u32 = parse_num(&cap, "episode").parse().unwrap_or(0);
+            // `The Quiet Episode 2012` is a film from 2012.
+            if (1920..=2039).contains(&ep_start) {
+                continue;
+            }
             let ep_end = cap
                 .name("ep_end")
                 .and_then(|m| m.as_str().parse::<u32>().ok());
