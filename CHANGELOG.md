@@ -46,9 +46,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 - **Sound files have the type `music`,** where they had `episode` or `movie`: the
   3 in `03 - Low Tide.flac` was an episode. They have a `container` now, and
   `--batch` reads them, except those called `theme`. Files with an episode's
-  mark, those with a number or a day in a folder called `Podcasts`, and most
-  names of releases that end with their codec (`Night.Ferry.2017.x264.AAC`) are
-  read as before.
+  mark, those in a folder called `Podcasts` whose name has an episode's number or
+  a day, and most names of releases that end with their codec
+  (`Night.Ferry.2017.x264.AAC`) are read as before.
 
 ### Fixed
 

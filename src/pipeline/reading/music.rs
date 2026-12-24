@@ -331,8 +331,8 @@ fn is_of_film(tag: &MatchSpan) -> bool {
 }
 
 /// Whether a folder says that a file is an episode: `Season 1/`, `Season 1 [1080p]/`,
-/// `Dark Harbor S01/`, `Dark Harbor/Dark Harbor Season 1/`, and `Podcasts/` for one with a
-/// number or a day. Not `Season 1 Soundtrack/`, `Special/` and `Mara Quill/Dark Harbor Season 1/`.
+/// `Dark Harbor S01/`, `Dark Harbor/Dark Harbor Season 1/`, and `Podcasts/` for one with an
+/// episode's number or a day. Not `Season 1 Soundtrack/`, `Special/` and `Mara Quill/Dark Harbor Season 1/`.
 fn is_in_shows_folder(path: &str, name: &str, tags: &[MatchSpan]) -> bool {
     static OF_MUSIC: LazyLock<Regex> =
         LazyLock::new(|| regex(r"(?i)\b(?:album|music|ost|score|songs?|soundtracks?)\b"));
@@ -360,7 +360,11 @@ fn is_in_shows_folder(path: &str, name: &str, tags: &[MatchSpan]) -> bool {
     });
     let mut folders = folders.iter().map(|folder| &path[folder.clone()]);
     let is_podcast = folders.any(|folder| folder.eq_ignore_ascii_case("podcasts"))
-        && (in_front(name).is_some() || !date::find_matches(name).is_empty());
+        && (in_front(name).is_some()
+            || !date::find_matches(name).is_empty()
+            || tags.iter().any(|tag| {
+                tag.property == Property::Episode && tag.start >= crate::filename_start(path)
+            }));
     is_podcast || is_season && !OF_MUSIC.is_match(&path[last.clone()])
 }
 
@@ -737,7 +741,8 @@ impl AlbumName {
         let tail = behind.trim();
         let is_tail = !tail.starts_with(|c| is_word(c) || is_dash(c))
             || FORMAT.is_match(tail)
-            || EDITION.is_match(tail) && ONLY_EDITION.is_match(tail);
+            || EDITION.is_match(tail)
+                && (is_in_brackets && !is_behind_dash || ONLY_EDITION.is_match(tail));
         let is_first = before.trim().is_empty();
         if is_first && next < end && (is_in_brackets || is_before_dash || date.is_some()) {
             // `1971 - Night Ferry`, `(1971) Night Ferry`
@@ -1811,6 +1816,14 @@ mod tests {
                 "Night Ferry | 2017 | Deluxe Edition",
             ),
             (
+                "Night Ferry (2011 Remaster) [CD FLAC]",
+                "Night Ferry | 2011 | Remaster",
+            ),
+            (
+                "Night Ferry (1987) Japanese Edition",
+                "Night Ferry | 1987 | Japanese Edition",
+            ),
+            (
                 "Harbor Lights - 2017 - Night Ferry Remastered",
                 "Night Ferry Remastered | 2017 | -",
             ),
@@ -1926,6 +1939,10 @@ mod tests {
                 vec![("Season 1", Season), ("1080p", ScreenSize)],
             ),
             ("Podcasts/Harbor Talk/112 - Low Tide.mp3", vec![]),
+            (
+                "Podcasts/Harbor Talk/Harbor Talk - 226 - Low Tide.mp3",
+                vec![("226", Episode)],
+            ),
             ("Harbor Talk/Episode 12 - Low Tide.mp3", vec![]),
             ("Harbor Talk - Ep. 12.mp3", vec![]),
             (

@@ -466,16 +466,16 @@ Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
   `Backup/Harbor Lights - Night Ferry/` it isn't. Common names such as
   `Downloads` are known, and a year between the two, `[FLAC]` or the song's own
   name can tell. Otherwise the folder above counts as the artist, and the
-  confidence is `medium`.
+  confidence is `medium` at most.
 - **`edition` is what the album's folder says,** such as "2011 Remaster".
 - **Sound files are** `.aac`, `.aif`, `.aiff`, `.ape`, `.dff`, `.dsf`, `.flac`,
   `.m4a`, `.m4b`, `.mp3`, `.oga`, `.ogg`, `.opus`, `.wav`, `.wma` and `.wv`.
   Audiobooks are read as music, too.
 - **Some are episodes or belong to a film:** those with an episode's mark
-  (`S01E05`, `Episode 12`), with a database id, in a folder called `Season 1`,
-  or with a number or a day in one called `Podcasts`. So do most names of
-  releases, which have dots for spaces and end with their codec:
-  `Night.Ferry.2017.x264.AAC`.
+  (`S01E05`, or `Episode 12` without a track in front), with a database id, in a
+  folder called `Season 1`, or in one called `Podcasts` if hunch finds an
+  episode's number or a day in the name. So do most names of releases, which have
+  dots for spaces and end with their codec: `Night.Ferry.2017.x264.AAC`.
 - **`--batch` reads sound files, too,** each by itself. It leaves out those
   called `theme`, such as `theme.mp3`, which media servers play behind the menu
   of a film or show.
