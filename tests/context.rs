@@ -473,7 +473,8 @@ fn episodes_stay_episodes_beside_an_extra() {
             assert_eq!(read[3].1, "extra", "{extra}");
 
             // `hunch --context` gives the siblings without their folder.
-            let first = hunch::hunch_with_context(&paths[0], &[&names[1], &names[2], extra]);
+            let siblings = [names[1].as_str(), names[2].as_str(), extra];
+            let first = hunch::hunch_with_context(&paths[0], &siblings);
             assert_eq!(first.episode(), Some(5), "{names:?}, {extra}");
             assert_eq!(first.title(), Some("Dark Harbor"), "{names:?}, {extra}");
         }
