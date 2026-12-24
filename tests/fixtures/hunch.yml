@@ -1073,6 +1073,24 @@
   subtitle_language: fr
   release_group: GRP
 
+? Dark.Harbor.S01E01.FRENCHSUB.1080p.mkv
+? Dark.Harbor.S01E01.FRESUB.1080p.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  subtitle_language: fr
+  screen_size: 1080p
+  type: episode
+
+? Dark.Harbor.S01E01.NLSUBBED.1080p.mkv
+? Dark.Harbor.S01E01.NLSUBS.1080p.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  subtitle_language: nl
+  screen_size: 1080p
+  type: episode
+
 # --- Hyphens in titles ---
 
 # Without a year, an episode or tags, nothing says that the name is a release,
