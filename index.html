@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-eed8ef47.js";
+            window.path_to_searchindex_js = "searchindex-cf589df1.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-a419962a.js"></script>
@@ -185,12 +185,17 @@
 <a href="https://crates.io/crates/hunch"><img src="https://img.shields.io/crates/v/hunch.svg" alt="Crates.io"></a>
 <a href="https://docs.rs/hunch"><img src="https://img.shields.io/docsrs/hunch" alt="Docs"></a>
 <a href="https://github.com/lijunzh/hunch/blob/main/LICENSE"><img src="https://img.shields.io/crates/l/hunch.svg" alt="License"></a></p>
-<p><strong>A fast, offline media filename parser: title, year, season, episode, codec,
-language and more than 50 properties in all, from messy file names.</strong></p>
-<p>Inspired by Python’s <a href="https://github.com/guessit-io/guessit">guessit</a>, but a
-parser of its own, with its own rules. The same name always gives the same
-result: no network, no database, one binary, and only linear-time regexes
-(ReDoS-immune).</p>
+<p><strong>hunch reads the file name of a movie, TV episode or anime and returns what it
+says as data:</strong> title, year, season, episode, codec and more than 50 properties
+in all. It works offline, as a command line tool and as a Rust library.</p>
+<h2 id="goal"><a class="header" href="#goal">Goal</a></h2>
+<p>Get the title, year, season and episode right on the names people really have,
+so that media apps don’t have to clean them up first. When a name isn’t clear,
+hunch should say so instead of guessing silently.</p>
+<p>The same input always gives the same result, without a network or a database.
+hunch is inspired by <a href="https://github.com/guessit-io/guessit">guessit</a> and
+measured against it, with rules of its own:
+<a href="https://lijunzh.github.io/hunch/user-guide/known-limitations.html">how accurate it is, and what it can’t read</a>.</p>
 <h2 id="quick-start"><a class="header" href="#quick-start">Quick Start</a></h2>
 <pre><code class="language-bash">brew install lijunzh/hunch/hunch   # macOS/Linux
 cargo install hunch                 # from source
@@ -211,15 +216,9 @@ cargo binstall hunch                # pre-built binary
   "video_codec": "H.264"
 }
 </code></pre>
-<p>For batch parsing across a media library and cross-file context for
-ambiguous CJK / anime filenames, see the
-<a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html">User Manual</a>.</p>
-<p><strong>From scripts and AI agents:</strong> <code>hunch -j</code> prints one JSON object per
-line, with <code>_confidence</code> (<code>high</code>, <code>medium</code> or <code>low</code>) so the caller knows
-when to retry with <code>--context</code> or check the result. Plex/Jellyfin tags
-such as <code>{tmdb-12345}</code> and <code>{imdb-tt0133093}</code> come back as <code>tmdb_id</code> and
-<code>imdb_id</code>. See
-<a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#scripts-and-ai-agents">Scripts and AI agents</a>.</p>
+<p><strong>A whole library:</strong> <code>hunch --batch /path/to/tv/ -r -j</code> prints one JSON object per
+media file, with <code>_confidence</code> (<code>high</code>, <code>medium</code> or <code>low</code>). The files of a folder
+help to read each other.</p>
 <p><strong>From Python or another language:</strong> keep one <code>hunch -j -</code> open, write one name
 per line and read one line of JSON for each. Start with the
 <a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#from-python-or-another-language">example in Python</a>.</p>
@@ -235,25 +234,14 @@ of the title, and trailers have the type <code>extra</code>. See
 
 let result = hunch("The.Walking.Dead.S05E03.720p.BluRay.x264-DEMAND.mkv");
 assert_eq!(result.title(), Some("The Walking Dead"));
-assert_eq!(result.season(), Some(5));
 assert_eq!(result.episode(), Some(3));
 <span class="boring">}</span></code></pre>
-<h2 id="documentation"><a class="header" href="#documentation">Documentation</a></h2>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Document</th><th>What’s there</th></tr>
-</thead>
-<tbody>
-<tr><td><a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html"><strong>User Manual</strong></a></td><td>Every option and property, whole libraries, the Rust API with examples, what stays stable</td></tr>
-<tr><td><a href="https://lijunzh.github.io/hunch/user-guide/known-limitations.html"><strong>Accuracy and Limitations</strong></a></td><td>How accurate hunch is, how it compares with guessit, what it can’t read</td></tr>
-<tr><td><a href="https://docs.rs/hunch"><strong>API Reference</strong></a></td><td>Every type and function</td></tr>
-<tr><td><a href="https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md"><strong>Changelog</strong></a></td><td>What changed in each version, and how to move from 1.x to 2.x</td></tr>
-<tr><td><a href="https://github.com/lijunzh/hunch/blob/main/CONTRIBUTING.md"><strong>Contributing</strong></a></td><td>Report a name that hunch gets wrong, or fix it</td></tr>
-<tr><td><a href="https://github.com/lijunzh/hunch/blob/main/SECURITY.md"><strong>Security</strong></a></td><td>Report a vulnerability</td></tr>
-</tbody>
-</table>
-</div>
+<h2 id="more"><a class="header" href="#more">More</a></h2>
+<ul>
+<li><a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html">User Manual</a>: every option and property, and what stays stable</li>
+<li><a href="https://docs.rs/hunch">Rust API</a> · <a href="https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/lijunzh/hunch/blob/main/SECURITY.md">Security</a></li>
+<li><a href="https://github.com/lijunzh/hunch/blob/main/CONTRIBUTING.md">Contributing</a>: report a name that hunch gets wrong, or fix it</li>
+</ul>
 
                     </main>
 
