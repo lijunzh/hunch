@@ -256,7 +256,7 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
             if is_inheritance_blocking_dir(dir_name) {
                 None
             } else {
-                find_ancestor_title(parent_key, &dir_titles)
+                find_ancestor_title(pipeline, parent_key, &dir_titles)
             }
         } else {
             None
@@ -358,9 +358,11 @@ fn group_by_parent(files: &[BatchFile]) -> BTreeMap<String, Vec<usize>> {
 /// Find the cached title from the nearest ancestor directory.
 ///
 /// Walks up the directory tree from `child_key` and returns the first
-/// cached title found. This propagates titles from parent directories
-/// to child directories in recursive batch mode.
+/// cached title found, provided the directories below it do not supply
+/// their own title before a season folder. Once a season folder is reached,
+/// its descendants belong to the show, even if they have names of their own.
 fn find_ancestor_title<'a>(
+    pipeline: &Pipeline,
     child_key: &str,
     dir_titles: &'a BTreeMap<String, String>,
 ) -> Option<&'a str> {
@@ -376,6 +378,27 @@ fn find_ancestor_title<'a>(
         }
 
         if let Some(title) = dir_titles.get(parent) {
+            // A cached title from a season folder belongs to its show.
+            if let Some(name) = Path::new(parent).file_name().and_then(|n| n.to_str()) {
+                let result = pipeline.run(&format!("{name}/"));
+                if result.season().is_some() && result.title().is_none() {
+                    return Some(title.as_str());
+                }
+            }
+
+            // Check each directory below the cache in order. A named show
+            // before a season starts a new context; a named folder within
+            // a season does not. A trailing slash marks each name as a folder.
+            for component in Path::new(child_key).strip_prefix(parent).ok()?.components() {
+                let name = component.as_os_str().to_str()?;
+                let result = pipeline.run(&format!("{name}/"));
+                if result.title().is_some() {
+                    return None;
+                }
+                if result.season().is_some() {
+                    break;
+                }
+            }
             return Some(title.as_str());
         }
 
