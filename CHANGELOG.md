@@ -33,6 +33,17 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 - **`-` is no longer a file name.** `hunch -j -` gave a result without a title
   for it before. A file that is really called `-` is `./-`.
 
+### Fixed
+
+- **Packs of seasons** such as `S01-09` give all seasons from 1 to 9. They were
+  seasons 1 and 9, and `S01-03.1080p` was only season 1.
+- **False episodes beside a season:** `Season.02.DVDRip` had episode 2,
+  `S02.x264` had episode 264, and `Station.19.S02.1080p` was episode 19 of
+  "Station".
+- **Shows named after a year** have a title: `1936.S02E05.mkv` had only the year
+  1936. The number is still the year if a folder gives another title, or if no
+  season or episode is right behind it.
+
 ### Dependencies
 
 - hunch no longer depends on `aho-corasick` directly. Results and speed are the

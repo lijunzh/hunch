@@ -384,3 +384,21 @@ fn a_shared_year_that_opens_the_name_is_the_title() {
         assert_eq!(r.year(), None);
     }
 }
+
+/// `1936.S02E05` is a show named after a year, but these are films from a year.
+#[test]
+fn a_year_before_a_bare_number_is_the_year() {
+    let films = [
+        "Films/1957/1957 - 12 Angry Men.mkv",
+        "Films/1957/1957 - Night Ferry.mkv",
+    ];
+    for r in Pipeline::new().run_batch(&films, None) {
+        assert_eq!(r.year(), Some(1957));
+    }
+    for name in [
+        "1957 - 12 Angry Men (1080p BluRay x264).mkv",
+        "2006 - 300.mkv",
+    ] {
+        assert!(hunch::hunch(name).year().is_some(), "{name}");
+    }
+}

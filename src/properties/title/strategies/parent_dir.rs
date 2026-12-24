@@ -8,7 +8,7 @@
 use crate::matcher::span::{MatchSpan, Property};
 
 use super::super::clean::{
-    clean_title, is_generic_dir, is_part_name, is_season_name, strip_extension,
+    clean_title, is_generic_dir, is_numbered, is_part_name, is_season_name, strip_extension,
 };
 use super::{StrategyContext, TitleConfidence, TitleStrategy};
 
@@ -84,7 +84,8 @@ impl TitleStrategy for ParentDir {
                     if after_end > after {
                         let raw = &input[after..after_end];
                         let cleaned = clean_title(raw);
-                        if !cleaned.is_empty() {
+                        let is_season = is_season_name(&cleaned) || is_numbered(&cleaned);
+                        if !cleaned.is_empty() && !is_season {
                             return Some(MatchSpan::new(
                                 after,
                                 after_end,

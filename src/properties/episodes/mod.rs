@@ -654,7 +654,12 @@ fn try_season_patterns(input: &str, matches: &mut Vec<MatchSpan>) {
     }
 }
 
-/// S01-S10, S01.to.S04, S01S02S03, S01-02-03, etc.
+/// Whether this can be the name of a pack of episodes: no path, no file extension.
+fn can_be_pack(input: &str) -> bool {
+    crate::filename_start(input) == 0 && crate::tokenizer::split_extension(input).1.is_none()
+}
+
+/// S01-S10, S01-10, S01.to.S04, S01S02S03, S01-02-03, etc.
 fn try_s_prefix_ranges(input: &str, matches: &mut Vec<MatchSpan>) {
     // S01-S10 range.
     if let Some(cap) = S_RANGE.captures(input) {
@@ -682,6 +687,28 @@ fn try_s_prefix_ranges(input: &str, matches: &mut Vec<MatchSpan>) {
             );
         }
         return;
+    }
+
+    // S01-09 range in the name of a pack. In a file, `S01-05` can be an episode,
+    // and in `S02-05.12.2019` the second number starts a date.
+    if can_be_pack(input)
+        && let Some(cap) = S_DASH_RANGE.captures(input)
+        && let Some(second) = cap.name("s2")
+        && let dates = crate::properties::date::find_matches(input)
+        && !dates.iter().any(|date| date.start == second.start())
+    {
+        let span = marker_span(&cap);
+        let s1: u32 = parse_num(&cap, "s1").parse().unwrap_or(0);
+        let s2: u32 = parse_num(&cap, "s2").parse().unwrap_or(0);
+        for s in s1..=s2 {
+            matches.push(
+                MatchSpan::new(span.start, span.end, Property::Season, s.to_string())
+                    .with_priority(crate::priority::VOCABULARY),
+            );
+        }
+        if s1 <= s2 {
+            return;
+        }
     }
 
     // S01S02S03 concatenated.
@@ -1039,12 +1066,21 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
     }
 
     // Bare episode after dots: `Show.05.Title`.
-    // The day in `Show.2024.03.15.Guest` is not one, and `Movie.15` is a film.
+    // The day in `Show.2024.03.15.Guest` is not one, and `Movie.15` is a film. In
+    // the name of a pack, an episode comes behind the season: not the 02 in
+    // `Season.02.DVDRip`, nor the 19 in `Station.19.S02`.
+    let is_misplaced = |start: usize| {
+        let mut seasons = matches.iter().filter(|m| m.property == Property::Season);
+        can_be_pack(input)
+            && has_property(matches, Property::Season)
+            && !seasons.any(|m| m.end <= start)
+    };
     if !is_title
         && !has_property(matches, Property::Episode)
         && let Some(cap) = BARE_EPISODE.captures(input)
         && let full = cap.get(0).expect("group 0 always present")
         && !in_date(input, &full.range())
+        && !is_misplaced(full.start())
         && (has_property(matches, Property::Season)
             || !input[..full.start()].to_lowercase().ends_with("movie"))
     {

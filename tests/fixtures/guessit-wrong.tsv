@@ -81,9 +81,6 @@ other,part	episodes.yml	/Volumes/data-1/Series/Futurama/Season 3/Futurama_-_S03_
 part	episodes.yml	/home/disaster/Videos/TV/Merlin/merlin_2008.5x02.arthurs_bane_part_two.repack.720p_hdtv_x264-fov.mkv
 source,video_codec	episodes.yml	gossip.girl.s01e18.hdtv.xvid-2hd.eng.srt
 title	episodes.yml	M*A*S*H.S01E01.mkv
-title	episodes.yml	1923.S01E01.mkv
-title	episodes.yml	1923.S02E04.1080p.mkv
-title	episodes.yml	1969.S01E01.mkv
 season,title,type	episodes.yml	Dexter Saison sept FRENCH.BDRip.XviD-MiND.nfo
 episode_title,language	episodes.yml	Lupin.S04E07.VOF.1080p.WEB.EAC3.Atmos.5.1.H265-SUPPLY
 episode_details	episodes.yml	Battlestar.Galactica.S00.Pilot.FRENCH.DVDRip.XviD-NOTAG.avi
@@ -129,7 +126,7 @@ episode,episode_title,title	episodes.yml	[Deep] Tegami Bachi (REVERSE) - Letter 
 subtitle_language	episodes.yml	[Erai-raws] Granblue Fantasy The Animation Season 2 - 08 [1080p][Multiple Subtitle].mkv
 episode,other,subtitle_language	episodes.yml	[HR] Boku no Hero Academia 87 (S4-24) [1080p HEVC Multi-Subs] HR-GZ
 release_group	episodes.yml	[0x539] Somali and the Forest Spirit - S01E01 (WEB 1080p test)
-season,year	episodes.yml	Once Upon a Time [S01-07] (2011-2017) WEB-DLRip by Generalfilm
+year	episodes.yml	Once Upon a Time [S01-07] (2011-2017) WEB-DLRip by Generalfilm
 episode,title	episodes.yml	Show 12 - 24
 language	episodes.yml	Fear the Walking Dead - 01x02 - So Close, Yet So Far.REPACK-KILLERS.French.C.updated.Addic7ed.com.mkv
 language	episodes.yml	Fear the Walking Dead - 01x02 - En Close, Yet En Far.REPACK-KILLERS.French.C.updated.Addic7ed.com.mkv

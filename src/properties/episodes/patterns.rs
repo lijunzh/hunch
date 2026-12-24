@@ -42,9 +42,9 @@ pub(super) static SXX_X_EXX: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)(?<![a-z0-9])S(?P<season>\d{1,3})[xX]E(?P<episode>\d{1,4})(?![a-z0-9])")
 });
 
-/// S03-X01 for bonus/extras.
+/// S03-X01 for bonus/extras. Two digits, because `S03.x264` has a codec.
 pub(super) static SXX_DASH_XXX: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)(?<![a-z0-9])S(?P<season>\d{1,3})[-. ]+[xX](?P<episode>\d{1,4})(?![a-z0-9])")
+    Regex::new(r"(?i)(?<![a-z0-9])S(?P<season>\d{1,3})[-. ]+[xX](?P<episode>\d{1,2})(?![a-z0-9])")
 });
 
 // ── NxN patterns ──
@@ -225,6 +225,11 @@ pub(super) static S_ONLY: LazyLock<Regex> =
 
 pub(super) static S_RANGE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)(?<![a-z0-9])S(?P<s1>\d{1,3})[-]S(?P<s2>\d{1,3})(?![a-z0-9])")
+});
+
+/// `S01-09`, the same without the second S. `S01-03-05` is a list.
+pub(super) static S_DASH_RANGE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)(?<![a-z0-9])S(?P<s1>\d{2})-(?P<s2>\d{2})(?P<end>[^a-z0-9-]|-[^0-9]|$)")
 });
 
 /// `2nd Season`.
