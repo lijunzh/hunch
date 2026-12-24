@@ -52,3 +52,42 @@ fn a_shared_title_still_reaches_the_subfolder() {
     );
     assert_eq!(special["title"], "Paw Patrol");
 }
+
+#[test]
+fn loose_episodes_do_not_rename_another_show() {
+    let episode = batch_result(
+        &[
+            "Dark.Harbor.S01E01.mkv",
+            "Dark.Harbor.S01E02.mkv",
+            "Other Show/Season 1/05.mkv",
+        ],
+        "05.mkv",
+    );
+    assert_eq!(episode["title"], "Other Show");
+}
+
+#[test]
+fn loose_episodes_do_not_rename_a_direct_child_show() {
+    let episode = batch_result(
+        &[
+            "Dark.Harbor.S01E01.mkv",
+            "Dark.Harbor.S01E02.mkv",
+            "Other Show/05.mkv",
+        ],
+        "05.mkv",
+    );
+    assert_eq!(episode["title"], "Other Show");
+}
+
+#[test]
+fn a_shared_title_crosses_structural_subfolders() {
+    let episode = batch_result(
+        &[
+            "Paw.Patrol.S01E01.mkv",
+            "Paw.Patrol.S01E02.mkv",
+            "Season 2/SP/Special.720p.mkv",
+        ],
+        "Special.720p.mkv",
+    );
+    assert_eq!(episode["title"], "Paw Patrol");
+}

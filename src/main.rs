@@ -256,7 +256,7 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
             if is_inheritance_blocking_dir(dir_name) {
                 None
             } else {
-                find_ancestor_title(parent_key, &dir_titles)
+                find_ancestor_title(pipeline, parent_key, &dir_titles)
             }
         } else {
             None
@@ -358,9 +358,10 @@ fn group_by_parent(files: &[BatchFile]) -> BTreeMap<String, Vec<usize>> {
 /// Find the cached title from the nearest ancestor directory.
 ///
 /// Walks up the directory tree from `child_key` and returns the first
-/// cached title found. This propagates titles from parent directories
-/// to child directories in recursive batch mode.
+/// cached title found, provided the directories below it do not supply
+/// their own title. Structural folders such as Season 1 or SP still inherit.
 fn find_ancestor_title<'a>(
+    pipeline: &Pipeline,
     child_key: &str,
     dir_titles: &'a BTreeMap<String, String>,
 ) -> Option<&'a str> {
@@ -376,6 +377,13 @@ fn find_ancestor_title<'a>(
         }
 
         if let Some(title) = dir_titles.get(parent) {
+            // Parse only the directory chain below the cached title, with
+            // a trailing separator so none of it is treated as a filename.
+            // The parser already knows which folder names are structural.
+            let relative = Path::new(child_key).strip_prefix(parent).ok()?.to_str()?;
+            if pipeline.run(&format!("{relative}/")).title().is_some() {
+                return None;
+            }
             return Some(title.as_str());
         }
 
