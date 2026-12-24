@@ -19,6 +19,16 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- **A year in round brackets in front of the title** no longer hides it:
+  `(2019) Dark Harbor.mkv` and `(2019) Dark Harbor/Season 1/05.mkv` had no
+  title.
+- **An episode number before a tag** is read in a season folder:
+  `Dark Harbor/Season 02/05 [1080p].mkv` had no episode.
+- **Shows with a number or a short name as title** keep it below a downloads or
+  TV folder: `/home/sam/Downloads/47.S02E05.mkv` had the title "sam".
+
 ## [2.11.0] - 2026-12-24
 
 Reads names from standard input, so a program in any language can keep hunch open. Fixes packs of seasons, false episodes beside a season, shows named after a year, and film years from 1900 to 1919.

@@ -10,6 +10,7 @@ use crate::matcher::span::{MatchSpan, Property};
 use super::super::clean::{
     clean_title, is_generic_dir, is_numbered, is_part_name, is_season_name, strip_extension,
 };
+use super::super::is_bracketed_year;
 use super::{StrategyContext, TitleConfidence, TitleStrategy};
 
 pub(crate) struct ParentDir;
@@ -71,8 +72,11 @@ impl TitleStrategy for ParentDir {
                 .min_by_key(|m| m.start);
 
             let title_end = first_match_in_dir.map(|m| m.start).unwrap_or(dir_end);
-            if title_end <= dir_start {
-                // Directory starts with a match (e.g., "S02 Some Series").
+            let after_year =
+                first_match_in_dir.is_some_and(|m| is_bracketed_year(input, dir_start, m));
+            if title_end <= dir_start || after_year {
+                // Directory starts with a match (e.g., "S02 Some Series",
+                // "(2019) Some Series").
                 // Try extracting title from content AFTER the first match.
                 if let Some(first_m) = first_match_in_dir {
                     let after = first_m.end;
@@ -85,7 +89,10 @@ impl TitleStrategy for ParentDir {
                         let raw = &input[after..after_end];
                         let cleaned = clean_title(raw);
                         let is_season = is_season_name(&cleaned) || is_numbered(&cleaned);
-                        if !cleaned.is_empty() && !is_season {
+                        // `(2019) Extras`, `(2019) Book 1`
+                        let is_part =
+                            after_year && (is_generic_dir(&cleaned) || is_part_name(&cleaned));
+                        if !cleaned.is_empty() && !is_season && !is_part {
                             return Some(MatchSpan::new(
                                 after,
                                 after_end,

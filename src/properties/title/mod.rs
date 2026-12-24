@@ -151,6 +151,13 @@ pub fn extract_title(
         );
     }
 
+    if let Some(year) = first_match_in_filename
+        && is_bracketed_year(input, filename_start, year)
+        && let Some(title) = title_after_bracketed_year(input, filename_start, year, matches)
+    {
+        return Some(TitleExtraction::new(title, TitleConfidence::Strong));
+    }
+
     let raw_title = &input[filename_start..title_end_abs];
 
     // Truncate at structural separators (" - ", "--", "("). A dash before an
@@ -249,6 +256,7 @@ pub fn extract_title(
             matches,
             filename_start,
         })
+        && !is_above_library(input, &parent_title)
     {
         return Some(TitleExtraction::new(
             parent_title,
@@ -354,15 +362,62 @@ fn handle_empty_title(
             strategies::UnclaimedBracket.confidence(),
         ));
     }
-    if let Some(title) = strategies::ParentDir.try_extract(&ctx) {
+    let number_of_show = first_match_in_filename.and_then(|m| number_of_show(input, m, matches));
+    if let Some(title) = strategies::ParentDir
+        .try_extract(&ctx)
+        .filter(|title| number_of_show.is_none() || !is_above_library(input, title))
+    {
         let confidence = strategies::ParentDir.confidence();
         return Some(TitleExtraction::new(title, confidence));
     }
     // `GERMAN Night Ferry 1080p`, if no folder has the title.
     let is_tag = |p| is_tech_property(p) || p == Property::Language;
     title_after_tags(input, filename_start, matches, is_tag)
-        .or_else(|| number_of_show(input, first_match_in_filename?, matches))
+        .or(number_of_show)
         .map(|title| TitleExtraction::new(title, TitleConfidence::Weak))
+}
+
+/// Whether a title comes from a folder above the library or the downloads, like
+/// "sam" in `/home/sam/Downloads/47.S02E05.mkv`. That isn't the show's folder.
+fn is_above_library(input: &str, title: &MatchSpan) -> bool {
+    const LIBRARIES: &[&str] = &["download", "downloads", "tv", "tv shows", "tvshows"];
+    input[title.end..crate::filename_start(input)]
+        .split(['/', '\\'])
+        .any(|folder| LIBRARIES.contains(&folder.to_lowercase().as_str()))
+}
+
+/// Whether a file or folder name that begins at `start` begins with this year
+/// in round brackets: `(2019) Dark Harbor`.
+fn is_bracketed_year(input: &str, start: usize, year: &MatchSpan) -> bool {
+    year.property == Property::Year
+        && input[start..year.start] == *"("
+        && input[year.end..].starts_with(')')
+}
+
+/// The title in `(2019) Dark Harbor.mkv`. In a show's folder it is the
+/// episode's, unless an episode number comes behind it.
+fn title_after_bracketed_year(
+    input: &str,
+    filename_start: usize,
+    year: &MatchSpan,
+    matches: &[MatchSpan],
+) -> Option<MatchSpan> {
+    let has_episode = matches.iter().any(|m| {
+        m.start >= filename_start && matches!(m.property, Property::Season | Property::Episode)
+    });
+    let is_in_show = path_hints_episode(input) && !has_episode;
+    let ctx = StrategyContext {
+        input,
+        matches,
+        filename_start,
+    };
+    is_in_show
+        .then(|| strategies::ParentDir.try_extract(&ctx))
+        .flatten()
+        .or_else(|| {
+            let filename = &input[filename_start..];
+            extract_title_after_position(input, year.end + 1, filename_start, filename, matches)
+        })
 }
 
 /// The number that a show is named after, if nothing else is the title and the
