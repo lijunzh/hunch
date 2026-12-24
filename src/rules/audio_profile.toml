@@ -55,8 +55,8 @@ match = '(?i)^true[- .]?hd$'
 value = "TrueHD"
 
 [[patterns]]
-# AAC-HE / High Efficiency
-match = '(?i)^(?:aac[- .]?)?(?:he|high[- .]?efficiency)$'
+# AAC-HE / HE-AAC / HEAAC / High Efficiency ("he" needs AAC beside it; bare "He" can be a title word)
+match = '(?i)^(?:aac[- .]?he|he[- .]?aac|high[- .]?efficiency)$'
 value = "High Efficiency"
 
 [[patterns]]

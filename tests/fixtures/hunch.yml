@@ -937,6 +937,27 @@
   audio_profile: Master Audio
   release_group: GRP
 
+# "He" is a title word unless AAC is right beside it as an audio profile.
+? The.Last.Lamp.He.Lit.S02E06.1080p.WEB.mkv
+: title: The Last Lamp He Lit
+  season: 2
+  episode: 6
+  screen_size: 1080p
+  source: Web
+
+? The Last Lamp He Lit (2024).mkv
+: title: The Last Lamp He Lit
+  year: 2024
+
+? Dark.Harbor.S02E06.1080p.HE-AAC.mkv
+? Dark.Harbor.S02E06.1080p.AAC-HE.mkv
+? Dark.Harbor.S02E06.1080p.HE.AAC.mkv
+? Dark.Harbor.S02E06.1080p.HEAAC.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 6
+  audio_profile: High Efficiency
+
 ? Night Ferry 2017 1080p WEB-DL DDP5 1 60fps x264-GRP.mkv
 ? Night.Ferry.2017.1080p.WEB-DL.DDP5.1.60fps.x264-GRP.mkv
 : title: Night Ferry
