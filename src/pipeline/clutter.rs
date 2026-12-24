@@ -68,7 +68,7 @@ static QUOTES: LazyLock<Regex> = LazyLock::new(|| {
 /// `S2 E4`, `Episode 3`, `Folge 3`, `第3集`
 static EPISODE: LazyLock<Regex> = LazyLock::new(|| {
     regex(
-        r"(?ix)\bs\d{1,4}[\s,.:_]*(?:e|ep)[\s.]*\d{1,4}(?:-?e?\d{1,4})*(?:v\d)?\b|\s-\s\d{2,3}(?:v\d)?\b|\b\d{1,2}x\d{1,3}\b|\b(?:season|staffel|saison|temporada|сезон)\s*\d+
+        r"(?ix)\bs\d{1,4}[\s,.:_]*(?:e|ep)[\s.]*\d{1,4}(?:-?e?\d{1,4})*(?:v\d)?\b|\s-\s\d{2,3}(?:v\d)?\b|\b\d{1,2}x\d{1,3}\b|\bs\d{1,2}\b|\b(?:season|staffel|saison|temporada|сезон)\s*\d+
         |\b(?:episode|épisode|episodio|folge|bölüm|серия|ep|e|odc)[\s.]*\d{1,4}\b|\b\d{1,3}\s*(?:серия|сезон)|第\s*\d+\s*[集季话話]",
     )
 });
