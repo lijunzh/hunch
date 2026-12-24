@@ -3104,7 +3104,7 @@
 # that yt-dlp gives: `｜`, `：` and `＂` stand for `|`, `:` and `"`.
 ? Night Ferry (2017) Full Movie [dQw4w9WgXcQ].mp4
 ? Night Ferry (2017) ｜ Full Movie HD ｜ Drama [dQw4w9WgXcQ].mp4
-? Night Ferry 2017 Full Length Movie.mp4
+? Night Ferry 2017 Full Length Movie [dQw4w9WgXcQ].mp4
 ? ＂Night Ferry＂ (2017) - Mara Quill, Ben Hollis - Full Movie [dQw4w9WgXcQ].mkv
 ? Full Movie： Night Ferry (2017) [dQw4w9WgXcQ].webm
 ? "[Harbor Films] Night Ferry (2017) - Full Movie.mp4"
@@ -3331,4 +3331,40 @@
   season: 2
   episode: [3, 4]
   episode_title: Low Tide
+  type: episode
+
+? Night Ferry - A Short Film (2017).mkv
+? Night Ferry - A Short Film (2017) 1080p.mkv
+: title: Night Ferry - A Short Film
+  year: 2017
+  type: movie
+
+? The Full Movie (2017).mkv
+? "The Full Movie (2017) {edition-Final Cut}.mkv"
+: title: The Full Movie
+  year: 2017
+  type: movie
+
+# The trailer of a season, not an episode.
+? Night Ferry Season 2 Official Trailer (2017) [dQw4w9WgXcQ].mkv
+? Night Ferry - Season 2 - Official Trailer (2017) [dQw4w9WgXcQ].mkv
+: title: Night Ferry
+  year: 2017
+  season: 2
+  other: Trailer
+  type: extra
+
+? Night Ferry (2017) - Season 2 - Trailer [dQw4w9WgXcQ].mkv
+: title: Night Ferry
+  year: 2017
+  season: 2
+  other: Trailer
+  type: extra
+
+? Night Ferry (2017) - S02E05 - Official Trailer [dQw4w9WgXcQ].mkv
+: title: Night Ferry
+  year: 2017
+  season: 2
+  episode: 5
+  episode_title: Official Trailer
   type: episode

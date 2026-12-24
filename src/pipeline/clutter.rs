@@ -50,12 +50,10 @@ static PHRASE: LazyLock<Regex> = LazyLock::new(|| {
         |t[üu]rk\sfilmi|tek\sparça|(?:movie|official|exclusive)\sclip|смотреть\sонлайн|художественный\sфильм|tv\sseries|good\squality)\b",
     )
 });
-/// Phrases that are words of titles, too: `A Short Film About Harbors`, `Good Quality Fish`.
+/// Phrases that are words of titles, too, so that they need a video's id: `A Short Film About Harbors`, `Good Quality Fish`.
 static WEAK: LazyLock<Regex> = LazyLock::new(|| {
     regex(r"(?i)^(?:full[\s-]length|(?:short|feature)\sfilm|tv\sseries|good\squality)$")
 });
-/// Phrases that aren't enough to tell a video without an id.
-static RARE: LazyLock<Regex> = LazyLock::new(|| regex(r"(?i)^(?:tv\sseries|good\squality)$"));
 const BAR: &str = r"\s*[|｜]+\s*|\s+[/⧸]{2,}\s+|\s*[•●·■►➤❖★☆]+\s*";
 /// Where a part of a video's title ends: at a bar, a dash or brackets.
 static CUT: LazyLock<Regex> =
@@ -80,9 +78,9 @@ static BARS: LazyLock<Regex> = LazyLock::new(|| regex(BAR));
 static EMPTY: LazyLock<Regex> =
     LazyLock::new(|| regex(r"[(\[{【（][\s.–—-]*[)\]}】）]|(?:\s[-–—]+|[-–—]\s)[\s.–—-]*$"));
 
-/// `Night Ferry (2017) - Official Trailer 2` is read as it is.
+/// `Night Ferry (2017) - Official Trailer 2`, `Night Ferry (2017) - Season 2 - Trailer` is read as it is.
 static NAMED_TRAILER: LazyLock<Regex> = LazyLock::new(|| {
-    regex(r"(?i)[(\[ ](?:19|20)\d\d[)\]]?[\s-]+[\w\s]*\btrailer[\s#\d]*(?:[(\[].*)?$")
+    regex(r"(?i)[(\[ ](?:19|20)\d\d[)\]]?[\s-]+[\w\s-]*\btrailer[\s#\d]*(?:[(\[].*)?$")
 });
 static TRAILER: LazyLock<Regex> = LazyLock::new(|| {
     regex(r"(?i)\b(?:kino)?trailer\b|\bteaser\b|\bfragman\b|\bbande[\s-]annonce\b|трейлер|予告編")
@@ -102,9 +100,12 @@ static LIBRARY_ENDING: LazyLock<Regex> = LazyLock::new(|| {
         r"\S-(?:trailer|behindthescenes|deleted|deletedscenes?|featurette|interview|scene|short|clip|extra|other|sample)$",
     )
 });
-/// `Full Movie 1080p-GRP`
-static GROUP: LazyLock<Regex> =
-    LazyLock::new(|| regex(r"(?i)(?:\d{3,4}p|[\d.]+|aac|ac3|dts)-\w+$"));
+/// `Full Movie 1080p-GRP`, `Full Movie (2017)-GRP`
+static GROUP: LazyLock<Regex> = LazyLock::new(|| regex(r"\S-\w+$"));
+/// `The Full Movie (2017)` has nothing else for a title.
+static ONLY_PHRASE: LazyLock<Regex> = LazyLock::new(|| {
+    regex(r"(?i)^(?:the|an?)\s+(?:full|official|teaser|movie|exclusive)\s\w+\s*(?:[(\[]|$)")
+});
 /// What only the names of releases and libraries have.
 const LIBRARY: &[Property] = &[
     Property::VideoCodec,
@@ -149,9 +150,10 @@ fn video_id(name: &str) -> Option<Span> {
             && has(char::is_ascii_uppercase)
             && has(char::is_ascii_lowercase);
     let pieces = PIECE.find_iter(id).count();
-    let is_video = [&PHRASE, &TRAILER, &BARS]
-        .iter()
-        .any(|sign| sign.is_match(before));
+    let is_video = !NO_ID.is_match(before)
+        && [&PHRASE, &TRAILER, &BARS]
+            .iter()
+            .any(|sign| sign.is_match(before));
     let is_mixed = pieces >= 5 || pieces >= 3 && is_video;
     (is_likely && is_mixed && !NO_ID.is_match(id)).then_some(all)
 }
@@ -226,7 +228,7 @@ fn is_known(word: &str) -> bool {
     is_key(word) || BESIDE.contains(&&*word.to_lowercase()) || unit(word) == Some("")
 }
 
-/// Whether a text says what the video is: it has a phrase, or a word that no title has.
+/// Whether a text says what the video is: it has a phrase, or a word that hardly any title ends with.
 fn is_clutter(text: &str) -> bool {
     PHRASE.is_match(text) || words(text).any(|(_, word)| is_key(word))
 }
@@ -448,10 +450,6 @@ impl<'a> Video<'a> {
                         is_known(word) || !is_behind(at) || !self.is_one_part(trailer.end(), at)
                     }))
         };
-        // `Harbor (2017) - S01E05 - Official Trailer` is an episode.
-        if self.counts_episodes && YEAR.is_match(self.name) {
-            return None;
-        }
         if TRAILER.find_iter(self.name).any(is_trailer) {
             return Some(" -trailer");
         }
@@ -594,10 +592,20 @@ pub(super) struct Cleaned {
 fn is_from_library(name: &str, read: impl Fn(&str) -> Vec<MatchSpan>) -> bool {
     let is_sign = |m: &MatchSpan| match m.property {
         Property::Season | Property::Episode | Property::Date => !FULL_EPISODE.is_match(name),
+        // `[Group] Night Ferry [1080p]`
+        Property::ScreenSize => name.starts_with('['),
         property => LIBRARY.contains(&property),
     };
-    let ends_with_group = GROUP.is_match(name);
-    ends_with_group || LIBRARY_ENDING.is_match(name) || read(name).iter().any(is_sign)
+    // Not `Low Tide Bande-annonce`.
+    let last = PHRASE
+        .find_iter(name)
+        .last()
+        .map_or(0, |phrase| phrase.end());
+    GROUP.is_match(&name[last..])
+        || LIBRARY_ENDING.is_match(name)
+        || ONLY_PHRASE.is_match(name)
+        || name.contains('{')
+        || read(name).iter().any(is_sign)
 }
 
 /// Take away what people add to the title of a video: `Low Tide Official Trailer HD`.
@@ -618,7 +626,7 @@ pub(super) fn without_clutter<'a>(
     }
     let name = &input[span.clone()];
     let mut phrases = PHRASE.find_iter(name);
-    let is_video = phrases.any(|phrase| !RARE.is_match(phrase.as_str()));
+    let is_video = phrases.any(|phrase| !WEAK.is_match(phrase.as_str()));
     if id.is_none() && (!is_video || RELEASE.is_match(name)) {
         return None;
     }

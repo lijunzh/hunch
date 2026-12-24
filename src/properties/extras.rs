@@ -64,6 +64,7 @@ const ENDINGS: &[(&str, &str, bool)] = &[
     ("deletedscene", "Deleted Scene", true),
     ("deletedscenes", "Deleted Scene", true),
     ("featurette", "Featurette", true),
+    // What `clutter` writes behind the title of a video.
     ("movieclip", "Clip", true),
     ("interview", "Interview", false),
     ("deleted", "Deleted Scene", false),
@@ -162,7 +163,12 @@ pub(crate) fn mark(input: &str, zone_map: &ZoneMap, matches: &mut Vec<MatchSpan>
     let title = owner
         .filter(|_| is_nameless || own_name.is_some_and(|(start, _)| start == fn_start))
         .and_then(|owner| title_of_folders(&input[..owner], matches));
-    if let Some((start, end)) = own_name {
+    // `Night Ferry (2017) - Season 2 - Trailer`: the season is no name.
+    let is_season = |(start, end): &(usize, usize)| {
+        let mut seasons = matches.iter().filter(|m| m.property == Property::Season);
+        seasons.any(|m| m.start == *start && m.end == *end)
+    };
+    if let Some((start, end)) = own_name.filter(|name| !is_season(name)) {
         name(input, matches, start, end);
     }
     Some(Extra { title })

@@ -23,8 +23,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 - **Titles of videos from YouTube** lose what people add to them: `Night Ferry ｜
   Full Movie HD ｜ Drama [dQw4w9WgXcQ].mp4` is "Night Ferry". That goes for names
-  with a video's id, as yt-dlp writes it, and for words such as `Official
-  Trailer`, `Full Movie` and `Full Episode`. What they say about picture, sound
+  with a video's id, as yt-dlp writes it (most are recognized), and for words
+  such as `Official Trailer` and `Full Movie`. Without an id, names with an
+  episode, a release group or a database id stay as they are. What they say about picture, sound
   and languages is still reported.
 
 ### Changed
@@ -33,7 +34,7 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   or `episode`. Apps that take every result for a film or an episode should
   check the type. It concerns videos such as `Night Ferry Official Trailer.mp4`
   and `Night Ferry - Movie Clip.mp4`, and samples: files in `Sample/` or
-  `Samples/`, `sample.mkv`, and `Night.Ferry.2017.1080p-GRP.sample.mkv`. Season,
+  `Samples/` in the folder of a film or show, `sample.mkv`, and `Night.Ferry.2017.1080p-GRP.sample.mkv`. Season,
   episode and tags of a sample are kept, and `other` says `Sample`.
 
 ### Fixed
