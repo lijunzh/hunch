@@ -21,6 +21,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- **Subtitle languages** are read from `FRENCHSUB` and `NLSUBBED`: these
+  markers were mistaken for episode titles.
 - **Recursive batch titles** no longer leak from loose files into a different
   show's named folder. Structural season and special folders can still inherit
   a title from above, including named subfolders within a season.
