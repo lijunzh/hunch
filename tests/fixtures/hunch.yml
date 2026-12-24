@@ -3265,6 +3265,26 @@
   release_group: GRP
   type: movie
 
+? Night.Ferry.2017.1080p.x264-GRP/Sample/nf-sample.mkv
+: title: Night Ferry
+  year: 2017
+  other: Sample
+  type: extra
+
+# The folder alone isn't enough: some releases have the film itself in it.
+? Night.Ferry.2017.1080p.x264-GRP/Sample/Night.Ferry.2017.1080p.x264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+  type: movie
+
+? Dark.Harbor.S01E05.720p-GRP/Sample/Dark.Harbor.S01E05.720p-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  release_group: GRP
+  type: episode
+
 ? TV/Samples/Samples S01E05.mkv
 : title: Samples
   season: 1

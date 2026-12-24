@@ -95,11 +95,12 @@ recognized. Some names are also names of collections: `Interviews/`,
 `Scenes/`, `Shorts/`, `Clips/` and `Other/` only count when the folder above
 has a year, a season or tags in its name.
 
-A sample is an extra, too: a file in `Sample/` or `Samples/` in the
-folder of a film or show, `sample.mkv`, and
-a release's name that begins or ends with the word. It has `other=Sample` and
-keeps its season, episode and tags. `Sample (2019).mkv` is a film, and a word
-hunch can't tell from a title stays in it (`Night Ferry sample.mkv`).
+A sample is an extra, too, if its own name says so: `sample.mkv`, a release's
+name that begins or ends with the word, and `Sample/nf-sample.mkv`. It has
+`other=Sample` and keeps its season, episode and tags. `Sample (2019).mkv` is a
+film, and a word hunch can't tell from a title stays in it (`Night Ferry
+sample.mkv`). A folder called `Sample/` alone isn't enough, because some
+releases have the film itself in it.
 
 ### Titles of videos
 

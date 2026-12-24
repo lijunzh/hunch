@@ -185,21 +185,20 @@ static BARE_SAMPLE: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 /// `Film.2017.1080p-GRP-sample.mkv`, `sample-film.2017.1080p-grp.mkv`, and what is in a
-/// folder called `Sample`. A release `With.Sample` is the film.
+/// folder called `Sample` and has the word in its own name. A release `With.Sample` is the film.
 fn is_sample(input: &str, fn_start: usize, matches: &mut Vec<MatchSpan>) -> bool {
     let name = &input[fn_start..];
     let is_word = |text: &str| text.eq_ignore_ascii_case("sample");
     let folder_end = input[..fn_start].trim_end_matches(['/', '\\']).len();
     let folder_start = crate::filename_start(&input[..folder_end]);
     let folder = &input[folder_start..folder_end];
-    let above = &input[..folder_start];
+    // The folder alone isn't enough: some hold the film itself, too. `Sample/Sample S01E05.mkv`
+    // is a show.
     let in_folder = (is_word(folder) || folder.eq_ignore_ascii_case("samples"))
-        // `Sample/Sample S01E05.mkv` is a show.
-        && !(name.len() > folder.len() + 4
-            && name.is_char_boundary(folder.len())
-            && name[..folder.len()].eq_ignore_ascii_case(folder)
-            && matches.iter().any(|m| m.start >= fn_start && m.property == Property::Season))
-        && (above.is_empty() || names_film(above, matches) || belongs_to_title(above, matches));
+        && name
+            .split(|c: char| !c.is_alphanumeric())
+            .skip(1)
+            .any(is_word);
     // `sample.mkv`, `Sample1.en.srt`, but not `Sample.2019.1080p.mkv`.
     let bare = BARE_SAMPLE.captures(name).and_then(|cap| cap.get(1));
     let own = |m: &&MatchSpan| m.start >= fn_start;

@@ -33,9 +33,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 - **Trailers, clips and samples have the type `extra`,** where they had `movie`
   or `episode`. Apps that take every result for a film or an episode should
   check the type. It concerns videos such as `Night Ferry Official Trailer.mp4`
-  and `Night Ferry - Movie Clip.mp4`, and samples: files in `Sample/` or
-  `Samples/` in the folder of a film or show, `sample.mkv`, and `Night.Ferry.2017.1080p-GRP.sample.mkv`. Season,
-  episode and tags of a sample are kept, and `other` says `Sample`.
+  and `Night Ferry - Movie Clip.mp4`, and samples whose own name says so:
+  `sample.mkv`, `Night.Ferry.2017.1080p-GRP.sample.mkv`, `Sample/nf-sample.mkv`.
+  Season, episode and tags of a sample are kept, and `other` says `Sample`.
 
 ### Fixed
 
