@@ -189,7 +189,7 @@ define_properties! {
     AspectRatio => "aspect_ratio",
     /// Number of PROPER / REPACK re-releases (e.g., `"1"`, `"2"`).
     ProperCount => "proper_count",
-    /// Inferred media type: `"movie"` or `"episode"`.
+    /// Inferred media type: `"movie"`, `"episode"`, `"extra"` or `"music"`.
     MediaType => "type",
     /// Release version number (e.g., `"2"` from `v2`).
     Version => "version",
@@ -238,6 +238,14 @@ define_properties! {
     TvdbId => "tvdb_id",
     /// Volume number (e.g., `"3"` from `vol.3`).
     Volume => "volume",
+    /// Who performs a song (e.g., `"Harbor Lights"`).
+    Artist => "artist",
+    /// Whose album a song is on, if the song has an artist of its own (e.g., `"Various Artists"`).
+    AlbumArtist => "album_artist",
+    /// The album a song is on (e.g., `"Night Ferry"`).
+    Album => "album",
+    /// A song's number on its disc (e.g., `"3"` from `03 - Low Tide.flac`).
+    Track => "track",
 }
 
 /// A single match found in the input string.
@@ -380,6 +388,7 @@ impl Property {
                 | Self::TmdbId
                 | Self::TvdbId
                 | Self::Volume
+                | Self::Track
         )
     }
 }

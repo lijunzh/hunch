@@ -1,0 +1,191 @@
+//! Songs: what the library and the command line say about them.
+
+use std::fs;
+use std::process::Command;
+
+use hunch::{Confidence, MediaType, Pipeline, hunch, hunch_with_context};
+use serde_json::Value;
+use tempfile::TempDir;
+
+#[test]
+fn a_song_has_its_own_type_and_fields() {
+    let song = hunch("Various Artists/Harbor Hits (2012)/CD2/06 - Mara Quill - Low Tide.flac");
+    assert_eq!(song.media_type(), Some(MediaType::Music));
+    assert!(song.is_music() && !song.is_movie() && !song.is_episode() && !song.is_extra());
+    assert_eq!(song.title(), Some("Low Tide"));
+    assert_eq!(song.artist(), Some("Mara Quill"));
+    assert_eq!(song.album_artist(), Some("Various Artists"));
+    assert_eq!(song.album(), Some("Harbor Hits"));
+    assert_eq!((song.disc(), song.track()), (Some(2), Some(6)));
+    assert_eq!(song.year(), Some(2012));
+    assert_eq!(song.container(), Some("flac"));
+    assert_eq!(song.mimetype(), Some("audio/flac"));
+    assert_eq!(song.episode(), None);
+}
+
+#[test]
+fn a_collection_without_a_songs_own_artist_is_by_various_artists() {
+    let song = hunch("Various Artists/Harbor Hits/03 - Low Tide.mp3");
+    assert_eq!(song.artist(), Some("Various Artists"));
+    assert_eq!(song.album_artist(), None);
+}
+
+#[test]
+fn a_film_has_none_of_a_songs_fields() {
+    let film = hunch("Night.Ferry.2017.1080p.x264-GRP.mkv");
+    assert!(!film.is_music());
+    assert_eq!(
+        (film.artist(), film.album(), film.track()),
+        (None, None, None)
+    );
+}
+
+#[test]
+fn confidence_follows_from_what_the_folders_say() {
+    let confidence = |path| hunch(path).confidence();
+    let whole = "Harbor Lights/Night Ferry/03 - Low Tide.flac";
+    assert_eq!(confidence(whole), Confidence::High);
+    assert_eq!(confidence("03 - Low Tide.flac"), Confidence::Medium);
+    assert_eq!(confidence("Low Tide.flac"), Confidence::Low);
+    assert_eq!(confidence("Mara Quill - Low Tide.flac"), Confidence::Low);
+    // The folder above can be the artist's or only store the album.
+    let guess = "Backup/Harbor Lights - Night Ferry/03 - Low Tide.flac";
+    assert_eq!(confidence(guess), Confidence::Medium);
+}
+
+/// A soundtrack beside a show's episodes changes nothing for them, and they
+/// change nothing for the songs.
+#[test]
+fn songs_and_videos_of_a_folder_are_read_apart() {
+    let videos = [
+        "Dark Harbor/Dark Harbor 05.mkv",
+        "Dark Harbor/Dark Harbor 06.mkv",
+    ];
+    let songs = [
+        "Dark Harbor/Theme from Dark Harbor.mp3",
+        "Dark Harbor/02 - Low Tide.mp3",
+    ];
+    let mixed = [videos[0], songs[0], videos[1], songs[1]];
+    let pipeline = Pipeline::new();
+
+    let alone = pipeline.run_batch(&videos, None);
+    let together = pipeline.run_batch(&mixed, None);
+    assert_eq!(together.len(), mixed.len());
+    for (video, at) in [(0, 0), (1, 2)] {
+        assert_eq!(together[at].to_flat_map(), alone[video].to_flat_map());
+        assert_eq!(together[at].confidence(), alone[video].confidence());
+    }
+    assert_eq!(alone[0].episode(), Some(5));
+    for (song, at) in [(0, 1), (1, 3)] {
+        let wanted = pipeline.run(songs[song]).to_flat_map();
+        assert_eq!(together[at].to_flat_map(), wanted);
+        assert!(together[at].is_music());
+    }
+
+    let with_songs = hunch_with_context(videos[0], &[videos[1], songs[0], songs[1]]);
+    let without = hunch_with_context(videos[0], &videos[1..]);
+    assert_eq!(with_songs.to_flat_map(), without.to_flat_map());
+    assert!(hunch_with_context(songs[1], &videos).is_music());
+}
+
+#[test]
+fn batch_reads_songs_but_no_theme() {
+    let files = [
+        "library/Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac",
+        "library/Harbor Lights/Night Ferry (2017)/CD2/01 - Fog.FLAC",
+        "library/Harbor Lights/Night Ferry (2017)/cover.jpg",
+        "library/Dark Harbor/theme.mp3",
+        "library/Dark Harbor/Season 1/Dark Harbor S01E05.mkv",
+    ];
+    let results = batch(&files, &["--batch", "library", "-r", "-j"]);
+    let read: Vec<_> = results
+        .iter()
+        .map(|r| (r["type"].as_str().unwrap(), r["title"].as_str().unwrap()))
+        .collect();
+    assert_eq!(
+        read,
+        [
+            ("episode", "Dark Harbor"),
+            ("music", "Low Tide"),
+            ("music", "Fog")
+        ]
+    );
+    // Numbers are numbers in JSON.
+    assert_eq!(
+        (&results[2]["track"], &results[2]["disc"]),
+        (&1.into(), &2.into())
+    );
+    assert_eq!(results[2]["album"], "Night Ferry");
+}
+
+fn batch(files: &[&str], args: &[&str]) -> Vec<Value> {
+    let root = TempDir::new().unwrap();
+    for file in files {
+        let path = root.path().join(file);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, b"").unwrap();
+    }
+    let out = Command::new(env!("CARGO_BIN_EXE_hunch"))
+        .args(args)
+        .current_dir(root.path())
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let results = serde_json::Deserializer::from_slice(&out.stdout).into_iter();
+    results.map(Result::unwrap).collect()
+}
+
+/// A sound file on disk is never a video's sibling, whatever its name says.
+#[test]
+fn sound_files_say_nothing_about_the_videos_around_them() {
+    let videos = [
+        "lib/Dark Harbor/Dark Harbor 05.mkv",
+        "lib/Dark Harbor/Dark Harbor 06.mkv",
+        "lib/Dark Harbor/SP/05.mkv",
+    ];
+    let sounds = [
+        "lib/Dark Harbor/Dark Harbor Season 1 Main Theme.mp3",
+        "lib/Dark Harbor/Dark Harbor S01E05.mp3",
+        "lib/Dark Harbor/Opening (DVD).mp3",
+    ];
+    let all: Vec<&str> = videos.iter().chain(&sounds).copied().collect();
+    let args = ["--batch", "lib", "-r", "-j"];
+    let is_video = |r: &Value| r["_filename"].as_str().unwrap().ends_with(".mkv");
+
+    let alone = batch(&videos, &args);
+    let mixed = batch(&all, &args);
+    assert_eq!(mixed.len(), all.len());
+    let among_sounds: Vec<Value> = mixed.into_iter().filter(is_video).collect();
+    assert_eq!(among_sounds, alone);
+    assert_eq!(alone[0]["episode"], 5);
+
+    let args = ["-j", "Dark Harbor 05.mkv", "--context", "lib/Dark Harbor"];
+    assert_eq!(batch(&all, &args), batch(&videos, &args));
+}
+
+/// In a library's call the title from above still reaches the videos beside songs.
+#[test]
+fn a_title_from_above_reaches_videos_beside_songs() {
+    let files = ["SP/05.mkv", "SP/02 - Low Tide.mp3"];
+    let results = Pipeline::new().run_batch(&files, Some("Dark Harbor"));
+    assert_eq!(results[0].title(), Some("Dark Harbor"));
+    assert_eq!(results[1].title(), Some("Low Tide"));
+}
+
+/// The hint to try `--context` is for films and shows.
+#[test]
+fn an_uncertain_song_has_no_hint_for_context() {
+    let stderr = |name: &str| {
+        let output = Command::new(env!("CARGO_BIN_EXE_hunch"))
+            .arg(name)
+            .output()
+            .unwrap();
+        String::from_utf8(output.stderr).unwrap()
+    };
+    assert!(stderr("Night Ferry.mkv").contains("--context"));
+    assert_eq!(stderr("Low Tide.mp3"), "");
+}

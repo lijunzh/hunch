@@ -15,6 +15,8 @@ use std::sync::LazyLock;
 use log::debug;
 use regex::Regex;
 
+use super::reading::music::ENDINGS;
+
 use crate::matcher::span::{MatchSpan, Property};
 use crate::properties::episodes::letters;
 use crate::properties::extras::is_in_folder_of_extras;
@@ -129,14 +131,11 @@ const TAGS: &[Property] = &[
     Property::Season,
     Property::Episode,
 ];
-const SOUND: &[&str] = &[
-    "aac", "aiff", "ape", "flac", "m4a", "mp3", "ogg", "opus", "wav", "wma", "wv",
-];
 /// How many of the files beside a video are asked for the show's title.
 const MAX_BESIDE: usize = 24;
 
 /// Where a video's id is at the end of a name.
-fn video_id(name: &str) -> Option<Span> {
+pub(super) fn video_id(name: &str) -> Option<Span> {
     let cap = VIDEO_ID.captures(name)?;
     let all = cap.get(0)?.range();
     let id = cap.name("id").or(cap.name("behind_dash"))?.as_str();
@@ -542,7 +541,7 @@ fn find(input: &str) -> Option<(Span, Option<Span>)> {
     let start = crate::filename_start(input);
     let name = &input[start..];
     let stem = match name.rsplit_once('.') {
-        Some((_, extension)) if SOUND.contains(&&*extension.to_lowercase()) => return None,
+        Some((_, extension)) if ENDINGS.contains(&&*extension.to_lowercase()) => return None,
         Some((stem, extension))
             if (2..=4).contains(&extension.len())
                 && extension.bytes().all(|b| b.is_ascii_alphanumeric())

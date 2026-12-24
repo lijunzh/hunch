@@ -40,7 +40,7 @@ pub enum Confidence {
 
 /// The type of media detected.
 ///
-/// `#[non_exhaustive]` so future variants (e.g. `Music`, `TVMovie`) can be
+/// `#[non_exhaustive]` so future variants (e.g. `TVMovie`) can be
 /// added in minor releases without a SemVer break. Downstream `match`es must
 /// include a wildcard arm.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -55,6 +55,10 @@ pub enum MediaType {
     /// specials (SP/OVA/OAD/ONA), commercials, menus, tokuten.
     /// The specific marker is available via [`episode_details`](HunchResult::episode_details).
     Extra,
+    /// Music. A song has a [`title`](HunchResult::title); its
+    /// [`artist`](HunchResult::artist), [`album`](HunchResult::album) and
+    /// [`track`](HunchResult::track) are known if its folders and name say them.
+    Music,
 }
 
 /// The result of parsing a media filename.
@@ -277,6 +281,7 @@ impl HunchResult {
             "movie" => Some(MediaType::Movie),
             "episode" => Some(MediaType::Episode),
             "extra" => Some(MediaType::Extra),
+            "music" => Some(MediaType::Music),
             _ => None,
         }
     }
@@ -308,6 +313,36 @@ impl HunchResult {
     #[must_use]
     pub fn is_extra(&self) -> bool {
         self.media_type() == Some(MediaType::Extra)
+    }
+
+    /// `true` if the detected media type is [`MediaType::Music`].
+    ///
+    /// See [`is_movie`](Self::is_movie) for caveats around unknown media type.
+    #[must_use]
+    pub fn is_music(&self) -> bool {
+        self.media_type() == Some(MediaType::Music)
+    }
+
+    /// Who performs a song. On an album by many that is `"Various Artists"`, unless
+    /// the song's name says more.
+    pub fn artist(&self) -> Option<&str> {
+        self.first(Property::Artist)
+    }
+
+    /// Whose album a song is on, if the song has an [`artist`](Self::artist) of its
+    /// own: `"Various Artists"` for a collection.
+    pub fn album_artist(&self) -> Option<&str> {
+        self.first(Property::AlbumArtist)
+    }
+
+    /// The album a song is on.
+    pub fn album(&self) -> Option<&str> {
+        self.first(Property::Album)
+    }
+
+    /// A song's number on its disc.
+    pub fn track(&self) -> Option<i32> {
+        self.first(Property::Track).and_then(|s| s.parse().ok())
     }
 
     /// All "other" flags (e.g., "HDR", "Remux", "Proper").
@@ -482,7 +517,7 @@ fn container_to_mimetype(container: &str) -> Option<&'static str> {
         "mp3" => Some("audio/mpeg"),
         "flac" => Some("audio/flac"),
         "m4a" => Some("audio/mp4"),
-        "ogg" | "oga" => Some("audio/ogg"),
+        "ogg" | "oga" | "opus" => Some("audio/ogg"),
         "wav" => Some("audio/wav"),
         "wma" => Some("audio/x-ms-wma"),
         "aac" => Some("audio/aac"),
@@ -538,6 +573,14 @@ mod tests {
         assert!(r.is_extra());
         assert!(!r.is_movie());
         assert!(!r.is_episode());
+    }
+
+    #[test]
+    fn is_music_true_when_media_type_is_music() {
+        let mut r = empty_result();
+        r.set(Property::MediaType, "music");
+        assert!(r.is_music());
+        assert!(!r.is_movie() && !r.is_episode() && !r.is_extra());
     }
 
     #[test]

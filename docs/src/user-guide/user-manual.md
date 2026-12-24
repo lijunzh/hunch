@@ -66,7 +66,7 @@ properties, it carries fields that start with an underscore:
 | Field | Meaning |
 |---|---|
 | `_filename` | The input exactly as given. With `--batch`, the file's name; with `--batch -r`, its path from the folder |
-| `_confidence` | `high`, `medium` or `low`. On `low`, retry with `--context <dir>` or `--batch`, or check the result before acting on it |
+| `_confidence` | `high`, `medium` or `low`. On `low`, retry with `--context <dir>` or `--batch` (they don't change how a song is read), or check the result before acting on it |
 | `_error` | Only with `hunch -j -`: why this line has no result. There is no other field then |
 
 With `--batch`, files whose names are not valid UTF-8 are skipped, with a
@@ -262,7 +262,7 @@ fn main() {
 }
 ```
 
-All three return `false` when the media type is unknown (rather than
+`is_music()` (added in v2.12.0) does the same for songs. All of them return `false` when the media type is unknown (rather than
 defaulting to a guess). Callers that need to distinguish "definitely
 not X" from "unknown" should use
 [`media_type()`](https://docs.rs/hunch/latest/hunch/struct.HunchResult.html#method.media_type)
@@ -337,7 +337,7 @@ A property that a name gives more than once comes back as a JSON array:
 | `date` | 2024-03-15 | `Show.2024.03.15` |
 | `container` | mkv | `movie.mkv` |
 | `mimetype` | video/x-matroska | (from the container) |
-| `type` | movie / episode / extra | (inferred) |
+| `type` | movie / episode / extra / music | (inferred) |
 
 ### Video
 
@@ -434,6 +434,52 @@ HDR10. A name without one gives none, which doesn't mean that the video is SDR.
 | `language` | English | `English` |
 | `subtitle_language` | fr | `VOSTFR`, `sub.French` |
 | `country` | US | `US` |
+
+### Music
+
+hunch reads songs from version 2.12 on. A sound file has the type `music`, and
+its folders say whose song it is:
+
+```text
+Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
+  → artist=Harbor Lights, album=Night Ferry, year=2017, track=3, title=Low Tide
+```
+
+| Property | Example value | Example input |
+|---|---|---|
+| `artist` | Harbor Lights | `Harbor Lights/Night Ferry/03 - Low Tide.flac` |
+| `album` | Night Ferry | the same |
+| `album_artist` | Various Artists | `Various Artists/Harbor Hits/06 - Mara Quill - Low Tide.mp3` |
+| `track` | 3 | `03 - Low Tide.flac` |
+| `disc` | 2 | `CD2/03 - Low Tide.flac`, `203 - Low Tide.flac` |
+
+- **`album_artist` is only there** if the song has an artist of its own.
+- **The form is the one that Plex and Jellyfin use,** `Artist/Album/Song`, with
+  or without a year behind the album and a folder for each disc.
+- **A name without folders says less.** `Harbor Lights - Low Tide.mp3` is read,
+  but hunch can't know when the artist stands behind the song.
+- **A file can repeat what its folders say,** as Lidarr and Bandcamp write it:
+  `Harbor Lights/Night Ferry/Harbor Lights - Night Ferry - 03 - Low Tide.flac`
+  gives the same.
+- **hunch guesses at a folder above `Artist - Album`.** In
+  `Harbor Lights/Night Ferry - Fog/` it is the artist's, in
+  `Backup/Harbor Lights - Night Ferry/` it isn't. Common names such as
+  `Downloads` are known, and a year between the two, `[FLAC]` or the song's own
+  name can tell. Otherwise the folder above counts as the artist, and the
+  confidence is `medium` at most.
+- **`edition` is what the album's folder says,** such as "2011 Remaster".
+- **Sound files are** `.aac`, `.aif`, `.aiff`, `.ape`, `.dff`, `.dsf`, `.flac`,
+  `.m4a`, `.m4b`, `.mp3`, `.oga`, `.ogg`, `.opus`, `.wav`, `.wma` and `.wv`.
+  Audiobooks are read as music, too.
+- **Some are episodes or belong to a film:** those with an episode's mark
+  (`S01E05`, or `Episode 12` without a track in front), with a database id, in a
+  folder called `Season 1`, or in one called `Podcasts` if hunch finds an
+  episode's number or a day in the name. So do most names of releases, which have
+  dots for spaces and end with their codec: `Night.Ferry.2017.x264.AAC`.
+- **`--batch` reads sound files, too,** each by itself. It leaves out those
+  called `theme`, such as `theme.mp3`, which media servers play behind the menu
+  of a film or show.
+- **Videos of songs** are read as films.
 
 ---
 
