@@ -240,3 +240,18 @@ fn numbered_films_of_a_collection_are_no_episodes() {
         ]
     );
 }
+
+/// The show's other files know its title better than a folder called `dh`. A
+/// film with its year in front has its own title.
+#[test]
+fn an_inherited_title_beats_the_folder_but_not_the_file() {
+    let title = |name: &str| {
+        Pipeline::new().run_batch(&[name], Some("Dark Harbor"))[0]
+            .title()
+            .map(str::to_string)
+    };
+    let show = title("dh/Season 1/(2019) Low Tide.mkv");
+    assert_eq!(show.as_deref(), Some("Dark Harbor"));
+    let film = title("films/(2019) Night Ferry.mkv");
+    assert_eq!(film.as_deref(), Some("Night Ferry"));
+}
