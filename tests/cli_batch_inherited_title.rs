@@ -166,3 +166,73 @@ fn another_shows_season_keeps_its_name() {
         );
     }
 }
+
+#[test]
+fn extras_keep_the_title_of_their_film_or_show() {
+    for (files, title) in [
+        (
+            [
+                "Night Ferry (2017)/Night Ferry (2017).mkv",
+                "Night Ferry (2017)/Special Features/Deleted Scenes.mkv",
+            ],
+            "Night Ferry",
+        ),
+        (
+            [
+                "Night Ferry (2017)/Night Ferry (2017).mkv",
+                "Night Ferry (2017)/Bonus Disc/title00.mkv",
+            ],
+            "Night Ferry",
+        ),
+        (
+            [
+                "Dark Harbor/Dark.Harbor.S01E01.mkv",
+                "Dark Harbor/Webisodes/05.mkv",
+            ],
+            "Dark Harbor",
+        ),
+    ] {
+        assert_eq!(
+            batch_result(&files, files[1])["title"],
+            title,
+            "{}",
+            files[1]
+        );
+    }
+}
+
+#[test]
+fn what_has_a_season_or_year_of_its_own_keeps_its_title() {
+    for (files, title) in [
+        // One loose film in a pack of seasons
+        (
+            [
+                "Dark Harbor S01-S03/The Lost Ship (2019).mkv",
+                "Dark Harbor S01-S03/Dark Harbor S02/01 - Fog.mkv",
+            ],
+            "Dark Harbor",
+        ),
+        // A show or a film that is called after the first film
+        (
+            [
+                "Dark Harbor/Dark Harbor (2011).mkv",
+                "Dark Harbor/Dark Harbor Rebels/Season 1/01.mkv",
+            ],
+            "Dark Harbor Rebels",
+        ),
+        (
+            [
+                "Night Ferry/Night Ferry (2017).mkv",
+                "Night Ferry/Night Ferry Returns (2019)/movie.mkv",
+            ],
+            "Night Ferry Returns",
+        ),
+    ] {
+        assert_eq!(
+            batch_result(&files, files[1])["title"],
+            title,
+            "{}",
+            files[1]
+        );
+    }
+}

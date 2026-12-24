@@ -61,7 +61,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   markers were mistaken for episode titles.
 - **Recursive batch titles** no longer leak from loose files into a different
   show's named folder. Structural season and special folders can still inherit
-  a title from above, including named subfolders within a season.
+  a title from above, including named subfolders within a season, a show's own
+  folder or a film's.
 - **A year in round brackets in front of the title** no longer hides it:
   `(2019) Dark Harbor.mkv` and `(2019) Dark Harbor/Season 1/05.mkv` had no
   title.

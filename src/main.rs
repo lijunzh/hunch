@@ -384,58 +384,42 @@ fn group_by_parent(files: &[BatchFile]) -> BTreeMap<String, Vec<usize>> {
     groups
 }
 
-/// Find the cached title from the nearest ancestor directory.
+/// Find the title of the nearest folder above whose loose files share one, if the files in
+/// `child_key` belong to it.
 ///
-/// Walks up the directory tree from `child_key` and returns the first
-/// cached title found, provided the directories below it do not supply
-/// their own title before a season folder. Once a season folder is reached,
-/// its descendants belong to the show, even if they have names of their own.
+/// - In the title's own folder (`Night Ferry (2017)/`, `Dark.Harbor.S02/`) and in a bare season
+///   (`Season 2/`) they do, also in folders with a name, such as `Special Features/`. Only a
+///   name with a season or year of its own is something else: `Other Show/Season 1/`.
+/// - In any other folder (`Downloads/`) each folder with a title of its own is something else.
 fn find_ancestor_title<'a>(
     pipeline: &Pipeline,
     child_key: &str,
     dir_titles: &'a BTreeMap<String, String>,
 ) -> Option<&'a str> {
-    let mut current = child_key;
-    loop {
-        let parent = Path::new(current)
-            .parent()
-            .and_then(|p| p.to_str())
-            .unwrap_or("");
+    // The slash marks a name as a folder's.
+    let read = |name: &str| pipeline.run(&format!("{name}/"));
+    let above = Path::new(child_key).ancestors().skip(1);
+    let (parent, title) = above
+        .filter_map(|dir| Some((dir, dir_titles.get(dir.to_str()?)?)))
+        .next()?;
+    let is_title = |own: &str| own.eq_ignore_ascii_case(title);
+    let folder = parent.file_name().and_then(|name| name.to_str()).map(read);
+    let is_own =
+        folder.is_some_and(|folder| folder.title().map_or(folder.season().is_some(), is_title));
 
-        if parent == current {
+    let mut has_name = false;
+    for component in Path::new(child_key).strip_prefix(parent).ok()?.components() {
+        let folder = read(component.as_os_str().to_str()?);
+        let has_season = folder.season().is_some();
+        has_name |= folder.title().is_some_and(|own| !is_title(own));
+        if has_name && (!is_own || has_season || folder.year().is_some()) {
+            return None;
+        }
+        if has_season {
             break;
         }
-
-        if let Some(title) = dir_titles.get(parent) {
-            // A cached title from a season folder belongs to its show, whether or not
-            // the folder has the show's name, too: `Season 2/`, `Dark.Harbor.S02/`.
-            if let Some(name) = Path::new(parent).file_name().and_then(|n| n.to_str()) {
-                let result = pipeline.run(&format!("{name}/"));
-                if result.season().is_some() {
-                    return Some(title.as_str());
-                }
-            }
-
-            // Check each directory below the cache in order. A named show
-            // before a season starts a new context, unless it is the same
-            // show; a named folder within a season does not. A trailing slash
-            // marks each name as a folder.
-            for component in Path::new(child_key).strip_prefix(parent).ok()?.components() {
-                let name = component.as_os_str().to_str()?;
-                let result = pipeline.run(&format!("{name}/"));
-                if result.title().is_some_and(|own| own != title) {
-                    return None;
-                }
-                if result.season().is_some() {
-                    break;
-                }
-            }
-            return Some(title.as_str());
-        }
-
-        current = parent;
     }
-    None
+    Some(title)
 }
 
 /// Find the title that most of a group's results share.
