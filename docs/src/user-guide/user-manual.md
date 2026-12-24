@@ -472,9 +472,10 @@ Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
   `.m4a`, `.m4b`, `.mp3`, `.oga`, `.ogg`, `.opus`, `.wav`, `.wma` and `.wv`.
   Audiobooks are read as music, too.
 - **Some are episodes or belong to a film:** those with an episode's mark
-  (`S01E05`, `Episode 12`), with a database id, or in a folder called `Podcasts`
-  or `Season 1`. So do most names of releases, which have dots for spaces and
-  end with their codec: `Night.Ferry.2017.x264.AAC`.
+  (`S01E05`, `Episode 12`), with a database id, in a folder called `Season 1`,
+  or with a number or a day in one called `Podcasts`. So do most names of
+  releases, which have dots for spaces and end with their codec:
+  `Night.Ferry.2017.x264.AAC`.
 - **`--batch` reads sound files, too,** each by itself. It leaves out those
   called `theme`, such as `theme.mp3`, which media servers play behind the menu
   of a film or show.

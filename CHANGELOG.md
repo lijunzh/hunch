@@ -45,9 +45,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   Season, episode and tags of a sample are kept, and `other` says `Sample`.
 - **Sound files have the type `music`,** where they had `episode` or `movie`: the
   3 in `03 - Low Tide.flac` was an episode. They have a `container` now, and
-  `--batch` reads them, except those called `theme`. Podcasts, files with an
-  episode's mark, and most names of releases that end with their codec
-  (`Night.Ferry.2017.x264.AAC`) are read as before.
+  `--batch` reads them, except those called `theme`. Files with an episode's
+  mark, those with a number or a day in a folder called `Podcasts`, and most
+  names of releases that end with their codec (`Night.Ferry.2017.x264.AAC`) are
+  read as before.
 
 ### Fixed
 
