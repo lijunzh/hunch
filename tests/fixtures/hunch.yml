@@ -2916,3 +2916,34 @@
 ? Night.Ferry.2017.1080p.WEB-DL.DTS-HD.MA.5.1.mkv
 : title: Night Ferry
   year: 2017
+
+# Films from before 1920. Without brackets the number can be an episode.
+? Night Ferry (1917).mkv
+? Night Ferry (1917)
+? Night Ferry (1917)/Night Ferry (1917).mkv
+? Night Ferry (1917)/movie.mkv
+: title: Night Ferry
+  year: 1917
+
+? Night Ferry (1902) 1080p BluRay x264-GRP.mkv
+: title: Night Ferry
+  year: 1902
+  screen_size: 1080p
+  source: Blu-ray
+  release_group: GRP
+
+? 1917 (2019).mkv
+: title: "1917"
+  year: 2019
+
+? Dark.Harbor.1910.mkv
+: title: Dark Harbor
+  season: 19
+  episode: 10
+
+# No show is that old: behind an episode it is the absolute episode.
+? Dark Harbor S21E15 (1905) 1080p.mkv
+: title: Dark Harbor
+  season: 21
+  episode: 15
+  absolute_episode: 1905

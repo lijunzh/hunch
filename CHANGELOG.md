@@ -43,6 +43,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 - **Shows named after a year** have a title: `1936.S02E05.mkv` had only the year
   1936. The number is still the year if a folder gives another title, or if no
   season or episode is right behind it.
+- **Films from 1900 to 1919** have their year if it is in round brackets
+  behind the title: `Night Ferry (1917).mkv` had none, and 1917 was an
+  alternative title. Without brackets, `Dark.Harbor.1910.mkv` is still season
+  19, episode 10.
 
 ### Dependencies
 
