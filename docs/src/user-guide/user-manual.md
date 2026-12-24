@@ -66,7 +66,7 @@ properties, it carries fields that start with an underscore:
 | Field | Meaning |
 |---|---|
 | `_filename` | The input exactly as given. With `--batch`, the file's name; with `--batch -r`, its path from the folder |
-| `_confidence` | `high`, `medium` or `low`. On `low`, retry with `--context <dir>` or `--batch`, or check the result before acting on it |
+| `_confidence` | `high`, `medium` or `low`. On `low`, retry with `--context <dir>` or `--batch` (they don't change how a song is read), or check the result before acting on it |
 | `_error` | Only with `hunch -j -`: why this line has no result. There is no other field then |
 
 With `--batch`, files whose names are not valid UTF-8 are skipped, with a
@@ -458,15 +458,23 @@ Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
   or without a year behind the album and a folder for each disc.
 - **A name without folders says less.** `Harbor Lights - Low Tide.mp3` is read,
   but hunch can't know when the artist stands behind the song.
-- **A file can repeat its folders,** as Lidarr and Bandcamp write it:
-  `Harbor Lights - Night Ferry - 03 - Low Tide.flac` has the same title.
+- **A file can repeat what its folders say,** as Lidarr and Bandcamp write it:
+  `Harbor Lights/Night Ferry/Harbor Lights - Night Ferry - 03 - Low Tide.flac`
+  gives the same.
+- **hunch guesses at a folder above `Artist - Album`.** In
+  `Harbor Lights/Night Ferry - Fog/` it is the artist's, in
+  `Backup/Harbor Lights - Night Ferry/` it isn't. Common names such as
+  `Downloads` are known, and a year between the two, `[FLAC]` or the song's own
+  name can tell. Otherwise the folder above counts as the artist, and the
+  confidence is `medium`.
 - **`edition` is what the album's folder says,** such as "2011 Remaster".
 - **Sound files are** `.aac`, `.aif`, `.aiff`, `.ape`, `.dff`, `.dsf`, `.flac`,
   `.m4a`, `.m4b`, `.mp3`, `.oga`, `.ogg`, `.opus`, `.wav`, `.wma` and `.wv`.
-  Audiobooks and podcasts are read as music, too.
-- **Some belong to a film or show:** those with an episode's mark (`S01E05`), in
-  a season's folder, or with a database id. So do the names of releases, which
-  have dots for spaces and end with their codec: `Night.Ferry.2017.x264.AAC`.
+  Audiobooks are read as music, too.
+- **Some are episodes or belong to a film:** those with an episode's mark
+  (`S01E05`, `Episode 12`), with a database id, or in a folder called `Podcasts`
+  or `Season 1`. So do most names of releases, which have dots for spaces and
+  end with their codec: `Night.Ferry.2017.x264.AAC`.
 - **`--batch` reads sound files, too,** each by itself. It leaves out those
   called `theme`, such as `theme.mp3`, which media servers play behind the menu
   of a film or show.

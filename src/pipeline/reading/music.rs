@@ -14,7 +14,7 @@ use crate::hunch_result::{Confidence, HunchResult};
 use crate::matcher::span::{MatchSpan, Property};
 use crate::pipeline::clutter::video_id;
 use crate::properties::episodes::letters;
-use crate::properties::year;
+use crate::properties::{date, year};
 
 /// The endings of sound files. Not `mka` and `ac3`, which are more often the sound of a video
 /// beside them.
@@ -38,76 +38,109 @@ const ROOTS: &[&str] = &[
     "itunes media",
     "itunes music",
     "music",
+    "musica",
     "musik",
+    "musique",
+    "muziek",
     "my music",
+    "música",
     "temp",
     "tmp",
     "torrents",
+    "музыка",
+    "音乐",
+    "音楽",
+    "音樂",
 ];
 
 /// Folders that sort songs. Only in front of an artist: an album can be called "Home".
 const SHELVES: &[&str] = &[
+    "alternative",
+    "ambient",
     "anime",
     "arabic",
     "audio",
     "audiobooks",
+    "bandcamp",
     "blues",
+    "cds",
     "chinese",
+    "christmas",
     "classical",
     "classics",
+    "collection",
+    "complete",
     "country",
+    "dance",
     "data",
     "electronic",
     "english",
     "film",
     "films",
+    "finished",
+    "flacs",
     "folk",
     "french",
+    "funk",
     "german",
+    "hi-res",
     "hindi",
     "hip hop",
     "hip-hop",
     "home",
+    "import",
+    "inbox",
+    "indie",
     "italian",
     "japanese",
     "jazz",
+    "kids",
     "korean",
+    "latin",
+    "library",
+    "lossless",
     "media",
     "metal",
     "mnt",
     "movie",
     "movies",
+    "mp3s",
+    "music library",
+    "new",
+    "new music",
+    "non-album",
     "ost",
     "podcasts",
     "pop",
     "portuguese",
+    "punk",
+    "r&b",
+    "rap",
+    "reggae",
     "rock",
     "russian",
+    "seeding",
     "series",
     "share",
     "shows",
     "songs",
+    "soul",
+    "soulseek",
     "soundtrack",
     "soundtracks",
     "spanish",
+    "techno",
     "thai",
     "tv",
     "tv shows",
+    "unsorted",
     "usb",
     "users",
     "video",
     "videos",
+    "vinyl",
     "volumes",
-];
-
-/// Folders that sort what an artist has made.
-const KINDS: &[&str] = &[
-    "albums",
-    "discography",
-    "eps",
-    "live albums",
-    "singles",
-    "studio albums",
+    "world",
 ];
 
 const NUMBERS: &[&str] = &["one", "two", "three", "four", "five", "six"];
@@ -119,7 +152,7 @@ fn regex(pattern: &str) -> Regex {
 /// `CD1`, `[CD2]`, `Disc Two`, `CD 2 - Live`, `Digital Media 02`
 static DISC: LazyLock<Regex> = LazyLock::new(|| {
     regex(
-        r"(?i)^[\[(]?(?:cd|dis[ck]|digital media)[\s._-]*0*(?P<disc>[1-9]\d?|one|two|three|four|five|six)(?:[\s._]+of[\s._]+\d+)?(?:[\])]|[\s._]*[-–:(\[].*)?$",
+        r"(?i)^[\[(]?(?:cd|dis[ck]|disque|диск|digital media)[\s._-]*0*(?P<disc>[1-9]\d?|one|two|three|four|five|six)(?:[\s._]+of[\s._]+\d+)?(?:[\])]|[\s._]*[-–:(\[].*|[\s._]+\p{Alphabetic}.*)?$",
     )
 });
 
@@ -135,13 +168,50 @@ static LAST_DISC: LazyLock<Regex> = LazyLock::new(|| {
 /// folder
 static MANY_ARTISTS: LazyLock<Regex> = LazyLock::new(|| {
     regex(
-        r"(?i)^(?:v\.?\s?a\.?|aa\.?\s?vv\.?|various(?:\s+artists)?|compilations|verschiedene(?:\s+interpreten)?|artistes\s+divers|varios\s+artistas|artisti\s+vari|群星|合[輯辑]|オムニバス)$",
+        r"(?i)^(?:v\.?\s?a\.?|aa\.?\s?vv\.?|various(?:\s+artists)?|compilations|verschiedene(?:\s+interpreten)?|artistes\s+divers|v[aá]rios\s+artistas|artisti\s+vari|vari\s+artisti|разные\s+исполнители|群星|合[輯辑]|オムニバス)$",
     )
 });
 
-/// All that an artist has made: `Harbor Lights - Discography (1987-2017)`
-static DISCOGRAPHY: LazyLock<Regex> =
-    LazyLock::new(|| regex(r"(?i)[\s._-]+(?:complete[\s._-]+|full[\s._-]+)?discography\b.*$"));
+/// All that an artist has made: `Harbor Lights - Discography (1987-2017)`, `Harbor Lights -
+/// The Complete Albums`
+static DISCOGRAPHY: LazyLock<Regex> = LazyLock::new(|| {
+    regex(
+        r"(?i)(?:[\s._(\[-]+(?:complete[\s._-]+|full[\s._-]+)?discography|\s+[-–—]\s+(?:the\s+)?(?:complete\s+)?(?:studio\s+)?(?:albums|collection|works))\b.*$",
+    )
+});
+
+/// Folders that sort what an artist has made: `Albums`, `Singles & EPs`
+static KIND: LazyLock<Regex> = LazyLock::new(|| {
+    regex(
+        r"(?i)^(?:discography|(?:(?:live|studio)\s+)?(?:albums|singles|eps)(?:\s*(?:&|\+|,|and)\s*(?:albums|singles|eps))*)$",
+    )
+});
+
+/// The same between an artist and an album, where it can't be an album or a band called "Live":
+/// `Live`, `EP`, `01. Studio Albums`, `2017`
+static KIND_BETWEEN: LazyLock<Regex> = LazyLock::new(|| {
+    regex(
+        r"(?i)^(?:\d{4}|(?:\d{1,2}[\s._-]+)?(?:bootlegs?|compilations?|demos?|eps?|live|remixes|singles?|(?:(?:live|studio)\s+)?albums?))$",
+    )
+});
+
+/// What an album's title can end with, but not an artist's: `Night Ferry - EP`
+static KIND_OF_ALBUM: LazyLock<Regex> = LazyLock::new(|| {
+    regex(
+        r"(?i)^(?:e\.?p\.?|(?:maxi[\s-]+)?single|(?:the\s+)?remix(?:es)?(?:\s+e\.?p\.?)?|.*\bedition)$",
+    )
+});
+
+/// Folders that sort by year or letter: `2017`, `80s`, `H`, `A-F`
+static DRAWER: LazyLock<Regex> =
+    LazyLock::new(|| regex(r"(?i)^(?:\d{4}s?|\d0s|[a-z#]|[a-z0-9]\s?-\s?[a-z0-9])$"));
+
+/// What counts the parts of a work, and is nobody's name: `Chapter 3`, `Vol. 2`, `05`
+static PART: LazyLock<Regex> = LazyLock::new(|| {
+    regex(
+        r"(?i)^(?:\d{1,2}|(?:act|band|book|chapter|kapitel|lesson|part|scene|side|teil|vol(?:ume)?)[\s._-]*(?:\d+|[a-z]|[ivx]+|one|two|three|four|five|six))$",
+    )
+});
 
 /// Something in brackets at the end of a name.
 static LAST_BRACKET: LazyLock<Regex> = LazyLock::new(|| {
@@ -181,7 +251,7 @@ static MOVEMENT: LazyLock<Regex> = LazyLock::new(|| regex(r"^[IVX]{1,5}[.:]\s"))
 /// `Harbor Lights - The Score` and `Harbor Lights - Soundtrack to a Harbor`.
 static OF_FILM: LazyLock<Regex> = LazyLock::new(|| {
     regex(
-        r"(?i)^(?:(?:(?:the\s+)?(?:original|motion\s+picture|film|game|movie|series|television|tv)\s+)+(?:ost|score|soundtrack)\b|(?:ost|score|(?:the\s+)?soundtrack)\s*(?:$|[^\sa-z]|vol|cd|disc))",
+        r"(?i)^(?:(?:(?:the\s+)?(?:original|motion\s+picture|film|game|movie|series|television|tv)\s+)+(?:ost|score|soundtrack)\b|(?:music|songs)\s+(?:from|for)\s+the\b|(?:ost|score|(?:the\s+)?soundtrack)\s*(?:$|[^\sa-z]|vol|cd|disc))",
     )
 });
 
@@ -194,9 +264,16 @@ static EPISODE: LazyLock<Regex> = LazyLock::new(|| {
     regex(r"(?i)(?:^|[^a-z0-9])(?:s\d{1,2}[\s._-]*e\d{1,4}|\d{1,2}x\d{2,3})(?:[^0-9]|$)")
 });
 
+/// The same in words, `Harbor Talk - Episode 12`. A song has it behind its track:
+/// `05 - Episode 12`.
+static EPISODE_WORD: LazyLock<Regex> = LazyLock::new(|| {
+    regex(r"(?:^|[\s_-])(?:(?i:episode)[\s_.]*|(?i:ep)\.[\s_]*|Ep[\s_]?|(?i:ep))\d{1,4}\b")
+});
+
 /// Whether a file is a song. The ending of a sound file says so, unless something is clearer:
 ///
-/// - an episode's mark or a season's folder: `Dark Harbor S01E05.mp3`, `Season 1/05.mp3`;
+/// - an episode's mark, a season's folder or one for podcasts: `Dark Harbor S01E05.mp3`,
+///   `Season 1/05.mp3`, `Podcasts/Harbor Talk/2017-05-12 - Low Tide.mp3`;
 /// - the id of a film or show: `Night Ferry (2017) {tmdb-12345}.mp3`;
 /// - a release's name, where the codec is the last of its tags: `Night.Ferry.2017.x264.AAC`.
 pub(crate) fn is_song(path: &str, matches: &[MatchSpan]) -> bool {
@@ -207,37 +284,30 @@ pub(crate) fn is_song(path: &str, matches: &[MatchSpan]) -> bool {
     let start = crate::filename_start(path);
     let name = &path[start..path.len() - ending.len() - 1];
     let own: Vec<_> = matches.iter().filter(|m| m.start >= start).collect();
-    // `Season 1/`, `Season 1 (2017)/`, but not `Season 1 Soundtrack/` and `Special/`
-    let folder = names(path).0.pop().unwrap_or_default();
-    let is_digit = |c: char| c.is_ascii_digit();
-    let is_season = |m: &MatchSpan| {
-        let behind = path.get(m.end..folder.end).map(letters);
-        m.property == Season
-            && m.start == folder.start
-            && path[m.start..m.end].contains(is_digit)
-            && behind.is_some_and(|behind| behind.chars().all(is_digit))
-    };
+    let is_numbered = in_front(name).is_some_and(|number| number.has_name);
     let is_id = |m: &&MatchSpan| matches!(m.property, ImdbId | TmdbId | TvdbId);
-    if EPISODE.is_match(name) || matches.iter().any(is_season) || own.iter().any(is_id) {
+    if EPISODE.is_match(name)
+        || !is_numbered && EPISODE_WORD.is_match(name)
+        || own.iter().any(is_id)
+        || is_in_shows_folder(path, name, matches)
+    {
         return false;
     }
     // `272p`, `DivX5` and `R5`, which hunch has no such property for
     static PICTURE: LazyLock<Regex> =
         LazyLock::new(|| regex(r"(?i)\b(?:\d{3,4}[pi]|divx\d?|r5)\b"));
-    let is_of_picture = |m: &&MatchSpan| matches!(m.property, ScreenSize | VideoCodec);
-    let is_source = |m: &&MatchSpan| is_of_picture(m) || m.property == Source;
     let is_tag = |m: &&MatchSpan| {
-        is_source(m) || matches!(m.property, Container | Year | Date | Season | Episode)
+        is_of_film(m) || matches!(m.property, Container | Year | Date | Season | Episode)
     };
     let count = |is_it: &dyn Fn(&&MatchSpan) -> bool| own.iter().filter(|m| is_it(m)).count();
+    let is_of_picture = |m: &&MatchSpan| is_of_film(m) && m.property != Source;
     let of_picture = count(&is_of_picture).max(PICTURE.find_iter(name).count());
     // `Night.Ferry.2017`, `Night Ferry.2017_BluRay`
     let ends_in_tag = own.iter().any(|m| {
-        let is_last = m.end == start + name.len() && is_source(m);
+        let is_last = m.end == start + name.len() && is_of_film(m);
         is_last && path[start..m.start].ends_with(['.', '_'])
     });
     let is_release = name.contains('.') && !name.contains([' ', '_']) || ends_in_tag;
-    let is_numbered = in_front(name).is_some_and(|number| number.has_name);
     match is_release {
         // `03.Low.Tide.Live.DVD.flac`, but not `12.Harbors.2017.WEB-DL.AAC`
         true if is_numbered => of_picture == 0 && count(&is_tag) < 2,
@@ -245,6 +315,46 @@ pub(crate) fn is_song(path: &str, matches: &[MatchSpan]) -> bool {
         // `Low Tide (Live DVD)` and `Low Tide [4K]`, but not `Night Ferry (2017) 720p BluRay`
         false => of_picture == 0 || of_picture + count(&|m| m.property == Source) < 2,
     }
+}
+
+/// Whether a tag is about the picture or where it comes from.
+fn is_of_film(tag: &MatchSpan) -> bool {
+    use Property::*;
+    matches!(tag.property, ScreenSize | VideoCodec | Source)
+}
+
+/// Whether a folder says that a file is an episode: `Season 1/`, `Season 1 [1080p]/`,
+/// `Dark Harbor S01/`, `Dark Harbor/Dark Harbor Season 1/`, and `Podcasts/` for one with a
+/// number or a day. Not `Season 1 Soundtrack/`, `Special/` and `Mara Quill/Dark Harbor Season 1/`.
+fn is_in_shows_folder(path: &str, name: &str, tags: &[MatchSpan]) -> bool {
+    static OF_MUSIC: LazyLock<Regex> =
+        LazyLock::new(|| regex(r"(?i)\b(?:album|music|ost|score|songs?|soundtracks?)\b"));
+    static MARK: LazyLock<Regex> = LazyLock::new(|| regex(r"(?i)^s\d"));
+    let folders = names(path).0;
+    let Some(last) = folders.last() else {
+        return false;
+    };
+    let above = folders
+        .len()
+        .checked_sub(2)
+        .map(|at| &path[folders[at].clone()]);
+    let own = tags
+        .iter()
+        .filter(|tag| last.start <= tag.start && tag.end <= last.end);
+    let has_picture = own.clone().any(is_of_film);
+    let is_digit = |c: char| c.is_ascii_digit();
+    let mut seasons = own.filter(|tag| tag.property == Property::Season);
+    let is_season = seasons.any(|season| {
+        let text = &path[season.start..season.end];
+        let show = &path[last.start..season.start];
+        let is_first = show.is_empty() || above.is_some_and(|above| same(show, above));
+        let is_last = letters(&path[season.end..last.end]).chars().all(is_digit);
+        text.contains(is_digit) && (is_first || MARK.is_match(text)) && (is_last || has_picture)
+    });
+    let mut folders = folders.iter().map(|folder| &path[folder.clone()]);
+    let is_podcast = folders.any(|folder| folder.eq_ignore_ascii_case("podcasts"))
+        && (in_front(name).is_some() || !date::find_matches(name).is_empty());
+    is_podcast || is_season && !OF_MUSIC.is_match(&path[last.clone()])
 }
 
 /// The ending of a sound file, if a path has one.
@@ -265,7 +375,7 @@ pub(crate) fn ending(path: &str) -> Option<&str> {
 pub(crate) fn result(path: &str, tags: Vec<MatchSpan>) -> HunchResult {
     let reading = read(path, &tags);
     let says = |property| reading.get(property).is_some();
-    let is_placed = says(Property::Artist) && says(Property::Album);
+    let is_placed = says(Property::Artist) && says(Property::Album) && !reading.is_guess;
     let confidence = match (is_placed, says(Property::Track)) {
         (true, true) => Confidence::High,
         (false, false) => Confidence::Low,
@@ -309,10 +419,7 @@ fn read(path: &str, tags: &[MatchSpan]) -> Reading {
     if let Some(tag) = tags.iter().find(is_ending) {
         file.end = tag.start - 1;
     }
-    // `03 - Low Tide` and `Harbor Lights - Low Tide` are on an album. The folder of
-    // `mara/Low Tide.mp3` can be anything.
-    let is_on_album = in_front(&path[file.clone()]).is_some() || divide(path, &file).is_some();
-    let album = Album::read(path, folders, tags, is_on_album, &mut reading);
+    let album = Album::read(path, folders, &file, tags, &mut reading);
     read_song(path, file, &album, &mut reading);
     reading
 }
@@ -331,8 +438,8 @@ impl Album {
     fn read(
         path: &str,
         mut folders: Vec<Range<usize>>,
+        file: &Range<usize>,
         tags: &[MatchSpan],
-        is_on_album: bool,
         reading: &mut Reading,
     ) -> Self {
         let mut album = Self::default();
@@ -361,49 +468,97 @@ impl Album {
         let mut artist = folders
             .pop()
             .map(|folder| (folder, "it is the folder above the album"));
-        if !has_album {
+        // `Harbor Lights/Singles/`, `Various Artists/Mara Quill - Low Tide.mp3`
+        if !has_album || artist.is_none() && MANY_ARTISTS.is_match(&path[last.clone()]) {
             artist = Some((last, "it is the folder above the songs"));
         } else {
-            let mut name = AlbumName::new(path, last.clone(), tags);
-            let folder_above = artist
-                .as_ref()
-                .map(|(folder, _)| value(&path[folder.clone()]));
-            if let Some((first, second)) = name.artist.take().or_else(|| divide(path, &name.title))
-            {
-                let own = value(&path[first.clone()]);
-                match folder_above.map(|above| same(&own, &above)) {
+            let mut name = AlbumName::new(path, last, tags);
+            let by_year = name.artist.take();
+            let has_year_between = by_year.is_some();
+            if let Some((first, second)) = by_year.or_else(|| divide(path, &name.title)) {
+                let own = artist_in(path, &first);
+                let above = artist.as_ref().map(|(folder, _)| artist_in(path, folder));
+                let is_same = above.as_ref().is_some_and(|above| same(&own, above));
+                // `Harbor Lights/05 - Night Ferry/` is called "Night Ferry", and
+                // `Harbor Lights/Vol. 2 - Night Ferry/` all of it.
+                let is_part = PART.is_match(&own);
+                let is_volume = is_part && own.contains(char::is_alphabetic);
+                // Whether the album is by the folder above: `Harbor Lights/Night Ferry - EP/`,
+                // but not `complete/Harbor Lights - Night Ferry [FLAC]/` and
+                // `2017/Harbor Lights - Night Ferry/`. If nothing says so, it is a guess.
+                let is_by_above = above.filter(|_| !is_same && !is_part).is_some_and(|above| {
+                    let text = path[second.clone()].trim();
+                    let is_sure = KIND_OF_ALBUM.is_match(text)
+                        || is_in_front(path, file, &above)
+                        || same(&artist_in(path, &second), &above);
+                    // An album can be called "Live", and "Night Ferry - Live" can be one.
+                    let is_release =
+                        (name.has_format || has_year_between) && !ONLY_VERSION.is_match(text);
+                    let is_stored = DRAWER.is_match(&above) || is_in_front(path, file, &own);
+                    reading.is_guess = !is_sure && !is_stored;
+                    is_sure || !is_stored && !is_release
+                });
+                name.title = second.clone();
+                if is_by_above || is_volume {
+                    name.title.start = first.start;
+                } else if OF_FILM.is_match(&path[second]) {
                     // `Night Ferry - Original Soundtrack/` is called after its film, and a
                     // folder of that name above it is the film's, too.
-                    None | Some(true) if OF_FILM.is_match(&path[second.clone()]) => {
-                        name.title = first.start..second.end;
-                        album.is_by_many = true;
-                    }
-                    // `Harbor Lights/Harbor Lights - Night Ferry/`
-                    Some(true) => name.title = second,
-                    Some(false) => name.title = first.start..second.end,
+                    name.title.start = first.start;
+                    album.is_by_many = true;
+                    artist = artist.filter(|_| is_same);
+                } else if !is_same && !is_part {
                     // `Harbor Lights - Night Ferry (2016) [FLAC]/`
-                    None => {
-                        artist = Some((first, "it is in front of the album's title"));
-                        name.title = second;
-                    }
+                    artist = Some((first, "it is in front of the album's title"));
                 }
             }
-            if artist.is_none() && !name.is_marked() && !is_on_album {
+            // `03 - Low Tide` and `Harbor Lights - Low Tide` are on an album. The folder of
+            // `mara/Low Tide.mp3` can be anything.
+            let is_on_album =
+                || in_front(&path[file.clone()]).is_some() || divide(path, file).is_some();
+            if artist.is_none() && !name.is_marked() && !is_on_album() {
                 return album;
             }
             album.title = Some(value(&path[name.title.clone()]));
             name.add_to(path, reading);
         }
         if let Some((folder, why)) = artist {
-            let name = value(&DISCOGRAPHY.replace(&path[folder.clone()], ""));
-            let is_many = MANY_ARTISTS.is_match(&name);
-            album.is_by_many |= is_many;
-            let name = if is_many { MANY.to_string() } else { name };
+            let name = artist_in(path, &folder);
+            album.is_by_many |= name == MANY;
             reading.add(Property::Artist, folder, &name, why);
             album.artist = Some(name);
         }
         album
     }
+}
+
+/// Whose folder it is: `VA`, `Harbor Lights (1987-2017) [FLAC]`, `Harbor Lights - Discography`.
+fn artist_in(path: &str, folder: &Range<usize>) -> String {
+    static YEARS: LazyLock<Regex> = LazyLock::new(|| regex(r"^\d{4}\s?[-–]\s?(?:\d{2}){0,2}$"));
+    let mut name = folder.clone();
+    while let Some((start, inner)) = last_bracket(path, &name)
+        && (FORMAT.is_match(&path[inner.clone()]) || YEARS.is_match(&path[inner]))
+    {
+        name.end = start;
+    }
+    let name = value(&DISCOGRAPHY.replace(&path[name], ""));
+    if MANY_ARTISTS.is_match(&name) {
+        return MANY.to_string();
+    }
+    name
+}
+
+/// Whether a file has this name in front of its song's: `03 - Harbor Lights - Low Tide`.
+fn is_in_front(path: &str, file: &Range<usize>, name: &str) -> bool {
+    // `03 Harbor Lights`, but `50 Harbors`
+    let number = in_front(&path[file.clone()]).map_or(0, |number| number.text.end);
+    let is_it = |part: Range<usize>| !part.is_empty() && same(&artist_in(path, &part), name);
+    let mut start = file.start;
+    dashes(path, file).into_iter().any(|(first, second)| {
+        let part = start.min(first.end)..first.end;
+        start = second.start;
+        is_it((file.start + number).max(part.start)..part.end) || is_it(part)
+    })
 }
 
 /// The folders that can name the artist and the album, and whether the last one is an album.
@@ -412,17 +567,27 @@ fn named(path: &str, folders: Vec<Range<usize>>) -> (Vec<Range<usize>>, bool) {
         list.contains(&&*path[folder.clone()].trim().to_lowercase())
     };
     let root = folders.iter().rposition(|folder| is_in(folder, ROOTS));
-    let below = folders.into_iter().skip(root.map_or(0, |root| root + 1));
+    // `/home/mara/`, `C:\\Users\\Mara\\`
+    let is_whole_path = path.starts_with('/') || path.as_bytes().get(1) == Some(&b':');
+    let has_home = |folder: &Range<usize>| is_whole_path && is_in(folder, &["home", "users"]);
+    let of_user = if folders.first().is_some_and(has_home) {
+        2
+    } else {
+        0
+    };
+    let below = folders
+        .into_iter()
+        .skip(root.map_or(of_user, |root| root + 1));
     // `FLAC/Harbor Lights/`
     let below = below.filter(|folder| !FORMAT.is_match(&path[folder.clone()]));
     let names: Vec<_> = below.skip_while(|folder| is_in(folder, SHELVES)).collect();
-    // `Harbor Lights/Albums/Night Ferry/`, `Harbor Lights/Singles/`. An album and a band can
-    // be called "Live", but not between two names.
-    let has_album = names.last().is_some_and(|folder| !is_in(folder, KINDS));
+    // `Harbor Lights/Albums/Night Ferry/`, `Harbor Lights/Singles/`
+    let is_kind = |folder: &Range<usize>| KIND.is_match(path[folder.clone()].trim());
+    let has_album = names.last().is_some_and(|folder| !is_kind(folder));
     let last = names.len().saturating_sub(1);
     let is_name = |(at, folder): &(usize, Range<usize>)| {
         let is_between = *at > 0 && *at < last;
-        !is_in(folder, KINDS) && !(is_between && is_in(folder, &["compilations", "live"]))
+        !is_kind(folder) && !(is_between && KIND_BETWEEN.is_match(&path[folder.clone()]))
     };
     let names = names.into_iter().enumerate().filter(is_name);
     (names.map(|(_, folder)| folder).collect(), has_album)
@@ -449,6 +614,8 @@ struct AlbumName {
     date: Option<MatchSpan>,
     editions: Vec<Range<usize>>,
     disc: Option<(Range<usize>, String)>,
+    /// Whether it says what the sound is: `[FLAC]`
+    has_format: bool,
 }
 
 impl AlbumName {
@@ -460,6 +627,7 @@ impl AlbumName {
             date: None,
             editions: Vec::new(),
             disc: None,
+            has_format: false,
         };
         name.drop_tags(path);
         name.find_year(path, tags);
@@ -482,7 +650,7 @@ impl AlbumName {
         while let Some((start, inner)) = last_bracket(path, &self.title) {
             match &path[inner.clone()] {
                 text if EDITION.is_match(text) => self.editions.push(inner),
-                text if FORMAT.is_match(text) => {}
+                text if FORMAT.is_match(text) => self.has_format = true,
                 text => match disc_in(text) {
                     Some(disc) => self.disc = Some((inner, disc)),
                     None => break,
@@ -555,6 +723,7 @@ impl AlbumName {
                 self.title.end = next + behind.start();
             }
         } else if !is_first && is_tail && (is_in_brackets || is_behind_dash) {
+            self.has_format |= !letters(tail).is_empty() && FORMAT.is_match(tail);
             self.title.end = start + before.len();
             self.editions
                 .extend(editions(path, end - behind.len()..end));
@@ -603,12 +772,12 @@ impl AlbumName {
 
 /// The editions in what follows an album's year: ` (Deluxe Edition) [FLAC]`, ` - Deluxe Edition`.
 fn editions(path: &str, tail: Range<usize>) -> Vec<Range<usize>> {
-    static PART: LazyLock<Regex> = LazyLock::new(|| regex(r"[^()\[\]{}\s–—-][^()\[\]{}]*"));
+    static WORDS: LazyLock<Regex> = LazyLock::new(|| regex(r"[^()\[\]{}\s–—-][^()\[\]{}]*"));
     let is_edition = |part: &Range<usize>| {
         let text = &path[part.clone()];
         EDITION.is_match(text) || RECORDING.is_match(text)
     };
-    let parts = PART.find_iter(&path[tail.clone()]);
+    let parts = WORDS.find_iter(&path[tail.clone()]);
     let parts = parts.map(|part| tail.start + part.start()..tail.start + part.end());
     parts.filter(is_edition).collect()
 }
@@ -655,6 +824,32 @@ fn read_song(path: &str, file: Range<usize>, album: &Album, reading: &mut Readin
     if let Some(id) = &id {
         title.end = file.start + id.start;
     }
+    // `CD1-03 - Low Tide` is `1-03 - Low Tide`.
+    static CD: LazyLock<Regex> =
+        LazyLock::new(|| regex(r"^(?i:cd|dis[ck])[\s._-]*(?P<number>\d{1,2}[-.]\d{2}\D)"));
+    let cd = CD.captures(&path[title.clone()]);
+    if let Some(number) = cd.and_then(|cd| cd.name("number")) {
+        title.start += number.start();
+    }
+    // `Disc 1 - 03 - Low Tide`
+    if let Some((first, rest)) = divide(path, &title)
+        && let Some(disc) = disc_in(&path[first.clone()])
+    {
+        if reading.get(Property::Disc).is_none() {
+            reading.add(Property::Disc, first, disc, "it is in front of the track");
+        }
+        title = rest;
+    }
+    // The side and place of a song on a record: `A1 - Low Tide`, `A1. Low Tide`, `A1 Low Tide`
+    static SIDE: LazyLock<Regex> =
+        LazyLock::new(|| regex(r"^[A-H]0?[1-9](?:\s*[-–.)]+\s*|\s+)(?P<rest>\w)"));
+    if let Some(side) = SIDE.captures(&path[title.clone()])
+        && let (Some(all), Some(rest)) = (side.get(0), side.name("rest"))
+        && (album.title.is_some() || all.as_str().contains(['-', '–', '.', ')']))
+    {
+        title.start += rest.start();
+    }
+    read_date(path, &mut title, reading);
     // `22`, but not `22 - Low Tide`
     let is_all = |name: &Range<usize>| {
         let number = in_front(&path[name.clone()]);
@@ -742,32 +937,43 @@ fn read_song(path: &str, file: Range<usize>, album: &Album, reading: &mut Readin
         }
         title = second;
     }
+    // `Harbor Lights feat. Mara Quill`
+    let has_guest = |own: &Range<usize>| {
+        static GUEST: LazyLock<Regex> =
+            LazyLock::new(|| regex(r"^\s*(?:[,;&+]|(?:and|feat|featuring|ft|vs|with|x)\b)"));
+        let own = value(&path[own.clone()]).to_lowercase();
+        let artist = album.artist.as_ref().map(|artist| artist.to_lowercase());
+        artist.is_some_and(|artist| {
+            own.strip_prefix(&artist)
+                .is_some_and(|own| GUEST.is_match(own))
+        })
+    };
     // `03 - Song - Part` in an artist's folder is all title. If nobody has said who the artist
     // is, or without a number, he is in front.
     let has_artist = album.artist.is_some() && !album.is_by_many;
-    let is_whole = |(_, second): &(Range<usize>, Range<usize>)| {
+    let is_whole = |(first, second): &(Range<usize>, Range<usize>)| {
         let text = &path[second.clone()];
         let is_said = has_number || says_artist || VERSION.is_match(text);
-        MOVEMENT.is_match(text) || is_only_version(second) || has_artist && is_said
+        MOVEMENT.is_match(text)
+            || is_only_version(second)
+            || PART.is_match(&path[first.clone()])
+            || has_artist && is_said && !has_guest(first)
     };
     if let Some((first, second)) = divide(path, &title).filter(|parts| !is_whole(parts)) {
-        // The side and place of a song on a record: `A1 - Low Tide`
-        static SIDE: LazyLock<Regex> = LazyLock::new(|| regex(r"^[A-H]\d{1,2}$"));
-        let own = value(&path[first.clone()]);
-        if !SIDE.is_match(&own) {
-            let mut found = reading.found.iter_mut();
-            if let Some(found) = found.find(|found| found.property == Property::Artist) {
-                found.property = Property::AlbumArtist;
-            }
-            reading.add(
-                Property::Artist,
-                first,
-                own,
-                "it is in front of the song's title",
-            );
+        let mut found = reading.found.iter_mut();
+        if let Some(found) = found.find(|found| found.property == Property::Artist) {
+            found.property = Property::AlbumArtist;
         }
+        let own = value(&path[first.clone()]);
+        reading.add(
+            Property::Artist,
+            first,
+            own,
+            "it is in front of the song's title",
+        );
         // `Mara Quill - Harbor Hits - 03 - Low Tide`
         title = behind_album(&second).filter(is_song).unwrap_or(second);
+        read_date(path, &mut title, reading);
         // `Harbor Lights - 03 - Low Tide`, but not `Harbor Lights - 22`
         if !has_number && !is_all(&title) {
             read_number(path, &mut title, false, reading);
@@ -787,6 +993,29 @@ fn read_song(path: &str, file: Range<usize>, album: &Album, reading: &mut Readin
     }
     let text = value(&path[title.clone()]);
     reading.add(Property::Title, title, text, "it is what is left");
+}
+
+/// Take a day from the start of a name: `2017-05-12 - Low Tide`.
+fn read_date(path: &str, name: &mut Range<usize>, reading: &mut Reading) {
+    let text = &path[name.clone()];
+    let dates = date::find_matches(text);
+    let Some(date) = dates.into_iter().find(|date| date.start == 0) else {
+        return;
+    };
+    let rest = text[date.end..].trim_start_matches([' ', '-', '–', '—', '_', '.']);
+    if rest.is_empty() {
+        return;
+    }
+    if reading.get(Property::Date).is_none() {
+        let day = name.start..name.start + date.end;
+        reading.add(
+            Property::Date,
+            day,
+            date.value,
+            "it is in front of the song",
+        );
+    }
+    name.start = name.end - rest.len();
 }
 
 /// Take a track, and a disc in front of it, from the start of a name.
@@ -870,6 +1099,7 @@ fn same(a: &str, b: &str) -> bool {
 /// have none.
 fn value(text: &str) -> String {
     let text = text.trim_matches(['-', '–', '—', '_', ' ']);
+    let text = text.trim_end_matches(',');
     // `Let.It.Be`, but not `12.05.1999`
     let is_word = |part: &str| part.chars().filter(|c| c.is_alphabetic()).count() > 1;
     let long = text.split('.').filter(|part| part.chars().count() > 2);
@@ -1259,6 +1489,199 @@ mod tests {
     }
 
     #[test]
+    fn the_folder_above_an_album_can_be_its_artist_or_a_store() {
+        for (path, expected) in [
+            // A store: its name says so, or the album's folder or the file names the artist.
+            (
+                "complete/Harbor Lights - Night Ferry (2017)/03 - Low Tide.flac",
+                "Harbor Lights | Night Ferry | 2017 | - | 3 | Low Tide",
+            ),
+            (
+                "Music/2017/Harbor Lights - Night Ferry/03 - Low Tide.flac",
+                "Harbor Lights | Night Ferry | - | - | 3 | Low Tide",
+            ),
+            (
+                "Backup/Harbor Lights - Night Ferry [FLAC]/03 - Low Tide.flac",
+                "Harbor Lights | Night Ferry | - | - | 3 | Low Tide",
+            ),
+            (
+                "Backup/Harbor Lights - 2017 - Night Ferry/03 - Low Tide.flac",
+                "Harbor Lights | Night Ferry | 2017 | - | 3 | Low Tide",
+            ),
+            (
+                "Backup/Harbor Lights - Night Ferry/Harbor Lights - Night Ferry - 03 Low Tide.flac",
+                "Harbor Lights | Night Ferry | - | - | 3 | Low Tide",
+            ),
+            (
+                "Backup/Night Ferry - Original Soundtrack [FLAC]/03 - Mara Quill - Low Tide.flac",
+                "Mara Quill | Night Ferry - Original Soundtrack | - | - | 3 | Low Tide",
+            ),
+            // The artist's: the album's title has a dash itself.
+            (
+                "Harbor Lights/Night Ferry - EP [FLAC]/03 - Low Tide.flac",
+                "Harbor Lights | Night Ferry - EP | - | - | 3 | Low Tide",
+            ),
+            (
+                "Harbor Lights/Night Ferry - Live [FLAC]/03 - Low Tide.flac",
+                "Harbor Lights | Night Ferry - Live | - | - | 3 | Low Tide",
+            ),
+            (
+                "Harbor Lights/Night Ferry - Fog (2017)/03 - Night Ferry.flac",
+                "Harbor Lights | Night Ferry - Fog | 2017 | - | 3 | Night Ferry",
+            ),
+            (
+                "Harbor Lights/Night Ferry - Fog [FLAC]/Harbor Lights - 03 - Low Tide.flac",
+                "Harbor Lights | Night Ferry - Fog | - | - | 3 | Low Tide",
+            ),
+            (
+                "50 Harbors/Night Ferry - Fog/50 Harbors - Night Ferry - Fog - 03 - Low Tide.flac",
+                "50 Harbors | Night Ferry - Fog | - | - | 3 | Low Tide",
+            ),
+            (
+                "Harbor Lights/Low Tide - Harbor Lights/03 Low Tide - Fog.flac",
+                "Harbor Lights | Low Tide - Harbor Lights | - | - | 3 | Low Tide - Fog",
+            ),
+        ] {
+            assert_eq!(song(path), expected, "{path}");
+        }
+        let is_guess = |path: &str| read(path, &tags_of(path)).is_guess;
+        assert!(is_guess(
+            "Backup/Harbor Lights - Night Ferry/03 - Low Tide.flac"
+        ));
+        assert!(!is_guess(
+            "2017/Harbor Lights - Night Ferry/03 - Low Tide.flac"
+        ));
+        assert!(!is_guess(
+            "Harbor Lights/Night Ferry - EP/03 - Low Tide.flac"
+        ));
+    }
+
+    #[test]
+    fn folders_can_hold_all_that_somebody_made() {
+        for (path, expected) in [
+            (
+                "Harbor Lights - Discography (1987-2017)/Harbor Lights - 1987 - Night Ferry/03 - Low Tide.mp3",
+                "Harbor Lights | Night Ferry | 1987 | - | 3 | Low Tide",
+            ),
+            (
+                "Harbor Lights (1987-2017) [FLAC]/Singles & EPs/1987 - Night Ferry/03 - Low Tide.flac",
+                "Harbor Lights | Night Ferry | 1987 | - | 3 | Low Tide",
+            ),
+            (
+                "Harbor Lights (Discography)/Night Ferry (1987)/03 - Low Tide.mp3",
+                "Harbor Lights | Night Ferry | 1987 | - | 3 | Low Tide",
+            ),
+            (
+                "Harbor Lights - The Complete Albums (2012)/05 - Night Ferry (1987)/03 - Low Tide.flac",
+                "Harbor Lights | Night Ferry | 1987 | - | 3 | Low Tide",
+            ),
+            (
+                "Harbor Lights/01 - 1987 - Night Ferry [FLAC]/03 - Low Tide.mp3",
+                "Harbor Lights | Night Ferry | 1987 | - | 3 | Low Tide",
+            ),
+            (
+                "Harbor Lights/Vol. 2 - Night Ferry [FLAC]/03 - Low Tide.mp3",
+                "Harbor Lights | Vol. 2 - Night Ferry | - | - | 3 | Low Tide",
+            ),
+            (
+                "Harbor Lights - Discography/01. Studio Albums/1987 - Night Ferry/03 - Low Tide.mp3",
+                "Harbor Lights | Night Ferry | 1987 | - | 3 | Low Tide",
+            ),
+            (
+                "Harbor Lights/2017/Night Ferry/03 - Low Tide.mp3",
+                "Harbor Lights | Night Ferry | - | - | 3 | Low Tide",
+            ),
+            (
+                "Various Artists/VA - Harbor Hits (2017)/03 - Mara Quill - Low Tide.mp3",
+                "Mara Quill | Harbor Hits | 2017 | - | 3 | Low Tide",
+            ),
+            (
+                "Vários Artistas/Harbor Hits/03 - Mara Quill - Low Tide.mp3",
+                "Mara Quill | Harbor Hits | - | - | 3 | Low Tide",
+            ),
+            (
+                "Various Artists/Mara Quill - Low Tide.mp3",
+                "Mara Quill | - | - | - | - | Low Tide",
+            ),
+            (
+                "Harbor Lights/Harbor Box/CD05 Night Ferry/03 - Low Tide.flac",
+                "Harbor Lights | Harbor Box | - | 5 | 3 | Low Tide",
+            ),
+            (
+                "Harbor Lights/Night Ferry, Disc 2/03 - Low Tide.flac",
+                "Harbor Lights | Night Ferry | - | 2 | 3 | Low Tide",
+            ),
+            (
+                "/home/mara/Harbor Lights - Low Tide.mp3",
+                "Harbor Lights | - | - | - | - | Low Tide",
+            ),
+            (
+                "Harbor Lights/Home/03 - Low Tide.mp3",
+                "Harbor Lights | Home | - | - | 3 | Low Tide",
+            ),
+        ] {
+            assert_eq!(song(path), expected, "{path}");
+        }
+    }
+
+    #[test]
+    fn other_things_can_stand_in_front_of_a_song() {
+        for (path, expected) in [
+            (
+                "Harbor Lights/Night Ferry/Disc 2 - 03 - Low Tide.flac",
+                "Harbor Lights | Night Ferry | - | 2 | 3 | Low Tide",
+            ),
+            (
+                "Harbor Lights/Night Ferry/A1 Low Tide.flac",
+                "Harbor Lights | Night Ferry | - | - | - | Low Tide",
+            ),
+            (
+                "Harbor Lights/Night Ferry/CD2-03 - Low Tide.flac",
+                "Harbor Lights | Night Ferry | - | 2 | 3 | Low Tide",
+            ),
+            (
+                "Harbor Lights/Night Ferry/A01 - Low Tide.flac",
+                "Harbor Lights | Night Ferry | - | - | - | Low Tide",
+            ),
+            ("D12 - Low Tide.mp3", "D12 | - | - | - | - | Low Tide"),
+            (
+                "VA/Harbor Hits/B2. Mara Quill - Low Tide.flac",
+                "Mara Quill | Harbor Hits | - | - | - | Low Tide",
+            ),
+            (
+                "Harbor Lights/Night Ferry/03 - Harbor Lights feat. Mara Quill - Low Tide.mp3",
+                "Harbor Lights feat. Mara Quill | Night Ferry | - | - | 3 | Low Tide",
+            ),
+            (
+                "Mara Quill/Night Ferry/Chapter 3 - Low Tide.mp3",
+                "Mara Quill | Night Ferry | - | - | - | Chapter 3 - Low Tide",
+            ),
+            (
+                "Harbor Lights/Night Ferry/2017-05-12 - 03 - Low Tide.mp3",
+                "Harbor Lights | Night Ferry | - | - | 3 | Low Tide",
+            ),
+            (
+                "Harbor Lights/Night Ferry/03 - Low Tide (in 1999).mp3",
+                "Harbor Lights | Night Ferry | - | - | 3 | Low Tide (in 1999)",
+            ),
+            (
+                "Harbor Lights/Night Ferry (2017)/03 - Low Tide (1999).mp3",
+                "Harbor Lights | Night Ferry | 2017 | - | 3 | Low Tide",
+            ),
+            (
+                "Harbor Lights/Night Ferry/Low Tide.rm.mp3",
+                "Harbor Lights | Night Ferry | - | - | - | Low Tide.rm",
+            ),
+        ] {
+            assert_eq!(song(path), expected, "{path}");
+        }
+        let path = "Harbor Talk/2017-05-12 - Low Tide.mp3";
+        let reading = read(path, &tags_of(path));
+        assert_eq!(reading.get(Property::Date).unwrap().value, "2017-05-12");
+        assert_eq!(song(path), "- | Harbor Talk | - | - | - | Low Tide");
+    }
+
+    #[test]
     fn an_album_has_a_title_without_its_year_edition_and_format() {
         let album = |folder: &str| {
             let path = format!("Harbor Lights/{folder}/03 - Low Tide.flac");
@@ -1296,7 +1719,7 @@ mod tests {
             ("1999-05-12 - Night Ferry", "Night Ferry | 1999 | -"),
             (
                 "Harbor Tour - 1999-05-12 - Night Ferry",
-                "Harbor Tour - 1999-05-12 - Night Ferry | 1999 | -",
+                "Night Ferry | 1999 | -",
             ),
             ("Night Ferry (2017-05-12)", "Night Ferry | 2017 | -"),
             (
@@ -1392,6 +1815,8 @@ mod tests {
             ),
             ("Night Ferry.2017_BluRay.FLAC", vec![("BluRay", Source)]),
             ("Night.Ferry.272p.MP3", vec![]),
+            ("Night.Ferry.DivX5.MP3", vec![]),
+            ("Night.Ferry.R5.MP3", vec![]),
             (
                 "Night Ferry (2017) 720p BluRay.mp3",
                 vec![("720p", ScreenSize), ("BluRay", Source)],
@@ -1399,6 +1824,18 @@ mod tests {
             // An episode's mark, a season's folder, a film's id
             ("Harbor Lights/Night Ferry/Dark Harbor S01E05.mp3", vec![]),
             ("Dark Harbor/Season 1/05.mp3", vec![("Season 1", Season)]),
+            ("Dark Harbor S01/05.mp3", vec![("S01", Season)]),
+            (
+                "Dark Harbor/Dark Harbor Season 1/05.mp3",
+                vec![("Season 1", Season)],
+            ),
+            (
+                "Dark Harbor/Season 1 [1080p]/05.mp3",
+                vec![("Season 1", Season), ("1080p", ScreenSize)],
+            ),
+            ("Podcasts/Harbor Talk/112 - Low Tide.mp3", vec![]),
+            ("Harbor Talk/Episode 12 - Low Tide.mp3", vec![]),
+            ("Harbor Talk - Ep. 12.mp3", vec![]),
             (
                 "Dark Harbor/Season 1 (2017)/05.mp3",
                 vec![("Season 1", Season)],
@@ -1444,6 +1881,14 @@ mod tests {
             ),
             ("Low Tide 2x4.mp3", vec![("2x4", Season), ("2x4", Episode)]),
             ("Theme of Season 2.mp3", vec![("Season 2", Season)]),
+            ("Harbor Lights/Night Ferry/05 - Episode 12.mp3", vec![]),
+            ("Podcasts/Harbor Talk/Low Tide.mp3", vec![]),
+            (
+                "Mara Quill/Dark Harbor Season 2/05 - Low Tide.mp3",
+                vec![("Season 2", Season)],
+            ),
+            ("Harbor Lights/Night Ferry/EP 2 - Low Tide.mp3", vec![]),
+            ("Low Tide.DVD Live.mp3", vec![("DVD", Source)]),
             ("03.Low.Tide.Live.DVD.mp3", vec![("DVD", Source)]),
             (
                 "Show/Season 1 Soundtrack/05 - Low Tide.mp3",

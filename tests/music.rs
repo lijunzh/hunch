@@ -47,6 +47,10 @@ fn confidence_follows_from_what_the_folders_say() {
     assert_eq!(confidence(whole), Confidence::High);
     assert_eq!(confidence("03 - Low Tide.flac"), Confidence::Medium);
     assert_eq!(confidence("Low Tide.flac"), Confidence::Low);
+    assert_eq!(confidence("Mara Quill - Low Tide.flac"), Confidence::Low);
+    // The folder above can be the artist's or only store the album.
+    let guess = "Backup/Harbor Lights - Night Ferry/03 - Low Tide.flac";
+    assert_eq!(confidence(guess), Confidence::Medium);
 }
 
 /// A soundtrack beside a show's episodes changes nothing for them, and they
@@ -170,4 +174,18 @@ fn a_title_from_above_reaches_videos_beside_songs() {
     let results = Pipeline::new().run_batch(&files, Some("Dark Harbor"));
     assert_eq!(results[0].title(), Some("Dark Harbor"));
     assert_eq!(results[1].title(), Some("Low Tide"));
+}
+
+/// The hint to try `--context` is for films and shows.
+#[test]
+fn an_uncertain_song_has_no_hint_for_context() {
+    let stderr = |name: &str| {
+        let output = Command::new(env!("CARGO_BIN_EXE_hunch"))
+            .arg(name)
+            .output()
+            .unwrap();
+        String::from_utf8(output.stderr).unwrap()
+    };
+    assert!(stderr("Night Ferry.mkv").contains("--context"));
+    assert_eq!(stderr("Low Tide.mp3"), "");
 }

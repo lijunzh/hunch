@@ -35,6 +35,8 @@ pub(crate) struct Found {
 #[derive(Debug, Default)]
 pub(crate) struct Reading {
     found: Vec<Found>,
+    /// Whether another reading would do as well.
+    is_guess: bool,
 }
 
 impl Reading {

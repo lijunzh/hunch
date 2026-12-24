@@ -167,8 +167,10 @@ fn main() {
 
         print_result(filename, &result, cli.json, false);
 
-        // Low-confidence hint (only in non-JSON mode).
+        // Low-confidence hint (only in non-JSON mode). Songs are read without
+        // the files beside them.
         if !cli.json
+            && !result.is_music()
             && result.confidence() == Confidence::Low
             && cli.context_dir.is_none()
             && cli.batch_dir.is_none()

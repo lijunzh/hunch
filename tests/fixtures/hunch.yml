@@ -3492,6 +3492,20 @@
 : title: Low Tide
   type: music
 
+# Podcasts are episodes.
+? Podcasts/Harbor Talk/2017-05-12 - Low Tide.mp3
+: title: Harbor Talk
+  date: 2017-05-12
+  episode_title: Low Tide
+  type: episode
+
+? Podcasts/Harbor Talk/Episode 12 - Low Tide.mp3
+? Harbor Talk/Ep. 12 - Low Tide.mp3
+: title: Harbor Talk
+  episode: 12
+  episode_title: Low Tide
+  type: episode
+
 # Films whose names end like a song's.
 ? Night.Ferry.2017.1080p.WEB.x264.AAC
 ? Night Ferry (2017) 720p BluRay.mp3
