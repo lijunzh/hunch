@@ -423,7 +423,12 @@ fn title_after_bracketed_year(
     if is_in_show(input, filename_start, matches)
         && let Some(title) = strategies::ParentDir.try_extract(&ctx)
     {
-        let confidence = strategies::ParentDir.confidence();
+        // With `--batch`, other files can know the title behind a folder `dh`.
+        let confidence = if is_abbreviated(&title.value) {
+            TitleConfidence::Weak
+        } else {
+            TitleConfidence::Strong
+        };
         return Some(TitleExtraction::new(title, confidence));
     }
     let filename = &input[filename_start..];
