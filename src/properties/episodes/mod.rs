@@ -1301,7 +1301,7 @@ fn try_digit_decomposition(input: &str, matches: &mut Vec<MatchSpan>) {
         if matches!(num, 1080 | 2160) {
             continue;
         }
-        if is_in_film_folder(input, num_m.end()) {
+        if is_in_folder_title(input, num_m.end()) {
             continue;
         }
         // `es-419` is Latin American Spanish.
@@ -1515,25 +1515,36 @@ fn parent_folder(input: &str) -> Option<(usize, usize)> {
     Some((crate::filename_start(&input[..end]), end))
 }
 
-/// Whether the file name up to `end` repeats the title of its folder, and the
-/// folder has a year in brackets: the 237 in `Room 237 (2012)/Room 237.mkv`.
-fn is_in_film_folder(input: &str, end: usize) -> bool {
-    let Some((folder_start, folder_end)) = parent_folder(input) else {
-        return false;
-    };
-    let Some(title) = TITLE_AND_YEAR
-        .captures(&input[folder_start..folder_end])
-        .and_then(|cap| cap.name("title"))
-    else {
-        return false;
-    };
-    let words = |name: &str| -> Vec<String> {
-        name.split(|c: char| !c.is_alphanumeric())
-            .filter(|word| !word.is_empty())
-            .map(str::to_lowercase)
-            .collect()
-    };
-    words(title.as_str()).starts_with(&words(&input[folder_end + 1..end]))
+/// The words of a name in lowercase.
+fn words(name: &str) -> Vec<String> {
+    name.split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_lowercase)
+        .collect()
+}
+
+/// The words of the title of the file's folder, if the folder has a year in
+/// brackets behind it: `Room 237 (2012)/`.
+fn title_of_folder(input: &str) -> Option<Vec<String>> {
+    let (start, end) = parent_folder(input)?;
+    let title = TITLE_AND_YEAR.captures(&input[start..end])?.name("title")?;
+    Some(words(title.as_str()))
+}
+
+/// Whether a file's title is the one of its folder, which has a year, too.
+pub(crate) fn is_title_of_folder(input: &str, title: &str) -> bool {
+    title_of_folder(input).is_some_and(|folder| folder == words(title))
+}
+
+/// Whether the number that ends at `end` is in the title of the file's folder:
+/// the 237 in `Room 237 (2012)/Room 237.mkv`. In `Dark Harbor 101-113 (2012)/`
+/// the numbers are the episodes.
+fn is_in_folder_title(input: &str, end: usize) -> bool {
+    let is_number = |word: &String| word.bytes().all(|b| b.is_ascii_digit());
+    title_of_folder(input).is_some_and(|folder| {
+        let name = words(&input[crate::filename_start(input)..end]);
+        folder.starts_with(&name) && !folder.get(name.len()).is_some_and(is_number)
+    })
 }
 
 /// The file's folder, if it is called `Specials` or `Special`.
@@ -1576,8 +1587,7 @@ fn number_after_show(input: &str) -> Option<std::ops::Range<usize>> {
     })
 }
 
-/// The digits behind a folder's name, whatever they mean.
-pub(crate) fn digits_after_show(input: &str) -> Option<std::ops::Range<usize>> {
+fn digits_after_show(input: &str) -> Option<std::ops::Range<usize>> {
     let fn_start = crate::filename_start(input);
     let name = &input[fn_start..];
     // `Dark Harbor (2015)` is the same show as `Dark Harbor`.

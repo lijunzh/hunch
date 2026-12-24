@@ -862,7 +862,7 @@ fn bit_rate_mbits_plural_suffix() {
 //
 // These tests pin two boundary checks in Pass 2 of the pipeline that
 // survived as mutants in the 2026-04-19 nightly run:
-//   - Step 5e: drop heuristic episode matches in movie context
+//   - Step 5b: drop heuristic episode matches in movie context
 //   - Step 6:  only emit ProperCount when count > 0
 //
 // The other two #146 Pass 2 mutants (lines 454, 515) are killed by
@@ -873,7 +873,7 @@ fn bit_rate_mbits_plural_suffix() {
 #[test]
 fn movie_context_drops_heuristic_episode_match() {
     // "Movie.10.mkv" — bare number "10" in movie context is a franchise
-    // number ("Toy Story 10"), not an episode. Step 5e drops episode
+    // number ("Toy Story 10"), not an episode. Step 5b drops episode
     // matches with priority <= HEURISTIC when media_type == "movie".
     //
     // Pins the `<= -> >` mutant on `m.priority <= priority::HEURISTIC`

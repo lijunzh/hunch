@@ -54,6 +54,7 @@ use log::{debug, trace};
 
 use crate::priority;
 use crate::properties::bonus;
+use crate::properties::episodes::is_title_of_folder;
 use crate::properties::extras;
 use crate::properties::part;
 use crate::properties::release_group;
@@ -568,14 +569,16 @@ impl Pipeline {
         let media_type = if extra.is_some() {
             "extra"
         } else {
-            title::infer_media_type(input, all_matches)
+            // The year of a folder like `Added 2024/` says nothing about the file.
+            let mut own_matches = all_matches.clone();
+            folder_years::keep_own_year(input, false, &mut own_matches);
+            title::infer_media_type(input, &own_matches)
         };
         if media_type == "movie" {
-            // `Movie.10` and `Movies/Room 237` are titles. Clear markers (SxxExx)
+            // The bare number in `Movie.10` is the film's. Clear markers (SxxExx)
             // stay.
             all_matches.retain(|m| {
-                !(m.property == Property::Episode && m.priority <= priority::HEURISTIC
-                    || title::is_unmarked_number(m))
+                !(m.property == Property::Episode && m.priority <= priority::HEURISTIC)
             });
         }
 
@@ -603,6 +606,11 @@ impl Pipeline {
         // What the names of a film's extras share is not its title.
         let title_hint =
             title_hint.filter(|hint| bonus_title.is_none() || hint.source == "fallback");
+        // Nor is what `Room 237 (2012)/Room 237.mkv` shares with its trailer.
+        let is_confirmed = extraction
+            .as_ref()
+            .is_some_and(|own| is_title_of_folder(input, &own.span.value));
+        let title_hint = title_hint.filter(|_| !is_confirmed);
         if let Some(final_title) = pick_final_title(input, extraction, title_hint.as_ref()) {
             debug!(
                 "step 5c: title → {:?} at {}..{}",
