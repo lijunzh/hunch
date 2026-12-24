@@ -254,6 +254,8 @@ fn an_inherited_title_beats_only_an_abbreviated_folder() {
     assert_eq!(abbreviated.as_deref(), Some("Dark Harbor"));
     let show = title("Night Ferry/Season 1/(2019) Low Tide.mkv");
     assert_eq!(show.as_deref(), Some("Night Ferry"));
+    let number = title("24/Season 1/(2019) Low Tide.mkv");
+    assert_eq!(number.as_deref(), Some("24"));
     let film = title("films/(2019) Night Ferry.mkv");
     assert_eq!(film.as_deref(), Some("Night Ferry"));
 }

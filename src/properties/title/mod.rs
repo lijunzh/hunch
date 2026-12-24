@@ -424,7 +424,10 @@ fn title_after_bracketed_year(
         && let Some(title) = strategies::ParentDir.try_extract(&ctx)
     {
         // With `--batch`, other files can know the title behind a folder `dh`.
-        let confidence = if is_abbreviated(&title.value) {
+        // A number is a whole title, like `24`.
+        let is_short_form =
+            is_abbreviated(&title.value) && title.value.contains(char::is_alphabetic);
+        let confidence = if is_short_form {
             TitleConfidence::Weak
         } else {
             TitleConfidence::Strong
