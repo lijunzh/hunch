@@ -338,8 +338,15 @@ fn handle_empty_title(
         // Bounded by tech only — weak (residual extraction).
         return Some(TitleExtraction::new(title, TitleConfidence::Weak));
     }
-    // Single short word with no path/extension → treat as title.
-    if !input.contains(['/', '\\']) && !input.contains('.') && input.len() <= 10 {
+    // Single short word with no path/extension → treat as title, unless the
+    // whole number has already been recognized as an episode.
+    if !input.contains(['/', '\\'])
+        && !input.contains('.')
+        && input.len() <= 10
+        && !first_match_in_filename.is_some_and(|m| {
+            m.property == Property::Episode && input.bytes().all(|b| b.is_ascii_digit())
+        })
+    {
         let cleaned = clean_title(input);
         if !cleaned.is_empty() {
             return Some(TitleExtraction::new(

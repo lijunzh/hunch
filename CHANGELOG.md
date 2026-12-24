@@ -39,6 +39,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- **Leading episode numbers** from `01` to `09` are recognized without a dash
+  or a season folder, as in `05.srt` and `05.Low.Tide.srt`. Numbered films
+  with a year behind their title keep their movie type.
 - **Batch and context scans** now include OGM, MTS, VOB, DivX, 3GP, 3G2, ASF
   and MK3D files, which were already recognized when parsed by name.
 - **Subtitle languages** are read from `FRENCHSUB` and `NLSUBBED`: these
