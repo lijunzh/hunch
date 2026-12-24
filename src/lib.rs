@@ -1,8 +1,9 @@
 //! # Hunch
 //!
-//! A fast, offline media filename parser: title, year, season, episode, codec,
-//! language and more than 50 properties in all, from messy file names. Inspired
-//! by Python's [guessit](https://github.com/guessit-io/guessit).
+//! hunch reads the file name of a movie, TV episode or anime and returns what it
+//! says as data: title, year, season, episode, codec and more than 50 properties
+//! in all. It works offline. Inspired by Python's
+//! [guessit](https://github.com/guessit-io/guessit).
 //!
 //! The [User Manual](https://lijunzh.github.io/hunch/user-guide/user-manual.html)
 //! lists every property and says what stays stable.
