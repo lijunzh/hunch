@@ -97,16 +97,19 @@ pub(crate) struct FileAnalysis<'a> {
     title_gaps: Vec<UnclaimedGap>,
     /// Bare numbers in any unclaimed gap.
     numbers: Vec<NumberInGap>,
+    /// Whether this is a trailer, a featurette or another extra.
+    is_extra: bool,
 }
 
 impl<'a> FileAnalysis<'a> {
-    pub(crate) fn new(input: &'a str, matches: &'a [MatchSpan]) -> Self {
+    pub(crate) fn new(input: &'a str, matches: &'a [MatchSpan], is_extra: bool) -> Self {
         let gaps = find_unclaimed_gaps(input, matches);
         Self {
             input,
             matches,
             title_gaps: title_candidate_gaps(&gaps, input, matches),
             numbers: extract_numbers_from_gaps(input, &gaps),
+            is_extra,
         }
     }
 }
@@ -130,6 +133,8 @@ pub(crate) fn analyze_invariance(
     if siblings.is_empty() {
         return InvarianceReport::default();
     }
+    let episodes = episodes_beside_extras(target, siblings);
+    let siblings = episodes.as_deref().unwrap_or(siblings);
 
     // 1. Title: invariant text in *pre-anchor* gaps only.
     //
@@ -184,6 +189,57 @@ pub(crate) fn analyze_invariance(
         year_signals,
         episode_signals,
     }
+}
+
+/// The siblings without the extras, if they and the target are numbered like
+/// episodes of one show: `Dark Harbor 05.mkv`, `Dark Harbor 06.mkv`.
+///
+/// `Dark Harbor-trailer.mkv` has no number, which says nothing about theirs.
+/// It still counts beside a single film and beside names that may be films:
+///
+/// - `Room 18.mkv`, `Room 19.mkv`: no number starts with a zero.
+/// - `Night Ferry 01 (2010).mkv`: a year is behind the number.
+fn episodes_beside_extras<'a, 'b>(
+    target: &FileAnalysis<'_>,
+    siblings: &[&'a FileAnalysis<'b>],
+) -> Option<Vec<&'a FileAnalysis<'b>>> {
+    if target.is_extra || !siblings.iter().any(|s| s.is_extra) {
+        return None;
+    }
+    let episodes: Vec<_> = siblings.iter().copied().filter(|s| !s.is_extra).collect();
+    fn file_name<'n>(file: &FileAnalysis<'n>) -> &'n str {
+        &file.input[crate::filename_start(file.input)..]
+    }
+
+    // `Dark Harbor ` of `Dark Harbor 05` and `Dark Harbor 06`.
+    let shared = episodes.iter().fold(file_name(target), |shared, other| {
+        let same = shared.chars().zip(file_name(other).chars());
+        let len = same.take_while(|(a, b)| a == b).map(|(a, _)| a.len_utf8());
+        &shared[..len.sum()]
+    });
+    let show = shared.trim_end_matches(|c: char| c.is_ascii_digit());
+    if !show.contains(char::is_alphabetic) {
+        return None;
+    }
+
+    let mut numbers = Vec::new();
+    let mut has_zero = false;
+    for file in std::iter::once(target).chain(episodes.iter().copied()) {
+        let rest = &file_name(file)[show.len()..];
+        let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
+        let start = file.input.len() - rest.len();
+        let has_year_behind = file
+            .matches
+            .iter()
+            .any(|m| m.property == Property::Year && m.start > start);
+        // Not the 05 of `The 05th Wave`.
+        if has_year_behind || rest[digits..].starts_with(char::is_alphanumeric) {
+            return None;
+        }
+        numbers.push(rest[..digits].parse().ok()?);
+        has_zero |= digits > 1 && rest.starts_with('0');
+    }
+    (has_zero && is_sequential_set(&numbers)).then_some(episodes)
 }
 
 /// Filter `gaps` to those eligible to contribute a title via invariance.
@@ -806,8 +862,8 @@ mod tests {
         let sib_matches = vec![make_match_at(21, 25, Property::ScreenSize, "720p")];
 
         let report = analyze_invariance(
-            &FileAnalysis::new(target_input, &target_matches),
-            &[&FileAnalysis::new(sib_input, &sib_matches)],
+            &FileAnalysis::new(target_input, &target_matches, false),
+            &[&FileAnalysis::new(sib_input, &sib_matches, false)],
         );
 
         let year_2001: Vec<_> = report
@@ -831,8 +887,8 @@ mod tests {
         let sib_matches = vec![make_match_at(11, 16, Property::ScreenSize, "1080p")];
 
         let report = analyze_invariance(
-            &FileAnalysis::new(target_input, &target_matches),
-            &[&FileAnalysis::new(sib_input, &sib_matches)],
+            &FileAnalysis::new(target_input, &target_matches, false),
+            &[&FileAnalysis::new(sib_input, &sib_matches, false)],
         );
 
         let year_signals: Vec<_> = report
@@ -856,8 +912,8 @@ mod tests {
         let sib_matches = vec![make_match_at(9, 13, Property::ScreenSize, "720p")];
 
         let report = analyze_invariance(
-            &FileAnalysis::new(target, &target_matches),
-            &[&FileAnalysis::new(sib, &sib_matches)],
+            &FileAnalysis::new(target, &target_matches, false),
+            &[&FileAnalysis::new(sib, &sib_matches, false)],
         );
 
         assert!(
@@ -881,10 +937,10 @@ mod tests {
         let sib2_matches = vec![make_match_at(9, 13, Property::ScreenSize, "720p")];
 
         let report = analyze_invariance(
-            &FileAnalysis::new(target, &target_matches),
+            &FileAnalysis::new(target, &target_matches, false),
             &[
-                &FileAnalysis::new(sib1, &sib1_matches),
-                &FileAnalysis::new(sib2, &sib2_matches),
+                &FileAnalysis::new(sib1, &sib1_matches, false),
+                &FileAnalysis::new(sib2, &sib2_matches, false),
             ],
         );
 
@@ -903,7 +959,7 @@ mod tests {
         let target = "Movie.2024.1080p.mkv";
         let matches = vec![make_match_at(11, 16, Property::ScreenSize, "1080p")];
 
-        let report = analyze_invariance(&FileAnalysis::new(target, &matches), &[]);
+        let report = analyze_invariance(&FileAnalysis::new(target, &matches, false), &[]);
 
         assert!(report.title.is_none());
         assert!(report.year_signals.is_empty());
@@ -919,8 +975,8 @@ mod tests {
         let sib_matches = vec![make_match_at(8, 13, Property::ScreenSize, "1080p")];
 
         let report = analyze_invariance(
-            &FileAnalysis::new(target, &target_matches),
-            &[&FileAnalysis::new(sib, &sib_matches)],
+            &FileAnalysis::new(target, &target_matches, false),
+            &[&FileAnalysis::new(sib, &sib_matches, false)],
         );
 
         assert!(

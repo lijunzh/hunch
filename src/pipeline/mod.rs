@@ -250,12 +250,12 @@ impl Pipeline {
         let analyses: Vec<_> = siblings
             .iter()
             .zip(&sibling_passes)
-            .map(|(s, (matches, _, _))| invariance::FileAnalysis::new(s, matches))
+            .map(|(s, pass)| analyze(s, pass))
             .collect();
         self.finish_with_siblings(
             input,
             &target,
-            &invariance::FileAnalysis::new(input, &target.0),
+            &analyze(input, &target),
             &analyses.iter().collect::<Vec<_>>(),
             fallback_title,
         )
@@ -310,7 +310,7 @@ impl Pipeline {
         let analyses: Vec<_> = inputs
             .iter()
             .zip(&passes)
-            .map(|(input, (matches, _, _))| invariance::FileAnalysis::new(input, matches))
+            .map(|(input, pass)| analyze(input, pass))
             .collect();
 
         (0..inputs.len())
@@ -805,6 +805,26 @@ fn limit_input(input: &str) -> &str {
         Some(i) => &input[excess + i + 1..],
         None => name,
     }
+}
+
+/// What comparing a file with the others in its folder needs from Pass 1.
+fn analyze<'a>(
+    input: &'a str,
+    (matches, _, zone_map): &'a (Vec<MatchSpan>, TokenStream<'_>, ZoneMap),
+) -> invariance::FileAnalysis<'a> {
+    // As in Pass 2, which marks the extra for good.
+    let mut own_matches = matches.clone();
+    bonus::end_title_at_tags(input, &mut own_matches);
+    // `trailer.mkv` and `trailer.en.srt` are extras by their folder, which
+    // `hunch --context` leaves out.
+    let name = &input[crate::filename_start(input)..];
+    let is_trailer = match name.split('.').collect::<Vec<_>>()[..] {
+        [stem, _] => stem.eq_ignore_ascii_case("trailer"),
+        [stem, language, _] => stem.eq_ignore_ascii_case("trailer") && language.len() <= 3,
+        _ => false,
+    };
+    let is_extra = is_trailer || extras::mark(input, zone_map, &mut own_matches).is_some();
+    invariance::FileAnalysis::new(input, matches, is_extra)
 }
 
 /// Pick the final title from the file's own extraction and an optional
