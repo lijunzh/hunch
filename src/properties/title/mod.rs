@@ -284,13 +284,16 @@ pub fn absorb_reclaimable(title: &MatchSpan, matches: &mut Vec<MatchSpan>) {
         // Drop if this match falls within the title span.
         !(m.start >= title.start && m.end <= title.end)
     });
-    // The number in `1936.S02E05` is the show's name now, so it's no year.
+    // The number in `1936.S02E05` is the show's name now, so it's no year, and
+    // neither is the same number in its folders.
     let is_show = matches
         .iter()
         .any(|m| matches!(m.property, Property::Season | Property::Episode));
-    matches.retain(|m| {
-        !is_show || m.property != Property::Year || (m.start, m.end) != (title.start, title.end)
-    });
+    let is_year = |m: &MatchSpan| m.property == Property::Year;
+    let is_title = |m: &MatchSpan| is_year(m) && (m.start, m.end) == (title.start, title.end);
+    if is_show && matches.iter().any(is_title) {
+        matches.retain(|m| !is_year(m) || m.value != title.value);
+    }
 }
 
 /// Handle the case where title_end_abs <= filename_start (empty title zone).
