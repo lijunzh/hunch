@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-f81c0032.js";
+            window.path_to_searchindex_js = "../searchindex-34fe2398.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-a419962a.js"></script>
@@ -204,8 +204,30 @@ it.</li>
 <p>hunch is inspired by <a href="https://github.com/guessit-io/guessit">guessit</a>, but
 matching it is not the goal. Where the two disagree, hunch prefers what is more
 useful for real media libraries.</p>
-<p>hunch passes <strong>1,305 of the 1,629 cases (80.1%)</strong> in the test suite of guessit
-v4.5.5 (December 2026, hunch v2.10.1). By property:</p>
+<p>On the 226 names above:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>hunch</th><th>guessit 4.5.5</th><th>guessit-js 5.5.1</th></tr>
+</thead>
+<tbody>
+<tr><td>Names completely right</td><td><strong>89.8%</strong></td><td>85.0%</td><td>85.0%</td></tr>
+<tr><td>Time per name</td><td>0.04 ms</td><td>2.4 ms</td><td>0.9 ms</td></tr>
+<tr><td>Made for</td><td>Rust, command line</td><td>Python, command line</td><td>JavaScript, WASM, command line</td></tr>
+<tr><td>Reads the files of a folder together</td><td>yes</td><td>no</td><td>no</td></tr>
+<tr><td>Says how sure it is</td><td>yes</td><td>no</td><td>no</td></tr>
+<tr><td>Can be told whether a name is a film or an episode</td><td>no</td><td>yes</td><td>yes</td></tr>
+<tr><td>License</td><td>MIT</td><td>LGPL-3.0</td><td>LGPL-3.0</td></tr>
+</tbody>
+</table>
+</div>
+<p>hunch alone is right on 21 of these names, guessit alone on 10. Both miss 13.
+<a href="https://github.com/opensubtitles/guessit-js">guessit-js</a> is OpenSubtitles’ port
+of guessit. The times are processor time on an M4 Max, without the start of the
+program. <code>python3 .github/scripts/exam.py &lt;hunch program&gt; &lt;guessit program&gt;</code>
+repeats the first row.</p>
+<p>hunch passes <strong>1,308 of the 1,629 cases (80.3%)</strong> in the test suite of guessit
+v4.5.5 (December 2026, hunch after v2.10.1). By property:</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -215,10 +237,10 @@ v4.5.5 (December 2026, hunch v2.10.1). By property:</p>
 <tr><td><code>video_codec</code></td><td>98.4%</td></tr>
 <tr><td><code>source</code></td><td>97.0%</td></tr>
 <tr><td><code>type</code></td><td>96.0%</td></tr>
-<tr><td><code>season</code></td><td>95.6%</td></tr>
+<tr><td><code>season</code></td><td>95.8%</td></tr>
 <tr><td><code>episode</code></td><td>94.2%</td></tr>
 <tr><td><code>release_group</code></td><td>91.3%</td></tr>
-<tr><td><code>title</code></td><td>90.6%</td></tr>
+<tr><td><code>title</code></td><td>90.9%</td></tr>
 <tr><td><code>episode_title</code></td><td>77.6%</td></tr>
 <tr><td><code>subtitle_language</code></td><td>76.9%</td></tr>
 </tbody>
