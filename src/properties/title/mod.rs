@@ -380,24 +380,23 @@ fn handle_empty_title(
 /// Whether a title comes from a folder above the downloads or the library, like
 /// "sam" in `/home/sam/Downloads/47.S02E05.mkv`. That isn't the show's folder.
 ///
-/// A TV folder can also be a part of the show, as in `Dark Harbor/TV/` and
-/// `Dark Harbor/TV/Season 2/`. It is the library if a show's folder is in it.
+/// A TV folder can also be a part of the show, as in `Dark Harbor/TV/S02/`. It
+/// is the library in `TV Shows/1936/Season 2/1936.S02E05.mkv`, where the show's
+/// folder is in it.
 fn is_above_library(input: &str, title: &MatchSpan) -> bool {
-    let below: Vec<&str> = input[title.end..crate::filename_start(input)]
-        .split(['/', '\\'])
-        .collect();
-    below.iter().enumerate().any(|(i, folder)| {
-        let holds_show = || {
-            below
-                .get(i + 1)
-                .is_some_and(|next| !next.is_empty() && !is_generic_dir(next))
-        };
+    let (folders, filename) = input[title.end..].split_at(crate::filename_start(input) - title.end);
+    let mut folders = folders.split(['/', '\\']).peekable();
+    while let Some(folder) = folders.next() {
+        let holds_show = folders
+            .peek()
+            .is_some_and(|next| !next.is_empty() && filename.starts_with(next));
         match folder.to_lowercase().as_str() {
-            "download" | "downloads" => true,
-            "tv" | "tv shows" | "tvshows" => holds_show(),
-            _ => false,
+            "download" | "downloads" => return true,
+            "tv" | "tv shows" | "tvshows" if holds_show => return true,
+            _ => {}
         }
-    })
+    }
+    false
 }
 
 /// Whether a file or folder name that begins at `start` begins with this year
