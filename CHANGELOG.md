@@ -32,6 +32,11 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   title and the year, also beside a trailer: `Room 237 (2012)/Room 237.mkv` was
   season 2, episode 37. `Films/Night.Ferry.10.mkv` keeps its 10, too, because
   hunch now decides between film and episode before it reads the title.
+- **Episodes beside a trailer** or another extra stay episodes with `--batch`
+  and `--context`: next to `Dark Harbor-trailer.mkv`, `Dark Harbor 05.mkv` and
+  `Dark Harbor 06.mkv` were films without their numbers. The numbers have to
+  follow each other, and one has to start with a zero, because `Room 18.mkv`
+  and `Room 19.mkv` can be films.
 
 ## [2.11.0] - 2026-12-24
 

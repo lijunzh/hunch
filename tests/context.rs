@@ -419,3 +419,126 @@ fn a_number_in_a_film_title_stays_beside_other_files() {
         assert_eq!(result.episode(), None, "beside {sibling}");
     }
 }
+
+/// Title, type and episode of each file of a folder.
+fn read_folder(files: &[&str]) -> Vec<(String, String, Option<i32>)> {
+    let pipeline = hunch::Pipeline::new();
+    let read = pipeline.run_batch(files, None);
+    let text = |r: &hunch::HunchResult, key| {
+        let value = r.to_flat_map().get(key).cloned().unwrap_or_default();
+        value.as_str().unwrap_or_default().to_string()
+    };
+    read.iter()
+        .map(|r| (text(r, "title"), text(r, "type"), r.episode()))
+        .collect()
+}
+
+/// A trailer has no number. That doesn't make films of the episodes beside it.
+#[test]
+fn episodes_stay_episodes_beside_an_extra() {
+    for extra in [
+        "Dark Harbor-trailer.mkv",
+        "Dark Harbor - Trailer.mkv",
+        "trailer.mkv",
+        "On the Set-featurette.mkv",
+    ] {
+        for names in [
+            ["Dark Harbor 05", "Dark Harbor 06", "Dark Harbor 07"],
+            [
+                "Dark.Harbor.05.1080p",
+                "Dark.Harbor.06.1080p",
+                "Dark.Harbor.07.1080p",
+            ],
+            [
+                "Dark Harbor 05 - Low Tide",
+                "Dark Harbor 06 - Reef",
+                "Dark Harbor 07 - Fog",
+            ],
+            [
+                "Dark Harbor (2017) 05",
+                "Dark Harbor (2017) 06",
+                "Dark Harbor (2017) 07",
+            ],
+        ] {
+            let names = names.map(|name| format!("{name}.mkv"));
+            let paths = names.each_ref().map(|name| format!("Dark Harbor/{name}"));
+            let extra_path = format!("Dark Harbor/{extra}");
+            let read = read_folder(&[&paths[0], &paths[1], &paths[2], &extra_path]);
+            let episode = |n| ("Dark Harbor".to_string(), "episode".to_string(), Some(n));
+            assert_eq!(
+                read[..3],
+                [episode(5), episode(6), episode(7)],
+                "{names:?}, {extra}"
+            );
+            assert_eq!(read[3].1, "extra", "{extra}");
+
+            // `hunch --context` gives the siblings without their folder.
+            let first = hunch::hunch_with_context(&paths[0], &[&names[1], &names[2], extra]);
+            assert_eq!(first.episode(), Some(5), "{names:?}, {extra}");
+            assert_eq!(first.title(), Some("Dark Harbor"), "{names:?}, {extra}");
+        }
+    }
+}
+
+#[test]
+fn films_stay_films_beside_an_extra() {
+    for (folder, titles, files) in [
+        (
+            "Night Ferry (2012)",
+            &["Night Ferry"][..],
+            &["Night Ferry"][..],
+        ),
+        ("Room 237 (2012)", &["Room 237"], &["Room 237"]),
+        ("films", &["Room 18", "Room 19"], &["Room 18", "Room 19"]),
+        ("films", &["Room 18", "Room 45"], &["Room 18", "Room 45"]),
+        ("films", &["Room 9", "Room 10"], &["Room 9", "Room 10"]),
+        (
+            "films",
+            &["The 12 Tides", "The 13 Buoys"],
+            &["The 12 Tides", "The 13 Buoys"],
+        ),
+        ("films", &["Room 08", "Room 15"], &["Room 08", "Room 15"]),
+        (
+            "films",
+            &["Night Ferry 01", "Night Ferry 02"],
+            &["Night Ferry 01 (2010)", "Night Ferry 02 (2012)"],
+        ),
+    ] {
+        let mut paths: Vec<_> = files.iter().map(|f| format!("{folder}/{f}.mkv")).collect();
+        paths.push(match files {
+            [film] => format!("{folder}/{film}-trailer.mkv"),
+            _ => format!("{folder}/Low Tide-trailer.mkv"),
+        });
+        let read = read_folder(&paths.iter().map(String::as_str).collect::<Vec<_>>());
+        for (film, title) in read.iter().zip(titles) {
+            let expected = (title.to_string(), "movie".to_string(), None);
+            assert_eq!(*film, expected, "{paths:?}");
+        }
+    }
+}
+
+/// `Trailer.Night.mkv` is a film, no trailer of the numbered ones beside it.
+#[test]
+fn a_title_that_starts_with_trailer_is_no_extra() {
+    let files = [
+        "films/Room 08.mkv",
+        "films/Room 09.mkv",
+        "films/Trailer.Night.mkv",
+    ];
+    for (film, title) in read_folder(&files).iter().zip(["Room 08", "Room 09"]) {
+        assert_eq!(*film, (title.to_string(), "movie".to_string(), None));
+    }
+}
+
+/// The number of `The 05th Wave` belongs to a word.
+#[test]
+fn ordinals_are_no_episodes_beside_an_extra() {
+    let files = [
+        "films/The 05th Wave.mkv",
+        "films/The 06th Day.mkv",
+        "films/Low Tide-trailer.mkv",
+    ];
+    for film in &read_folder(&files)[..2] {
+        assert_eq!((film.1.as_str(), film.2), ("movie", None));
+    }
+}
