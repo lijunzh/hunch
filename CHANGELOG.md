@@ -39,6 +39,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- **Leading episode numbers** from `01` to `09` are recognized without a dash
+  or a season folder, as in `05.srt` and `05.Low.Tide.srt`. Numbered films
+  with a year behind their title keep their movie type.
 - **Recursive batch titles** no longer leak from loose files into a different
   show's named folder. Structural season and special folders can still inherit
   a title from above, including named subfolders within a season.
