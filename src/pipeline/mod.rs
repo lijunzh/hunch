@@ -4,6 +4,7 @@
 //! tokens against TOML rules and legacy matchers. Zone-aware disambiguation
 //! replaces v0.1 prune_* heuristics.
 
+mod clutter;
 pub(crate) mod context;
 mod folder_years;
 mod invariance;
@@ -14,6 +15,8 @@ mod rule_registry;
 mod title_words;
 pub(crate) mod token_context;
 pub(crate) mod zone_rules;
+
+use std::borrow::Cow;
 
 use crate::hunch_result::HunchResult;
 use crate::matcher::engine;
@@ -88,6 +91,59 @@ struct TitleHint {
     source: &'static str,
 }
 
+/// A path as it is read: cut to size, without the flags of a subtitle file and
+/// what people add to the title of a video.
+struct Prepared<'a> {
+    path: Cow<'a, str>,
+    /// The path of a video with what was taken away.
+    before: Option<String>,
+}
+
+fn prepare<'a>(input: &'a str, beside: impl Iterator<Item = &'a str>) -> Prepared<'a> {
+    let path = without_flags(limit_input(input));
+    match clutter::without_clutter(&path, beside) {
+        Some(cleaned) => Prepared {
+            path: Cow::Owned(cleaned.path),
+            before: Some(cleaned.before),
+        },
+        None => Prepared { path, before: None },
+    }
+}
+
+/// The paths of one directory as they are read, each with the others beside it.
+fn prepare_all<'a>(inputs: &[&'a str]) -> Vec<Prepared<'a>> {
+    let others = |at| inputs[..at].iter().chain(&inputs[at + 1..]).copied();
+    let numbered = inputs.iter().enumerate();
+    numbered
+        .map(|(at, input)| prepare(input, others(at)))
+        .collect()
+}
+
+/// What the words around a video's title still say about it.
+const ABOUT_VIDEO: &[Property] = &[
+    Property::ScreenSize,
+    Property::VideoCodec,
+    Property::VideoProfile,
+    Property::ColorDepth,
+    Property::FrameRate,
+    Property::AspectRatio,
+    Property::AudioCodec,
+    Property::AudioProfile,
+    Property::AudioChannels,
+    Property::AudioBitRate,
+    Property::Source,
+    Property::StreamingService,
+    Property::Language,
+    Property::SubtitleLanguage,
+    Property::Edition,
+    Property::Other,
+    Property::Website,
+    Property::Size,
+    Property::Country,
+    Property::EpisodeCount,
+    Property::Date,
+];
+
 /// The two-pass parsing pipeline.
 ///
 /// Orchestrates the full parsing flow: tokenization → zone mapping
@@ -136,9 +192,11 @@ impl Pipeline {
     /// resolved match positions (no more `is_known_token` exclusion list).
     /// Title, episode_title, alternative_title use all resolved matches.
     pub fn run(&self, input: &str) -> HunchResult {
-        let input = &*without_flags(limit_input(input));
-        let (mut matches, token_stream, zone_map) = self.pass1(input);
-        self.pass2(input, &mut matches, &zone_map, &token_stream, None, None)
+        let input = prepare(input, std::iter::empty());
+        let (mut matches, token_stream, zone_map) = self.pass1(&input.path);
+        let path = &*input.path;
+        let result = self.pass2(path, &mut matches, &zone_map, &token_stream, None, None);
+        self.with_what_was_said(result, &input)
     }
 
     /// Parse a filename using sibling filenames for cross-file title detection.
@@ -226,39 +284,39 @@ impl Pipeline {
         if siblings.is_empty() && fallback_title.is_none() {
             return self.run(input);
         }
-        let input = &*without_flags(limit_input(input));
 
         // No siblings but a fallback title: skip invariance, run pass1
         // and let pass2 weigh the fallback against the file's own
         // extraction by confidence.
         if siblings.is_empty() {
-            let (mut matches, ts, zm) = self.pass1(input);
+            let input = prepare(input, std::iter::empty());
+            let (mut matches, ts, zm) = self.pass1(&input.path);
             let hint = fallback_title.map(|fb| TitleHint {
                 value: fb.to_string(),
                 position: None,
                 source: "fallback",
             });
-            return self.pass2(input, &mut matches, &zm, &ts, hint, None);
+            let result = self.pass2(&input.path, &mut matches, &zm, &ts, hint, None);
+            return self.with_what_was_said(result, &input);
         }
 
+        let inputs = prepare_all(&[&[input], siblings].concat());
+        let (input, siblings) = (&*inputs[0].path, &inputs[1..]);
         let target = self.pass1(input);
-        let siblings: Vec<_> = siblings
-            .iter()
-            .map(|s| without_flags(limit_input(s)))
-            .collect();
-        let sibling_passes: Vec<_> = siblings.iter().map(|s| self.pass1(s)).collect();
+        let sibling_passes: Vec<_> = siblings.iter().map(|s| self.pass1(&s.path)).collect();
         let analyses: Vec<_> = siblings
             .iter()
             .zip(&sibling_passes)
-            .map(|(s, pass)| analyze(s, pass))
+            .map(|(s, pass)| analyze(&s.path, pass))
             .collect();
-        self.finish_with_siblings(
+        let result = self.finish_with_siblings(
             input,
             &target,
             &analyze(input, &target),
             &analyses.iter().collect::<Vec<_>>(),
             fallback_title,
-        )
+        );
+        self.with_what_was_said(result, &inputs[0])
     }
 
     /// Parse all files of one directory, each with the others as context.
@@ -302,29 +360,49 @@ impl Pipeline {
             return vec![self.run_with_context_and_fallback_inner(input, &[], fallback_title)];
         }
 
-        let inputs: Vec<_> = inputs
-            .iter()
-            .map(|input| without_flags(limit_input(input)))
-            .collect();
-        let passes: Vec<_> = inputs.iter().map(|input| self.pass1(input)).collect();
+        let inputs = prepare_all(inputs);
+        let passes: Vec<_> = inputs.iter().map(|input| self.pass1(&input.path)).collect();
         let analyses: Vec<_> = inputs
             .iter()
             .zip(&passes)
-            .map(|(input, pass)| analyze(input, pass))
+            .map(|(input, pass)| analyze(&input.path, pass))
             .collect();
 
         (0..inputs.len())
             .map(|i| {
                 let siblings: Vec<_> = analyses[..i].iter().chain(&analyses[i + 1..]).collect();
-                self.finish_with_siblings(
-                    &inputs[i],
+                let result = self.finish_with_siblings(
+                    &inputs[i].path,
                     &passes[i],
                     &analyses[i],
                     &siblings,
                     fallback_title,
-                )
+                );
+                self.with_what_was_said(result, &inputs[i])
             })
             .collect()
+    }
+
+    /// Add what the words taken from a video's name say about its picture, sound and
+    /// languages: `Low Tide Full Movie HD 1080p`.
+    fn with_what_was_said(&self, mut result: HunchResult, input: &Prepared<'_>) -> HunchResult {
+        let Some(before) = &input.before else {
+            return result;
+        };
+        let start = crate::filename_start(before);
+        let (matches, ..) = self.pass1(before);
+        let is_missing = |m: &&MatchSpan| {
+            let is_known = result.all(m.property).iter().any(|value| *value == m.value);
+            // A film's video has the date of its upload.
+            let is_about = ABOUT_VIDEO.contains(&m.property)
+                && (m.property != Property::Date || result.is_episode());
+            m.start >= start && is_about && !is_known
+        };
+        let missing: Vec<_> = matches.iter().filter(is_missing).cloned().collect();
+        for m in missing {
+            result.set(m.property, m.value);
+        }
+        result
     }
 
     /// Compare a file with its siblings, then run Pass 2 on it.

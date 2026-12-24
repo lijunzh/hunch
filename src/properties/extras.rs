@@ -6,7 +6,8 @@
 //! (`Emby.Naming/Common/NamingOptions.cs`), and a few that collections use.
 //!
 //! An extra has the type `extra`, its kind in `other`, the title of the film
-//! or show it belongs to, and its own name as the bonus title.
+//! or show it belongs to, and its own name as the bonus title. A sample is an
+//! extra, too, but keeps what its name says about the release.
 //!
 //! ## Why this lives in Rust (not `src/rules/`)
 //!
@@ -45,6 +46,15 @@ const FOLDERS: &[(&str, &str, bool)] = &[
     ("other", "Extras", false),
 ];
 
+/// Whether the file is right in a folder that only holds extras.
+pub(crate) fn is_in_folder_of_extras(input: &str) -> bool {
+    let mut parts = input.rsplit(['/', '\\']).skip(1);
+    let folder = parts.next().unwrap_or_default().trim().to_lowercase();
+    FOLDERS
+        .iter()
+        .any(|(name, _, is_clear)| *is_clear && *name == folder)
+}
+
 /// Endings such as `-featurette`. The words marked `false` can also end a title
 /// (`A Crime-scene`) or be a release group. They only count in the folder of a
 /// film or after a year or an episode, and not behind tags.
@@ -54,6 +64,7 @@ const ENDINGS: &[(&str, &str, bool)] = &[
     ("deletedscene", "Deleted Scene", true),
     ("deletedscenes", "Deleted Scene", true),
     ("featurette", "Featurette", true),
+    ("movieclip", "Clip", true),
     ("interview", "Interview", false),
     ("deleted", "Deleted Scene", false),
     ("scene", "Scene", false),
@@ -111,6 +122,14 @@ pub(crate) struct Extra {
 /// what was read into that name.
 pub(crate) fn mark(input: &str, zone_map: &ZoneMap, matches: &mut Vec<MatchSpan>) -> Option<Extra> {
     let fn_start = crate::filename_start(input);
+    if is_sample(input, fn_start, matches) {
+        // `Dark.Harbor.S01E05.720p-GRP/sample-dark.harbor.s01e05.mkv`
+        let is_first = input[fn_start..].to_lowercase().starts_with("sample");
+        let title = (is_first && names_film(input, matches))
+            .then(|| title_of_folders(&input[..fn_start], matches))
+            .flatten();
+        return Some(Extra { title });
+    }
     // `Trailers/Trailer.mkv` has no name of its own.
     let mut is_nameless = false;
     let (owner, own_name) = if let Some((_, start, end, kind)) = find_ending(input, matches) {
@@ -149,6 +168,55 @@ pub(crate) fn mark(input: &str, zone_map: &ZoneMap, matches: &mut Vec<MatchSpan>
     Some(Extra { title })
 }
 
+static WITH_SAMPLE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)\b(?:with|incl|including|and)[\W_]+sample$")
+        .expect("WITH_SAMPLE regex is valid")
+});
+
+/// `Film.2017.1080p-GRP-sample.mkv`, `sample-film.2017.1080p-grp.mkv`, and what is in a
+/// folder called `Sample`. A release `With.Sample` is the film.
+fn is_sample(input: &str, fn_start: usize, matches: &mut Vec<MatchSpan>) -> bool {
+    let name = &input[fn_start..];
+    let is_word = |text: &str| text.eq_ignore_ascii_case("sample");
+    let folder_end = input[..fn_start].trim_end_matches(['/', '\\']).len();
+    let folder_start = crate::filename_start(&input[..folder_end]);
+    let folder = &input[folder_start..folder_end];
+    let in_folder = is_word(folder) || folder.eq_ignore_ascii_case("samples");
+    let stem = name.split('.').next().unwrap_or(name);
+    let is_bare = is_word(stem.trim_end_matches(|c: char| c.is_ascii_digit() || " -_".contains(c)));
+    let own = |m: &&MatchSpan| m.start >= fn_start;
+    let is_tag = |m: &MatchSpan| TAGS.contains(&m.property);
+    let is_number = |m: &MatchSpan| matches!(m.property, Property::Year | Property::Episode);
+    // Not the words of a title: `Dark.Harbor.S01E05.Free.Sample.1080p.mkv`.
+    let is_named = matches.iter().filter(own).any(|m| {
+        let is_last = input[m.end..].rfind('.').is_none_or(|at| at == 0);
+        let before = |other: &&MatchSpan| fn_start <= other.start && other.end <= m.start;
+        let mut before = matches.iter().filter(before);
+        m.property == Property::Other
+            && m.value == "Sample"
+            && before.any(|other| {
+                (is_last && is_tag(other)) || (is_number(other) && other.end + 1 == m.start)
+            })
+            && !WITH_SAMPLE.is_match(&input[fn_start..m.end])
+    });
+    let is_release = matches
+        .iter()
+        .filter(own)
+        .any(|m| is_tag(m) || is_number(m));
+    let starts = is_release
+        && name
+            .split_once('-')
+            .is_some_and(|(first, _)| is_word(first));
+    if is_bare {
+        claim(matches, fn_start, fn_start + stem.len(), "Sample");
+    } else if starts {
+        claim(matches, fn_start, fn_start + "sample".len(), "Sample");
+    } else if in_folder && !is_named {
+        claim(matches, folder_start, folder_end, "Sample");
+    }
+    is_bare || starts || in_folder || is_named
+}
+
 /// `Film (2017)-trailer.mkv`: (start with the dash, start, end, kind).
 fn find_ending(input: &str, matches: &[MatchSpan]) -> Option<(usize, usize, usize, &'static str)> {
     let fn_start = crate::filename_start(input);
@@ -157,7 +225,7 @@ fn find_ending(input: &str, matches: &[MatchSpan]) -> Option<(usize, usize, usiz
     let before = &input[fn_start..fn_start + dash.start()];
     let (start, end) = (fn_start + word.start(), fn_start + word.end());
     let is_trailer = word.as_str().eq_ignore_ascii_case("trailer");
-    let is_attached = dash.as_str() == "-";
+    let is_attached = matches!(dash.as_str(), "-" | " -");
     // Other words are only read as they are documented, `-short`, because
     // `The-Big-Short` ends like that too.
     let (_, kind, is_clear) = *ENDINGS

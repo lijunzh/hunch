@@ -19,6 +19,23 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Added
+
+- **Titles of videos from YouTube** lose what people add to them: `Night Ferry ｜
+  Full Movie HD ｜ Drama [dQw4w9WgXcQ].mp4` is "Night Ferry". That goes for names
+  with a video's id, as yt-dlp writes it, and for words such as `Official
+  Trailer`, `Full Movie` and `Full Episode`. What they say about picture, sound
+  and languages is still reported.
+
+### Changed
+
+- **Trailers, clips and samples have the type `extra`,** where they had `movie`
+  or `episode`. Apps that take every result for a film or an episode should
+  check the type. It concerns videos such as `Night Ferry Official Trailer.mp4`
+  and `Night Ferry - Movie Clip.mp4`, and samples: files in `Sample/` or
+  `Samples/`, `sample.mkv`, and `Night.Ferry.2017.1080p-GRP.sample.mkv`. Season,
+  episode and tags of a sample are kept, and `other` says `Sample`.
+
 ### Fixed
 
 - **Recursive batch titles** no longer leak from loose files into a different

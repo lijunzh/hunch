@@ -3097,3 +3097,164 @@
 ? Added 2024/Dark Harbor Complete 720p.mkv
 : title: Dark Harbor
   type: episode
+
+# --- Titles of videos ---
+
+# What people add to a title on YouTube isn't part of it. The names are those
+# that yt-dlp gives: `｜`, `：` and `＂` stand for `|`, `:` and `"`.
+? Night Ferry (2017) Full Movie [dQw4w9WgXcQ].mp4
+? Night Ferry (2017) ｜ Full Movie HD ｜ Drama [dQw4w9WgXcQ].mp4
+? Night Ferry 2017 Full Length Movie.mp4
+? ＂Night Ferry＂ (2017) - Mara Quill, Ben Hollis - Full Movie [dQw4w9WgXcQ].mkv
+? Full Movie： Night Ferry (2017) [dQw4w9WgXcQ].webm
+? "[Harbor Films] Night Ferry (2017) - Full Movie.mp4"
+: title: Night Ferry
+  year: 2017
+  type: movie
+
+? Night Ferry ｜ Full Movie HD 1080p ｜ English Subtitles [dQw4w9WgXcQ].mp4
+: title: Night Ferry
+  screen_size: 1080p
+  subtitle_language: en
+  type: movie
+
+? Night Ferry [dQw4w9WgXcQ].en.vtt
+: title: Night Ferry
+  subtitle_language: en
+  type: movie
+
+# A title can go on behind a dash or a full stop.
+? Night Ferry - The Return [dQw4w9WgXcQ].mp4
+? Night Ferry - The Return (Full Movie).mp4
+: title: Night Ferry - The Return
+  type: movie
+
+? Mr. Quill (1996) Full Movie.mp4
+: title: Mr Quill
+  year: 1996
+  type: movie
+
+? Ночной паром. Художественный фильм (1975) [dQw4w9WgXcQ].mp4
+? Мелодрама «Ночной паром» (1975) [dQw4w9WgXcQ].mp4
+: title: Ночной паром
+  year: 1975
+  type: movie
+
+# These words are part of a title if nothing else says that it is a video.
+? Деревенский детектив (1969) [dQw4w9WgXcQ].mp4
+: title: Деревенский детектив
+  year: 1969
+  type: movie
+
+? ＂Tigers＂ on the Ice (1971) [dQw4w9WgXcQ].mp4
+: title: ＂Tigers＂ on the Ice
+  year: 1971
+  type: movie
+
+? Dark Harbor S1 E5 Low Tide Full Episode [dQw4w9WgXcQ].mp4
+? Dark Harbor ｜ S1 E5 ｜ Low Tide ｜ Full Episode.mp4
+? Dark Harbor - S01E05 - Low Tide [dQw4w9WgXcQ].mp4
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Low Tide
+  type: episode
+
+# Not ids: tags with as many letters.
+? Night Ferry (2017) - [WEBDL-2160p].mkv
+: title: Night Ferry
+  year: 2017
+  screen_size: 2160p
+  source: Web
+  type: movie
+
+? Night Ferry-1963-DVDRip.mkv
+: title: Night Ferry
+  year: 1963
+  source: DVD
+  type: movie
+
+? Night Ferry Official Trailer HD [dQw4w9WgXcQ].mp4
+: title: Night Ferry
+  other: [Trailer, HD]
+  type: extra
+
+? Night Ferry ｜ Official Trailer ｜ Harbor Films [dQw4w9WgXcQ].mp4
+? Night Ferry - Official Teaser Trailer.mp4
+? "[Harbor Films] Night Ferry - Official Trailer - Mara Quill.mp4"
+? Night Ferry Bande-annonce [dQw4w9WgXcQ].mp4
+? Night Ferry ｜ Трейлер [dQw4w9WgXcQ].mp4
+: title: Night Ferry
+  other: Trailer
+  type: extra
+
+? Night Ferry (2017) - Official Trailer 2 [dQw4w9WgXcQ].mp4
+: title: Night Ferry
+  year: 2017
+  bonus_title: Official Trailer 2
+  other: Trailer
+  type: extra
+
+? Night Ferry ｜ Mara Meets the Captain ｜ Movie Clip ｜ Harbor Films [dQw4w9WgXcQ].mp4
+? Night Ferry - Official Clip.mp4
+: title: Night Ferry
+  other: Clip
+  type: extra
+
+? Night Ferry ｜ Behind the Scenes [dQw4w9WgXcQ].mp4
+: title: Night Ferry
+  other: Behind the Scenes
+  type: extra
+
+? Trailer Park Night Full Movie [dQw4w9WgXcQ].mp4
+: title: Trailer Park Night
+  type: movie
+
+# An extra keeps its own name.
+? Night Ferry (2017)/Featurettes/Reef - A Short Film.mkv
+: title: Night Ferry
+  year: 2017
+  bonus_title: Reef - A Short Film
+  other: Featurette
+  type: extra
+
+# --- Samples ---
+
+? Night.Ferry.2017.1080p.BluRay.x264-GRP.sample.mkv
+? Night.Ferry.2017.1080p.BluRay.x264-GRP/Sample/Night.Ferry.2017.1080p.BluRay.x264-GRP.sample.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+  other: Sample
+  type: extra
+
+? Night Ferry (2017)/Samples/Sample1.mkv
+? Night Ferry (2017)/sample.mkv
+: title: Night Ferry
+  year: 2017
+  other: Sample
+  type: extra
+
+? Dark.Harbor.S01E05.sample.720p.mkv
+? Dark.Harbor.S01E05.720p/sample-dark.harbor.s01e05.720p.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  other: Sample
+  type: extra
+
+# Not samples: a title, an episode's title and a release that has one.
+? Sample (2019).mkv
+: title: Sample
+  year: 2019
+  type: movie
+
+? Free.Sample.2012.1080p.mkv
+: title: Free Sample
+  year: 2012
+  type: movie
+
+? Night.Ferry.2017.1080p.With.Sample.mkv
+: title: Night Ferry
+  year: 2017
+  type: movie

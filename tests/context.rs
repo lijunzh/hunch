@@ -543,3 +543,20 @@ fn ordinals_are_no_episodes_beside_an_extra() {
         assert_eq!((film.1.as_str(), film.2), ("movie", None));
     }
 }
+
+#[test]
+fn videos_of_a_playlist_share_the_title_of_their_show() {
+    // `Low Tide | Dark Harbor`: only the other files tell which one is the show.
+    let names = [
+        "Shows/Low Tide ｜ Dark Harbor ｜ Full Episode [dQw4w9WgXcQ].mp4",
+        "Shows/The Reef ｜ Dark Harbor ｜ Full Episode [oT3xK9aLm2Z].mp4",
+        "Shows/Fog ｜ Dark Harbor ｜ Full Episode [b7Rq0YpWn5E].mp4",
+    ];
+    let batch = hunch::Pipeline::new().run_batch(&names, None);
+    for (i, name) in names.iter().enumerate() {
+        assert_eq!(batch[i].title(), Some("Dark Harbor"), "{name}");
+        let others: Vec<_> = names.iter().filter(|other| *other != name).collect();
+        let alone = hunch::hunch_with_context(name, &others);
+        assert_eq!(alone.to_flat_map(), batch[i].to_flat_map(), "{name}");
+    }
+}
