@@ -47,7 +47,7 @@ program. `python3 .github/scripts/exam.py <hunch program> <guessit program>`
 repeats the first row.
 
 hunch passes **1,308 of the 1,629 cases (80.3%)** in the test suite of guessit
-v4.5.5 (December 2026, hunch after v2.10.1). By property:
+v4.5.5 (December 2026, hunch v2.11.0). By property:
 
 | Property | Right |
 |---|---|

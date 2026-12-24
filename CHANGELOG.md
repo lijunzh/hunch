@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-12-24
+
+Reads names from standard input, so a program in any language can keep hunch open. Fixes packs of seasons, false episodes beside a season, shows named after a year, and film years from 1900 to 1919.
+
 ### Added
 
 - **hunch from Python or any other language:** `hunch -j -` reads one name or
@@ -1818,6 +1822,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.11.0]: https://github.com/lijunzh/hunch/releases/tag/v2.11.0
 [2.10.1]: https://github.com/lijunzh/hunch/releases/tag/v2.10.1
 [2.10.0]: https://github.com/lijunzh/hunch/releases/tag/v2.10.0
 [2.9.0]: https://github.com/lijunzh/hunch/releases/tag/v2.9.0
