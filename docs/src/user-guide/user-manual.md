@@ -262,7 +262,7 @@ fn main() {
 }
 ```
 
-All three return `false` when the media type is unknown (rather than
+`is_music()` (added in v2.12.0) does the same for songs. All of them return `false` when the media type is unknown (rather than
 defaulting to a guess). Callers that need to distinguish "definitely
 not X" from "unknown" should use
 [`media_type()`](https://docs.rs/hunch/latest/hunch/struct.HunchResult.html#method.media_type)
@@ -337,7 +337,7 @@ A property that a name gives more than once comes back as a JSON array:
 | `date` | 2024-03-15 | `Show.2024.03.15` |
 | `container` | mkv | `movie.mkv` |
 | `mimetype` | video/x-matroska | (from the container) |
-| `type` | movie / episode / extra | (inferred) |
+| `type` | movie / episode / extra / music | (inferred) |
 
 ### Video
 
@@ -434,6 +434,40 @@ HDR10. A name without one gives none, which doesn't mean that the video is SDR.
 | `language` | English | `English` |
 | `subtitle_language` | fr | `VOSTFR`, `sub.French` |
 | `country` | US | `US` |
+
+### Music
+
+hunch reads songs from version 2.12 on. A sound file has the type `music`, and
+its folders say whose song it is:
+
+```text
+Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
+  → artist=Harbor Lights, album=Night Ferry, year=2017, track=3, title=Low Tide
+```
+
+| Property | Example value | Example input |
+|---|---|---|
+| `artist` | Harbor Lights | `Harbor Lights/Night Ferry/03 - Low Tide.flac` |
+| `album` | Night Ferry | the same |
+| `album_artist` | Various Artists | `Various Artists/Harbor Hits/06 - Mara Quill - Low Tide.mp3` |
+| `track` | 3 | `03 - Low Tide.flac` |
+| `disc` | 2 | `CD2/03 - Low Tide.flac`, `203 - Low Tide.flac` |
+
+- **`album_artist` is only there** if the song has an artist of its own.
+- **The form is the one that Plex and Jellyfin use,** `Artist/Album/Song`, with
+  or without a year behind the album and a folder for each disc.
+- **A name without folders says less.** `Harbor Lights - Low Tide.mp3` is read,
+  but hunch can't know when the artist stands behind the song.
+- **`edition` is what the album's folder says,** such as "2011 Remaster".
+- **Sound files are** `.aac`, `.aif`, `.aiff`, `.ape`, `.dff`, `.dsf`, `.flac`,
+  `.m4a`, `.m4b`, `.mp3`, `.oga`, `.ogg`, `.opus`, `.wav`, `.wma` and `.wv`.
+  Audiobooks and podcasts are read as music, too.
+- **Some belong to a film or show:** those with an episode's mark (`S01E05`), in
+  a season's folder, or with a database id. So do the names of releases that end
+  with their codec: `Night.Ferry.2017.x264.AAC`.
+- **`--batch` reads sound files, too,** each by itself. It leaves out
+  `theme.mp3`, which media servers play behind the menu of a film or show.
+- **Videos of songs** are read as films.
 
 ---
 

@@ -3396,3 +3396,101 @@
   episode: 5
   episode_title: Official Trailer
   type: episode
+
+# --- Songs ---
+
+? Harbor Lights/Night Ferry/03 - Low Tide.flac
+? Music/Harbor Lights/Night Ferry/03 - Low Tide.flac
+? Music/English/Harbor Lights/Night Ferry/03. Low Tide.flac
+? /mnt/nas/music/Harbor Lights/Night Ferry/03 Low Tide.flac
+: title: Low Tide
+  artist: Harbor Lights
+  album: Night Ferry
+  track: 3
+  container: flac
+  audio_codec: FLAC
+  type: music
+
+? Harbor Lights/Night Ferry (2017)/03 - Low Tide.mp3
+? Harbor Lights/2017 - Night Ferry/03 - Low Tide.mp3
+? Downloads/Harbor Lights - Night Ferry (2017) [320]/03 - Low Tide.mp3
+? Harbor Lights/Night Ferry (2017)/03 - Harbor Lights - Low Tide.mp3
+: title: Low Tide
+  artist: Harbor Lights
+  album: Night Ferry
+  year: 2017
+  track: 3
+  type: music
+
+# Plex's form for the second disc, and a folder for it.
+? Harbor Lights/Night Ferry (2017)/203 - Low Tide.flac
+? Harbor Lights/Night Ferry (2017)/2-03 Low Tide.flac
+? Harbor Lights/Night Ferry (2017)/CD2/03 - Low Tide.flac
+? Harbor Lights/Night Ferry (2017)/Disc 2/03. Low Tide.flac
+: title: Low Tide
+  artist: Harbor Lights
+  album: Night Ferry
+  year: 2017
+  disc: 2
+  track: 3
+  type: music
+
+? Harbor Lights/Night Ferry (Deluxe Edition) (2017)/14 - Low Tide (Live).flac
+: title: Low Tide (Live)
+  artist: Harbor Lights
+  album: Night Ferry
+  edition: Deluxe Edition
+  year: 2017
+  track: 14
+  type: music
+
+? Various Artists/Harbor Hits (2012)/06 - Mara Quill - Low Tide.mp3
+? VA/Harbor Hits (2012)/06 - Mara Quill - Low Tide.mp3
+: title: Low Tide
+  artist: Mara Quill
+  album_artist: Various Artists
+  album: Harbor Hits
+  year: 2012
+  track: 6
+  type: music
+
+# An album is called after a year, and a song has a number of its own.
+? Harbor Lights/1999 (2017)/05. 24 Harbors.flac
+: title: 24 Harbors
+  artist: Harbor Lights
+  album: 1999
+  year: 2017
+  track: 5
+  type: music
+
+# The 314 is no season and episode.
+? Harbor Lights/Night Ferry (1993)/02 Harbor Waltz, Op. 314.m4a
+: title: Harbor Waltz, Op. 314
+  artist: Harbor Lights
+  album: Night Ferry
+  year: 1993
+  track: 2
+  type: music
+
+? Harbor Lights - Low Tide.mp3
+? Harbor Lights - Low Tide [dQw4w9WgXcQ].m4a
+: title: Low Tide
+  artist: Harbor Lights
+  type: music
+
+? Low Tide.ogg
+: title: Low Tide
+  type: music
+
+# Films whose names end like a song's.
+? Night.Ferry.2017.1080p.WEB.x264.AAC
+? Night Ferry (2017) 720p BluRay.mp3
+: title: Night Ferry
+  year: 2017
+  type: movie
+
+? Dark.Harbor.S01E05.720p.WEB.AAC
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  type: episode

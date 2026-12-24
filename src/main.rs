@@ -22,6 +22,16 @@ const MEDIA_EXTENSIONS: &[&str] = &[
     "srt", "ass", "ssa", "sub", "idx", "vtt", "sup", "smi",
 ];
 
+/// Extensions of sound files.
+///
+/// The ending of a file on disk is real, unlike the one of a release's name such
+/// as `Night.Ferry.2017.x264.AAC`. So a sound file is read by itself here: it says
+/// nothing about the videos beside it.
+const SOUND_EXTENSIONS: &[&str] = &[
+    "aac", "aif", "aiff", "ape", "dff", "dsf", "flac", "m4a", "m4b", "mp3", "oga", "ogg", "opus",
+    "wav", "wma", "wv",
+];
+
 #[derive(Parser)]
 #[command(
     name = "hunch",
@@ -133,6 +143,7 @@ fn main() {
     let siblings: Vec<String> = if let Some(ref ctx_dir) = cli.context_dir {
         list_media_files(ctx_dir)
             .iter()
+            .filter(|path| !has_extension(path, SOUND_EXTENSIONS))
             .filter_map(|p| p.file_name()?.to_str().map(String::from))
             .collect()
     } else {
@@ -240,7 +251,9 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
     let mut dir_titles: BTreeMap<String, String> = BTreeMap::new();
 
     for (parent_key, indices) in &groups {
-        let group_paths: Vec<&str> = indices.iter().map(|&i| files[i].input.as_str()).collect();
+        let is_sound = |i: &usize| has_extension(Path::new(&files[*i].input), SOUND_EXTENSIONS);
+        let videos: Vec<usize> = indices.iter().copied().filter(|i| !is_sound(i)).collect();
+        let group_paths: Vec<&str> = videos.iter().map(|&i| files[i].input.as_str()).collect();
 
         // Look up the nearest ancestor's cached title as a fallback hint.
         // This propagates invariance results from parent directories to
@@ -267,14 +280,22 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
 
         let mut group_titles: Vec<String> = Vec::new();
 
-        let results = pipeline.run_batch(&group_paths, fallback_title);
-        for (&idx, result) in indices.iter().zip(results) {
-            // Collect titles for parent context caching.
-            if let Some(title) = result.title() {
-                group_titles.push(title.to_string());
-            }
-
-            print_result(&files[idx].name, &result, json, true);
+        let mut results = pipeline.run_batch(&group_paths, fallback_title).into_iter();
+        for &idx in indices {
+            let file = &files[idx];
+            let result = if is_sound(&idx) {
+                pipeline.run(&file.input)
+            } else {
+                let Some(result) = results.next() else {
+                    break;
+                };
+                // Collect titles for parent context caching.
+                if let Some(title) = result.title() {
+                    group_titles.push(title.to_string());
+                }
+                result
+            };
+            print_result(&file.name, &result, json, true);
         }
 
         // Cache the title most of this directory group shares so child
@@ -605,14 +626,17 @@ fn walk_dir_inner(dir: &Path, out: &mut Vec<PathBuf>, depth: usize) {
 }
 
 /// Check if a path has a recognized media file extension.
+///
+/// Not `theme.mp3` beside a film or show: media servers play it behind their
+/// menus, and it is no medium of its own.
 fn is_media_extension(path: &Path) -> bool {
-    path.extension()
-        .and_then(|ext| ext.to_str())
-        .is_some_and(|ext| {
-            MEDIA_EXTENSIONS
-                .iter()
-                .any(|me| me.eq_ignore_ascii_case(ext))
-        })
+    let is_theme = path.file_stem().is_some_and(|stem| stem == "theme");
+    has_extension(path, MEDIA_EXTENSIONS) || has_extension(path, SOUND_EXTENSIONS) && !is_theme
+}
+
+fn has_extension(path: &Path, extensions: &[&str]) -> bool {
+    let own = path.extension().and_then(|ext| ext.to_str());
+    own.is_some_and(|own| extensions.iter().any(|ext| ext.eq_ignore_ascii_case(own)))
 }
 
 /// When running flat `--batch` (no `-r`), check if subdirectories contain

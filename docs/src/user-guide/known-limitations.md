@@ -121,7 +121,8 @@ Night Ferry ｜ Official Trailer HD ｜ Harbor Films [dQw4w9WgXcQ].mp4
   (`Night Ferry - S01E05 - The Short Film.mkv`).
 - **The first part counts as the title.** `Mara Quill ｜ Night Ferry ｜ Full
   Movie` gives "Mara Quill".
-- **Music isn't covered.**
+- **Videos of songs aren't covered.** They are read as films. Sound files are
+  read as [music](user-manual.md#music).
 
 ### Ambiguous special / episode cross-references
 

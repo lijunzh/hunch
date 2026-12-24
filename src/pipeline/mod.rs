@@ -11,12 +11,15 @@ mod invariance;
 mod matching;
 mod pass2_helpers;
 mod proper_count;
+mod reading;
 mod rule_registry;
 mod title_words;
 pub(crate) mod token_context;
 pub(crate) mod zone_rules;
 
 use std::borrow::Cow;
+
+use reading::music;
 
 use crate::hunch_result::HunchResult;
 use crate::matcher::engine;
@@ -179,6 +182,9 @@ impl Pipeline {
     /// resolved match positions (no more `is_known_token` exclusion list).
     /// Title, episode_title, alternative_title use all resolved matches.
     pub fn run(&self, input: &str) -> HunchResult {
+        if let Some(song) = self.read_song(input) {
+            return song;
+        }
         let input = self.prepare(input, std::iter::empty());
         let (mut matches, token_stream, zone_map) = self.pass1(&input.path);
         let path = &*input.path;
@@ -268,6 +274,15 @@ impl Pipeline {
         siblings: &[&str],
         fallback_title: Option<&str>,
     ) -> HunchResult {
+        if let Some(song) = self.read_song(input) {
+            return song;
+        }
+        let siblings: Vec<&str> = siblings
+            .iter()
+            .copied()
+            .filter(|s| !self.is_song(s))
+            .collect();
+        let siblings = &*siblings;
         if siblings.is_empty() && fallback_title.is_none() {
             return self.run(input);
         }
@@ -343,6 +358,16 @@ impl Pipeline {
 
     /// Inner implementation of [`Self::run_batch`].
     fn run_batch_inner(&self, inputs: &[&str], fallback_title: Option<&str>) -> Vec<HunchResult> {
+        let songs: Vec<_> = inputs.iter().map(|input| self.read_song(input)).collect();
+        if songs.iter().any(Option::is_some) {
+            let others = inputs.iter().zip(&songs).filter(|(_, song)| song.is_none());
+            let others: Vec<&str> = others.map(|(input, _)| *input).collect();
+            let mut others = self.run_batch_inner(&others, fallback_title).into_iter();
+            let in_order = songs.into_iter();
+            return in_order
+                .filter_map(|song| song.or_else(|| others.next()))
+                .collect();
+        }
         if let [input] = inputs {
             return vec![self.run_with_context_and_fallback_inner(input, &[], fallback_title)];
         }
@@ -368,6 +393,20 @@ impl Pipeline {
                 self.with_what_was_said(result, &inputs[i])
             })
             .collect()
+    }
+
+    /// Read a file as a song, if it is one. Its folders and its own name say all there is, so
+    /// it needs no other file. Nor does it say anything about the videos beside it.
+    fn read_song(&self, input: &str) -> Option<HunchResult> {
+        let path = limit_input(input);
+        music::ending(path)?;
+        let (tags, ..) = self.pass1(path);
+        music::is_song(path, &tags).then(|| music::result(path, tags))
+    }
+
+    fn is_song(&self, input: &str) -> bool {
+        let path = limit_input(input);
+        music::ending(path).is_some() && music::is_song(path, &self.pass1(path).0)
     }
 
     fn prepare<'a>(&self, input: &'a str, beside: impl Iterator<Item = &'a str>) -> Prepared<'a> {

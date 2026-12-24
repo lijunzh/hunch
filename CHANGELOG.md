@@ -27,6 +27,13 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   such as `Official Trailer` and `Full Movie`. Without an id, names with an
   episode, a release group or a database id stay as they are. What they say about picture, sound
   and languages is still reported.
+- **Songs are read as music.** `Harbor Lights/Night Ferry (2017)/03 - Low
+  Tide.flac` has the type `music` and the new properties `artist`, `album` and
+  `track`; a song on somebody else's album has an `album_artist`, too. The
+  folders say whose song it is, in the form that Plex and Jellyfin use. In Rust
+  there are `MediaType::Music`, `is_music()` and a function for each new
+  property. See [Music](https://lijunzh.github.io/hunch/user-guide/user-manual.html#music)
+  in the manual.
 
 ### Changed
 
@@ -36,6 +43,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   and `Night Ferry - Movie Clip.mp4`, and samples whose own name says so:
   `sample.mkv`, `Night.Ferry.2017.1080p-GRP.sample.mkv`, `Sample/nf-sample.mkv`.
   Season, episode and tags of a sample are kept, and `other` says `Sample`.
+- **Sound files have the type `music`,** where they had `episode` or `movie`: the
+  3 in `03 - Low Tide.flac` was an episode. They have a `container` now, and
+  `--batch` reads them, except `theme.mp3`. Names of films and shows that end
+  with their codec, such as `Night.Ferry.2017.x264.AAC`, are read as before.
 
 ### Fixed
 

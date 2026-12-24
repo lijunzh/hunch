@@ -275,6 +275,10 @@ const COMPLETE: &[&str] = &[
     "film",
     "film_title",
     "size",
+    "artist",
+    "album_artist",
+    "album",
+    "track",
 ];
 
 /// hunch's own names decide what is right. The list of wrong ones is work to
