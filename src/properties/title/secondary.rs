@@ -3,8 +3,9 @@
 use super::clean::{clean_episode_title, clean_title};
 use super::find_first_structural_separator;
 use super::strategies::{self, StrategyContext, TitleStrategy};
-use crate::matcher::span::{MatchSpan, Property};
+use crate::matcher::span::{MatchSpan, Property, Source};
 use crate::pipeline::zone_rules::{before_article, words_after_year};
+use crate::properties::episodes::digits_after_show;
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
 
@@ -671,10 +672,24 @@ fn split_on_separators<'a>(s: &'a str, separators: &[&str]) -> Vec<(usize, &'a s
     result
 }
 
+/// Whether a season or an episode is only read from an unmarked number with
+/// three or four digits, as in `Dark Harbor 205`.
+pub fn is_unmarked_number(m: &MatchSpan) -> bool {
+    matches!(m.property, Property::Season | Property::Episode) && m.source == Source::Heuristic
+}
+
 /// Infer media type from the set of matched properties.
 pub fn infer_media_type(input: &str, matches: &[MatchSpan]) -> &'static str {
     // 1. Structural signals from matched properties.
-    let has_season = matches.iter().any(|m| m.property == Property::Season);
+    // `Movies/Room 237`: the folder outweighs an unmarked number. Not in
+    // `Movies/Dark Harbor/Dark Harbor 205`, where the number isn't in the title.
+    let in_films =
+        path_hints_movie(input) && !path_hints_episode(input) && digits_after_show(input).is_none();
+    let is_clear = |m: &&MatchSpan| !(in_films && is_unmarked_number(m));
+    let has_season = matches
+        .iter()
+        .filter(is_clear)
+        .any(|m| m.property == Property::Season);
     let has_date = matches.iter().any(|m| m.property == Property::Date);
     let has_episode_details = matches
         .iter()
@@ -692,6 +707,7 @@ pub fn infer_media_type(input: &str, matches: &[MatchSpan]) -> &'static str {
     // path context can override.
     let strong_episode = matches
         .iter()
+        .filter(is_clear)
         .any(|m| m.property == Property::Episode && m.priority > crate::priority::HEURISTIC);
     let weak_episode = !strong_episode && matches.iter().any(|m| m.property == Property::Episode);
 

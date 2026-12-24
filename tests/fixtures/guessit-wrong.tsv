@@ -4,7 +4,7 @@ cd,cd_count	movies.yml	Battle Royale (2000)/Battle.Royale.(Batoru.Rowaiaru).(200
 audio_codec,release_group,title,video_codec	movies.yml	Movies/Persepolis (2007)/[XCT] Persepolis [H264+Aac-128(Fr-Eng)+ST(Fr-Eng)+Ind].mkv
 other,title	movies.yml	Movies/Office Space (1999)/Office.Space.[Dual-DVDRip].[Spanish-English].[XviD-AC3-AC3].[by.Oswald].avi
 release_group,title	movies.yml	movies/American.The.Bill.Hicks.Story.2009.DVDRip.XviD-EPiSODE.[UsaBit.com]/UsaBit.com_esd-americanbh.avi
-screen_size,type	movies.yml	movies/Steig Larsson Millenium Trilogy (2009) BRrip 720 AAC x264/(1)The Girl With The Dragon Tattoo (2009) BRrip 720 AAC x264.mkv
+screen_size	movies.yml	movies/Steig Larsson Millenium Trilogy (2009) BRrip 720 AAC x264/(1)The Girl With The Dragon Tattoo (2009) BRrip 720 AAC x264.mkv
 language,title	movies.yml	Movies/Fr - Paris 2054, Renaissance (2005) - De Christian Volckman - (Film Divx Science Fiction Fantastique Thriller Policier N&B).avi
 language,title	movies.yml	Movies/Ne.Le.Dis.A.Personne.Fr 2 cd/personnea_mp.avi
 title	movies.yml	Movies/Bunker Palace Hôtel (Enki Bilal) (1989)/Enki Bilal - Bunker Palace Hotel (Fr Vhs Rip).avi

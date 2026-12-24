@@ -28,6 +28,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   `Dark Harbor/Season 02/05 [1080p].mkv` had no episode.
 - **Shows with a number or a short name as title** keep it below a downloads
   folder: `/home/sam/Downloads/47.S02E05.mkv` had the title "sam".
+- **Films with a number in the title** keep it when a folder shows that it is a
+  film: `Room 237 (2012)/Room 237 1080p.mkv` and `Movies/Room 237.mkv` were
+  season 2, episode 37, and `Films/Night.Ferry.10.mkv` lost its 10. hunch now
+  decides between film and episode before it reads the title.
 
 ## [2.11.0] - 2026-12-24
 

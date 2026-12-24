@@ -3045,3 +3045,58 @@
 : title: Dark Harbor
   season: 2
   episode: 5
+
+# --- Film or episode, settled before the title ---
+
+# The folder has the film's title and its year, so the number is in the title.
+? Room 237 (2012)/Room 237 1080p BluRay x264-GRP.mkv
+? Room 237 (2012)/Room.237.1080p.BluRay.x264-GRP.mkv
+: title: Room 237
+  year: 2012
+  release_group: GRP
+  type: movie
+
+? Room 237 (2012)/Room_237_1080p.mkv
+? Room 237 (2012) [1080p]/Room 237.mkv
+? Room 237 [2012]/Room 237.mkv
+: title: Room 237
+  year: 2012
+  type: movie
+
+# A show's name can end in a number, too. The one behind it is the episode.
+? Station 222 (2012)/Station 222 101.mkv
+: title: Station 222
+  year: 2012
+  season: 1
+  episode: 1
+  type: episode
+
+# The number isn't in the folder's title.
+? Dark Harbor (2012)/Dark Harbor 205.mkv
+? Dark Harbor (2012)/Dark.Harbor.205.HDTV.mkv
+? Movies/Dark Harbor (2012)/Dark Harbor 205.mkv
+: title: Dark Harbor
+  year: 2012
+  season: 2
+  episode: 5
+  type: episode
+
+# A folder for films outweighs an unmarked number.
+? Movies/Room 237 1080p.mkv
+? Films/Room.237.mkv
+? Movies/Room_237_1080p.mkv
+: title: Room 237
+  type: movie
+
+? Films/Night.Ferry.10.mkv
+: title: Night Ferry 10
+  type: movie
+
+# Not a marked one, nor one behind the show's name.
+? Movies/Dark.Harbor.S02E05.mkv
+? Movies/Dark Harbor/Dark Harbor 205 HDTV.mkv
+? Movies/Dark Harbor/Season 2/205.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 5
+  type: episode

@@ -1301,6 +1301,9 @@ fn try_digit_decomposition(input: &str, matches: &mut Vec<MatchSpan>) {
         if matches!(num, 1080 | 2160) {
             continue;
         }
+        if is_in_film_folder(input, num_m.end()) {
+            continue;
+        }
         // `es-419` is Latin American Spanish.
         if input[..num_m.start()].to_lowercase().ends_with("es-") {
             continue;
@@ -1512,6 +1515,27 @@ fn parent_folder(input: &str) -> Option<(usize, usize)> {
     Some((crate::filename_start(&input[..end]), end))
 }
 
+/// Whether the file name up to `end` repeats the title of its folder, and the
+/// folder has a year in brackets: the 237 in `Room 237 (2012)/Room 237.mkv`.
+fn is_in_film_folder(input: &str, end: usize) -> bool {
+    let Some((folder_start, folder_end)) = parent_folder(input) else {
+        return false;
+    };
+    let Some(title) = TITLE_AND_YEAR
+        .captures(&input[folder_start..folder_end])
+        .and_then(|cap| cap.name("title"))
+    else {
+        return false;
+    };
+    let words = |name: &str| -> Vec<String> {
+        name.split(|c: char| !c.is_alphanumeric())
+            .filter(|word| !word.is_empty())
+            .map(str::to_lowercase)
+            .collect()
+    };
+    words(title.as_str()).starts_with(&words(&input[folder_end + 1..end]))
+}
+
 /// The file's folder, if it is called `Specials` or `Special`.
 fn specials_folder(input: &str) -> Option<(usize, usize)> {
     parent_folder(input).filter(|&(start, end)| {
@@ -1552,7 +1576,8 @@ fn number_after_show(input: &str) -> Option<std::ops::Range<usize>> {
     })
 }
 
-fn digits_after_show(input: &str) -> Option<std::ops::Range<usize>> {
+/// The digits behind a folder's name, whatever they mean.
+pub(crate) fn digits_after_show(input: &str) -> Option<std::ops::Range<usize>> {
     let fn_start = crate::filename_start(input);
     let name = &input[fn_start..];
     // `Dark Harbor (2015)` is the same show as `Dark Harbor`.

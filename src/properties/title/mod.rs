@@ -20,7 +20,8 @@ mod strategies;
 pub(crate) use secondary::path_hints_episode;
 pub use secondary::{
     extract_alternative_titles, extract_episode_title, extract_film_title, infer_media_type,
-    split_absolute_number, split_at_show_folder, split_double_titles, titles_after_year,
+    is_unmarked_number, split_absolute_number, split_at_show_folder, split_double_titles,
+    titles_after_year,
 };
 pub use strategies::{TitleConfidence, TitleExtraction};
 
