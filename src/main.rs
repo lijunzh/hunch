@@ -359,7 +359,8 @@ fn group_by_parent(files: &[BatchFile]) -> BTreeMap<String, Vec<usize>> {
 ///
 /// Walks up the directory tree from `child_key` and returns the first
 /// cached title found, provided the directories below it do not supply
-/// their own title. Structural folders such as Season 1 or SP still inherit.
+/// their own title before a season folder. Once a season folder is reached,
+/// its descendants belong to the show, even if they have names of their own.
 fn find_ancestor_title<'a>(
     pipeline: &Pipeline,
     child_key: &str,
@@ -377,12 +378,26 @@ fn find_ancestor_title<'a>(
         }
 
         if let Some(title) = dir_titles.get(parent) {
-            // Parse only the directory chain below the cached title, with
-            // a trailing separator so none of it is treated as a filename.
-            // The parser already knows which folder names are structural.
-            let relative = Path::new(child_key).strip_prefix(parent).ok()?.to_str()?;
-            if pipeline.run(&format!("{relative}/")).title().is_some() {
-                return None;
+            // A cached title from a season folder belongs to its show.
+            if let Some(name) = Path::new(parent).file_name().and_then(|n| n.to_str()) {
+                let result = pipeline.run(&format!("{name}/"));
+                if result.season().is_some() && result.title().is_none() {
+                    return Some(title.as_str());
+                }
+            }
+
+            // Check each directory below the cache in order. A named show
+            // before a season starts a new context; a named folder within
+            // a season does not. A trailing slash marks each name as a folder.
+            for component in Path::new(child_key).strip_prefix(parent).ok()?.components() {
+                let name = component.as_os_str().to_str()?;
+                let result = pipeline.run(&format!("{name}/"));
+                if result.title().is_some() {
+                    return None;
+                }
+                if result.season().is_some() {
+                    break;
+                }
             }
             return Some(title.as_str());
         }
