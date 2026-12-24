@@ -377,13 +377,27 @@ fn handle_empty_title(
         .map(|title| TitleExtraction::new(title, TitleConfidence::Weak))
 }
 
-/// Whether a title comes from a folder above the library or the downloads, like
+/// Whether a title comes from a folder above the downloads or the library, like
 /// "sam" in `/home/sam/Downloads/47.S02E05.mkv`. That isn't the show's folder.
+///
+/// A TV folder can also be a part of the show, as in `Dark Harbor/TV/` and
+/// `Dark Harbor/TV/Season 2/`. It is the library if a show's folder is in it.
 fn is_above_library(input: &str, title: &MatchSpan) -> bool {
-    const LIBRARIES: &[&str] = &["download", "downloads", "tv", "tv shows", "tvshows"];
-    input[title.end..crate::filename_start(input)]
+    let below: Vec<&str> = input[title.end..crate::filename_start(input)]
         .split(['/', '\\'])
-        .any(|folder| LIBRARIES.contains(&folder.to_lowercase().as_str()))
+        .collect();
+    below.iter().enumerate().any(|(i, folder)| {
+        let holds_show = || {
+            below
+                .get(i + 1)
+                .is_some_and(|next| !next.is_empty() && !is_generic_dir(next))
+        };
+        match folder.to_lowercase().as_str() {
+            "download" | "downloads" => true,
+            "tv" | "tv shows" | "tvshows" => holds_show(),
+            _ => false,
+        }
+    })
 }
 
 /// Whether a file or folder name that begins at `start` begins with this year
@@ -395,29 +409,43 @@ fn is_bracketed_year(input: &str, start: usize, year: &MatchSpan) -> bool {
 }
 
 /// The title in `(2019) Dark Harbor.mkv`. In a show's folder it is the
-/// episode's, unless an episode number comes behind it.
+/// episode's.
 fn title_after_bracketed_year(
     input: &str,
     filename_start: usize,
     year: &MatchSpan,
     matches: &[MatchSpan],
 ) -> Option<MatchSpan> {
-    let has_episode = matches.iter().any(|m| {
-        m.start >= filename_start && matches!(m.property, Property::Season | Property::Episode)
-    });
-    let is_in_show = path_hints_episode(input) && !has_episode;
     let ctx = StrategyContext {
         input,
         matches,
         filename_start,
     };
-    is_in_show
+    is_in_show(input, filename_start, matches)
         .then(|| strategies::ParentDir.try_extract(&ctx))
         .flatten()
         .or_else(|| {
             let filename = &input[filename_start..];
             extract_title_after_position(input, year.end + 1, filename_start, filename, matches)
         })
+}
+
+/// Whether a file is in a season's folder or the specials, or in some folder of
+/// a TV library without an episode number of its own.
+fn is_in_show(input: &str, filename_start: usize, matches: &[MatchSpan]) -> bool {
+    let is_marker = |m: &&MatchSpan| matches!(m.property, Property::Season | Property::Episode);
+    let folders = input[..filename_start].trim_end_matches(['/', '\\']);
+    let folder = folders[crate::filename_start(folders)..].to_lowercase();
+    match folder.as_str() {
+        "specials" | "special" | "extras" | "extra" => true,
+        season if is_numbered(season) => true,
+        "tv" | "tv shows" | "tvshows" | "television" | "series" | "anime" | "donghua" => false,
+        _ => {
+            let mut markers = matches.iter().filter(is_marker);
+            markers.clone().any(|m| m.start < filename_start)
+                || (path_hints_episode(input) && markers.next().is_none())
+        }
+    }
 }
 
 /// The number that a show is named after, if nothing else is the title and the

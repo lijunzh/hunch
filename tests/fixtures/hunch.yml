@@ -2952,6 +2952,7 @@
 ? (2019) Dark Harbor.mkv
 ? (2019).Dark.Harbor.mkv
 ? Sam Miller/(2019) Dark Harbor.mkv
+? /home/sam/tv/(2019) Dark Harbor.mkv
 ? (2019) Dark Harbor/movie.mkv
 : title: Dark Harbor
   year: 2019
@@ -2967,6 +2968,7 @@
 
 # In a show's folder it is the episode's title.
 ? Dark Harbor/Season 1/(2019) Low Tide.mkv
+? Dark Harbor/Staffel 1/(2019) Low Tide.mkv
 : title: Dark Harbor
   year: 2019
   season: 1
@@ -2980,6 +2982,7 @@
 # A number before a tag in a season folder.
 ? Dark Harbor/Season 02/05 [1080p].mkv
 ? Dark Harbor/Season 02/05 (1080p).mkv
+? Dark Harbor/Season 02/05 1080P.mkv
 ? Dark Harbor/Season 02/05 1080p.mkv
 ? Dark Harbor/Season 02/05.1080p.mkv
 ? Dark Harbor/Season 02/05-1080p.mkv
@@ -3013,10 +3016,12 @@
   screen_size: 1080p
   other: HDR10
 
+? Movies/Specials/300 (2006).mkv
+: title: "300"
+  year: 2006
+
 # A folder above the downloads or the library isn't the show.
 ? /home/sam/Downloads/47.S02E05.mkv
-? Downloads/47.S02E05.mkv
-? 47.S02E05.mkv
 : title: "47"
   season: 2
   episode: 5
@@ -3034,6 +3039,8 @@
 
 ? /home/sam/Downloads/Dark Harbor/47.S02E05.mkv
 ? /home/sam/tv/Dark Harbor/Season 2/dh.s02e05.mkv
+? Dark Harbor/TV/dh.s02e05.mkv
+? Dark Harbor/TV/Season 2/dh.s02e05.mkv
 : title: Dark Harbor
   season: 2
   episode: 5

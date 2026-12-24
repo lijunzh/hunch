@@ -26,8 +26,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   title.
 - **An episode number before a tag** is read in a season folder:
   `Dark Harbor/Season 02/05 [1080p].mkv` had no episode.
-- **Shows with a number or a short name as title** keep it below a downloads or
-  TV folder: `/home/sam/Downloads/47.S02E05.mkv` had the title "sam".
+- **Shows with a number or a short name as title** keep it below a downloads
+  folder: `/home/sam/Downloads/47.S02E05.mkv` had the title "sam".
 
 ## [2.11.0] - 2026-12-24
 
