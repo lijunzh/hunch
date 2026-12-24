@@ -61,7 +61,10 @@ const SOUND_EXTENSIONS: &[&str] = &[
     'Anime/', 'Season 1/' for accurate type detection.
 
     Without -r, files in deep subdirectories lose their path context
-    and bonus content may be misclassified as movies."
+    and bonus content may be misclassified as movies.
+
+  Read songs by their folders (Artist/Album/03 - Song.flac):
+    hunch --batch /path/to/music/ -r -j"
 )]
 #[command(version)]
 struct Cli {
@@ -404,21 +407,23 @@ fn find_ancestor_title<'a>(
         }
 
         if let Some(title) = dir_titles.get(parent) {
-            // A cached title from a season folder belongs to its show.
+            // A cached title from a season folder belongs to its show, whether or not
+            // the folder has the show's name, too: `Season 2/`, `Dark.Harbor.S02/`.
             if let Some(name) = Path::new(parent).file_name().and_then(|n| n.to_str()) {
                 let result = pipeline.run(&format!("{name}/"));
-                if result.season().is_some() && result.title().is_none() {
+                if result.season().is_some() {
                     return Some(title.as_str());
                 }
             }
 
             // Check each directory below the cache in order. A named show
-            // before a season starts a new context; a named folder within
-            // a season does not. A trailing slash marks each name as a folder.
+            // before a season starts a new context, unless it is the same
+            // show; a named folder within a season does not. A trailing slash
+            // marks each name as a folder.
             for component in Path::new(child_key).strip_prefix(parent).ok()?.components() {
                 let name = component.as_os_str().to_str()?;
                 let result = pipeline.run(&format!("{name}/"));
-                if result.title().is_some() {
+                if result.title().is_some_and(|own| own != title) {
                     return None;
                 }
                 if result.season().is_some() {
