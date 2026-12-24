@@ -36,7 +36,7 @@ const MEDIA_EXTENSIONS: &[&str] = &[
   Parse many names, one per line, from a file or another program:
     hunch -j - < names.txt
 
-  Parse a playlist from YouTube, one folder for each show or channel:
+  Parse a playlist from YouTube, one folder for each show:
     hunch --batch /path/to/playlist/ -j
 
   Batch-parse a single directory:

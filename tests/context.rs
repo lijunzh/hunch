@@ -560,3 +560,18 @@ fn videos_of_a_playlist_share_the_title_of_their_show() {
         assert_eq!(alone.to_flat_map(), batch[i].to_flat_map(), "{name}");
     }
 }
+
+#[test]
+fn films_of_one_channel_keep_their_titles() {
+    let names = [
+        "Harbor Films/Night Ferry (2017) ｜ Harbor Films [dQw4w9WgXcQ].mp4",
+        "Harbor Films/Low Tide (2011) ｜ Harbor Films [oT3xK9aLm2Z].mp4",
+        "Harbor Films/Reef ｜ Full Movie ｜ Harbor Films [b7Rq0YpWn5E].mp4",
+    ];
+    let read = hunch::Pipeline::new().run_batch(&names, None);
+    let titles: Vec<_> = read.iter().map(|film| film.title()).collect();
+    assert_eq!(
+        titles,
+        [Some("Night Ferry"), Some("Low Tide"), Some("Reef")]
+    );
+}

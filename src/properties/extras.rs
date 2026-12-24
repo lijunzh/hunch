@@ -169,8 +169,13 @@ pub(crate) fn mark(input: &str, zone_map: &ZoneMap, matches: &mut Vec<MatchSpan>
 }
 
 static WITH_SAMPLE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)\b(?:with|incl|including|and)[\W_]+sample$")
+    Regex::new(r"(?i)(?:\b(?:with|incl|including|and|plus|no)[\W_]+|[+&][\W_]*)sample$")
         .expect("WITH_SAMPLE regex is valid")
+});
+
+static BARE_SAMPLE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)^(sample[\s_-]?\d?\d?)(?:\.[a-z]{2,3})?(?:\.[a-z][a-z0-9]{1,3})?$")
+        .expect("BARE_SAMPLE regex is valid")
 });
 
 /// `Film.2017.1080p-GRP-sample.mkv`, `sample-film.2017.1080p-grp.mkv`, and what is in a
@@ -181,21 +186,38 @@ fn is_sample(input: &str, fn_start: usize, matches: &mut Vec<MatchSpan>) -> bool
     let folder_end = input[..fn_start].trim_end_matches(['/', '\\']).len();
     let folder_start = crate::filename_start(&input[..folder_end]);
     let folder = &input[folder_start..folder_end];
-    let in_folder = is_word(folder) || folder.eq_ignore_ascii_case("samples");
-    let stem = name.split('.').next().unwrap_or(name);
-    let is_bare = is_word(stem.trim_end_matches(|c: char| c.is_ascii_digit() || " -_".contains(c)));
+    let above = &input[..folder_start];
+    let in_folder = (is_word(folder) || folder.eq_ignore_ascii_case("samples"))
+        // `Sample/Sample S01E05.mkv` is a show.
+        && !(name.len() > folder.len() + 4
+            && name.is_char_boundary(folder.len())
+            && name[..folder.len()].eq_ignore_ascii_case(folder)
+            && matches.iter().any(|m| m.start >= fn_start && m.property == Property::Season))
+        && (above.is_empty() || names_film(above, matches) || belongs_to_title(above, matches));
+    // `sample.mkv`, `Sample1.en.srt`, but not `Sample.2019.1080p.mkv`.
+    let bare = BARE_SAMPLE.captures(name).and_then(|cap| cap.get(1));
     let own = |m: &&MatchSpan| m.start >= fn_start;
     let is_tag = |m: &MatchSpan| TAGS.contains(&m.property);
     let is_number = |m: &MatchSpan| matches!(m.property, Property::Year | Property::Episode);
+    let is_tag_at = |at: usize| {
+        matches
+            .iter()
+            .any(|m| m.start == at && (is_tag(m) || m.is_extension))
+    };
     // Not the words of a title: `Dark.Harbor.S01E05.Free.Sample.1080p.mkv`.
     let is_named = matches.iter().filter(own).any(|m| {
         let is_last = input[m.end..].rfind('.').is_none_or(|at| at == 0);
         let before = |other: &&MatchSpan| fn_start <= other.start && other.end <= m.start;
-        let mut before = matches.iter().filter(before);
+        let last = matches
+            .iter()
+            .filter(before)
+            .filter(|m| is_tag(m) || is_number(m));
+        let last = last.max_by_key(|other| other.end);
         m.property == Property::Other
             && m.value == "Sample"
-            && before.any(|other| {
-                (is_last && is_tag(other)) || (is_number(other) && other.end + 1 == m.start)
+            && last.is_some_and(|other| {
+                (is_last && is_tag(other))
+                    || (is_number(other) && other.end + 1 == m.start && is_tag_at(m.end + 1))
             })
             && !WITH_SAMPLE.is_match(&input[fn_start..m.end])
     });
@@ -207,14 +229,14 @@ fn is_sample(input: &str, fn_start: usize, matches: &mut Vec<MatchSpan>) -> bool
         && name
             .split_once('-')
             .is_some_and(|(first, _)| is_word(first));
-    if is_bare {
-        claim(matches, fn_start, fn_start + stem.len(), "Sample");
+    if let Some(bare) = bare {
+        claim(matches, fn_start, fn_start + bare.end(), "Sample");
     } else if starts {
         claim(matches, fn_start, fn_start + "sample".len(), "Sample");
     } else if in_folder && !is_named {
         claim(matches, folder_start, folder_end, "Sample");
     }
-    is_bare || starts || in_folder || is_named
+    bare.is_some() || starts || in_folder || is_named
 }
 
 /// `Film (2017)-trailer.mkv`: (start with the dash, start, end, kind).
@@ -225,7 +247,8 @@ fn find_ending(input: &str, matches: &[MatchSpan]) -> Option<(usize, usize, usiz
     let before = &input[fn_start..fn_start + dash.start()];
     let (start, end) = (fn_start + word.start(), fn_start + word.end());
     let is_trailer = word.as_str().eq_ignore_ascii_case("trailer");
-    let is_attached = matches!(dash.as_str(), "-" | " -");
+    // ` -trailer` is what `clutter` writes behind the title of a video.
+    let is_attached = dash.as_str() == "-" || is_trailer && dash.as_str() == " -";
     // Other words are only read as they are documented, `-short`, because
     // `The-Big-Short` ends like that too.
     let (_, kind, is_clear) = *ENDINGS

@@ -99,26 +99,6 @@ struct Prepared<'a> {
     before: Option<String>,
 }
 
-fn prepare<'a>(input: &'a str, beside: impl Iterator<Item = &'a str>) -> Prepared<'a> {
-    let path = without_flags(limit_input(input));
-    match clutter::without_clutter(&path, beside) {
-        Some(cleaned) => Prepared {
-            path: Cow::Owned(cleaned.path),
-            before: Some(cleaned.before),
-        },
-        None => Prepared { path, before: None },
-    }
-}
-
-/// The paths of one directory as they are read, each with the others beside it.
-fn prepare_all<'a>(inputs: &[&'a str]) -> Vec<Prepared<'a>> {
-    let others = |at| inputs[..at].iter().chain(&inputs[at + 1..]).copied();
-    let numbered = inputs.iter().enumerate();
-    numbered
-        .map(|(at, input)| prepare(input, others(at)))
-        .collect()
-}
-
 /// What the words around a video's title still say about it.
 const ABOUT_VIDEO: &[Property] = &[
     Property::ScreenSize,
@@ -142,6 +122,13 @@ const ABOUT_VIDEO: &[Property] = &[
     Property::Country,
     Property::EpisodeCount,
     Property::Date,
+    Property::Part,
+    Property::Cd,
+    Property::Disc,
+    Property::Crc,
+    Property::ImdbId,
+    Property::TmdbId,
+    Property::TvdbId,
 ];
 
 /// The two-pass parsing pipeline.
@@ -192,7 +179,7 @@ impl Pipeline {
     /// resolved match positions (no more `is_known_token` exclusion list).
     /// Title, episode_title, alternative_title use all resolved matches.
     pub fn run(&self, input: &str) -> HunchResult {
-        let input = prepare(input, std::iter::empty());
+        let input = self.prepare(input, std::iter::empty());
         let (mut matches, token_stream, zone_map) = self.pass1(&input.path);
         let path = &*input.path;
         let result = self.pass2(path, &mut matches, &zone_map, &token_stream, None, None);
@@ -289,7 +276,7 @@ impl Pipeline {
         // and let pass2 weigh the fallback against the file's own
         // extraction by confidence.
         if siblings.is_empty() {
-            let input = prepare(input, std::iter::empty());
+            let input = self.prepare(input, std::iter::empty());
             let (mut matches, ts, zm) = self.pass1(&input.path);
             let hint = fallback_title.map(|fb| TitleHint {
                 value: fb.to_string(),
@@ -300,7 +287,7 @@ impl Pipeline {
             return self.with_what_was_said(result, &input);
         }
 
-        let inputs = prepare_all(&[&[input], siblings].concat());
+        let inputs = self.prepare_all(&[&[input], siblings].concat());
         let (input, siblings) = (&*inputs[0].path, &inputs[1..]);
         let target = self.pass1(input);
         let sibling_passes: Vec<_> = siblings.iter().map(|s| self.pass1(&s.path)).collect();
@@ -360,7 +347,7 @@ impl Pipeline {
             return vec![self.run_with_context_and_fallback_inner(input, &[], fallback_title)];
         }
 
-        let inputs = prepare_all(inputs);
+        let inputs = self.prepare_all(inputs);
         let passes: Vec<_> = inputs.iter().map(|input| self.pass1(&input.path)).collect();
         let analyses: Vec<_> = inputs
             .iter()
@@ -383,6 +370,26 @@ impl Pipeline {
             .collect()
     }
 
+    fn prepare<'a>(&self, input: &'a str, beside: impl Iterator<Item = &'a str>) -> Prepared<'a> {
+        let path = without_flags(limit_input(input));
+        match clutter::without_clutter(&path, beside, |name| self.pass1(name).0) {
+            Some(cleaned) => Prepared {
+                path: Cow::Owned(cleaned.path),
+                before: Some(cleaned.before),
+            },
+            None => Prepared { path, before: None },
+        }
+    }
+
+    /// The paths of one directory as they are read, each with the others beside it.
+    fn prepare_all<'a>(&self, inputs: &[&'a str]) -> Vec<Prepared<'a>> {
+        let others = |at| inputs[..at].iter().chain(&inputs[at + 1..]).copied();
+        let numbered = inputs.iter().enumerate();
+        numbered
+            .map(|(at, input)| self.prepare(input, others(at)))
+            .collect()
+    }
+
     /// Add what the words taken from a video's name say about its picture, sound and
     /// languages: `Low Tide Full Movie HD 1080p`.
     fn with_what_was_said(&self, mut result: HunchResult, input: &Prepared<'_>) -> HunchResult {
@@ -395,7 +402,9 @@ impl Pipeline {
             let is_known = result.all(m.property).iter().any(|value| *value == m.value);
             // A film's video has the date of its upload.
             let is_about = ABOUT_VIDEO.contains(&m.property)
-                && (m.property != Property::Date || result.is_episode());
+                && (m.property != Property::Date || result.is_episode())
+                // `Part II` that is in the title is no part.
+                && (m.property != Property::Part || !input.path.contains(&before[m.start..m.end]));
             m.start >= start && is_about && !is_known
         };
         let missing: Vec<_> = matches.iter().filter(is_missing).cloned().collect();

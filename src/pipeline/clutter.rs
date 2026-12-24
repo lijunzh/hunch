@@ -15,6 +15,7 @@ use std::sync::LazyLock;
 use log::debug;
 use regex::Regex;
 
+use crate::matcher::span::{MatchSpan, Property};
 use crate::properties::episodes::letters;
 use crate::properties::extras::is_in_folder_of_extras;
 use crate::properties::subtitle_language::language_ending;
@@ -31,12 +32,11 @@ static VIDEO_ID: LazyLock<Regex> =
 /// Tags that are as long as an id: `[WEBDL-2160p]`, `[HD_1280x720]`, `-DVDRip-XviD`.
 static NO_ID: LazyLock<Regex> = LazyLock::new(|| {
     regex(
-        r"(?i)rip|web|blu-?ray|dvd|hdtv|\d{3,4}[pi]|\d{3,4}x\d{3,4}|[xh]\.?26[45]|xvid|divx|hevc|flac|aac|kbps|s\d\de\d|sub",
+        r"(?i)rip|web|blu-?ray|dvd|hdtv|\d{3,4}[pi]|\d{3,4}x\d{3,4}|[xh]\.?26[45]|xvid|divx|hevc|flac|aac|kbps|s\d\de\d|sub|hdtc|hdcam|remux|bd\d\d|truehd|ac3|dts|\d\dbit|dolby",
     )
 });
-/// `Performance`, `Multi-Audio`, `HINDI`, `2160`, but not `dQw4w9WgXcQ`.
-static WORD: LazyLock<Regex> =
-    LazyLock::new(|| regex(r"^(?:[A-Z]?[a-z]*|[A-Z]*|[A-Za-z]?[0-9]*)$"));
+/// The pieces of an id: `d Qw 4 w 9 Wg Xc Q`. `HarborTeam1` has three.
+static PIECE: LazyLock<Regex> = LazyLock::new(|| regex(r"[A-Z][a-z]+|[A-Z]+|[a-z]+|[0-9]+"));
 /// `Night.Ferry.2017.` has no spaces, so what is behind the year are tags.
 static RELEASE: LazyLock<Regex> =
     LazyLock::new(|| regex(r"^[^\s.]+(?:\.[^\s.]+)*\.(?:19|20)\d\d\."));
@@ -50,6 +50,12 @@ static PHRASE: LazyLock<Regex> = LazyLock::new(|| {
         |t[üu]rk\sfilmi|tek\sparça|(?:movie|official|exclusive)\sclip|смотреть\sонлайн|художественный\sфильм|tv\sseries|good\squality)\b",
     )
 });
+/// Phrases that are words of titles, too: `A Short Film About Harbors`, `Good Quality Fish`.
+static WEAK: LazyLock<Regex> = LazyLock::new(|| {
+    regex(r"(?i)^(?:full[\s-]length|(?:short|feature)\sfilm|tv\sseries|good\squality)$")
+});
+/// Phrases that aren't enough to tell a video without an id.
+static RARE: LazyLock<Regex> = LazyLock::new(|| regex(r"(?i)^(?:tv\sseries|good\squality)$"));
 const BAR: &str = r"\s*[|｜]+\s*|\s+[/⧸]{2,}\s+|\s*[•●·■►➤❖★☆]+\s*";
 /// Where a part of a video's title ends: at a bar, a dash or brackets.
 static CUT: LazyLock<Regex> =
@@ -64,14 +70,15 @@ static QUOTES: LazyLock<Regex> = LazyLock::new(|| {
 /// `S2 E4`, `Episode 3`, `Folge 3`, `第3集`
 static EPISODE: LazyLock<Regex> = LazyLock::new(|| {
     regex(
-        r"(?ix)\bs\d{1,2}[\s,.:]*(?:e|ep)[\s.]*\d{1,4}\b|\b\d{1,2}x\d{1,3}\b|\b(?:season|staffel|saison|temporada|сезон)\s*\d+
+        r"(?ix)\bs\d{1,4}[\s,.:_]*(?:e|ep)[\s.]*\d{1,4}(?:-?e?\d{1,4})*(?:v\d)?\b|\s-\s\d{2,3}(?:v\d)?\b|\b\d{1,2}x\d{1,3}\b|\b(?:season|staffel|saison|temporada|сезон)\s*\d+
         |\b(?:episode|épisode|episodio|folge|bölüm|серия|ep|e|odc)[\s.]*\d{1,4}\b|\b\d{1,3}\s*(?:серия|сезон)|第\s*\d+\s*[集季话話]",
     )
 });
+static FULL_EPISODE: LazyLock<Regex> = LazyLock::new(|| regex(r"(?i)\bfull\sepisode\b"));
 static YEAR: LazyLock<Regex> = LazyLock::new(|| regex(r"\b(?:19[1-9]\d|20[0-3]\d)\b"));
 static BARS: LazyLock<Regex> = LazyLock::new(|| regex(BAR));
 static EMPTY: LazyLock<Regex> =
-    LazyLock::new(|| regex(r"[(\[{【（][\s.–—-]*[)\]}】）]|(?:\s[-–—]+|[-–—.]\s)[\s.–—-]*$"));
+    LazyLock::new(|| regex(r"[(\[{【（][\s.–—-]*[)\]}】）]|(?:\s[-–—]+|[-–—]\s)[\s.–—-]*$"));
 
 /// `Night Ferry (2017) - Official Trailer 2` is read as it is.
 static NAMED_TRAILER: LazyLock<Regex> = LazyLock::new(|| {
@@ -88,6 +95,38 @@ const EXTRAS: &[(&str, &str)] = &[
     ("deleted scene", "-deletedscene"),
     ("deleted scenes", "-deletedscene"),
     ("featurette", "-featurette"),
+];
+/// `-short`, as Plex and Jellyfin name extras.
+static LIBRARY_ENDING: LazyLock<Regex> = LazyLock::new(|| {
+    regex(
+        r"\S-(?:trailer|behindthescenes|deleted|deletedscenes?|featurette|interview|scene|short|clip|extra|other|sample)$",
+    )
+});
+/// `Full Movie 1080p-GRP`
+static GROUP: LazyLock<Regex> =
+    LazyLock::new(|| regex(r"(?i)(?:\d{3,4}p|[\d.]+|aac|ac3|dts)-\w+$"));
+/// What only the names of releases and libraries have.
+const LIBRARY: &[Property] = &[
+    Property::VideoCodec,
+    Property::Source,
+    Property::Crc,
+    Property::Cd,
+    Property::Disc,
+    Property::Part,
+    Property::ImdbId,
+    Property::TmdbId,
+    Property::TvdbId,
+    Property::StreamingService,
+    Property::AbsoluteEpisode,
+];
+const TAGS: &[Property] = &[
+    Property::ScreenSize,
+    Property::ColorDepth,
+    Property::AudioCodec,
+    Property::AudioChannels,
+    Property::Other,
+    Property::Season,
+    Property::Episode,
 ];
 const SOUND: &[&str] = &[
     "aac", "aiff", "ape", "flac", "m4a", "mp3", "ogg", "opus", "wav", "wma", "wv",
@@ -109,14 +148,18 @@ fn video_id(name: &str) -> Option<Span> {
             && has(char::is_ascii_digit)
             && has(char::is_ascii_uppercase)
             && has(char::is_ascii_lowercase);
-    let is_words = id.split(['-', '_']).all(|part| WORD.is_match(part));
-    (is_likely && !is_words && !NO_ID.is_match(id)).then_some(all)
+    let pieces = PIECE.find_iter(id).count();
+    let is_video = [&PHRASE, &TRAILER, &BARS]
+        .iter()
+        .any(|sign| sign.is_match(before));
+    let is_mixed = pieces >= 5 || pieces >= 3 && is_video;
+    (is_likely && is_mixed && !NO_ID.is_match(id)).then_some(all)
 }
 
-/// Words that say what a video is. No title has them at its end.
+/// Words that say what a video is. Hardly any title ends with them.
 #[rustfmt::skip]
 const CLEAR: &[&str] = &[
-    "4k", "8k", "hd", "hq", "uhd", "fullhd", "audio", "clip", "video", "videoclip", "official", "offical", "officiel", "officielle",
+    "4k", "8k", "hd", "hq", "uhd", "fullhd", "videoclip", "official", "offical", "officiel", "officielle",
     "offizieller", "offizielles", "oficial", "ufficiale", "resmi", "trailer", "teaser", "kinotrailer", "fragman", 
     "premiere", "colorized", "legendado", "subtitled", "subtitles", "complet", "completa", "completo", "documental", "filmi", 
     "онлайн", "реж", "режиссер", "ролях",
@@ -125,6 +168,7 @@ const CLEAR: &[&str] = &[
 /// Words that say so only beside a clearer one: `Comedy Movie HD`.
 #[rustfmt::skip]
 const BESIDE: &[&str] = &[
+    "audio", "clip", "video",
     "action", "adventure", "and", "animated", "animation", "biography", "by", "cartoon", "chinese", "classic",
     "clean", "color", "comedy", "con", "crime", "de", "deutsch", "digital", "documentary", "drama", "edition", "eng",
     "english", "episode", "episodes", "español", "exclusive", "family", "feature", "fi", "film", "films", "français",
@@ -225,14 +269,20 @@ fn clutter_from(text: &str, from: usize) -> Option<usize> {
 /// Where the clutter behind a title starts: `Low Tide Official Trailer HD`.
 fn tail(text: &str) -> usize {
     let at = clutter_from(text, 1).and_then(|at| words(text).nth(at));
-    at.map_or(text.len(), |(at, _)| at)
+    let title = &text[..at.map_or(text.len(), |(at, _)| at)];
+    // `Low Tide A Short Film`
+    match words(title).last() {
+        Some((at, "a" | "A" | "an" | "An")) if at > 0 && text.len() > title.len() => at,
+        _ => title.len(),
+    }
 }
 
 /// Where a title starts behind the clutter in front of it: `Official Trailer Low Tide`.
 fn head(text: &str) -> usize {
     let phrase = PHRASE
         .find(text)
-        .filter(|phrase| !text[..phrase.start()].contains(char::is_alphanumeric));
+        .filter(|phrase| !text[..phrase.start()].contains(char::is_alphanumeric))
+        .filter(|phrase| !WEAK.is_match(phrase.as_str()));
     let rest = phrase.map(|phrase| phrase.end()).filter(|&end| {
         words(&text[end..])
             .next()
@@ -294,12 +344,19 @@ impl<'a> Video<'a> {
         let start = head(text);
         let title = part.start + start..part.start + start + tail(&text[start..]);
         let is_title = !is_only_clutter(text, true)
-            && self.name[title.clone()].contains(char::is_alphanumeric);
+            && !matches!(
+                &*letters(&self.name[title.clone()]),
+                "" | "a" | "an" | "the"
+            );
         is_title.then_some(title)
     }
 
     /// `Low Tide | Dark Harbor`, `Night Ferry | Dark Harbor`
     fn shared(&self, beside: &[Vec<String>]) -> Option<Span> {
+        // The films of one channel share its name, but it isn't their title.
+        if !self.counts_episodes && !FULL_EPISODE.is_match(self.name) {
+            return None;
+        }
         let is_shared = |title: &Span| {
             let own = letters(&self.name[title.clone()]);
             let count = beside.iter().filter(|titles| titles.contains(&own)).count();
@@ -343,11 +400,25 @@ impl<'a> Video<'a> {
     /// `[Site] Low Tide - Official Trailer`.
     fn first(&self) -> Option<Span> {
         let title = |is_bracketed: bool| {
-            let mut parts = self.parts.iter().filter(|part| {
+            let parts = self.parts.iter().filter(|part| {
                 let before = self.name[..part.start].trim_end();
                 before.ends_with(['(', '[', '{', '【', '（']) == is_bracketed
             });
-            parts.find_map(|part| self.title_in(part))
+            // `001 - Low Tide`, as a playlist counts its videos.
+            let is_count = |title: &Span| {
+                title.len() <= 3
+                    && self.name[title.clone()].bytes().all(|b| b.is_ascii_digit())
+                    && self.name[title.end..].trim_start().starts_with('-')
+            };
+            let mut titles: Vec<_> = parts
+                .filter_map(|part| self.title_in(part))
+                .filter(|title| !is_bracketed || !YEAR.is_match(&self.name[title.clone()]))
+                .collect();
+            let named = titles
+                .iter()
+                .position(|title| !is_count(title))
+                .unwrap_or(0);
+            (!titles.is_empty()).then(|| titles.swap_remove(named))
         };
         title(false).or_else(|| title(true))
     }
@@ -377,6 +448,10 @@ impl<'a> Video<'a> {
                         is_known(word) || !is_behind(at) || !self.is_one_part(trailer.end(), at)
                     }))
         };
+        // `Harbor (2017) - S01E05 - Official Trailer` is an episode.
+        if self.counts_episodes && YEAR.is_match(self.name) {
+            return None;
+        }
         if TRAILER.find_iter(self.name).any(is_trailer) {
             return Some(" -trailer");
         }
@@ -411,7 +486,12 @@ impl<'a> Video<'a> {
         }
         let year = YEAR.find_iter(self.name).map(|m| m.start());
         let bracket = self.name.match_indices(['(', '[']).map(|(at, _)| at);
-        let end = year.chain(bracket).filter(|&at| at >= title.end).min();
+        let bars = self.bars.iter().copied();
+        let end = year
+            .chain(bracket)
+            .chain(bars)
+            .filter(|&at| at >= title.end)
+            .min();
         let Some(end) = end else { return title.end };
         let between = &self.name[title.end..end];
         let is_title = !BARS.is_match(between)
@@ -509,19 +589,42 @@ pub(super) struct Cleaned {
     pub(super) before: String,
 }
 
+/// Whether a name without an id is that of a release or a file in a library, so that words such
+/// as `Short Film` are part of it: `Night Ferry - S01E05 - The Short Film`.
+fn is_from_library(name: &str, read: impl Fn(&str) -> Vec<MatchSpan>) -> bool {
+    let is_sign = |m: &MatchSpan| match m.property {
+        Property::Season | Property::Episode | Property::Date => !FULL_EPISODE.is_match(name),
+        property => LIBRARY.contains(&property),
+    };
+    let ends_with_group = GROUP.is_match(name);
+    ends_with_group || LIBRARY_ENDING.is_match(name) || read(name).iter().any(is_sign)
+}
+
 /// Take away what people add to the title of a video: `Low Tide Official Trailer HD`.
 pub(super) fn without_clutter<'a>(
     input: &str,
     beside: impl Iterator<Item = &'a str>,
+    read: impl Fn(&str) -> Vec<MatchSpan>,
 ) -> Option<Cleaned> {
     let (span, id) = find(input)?;
+    // `[DV_HDR10_8b]` has tags, not an id.
+    let is_tag = |m: &MatchSpan| {
+        let id = id.as_ref();
+        id.is_some_and(|id| id.start <= m.start && m.end <= id.end)
+            && (TAGS.contains(&m.property) || LIBRARY.contains(&m.property))
+    };
+    if id.is_some() && read(input).iter().any(is_tag) {
+        return None;
+    }
     let name = &input[span.clone()];
-    if id.is_none() && (!PHRASE.is_match(name) || RELEASE.is_match(name)) {
+    let mut phrases = PHRASE.find_iter(name);
+    let is_video = phrases.any(|phrase| !RARE.is_match(phrase.as_str()));
+    if id.is_none() && (!is_video || RELEASE.is_match(name)) {
         return None;
     }
     // The name of an extra is its own: `Featurettes/Reef - A Short Film.mkv`.
     let is_named = NAMED_TRAILER.is_match(name) || is_in_folder_of_extras(input);
-    if id.is_none() && is_named {
+    if id.is_none() && (is_named || is_from_library(name, &read)) {
         return None;
     }
     let video = Video::new(name);

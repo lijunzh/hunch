@@ -3258,3 +3258,77 @@
 : title: Night Ferry
   year: 2017
   type: movie
+
+? Sample.2019.1080p.BluRay.x264-GRP.mkv
+: title: Sample
+  year: 2019
+  release_group: GRP
+  type: movie
+
+? TV/Samples/Samples S01E05.mkv
+: title: Samples
+  season: 1
+  episode: 5
+  type: episode
+
+# --- Names from a library with words of videos ---
+
+? Dark Harbor - S02E03E04 - The Short Film.mkv
+: title: Dark Harbor
+  season: 2
+  episode: [3, 4]
+  episode_title: The Short Film
+  type: episode
+
+? "[GRP] Dark Harbor - 03 - The Short Film (1080p) [ABCD1234].mkv"
+: title: Dark Harbor
+  episode: 3
+  episode_title: The Short Film
+  release_group: GRP
+  crc32: ABCD1234
+  type: episode
+
+? Dark Harbor - S00E01 - Official Trailer.mkv
+: title: Dark Harbor
+  season: 0
+  episode: 1
+  episode_title: Official Trailer
+  type: episode
+
+? A Short Film About Harbors (1988) {tmdb-12345}.mkv
+: title: A Short Film About Harbors
+  year: 1988
+  tmdb_id: 12345
+  type: movie
+
+? A Short Film About Harbors (1988) 1080p BluRay x264-GRP.mkv
+: title: A Short Film About Harbors
+  year: 1988
+  release_group: GRP
+  type: movie
+
+? The Short Film (2017).mkv
+: title: The Short Film
+  year: 2017
+  type: movie
+
+# A release group and tags of 11 letters, not a video's id.
+? "Night Ferry (2017) 1080p BluRay x264 [HarborTeam1].mkv"
+: title: Night Ferry
+  year: 2017
+  release_group: HarborTeam1
+  type: movie
+
+? "Night Ferry (2017) [DV_HDR10_8b].mkv"
+: title: Night Ferry
+  year: 2017
+  other: [Dolby Vision, HDR10]
+  type: movie
+
+# Numbers that hunch reads stay beside a bar.
+? Dark Harbor - S02E03E04 - Low Tide ｜ Drama [dQw4w9WgXcQ].mkv
+: title: Dark Harbor
+  season: 2
+  episode: [3, 4]
+  episode_title: Low Tide
+  type: episode

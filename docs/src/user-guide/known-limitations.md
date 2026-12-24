@@ -112,7 +112,11 @@ Night Ferry ｜ Official Trailer HD ｜ Harbor Films [dQw4w9WgXcQ].mp4
 ```
 
 - **Many videos don't name their show.** Save each playlist into a folder of
-  its own and use `--batch`: hunch takes the title that the names share.
+  its own and use `--batch`: hunch takes the title that the names share, if
+  they have an episode's number or `Full Episode`.
+- **Without the video's id, names from a library stay as they are:** those with
+  an episode, a release's tags or a database id
+  (`Night Ferry - S01E05 - The Short Film.mkv`).
 - **The first part counts as the title.** `Mara Quill ｜ Night Ferry ｜ Full
   Movie` gives "Mara Quill".
 - **Music isn't covered.**
