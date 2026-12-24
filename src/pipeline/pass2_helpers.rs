@@ -252,7 +252,7 @@ pub(super) fn strip_tech_from_subtitle_containers(matches: &mut Vec<MatchSpan>) 
 /// clamping `end` to `input_len` to avoid out-of-bounds when the title
 /// text is normalized to a different length than the raw substring.
 ///
-/// Extracted from Pass 2 step 5b for testability — the inline arithmetic
+/// Extracted from Pass 2 step 5c for testability — the inline arithmetic
 /// (`start + title_len`) was a surviving mutant target (#146).
 pub(super) fn compute_override_title_span(
     start: usize,
@@ -267,7 +267,7 @@ pub(super) fn compute_override_title_span(
 /// substantially overlaps an episode title span. Returns `true` if at
 /// least 50% of the release_group span is inside the episode title.
 ///
-/// Extracted from Pass 2 step 5c for testability — the inline boundary
+/// Extracted from Pass 2 step 5d for testability — the inline boundary
 /// check (`overlap * 2 < rg_len`) was a surviving mutant target (#146).
 /// The exact 50% boundary is the interesting case: the release_group is
 /// dropped when overlap is *strictly more than* half (`overlap * 2 > rg_len`)

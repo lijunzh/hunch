@@ -1301,6 +1301,9 @@ fn try_digit_decomposition(input: &str, matches: &mut Vec<MatchSpan>) {
         if matches!(num, 1080 | 2160) {
             continue;
         }
+        if is_in_folder_title(input, num_m.end()) {
+            continue;
+        }
         // `es-419` is Latin American Spanish.
         if input[..num_m.start()].to_lowercase().ends_with("es-") {
             continue;
@@ -1510,6 +1513,38 @@ pub(crate) fn numbered_film(input: &str) -> Option<usize> {
 fn parent_folder(input: &str) -> Option<(usize, usize)> {
     let end = crate::filename_start(input).checked_sub(1)?;
     Some((crate::filename_start(&input[..end]), end))
+}
+
+/// The words of a name in lowercase.
+fn words(name: &str) -> Vec<String> {
+    name.split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_lowercase)
+        .collect()
+}
+
+/// The words of the title of the file's folder, if the folder has a year in
+/// brackets behind it: `Room 237 (2012)/`.
+fn title_of_folder(input: &str) -> Option<Vec<String>> {
+    let (start, end) = parent_folder(input)?;
+    let title = TITLE_AND_YEAR.captures(&input[start..end])?.name("title")?;
+    Some(words(title.as_str()))
+}
+
+/// Whether a file's title is the one of its folder, which has a year, too.
+pub(crate) fn is_title_of_folder(input: &str, title: &str) -> bool {
+    title_of_folder(input).is_some_and(|folder| folder == words(title))
+}
+
+/// Whether the number that ends at `end` is in the title of the file's folder:
+/// the 237 in `Room 237 (2012)/Room 237.mkv`. In `Dark Harbor 101-113 (2012)/`
+/// the numbers are the episodes.
+fn is_in_folder_title(input: &str, end: usize) -> bool {
+    let is_number = |word: &String| word.bytes().all(|b| b.is_ascii_digit());
+    title_of_folder(input).is_some_and(|folder| {
+        let name = words(&input[crate::filename_start(input)..end]);
+        folder.starts_with(&name) && !folder.get(name.len()).is_some_and(is_number)
+    })
 }
 
 /// The file's folder, if it is called `Specials` or `Special`.

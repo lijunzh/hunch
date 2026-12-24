@@ -293,6 +293,12 @@ pub(super) static THREE_DIGIT: LazyLock<regex::Regex> = LazyLock::new(|| {
     regex::Regex::new(r"[.\-_ ](?P<num>\d{3,4})").expect("episode pattern regex is valid")
 });
 
+/// A folder with a title and its year in brackets: `Room 237 (2012) [1080p]`.
+pub(super) static TITLE_AND_YEAR: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(r"^(?P<title>.+?)[ ._]*[(\[](?:19|20)\d{2}[)\]]")
+        .expect("TITLE_AND_YEAR regex is valid")
+});
+
 // ── CJK fansub bracket episode ──
 
 /// Fansub bracket episode: a 1-3 digit number, or a range of them, in

@@ -402,3 +402,20 @@ fn a_year_before_a_bare_number_is_the_year() {
         assert!(hunch::hunch(name).year().is_some(), "{name}");
     }
 }
+
+/// What a film shares with its trailer or subtitles isn't its title, if the
+/// folder says what the title is.
+#[test]
+fn a_number_in_a_film_title_stays_beside_other_files() {
+    let film = "Room 237 (2012)/Room 237.mkv";
+    for sibling in [
+        "Room 237 (2012)/Room 237-trailer.mkv",
+        "Room 237 (2012)/Room 237.en.srt",
+        "Room 237 (2012)/Room 237 Making Of.mkv",
+    ] {
+        let result = hunch::hunch_with_context(film, &[sibling]);
+        assert_eq!(result.title(), Some("Room 237"), "beside {sibling}");
+        assert!(result.is_movie(), "beside {sibling}");
+        assert_eq!(result.episode(), None, "beside {sibling}");
+    }
+}

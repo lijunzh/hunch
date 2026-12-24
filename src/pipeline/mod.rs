@@ -54,6 +54,7 @@ use log::{debug, trace};
 
 use crate::priority;
 use crate::properties::bonus;
+use crate::properties::episodes::is_title_of_folder;
 use crate::properties::extras;
 use crate::properties::part;
 use crate::properties::release_group;
@@ -563,7 +564,25 @@ impl Pipeline {
             pass2_helpers::apply_invariance_signals(input, all_matches, report);
         }
 
-        // Step 5b: Title extraction.
+        // Step 5b: Film or episode, before the title: a number that is no episode
+        // belongs to the title.
+        let media_type = if extra.is_some() {
+            "extra"
+        } else {
+            // The year of a folder like `Added 2024/` says nothing about the file.
+            let mut own_matches = all_matches.clone();
+            folder_years::keep_own_year(input, false, &mut own_matches);
+            title::infer_media_type(input, &own_matches)
+        };
+        if media_type == "movie" {
+            // The bare number in `Movie.10` is the film's. Clear markers (SxxExx)
+            // stay.
+            all_matches.retain(|m| {
+                !(m.property == Property::Episode && m.priority <= priority::HEURISTIC)
+            });
+        }
+
+        // Step 5c: Title extraction.
         //
         // The pipeline orchestrates between three possible title sources:
         //   1. The file's own pass2 extraction (with declared
@@ -587,9 +606,14 @@ impl Pipeline {
         // What the names of a film's extras share is not its title.
         let title_hint =
             title_hint.filter(|hint| bonus_title.is_none() || hint.source == "fallback");
+        // Nor is what `Room 237 (2012)/Room 237.mkv` shares with its trailer.
+        let is_confirmed = extraction
+            .as_ref()
+            .is_some_and(|own| is_title_of_folder(input, &own.span.value));
+        let title_hint = title_hint.filter(|_| !is_confirmed);
         if let Some(final_title) = pick_final_title(input, extraction, title_hint.as_ref()) {
             debug!(
-                "step 5b: title → {:?} at {}..{}",
+                "step 5c: title → {:?} at {}..{}",
                 final_title.value, final_title.start, final_title.end
             );
             // Reclaimables inside the title span (e.g. `Part N` in anime
@@ -606,7 +630,7 @@ impl Pipeline {
             all_matches.push(adjusted_title);
         }
 
-        // Step 5c: Episode title.
+        // Step 5d: Episode title.
         // Not the language of `S01E05.en`.
         let fn_start = crate::filename_start(input);
         let is_language = |m: &MatchSpan| {
@@ -615,7 +639,7 @@ impl Pipeline {
         if let Some(ep_title) = title::extract_episode_title(input, all_matches, token_stream)
             .filter(|m| !is_language(m))
         {
-            debug!("step 5c: episode title — \"{}\"", ep_title.value);
+            debug!("step 5d: episode title — \"{}\"", ep_title.value);
             // Remove release_group if it overlaps with the episode title.
             // Plex-dash format (`Show - S01E01 - Episode Title.mkv`) triggers
             // last-word fallback release_group extraction on the final word of
@@ -634,7 +658,7 @@ impl Pipeline {
             all_matches.push(ep_title);
         }
 
-        // Step 5d: Alternative title(s).
+        // Step 5e: Alternative title(s).
         let alt_titles = title::extract_alternative_titles(input, all_matches, token_stream);
         for alt_title in alt_titles {
             all_matches.push(alt_title);
@@ -649,21 +673,7 @@ impl Pipeline {
         // still need the others, to end there.
         folder_years::keep_own_year(input, extra.is_some(), all_matches);
 
-        let media_type = if extra.is_some() {
-            "extra"
-        } else {
-            title::infer_media_type(input, all_matches)
-        };
         let proper_count = proper_count::compute_proper_count(input, all_matches);
-
-        // Step 5e: When media_type is "movie", drop heuristic-only episode
-        // matches — bare numbers like "10" in "Movie.10" are franchise
-        // numbers, not episodes. Strong episode signals (SxxExx) are kept.
-        if media_type == "movie" {
-            all_matches.retain(|m| {
-                !(m.property == Property::Episode && m.priority <= priority::HEURISTIC)
-            });
-        }
 
         // Step 5f: Strip video/audio tech properties from subtitle containers.
         // Files like .ass, .srt, .sub should not carry video_codec, color_depth, etc.
