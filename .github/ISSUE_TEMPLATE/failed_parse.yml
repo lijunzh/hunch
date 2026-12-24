@@ -1,7 +1,7 @@
 name: "🎬 Failed Parse Report"
 description: Report a filename that hunch parses incorrectly
 title: "[parse] "
-labels: ["parse-failure", "community-test"]
+labels: ["bug"]
 body:
   - type: markdown
     attributes:

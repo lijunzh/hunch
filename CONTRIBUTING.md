@@ -2,6 +2,16 @@
 
 Thanks for helping improve hunch! 🔍
 
+## Where to Start
+
+The best start is a name that hunch gets wrong for you: report it, or fix it.
+
+Looking for something to work on? Issues marked
+[`good first issue`](https://github.com/lijunzh/hunch/labels/good%20first%20issue)
+or [`help wanted`](https://github.com/lijunzh/hunch/labels/help%20wanted) are
+open to anyone. For anything larger than a small fix, discuss it on the issue
+first. hunch has one maintainer, so an answer can take a week or two.
+
 ## Reporting Failed Parses
 
 The easiest way to contribute is reporting filenames that hunch gets wrong.
