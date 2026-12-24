@@ -167,46 +167,103 @@ fn another_shows_season_keeps_its_name() {
     }
 }
 
+/// Check the title of the last file of each list.
+fn assert_titles(cases: &[(&[&str], &str)]) {
+    for (files, title) in cases {
+        let last = files.last().unwrap();
+        assert_eq!(batch_result(files, last)["title"], *title, "{last}");
+    }
+}
+
 #[test]
 fn extras_keep_the_title_of_their_film_or_show() {
-    for (files, title) in [
+    assert_titles(&[
         (
-            [
+            &[
                 "Night Ferry (2017)/Night Ferry (2017).mkv",
                 "Night Ferry (2017)/Special Features/Deleted Scenes.mkv",
             ],
             "Night Ferry",
         ),
         (
-            [
-                "Night Ferry (2017)/Night Ferry (2017).mkv",
-                "Night Ferry (2017)/Bonus Disc/title00.mkv",
-            ],
-            "Night Ferry",
-        ),
-        (
-            [
+            &[
                 "Dark Harbor/Dark.Harbor.S01E01.mkv",
                 "Dark Harbor/Webisodes/05.mkv",
             ],
             "Dark Harbor",
         ),
-    ] {
-        assert_eq!(
-            batch_result(&files, files[1])["title"],
-            title,
-            "{}",
-            files[1]
-        );
-    }
+        // The folder's name and the file's differ in signs and case.
+        (
+            &[
+                "Harbor - Glass (2015)/Harbor - Glass (2015).mkv",
+                "Harbor - Glass (2015)/Bonus Disc/title00.mkv",
+            ],
+            "Harbor - Glass",
+        ),
+        (
+            &[
+                "Dark & Stormy (2015)/Dark.and.Stormy.2015.1080p.BluRay.x264-GRP.mkv",
+                "Dark & Stormy (2015)/Bonus Disc/title00.mkv",
+            ],
+            "Dark and Stormy",
+        ),
+        (
+            &[
+                "NIGHT FERRY (2017)/Night Ferry (2017).mkv",
+                "NIGHT FERRY (2017)/Bonus Disc/title00.mkv",
+            ],
+            "Night Ferry",
+        ),
+    ]);
+}
+
+#[test]
+fn episodes_in_folders_of_their_own_keep_the_shows_title() {
+    assert_titles(&[
+        (
+            &[
+                "Dark Harbor/Season 2/Dark.Harbor.S02E01.mkv",
+                "Dark Harbor/Season 2/S02E05 - Low Tide/S02E05 - Low Tide.mkv",
+            ],
+            "Dark Harbor",
+        ),
+        (
+            &[
+                "Dark Harbor/Season 2/Dark.Harbor.S02E01.mkv",
+                "Dark Harbor/Season 2/Bonus Disc S02/05.mkv",
+            ],
+            "Dark Harbor",
+        ),
+        (
+            &[
+                "Dark Harbor S02/Dark.Harbor.S02E01.mkv",
+                "Dark Harbor S02/S02E05 - Low Tide/05.mkv",
+            ],
+            "Dark Harbor",
+        ),
+        (
+            &[
+                "Dark Harbor S02/Dark.Harbor.S02E01.mkv",
+                "Dark Harbor S02/05 - Summer of 1999/05.mkv",
+            ],
+            "Dark Harbor",
+        ),
+        (
+            &[
+                "Dark Harbor/Dark.Harbor.S01E01.mkv",
+                "Dark Harbor/S02 - Low Tide/05.mkv",
+            ],
+            "Dark Harbor",
+        ),
+    ]);
 }
 
 #[test]
 fn what_has_a_season_or_year_of_its_own_keeps_its_title() {
-    for (files, title) in [
+    assert_titles(&[
         // One loose film in a pack of seasons
         (
-            [
+            &[
                 "Dark Harbor S01-S03/The Lost Ship (2019).mkv",
                 "Dark Harbor S01-S03/Dark Harbor S02/01 - Fog.mkv",
             ],
@@ -214,25 +271,23 @@ fn what_has_a_season_or_year_of_its_own_keeps_its_title() {
         ),
         // A show or a film that is called after the first film
         (
-            [
+            &[
                 "Dark Harbor/Dark Harbor (2011).mkv",
                 "Dark Harbor/Dark Harbor Rebels/Season 1/01.mkv",
             ],
             "Dark Harbor Rebels",
         ),
         (
-            [
+            &[
                 "Night Ferry/Night Ferry (2017).mkv",
-                "Night Ferry/Night Ferry Returns (2019)/movie.mkv",
+                "Night Ferry/Night Ferry Returns 2019/movie.mkv",
             ],
             "Night Ferry Returns",
         ),
-    ] {
-        assert_eq!(
-            batch_result(&files, files[1])["title"],
-            title,
-            "{}",
-            files[1]
-        );
-    }
+        // Another show whose folder starts with its season
+        (
+            &["Night.Ferry.S01E01.mkv", "S01 Dark Harbor/05.mkv"],
+            "Dark Harbor",
+        ),
+    ]);
 }

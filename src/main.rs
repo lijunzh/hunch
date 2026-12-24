@@ -387,9 +387,10 @@ fn group_by_parent(files: &[BatchFile]) -> BTreeMap<String, Vec<usize>> {
 /// Find the title of the nearest folder above whose loose files share one, if the files in
 /// `child_key` belong to it.
 ///
-/// - In the title's own folder (`Night Ferry (2017)/`, `Dark.Harbor.S02/`) and in a bare season
-///   (`Season 2/`) they do, also in folders with a name, such as `Special Features/`. Only a
-///   name with a season or year of its own is something else: `Other Show/Season 1/`.
+/// - In a bare season (`Season 2/`) they always do.
+/// - In the title's own folder (`Night Ferry (2017)/`, `Dark.Harbor.S02/`) they do, too, also in
+///   folders with a name, such as `Special Features/`. Only a name with a season or year of its
+///   own is something else: `Other Show/Season 1/`.
 /// - In any other folder (`Downloads/`) each folder with a title of its own is something else.
 fn find_ancestor_title<'a>(
     pipeline: &Pipeline,
@@ -402,17 +403,31 @@ fn find_ancestor_title<'a>(
     let (parent, title) = above
         .filter_map(|dir| Some((dir, dir_titles.get(dir.to_str()?)?)))
         .next()?;
-    let is_title = |own: &str| own.eq_ignore_ascii_case(title);
-    let folder = parent.file_name().and_then(|name| name.to_str()).map(read);
-    let is_own =
-        folder.is_some_and(|folder| folder.title().map_or(folder.season().is_some(), is_title));
+    // `Harbor - Glass (2015)/` alone reads "Harbor Glass", the film in it "Harbor - Glass".
+    let plain = |title: &str| -> String {
+        let title = title.to_lowercase().replace('&', "and");
+        title.chars().filter(|c| c.is_alphanumeric()).collect()
+    };
+    let is_title = |own: &str| plain(own) == plain(title);
+
+    let name = parent.file_name().and_then(|name| name.to_str());
+    let folder = read(name.unwrap_or_default());
+    let is_season = folder.season().is_some();
+    if is_season && folder.title().is_none() {
+        return Some(title);
+    }
+    let is_own = folder.title().is_some_and(is_title);
 
     let mut has_name = false;
     for component in Path::new(child_key).strip_prefix(parent).ok()?.components() {
         let folder = read(component.as_os_str().to_str()?);
         let has_season = folder.season().is_some();
-        has_name |= folder.title().is_some_and(|own| !is_title(own));
-        if has_name && (!is_own || has_season || folder.year().is_some()) {
+        // The 1999 of `05 - Summer of 1999/` in a season says nothing.
+        let has_year = !is_season && folder.year().is_some();
+        // The title in `S02E05 - Low Tide/` is the episode's.
+        let is_part = is_own && folder.episode_title() == folder.title();
+        has_name |= !is_part && folder.title().is_some_and(|own| !is_title(own));
+        if has_name && (!is_own || has_season || has_year) {
             return None;
         }
         if has_season {

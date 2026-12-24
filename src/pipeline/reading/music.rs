@@ -610,7 +610,7 @@ fn named(path: &str, folders: Vec<Range<usize>>) -> (Vec<Range<usize>>, bool) {
         .into_iter()
         .skip(root.map_or(of_user, |root| root + 1));
     // `FLAC/Harbor Lights/`, but not an album called `7.1/`
-    let is_format = |folder: &str| FORMAT.is_match(folder) && !folder.contains('.');
+    let is_format = |folder: &str| FORMAT.is_match(folder) && !matches!(folder, "5.1" | "7.1");
     let below = below.filter(|folder| !is_format(&path[folder.clone()]));
     let names: Vec<_> = below.skip_while(|folder| is_in(folder, SHELVES)).collect();
     // `Harbor Lights/Albums/Night Ferry/`, `Harbor Lights/Singles/`
@@ -1840,7 +1840,6 @@ mod tests {
             ("Night Ferry (2017) FLAC", "Night Ferry | 2017 | -"),
             ("Night Ferry [FLAC 5.1]", "Night Ferry | - | -"),
             ("Night Ferry (7.1ch)", "Night Ferry | - | -"),
-            ("7.1", "7.1 | - | -"),
             ("Night Ferry [24bit 96kHz]", "Night Ferry | - | -"),
             (
                 "(2016) Night Ferry [16Bit-44.1kHz]",

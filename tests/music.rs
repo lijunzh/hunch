@@ -60,6 +60,11 @@ fn a_songs_name_can_say_what_the_sound_is() {
     assert_eq!(song.title(), Some("Low Tide"));
     assert_eq!(song.audio_channels(), Some("5.1"));
     assert_eq!(song.audio_codec(), Some("FLAC"));
+
+    let song = hunch("Harbor Lights/Night Ferry/16-44.1/03 - Low Tide.flac");
+    assert_eq!(song.album(), Some("Night Ferry"));
+    let song = hunch("Harbor Lights/7.1/03 - Low Tide.flac");
+    assert_eq!(song.album(), Some("7.1"));
 }
 
 /// A soundtrack beside a show's episodes changes nothing for them, and they
