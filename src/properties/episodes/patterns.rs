@@ -227,9 +227,9 @@ pub(super) static S_RANGE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)(?<![a-z0-9])S(?P<s1>\d{1,3})[-]S(?P<s2>\d{1,3})(?![a-z0-9])")
 });
 
-/// `S01-09`, the same without the second S.
+/// `S01-09`, the same without the second S. `S01-03-05` is a list.
 pub(super) static S_DASH_RANGE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)(?<![a-z0-9])S(?P<s1>\d{2})(?:-\d{2})*-(?P<s2>\d{2})(?P<end>[^a-z0-9]|$)")
+    Regex::new(r"(?i)(?<![a-z0-9])S(?P<s1>\d{2})-(?P<s2>\d{2})(?P<end>[^a-z0-9-]|-[^0-9]|$)")
 });
 
 /// `2nd Season`.

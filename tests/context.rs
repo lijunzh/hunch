@@ -384,3 +384,22 @@ fn a_shared_year_that_opens_the_name_is_the_title() {
         assert_eq!(r.year(), None);
     }
 }
+
+#[test]
+fn a_show_named_after_a_year_has_no_year() {
+    let episodes = [
+        "TV Shows/1936/Season 2/1936 - S02E05.mkv",
+        "TV Shows/1936/Season 2/1936 - S02E06.mkv",
+    ];
+    for r in Pipeline::new().run_batch(&episodes, None) {
+        assert_eq!(r.title(), Some("1936"));
+        assert_eq!(r.year(), None);
+    }
+    // The number behind the year says nothing about a show.
+    for name in [
+        "1957 - 12 Angry Men (1080p BluRay x264).mkv",
+        "2006 - 300.mkv",
+    ] {
+        assert!(hunch::hunch(name).year().is_some(), "{name}");
+    }
+}

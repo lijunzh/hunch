@@ -79,3 +79,18 @@ fn numbers_that_are_not_a_range_or_an_episode() {
         assert_eq!(episodes(name), "", "{name}");
     }
 }
+
+/// In the name of a pack, `S01-09` is a run of seasons.
+#[test]
+fn a_dash_between_two_seasons_is_a_run() {
+    for (name, seasons) in [
+        ("Show.S01-03.1080p.WEB-DL", &["1", "2", "3"][..]),
+        ("Show.S01-03.2019.1080p.WEB-DL", &["1", "2", "3"]),
+        // A list, a date and an episode.
+        ("Show.S01-03-05", &["1", "3", "5"]),
+        ("Show.S02-05.12.2019.1080p.WEB-DL", &["2"]),
+        ("Show (2010)/Season 01/Show (2010) S01-05 1080p.mkv", &["1"]),
+    ] {
+        assert_eq!(hunch(name).all(Property::Season), seasons, "{name}");
+    }
+}

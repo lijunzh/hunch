@@ -284,16 +284,13 @@ pub fn absorb_reclaimable(title: &MatchSpan, matches: &mut Vec<MatchSpan>) {
         // Drop if this match falls within the title span.
         !(m.start >= title.start && m.end <= title.end)
     });
-    // The number in `1936.S02E05` is the show's name, so it's no year, in the
-    // folders neither.
-    let is_year = |m: &MatchSpan| m.property == Property::Year;
+    // The number in `1936.S02E05` is the show's name now, so it's no year.
     let is_show = matches
         .iter()
         .any(|m| matches!(m.property, Property::Season | Property::Episode));
-    let is_title = |m: &MatchSpan| is_year(m) && (m.start, m.end) == (title.start, title.end);
-    if is_show && matches.iter().any(is_title) {
-        matches.retain(|m| !is_year(m) || m.value != title.value);
-    }
+    matches.retain(|m| {
+        !is_show || m.property != Property::Year || (m.start, m.end) != (title.start, title.end)
+    });
 }
 
 /// Handle the case where title_end_abs <= filename_start (empty title zone).
@@ -366,7 +363,8 @@ fn handle_empty_title(
 }
 
 /// The number that a show is named after, if nothing else is the title and the
-/// season or the episode is right behind it: `1936.S02E05`, `1936 Season 2`.
+/// season or the episode is right behind it: `1936.S02E05`, `1936 Season 2`. Not
+/// a number alone, as in `1957 - 12 Angry Men`.
 fn number_of_show(input: &str, year: &MatchSpan, matches: &[MatchSpan]) -> Option<MatchSpan> {
     let next = matches
         .iter()
@@ -374,6 +372,7 @@ fn number_of_show(input: &str, year: &MatchSpan, matches: &[MatchSpan]) -> Optio
         .min_by_key(|m| m.start)?;
     let is_show = year.property == Property::Year
         && matches!(next.property, Property::Season | Property::Episode)
+        && input[next.start..next.end].contains(char::is_alphabetic)
         && !input[year.end..next.start].contains(char::is_alphanumeric);
     is_show.then(|| MatchSpan::new(year.start, year.end, Property::Title, &year.value))
 }

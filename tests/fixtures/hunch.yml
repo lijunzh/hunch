@@ -480,11 +480,17 @@
 : title: Dark Harbor
   season: [1, 2, 3]
 
-# The files in a pack's folder are in one season each.
+# In a pack's folder, the file or its own folder has the season.
 ? Dark.Harbor.S01-03.1080p.BluRay/Dark.Harbor.S02E05.mkv
 ? Dark.Harbor.S01-03.1080p.BluRay/Dark Harbor Season 2/05.mkv
 : title: Dark Harbor
   season: 2
+  episode: 5
+
+# In a season's folder, the second number is an episode.
+? Dark Harbor S01/Dark Harbor S01-05 720p.mkv
+: title: Dark Harbor
+  season: 1
   episode: 5
 
 # --- Shows: seasons named by year, long-running shows ---
@@ -1337,7 +1343,16 @@
 ? Dark.Harbor.Season.02.COMPLETE.720p.WEB-DL.x264-GRP
 ? Dark.Harbor.S02.x264-GRP
 ? Dark.Harbor.S02.x265-GRP
+? "[GRP] Dark Harbor Season 02 [1080p]"
+? "[GRP] Dark Harbor (Season 02) [1080p][HEVC]"
 : title: Dark Harbor
+  season: 2
+  release_group: GRP
+
+# Nor a number at the end of the title.
+? Station.19.S02.x264-GRP
+? Station.19.S02.1080p.WEB.x264-GRP
+: title: Station 19
   season: 2
   release_group: GRP
 
@@ -2448,6 +2463,7 @@
 
 ? 1936.S02E05.Low.Tide.1080p.mkv
 ? TV Shows/1936/Season 02/1936 - S02E05 - Low Tide.mkv
+? 1936 Season 2/1936 S02E05 Low Tide.mkv
 : title: "1936"
   season: 2
   episode: 5
