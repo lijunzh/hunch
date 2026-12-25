@@ -27,7 +27,8 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
         if let (Some(w), Some(h)) = (cap.name("w"), cap.name("h")) {
             let width: f64 = w.as_str().parse().unwrap_or(0.0);
             let height: f64 = h.as_str().parse().unwrap_or(0.0);
-            if height > 0.0 {
+            // A number followed by x264 or x265 is not a resolution.
+            if height > 0.0 && height != 264.0 && height != 265.0 {
                 let ratio = width / height;
                 let formatted = format!("{:.3}", ratio);
                 let full = cap.get(0).unwrap();
