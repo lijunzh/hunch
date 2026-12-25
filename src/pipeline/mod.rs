@@ -256,9 +256,6 @@ impl Pipeline {
     fn pick(&self, path: &str, given: Option<MediaType>) -> Core {
         let has_sound = music::ending(path).is_some();
         let is_music = given == Some(MediaType::Music);
-        if given.and_then(Given::of).is_some() {
-            return Core::Videos;
-        }
         match given.and_then(named::kind_of) {
             Some(kind) if !(is_music && has_sound) => return Core::Named(kind),
             _ if !has_sound => return Core::Videos,

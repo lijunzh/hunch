@@ -4,10 +4,22 @@
 //! counts more, because a wrong answer for a whole library would ruin its episodes: `S01E05`,
 //! `Episode 5`, ` - 05`, and a season's folder.
 
+use std::sync::LazyLock;
+
+use regex::Regex;
+
 use crate::hunch_result::MediaType;
 use crate::matcher::span::{MatchSpan, Property};
 use crate::priority;
-use crate::properties::title::{is_numbered, is_season_name};
+use crate::properties::episodes::{letters, specials_folder};
+
+/// The rest of `5.1` or `1.3GB` behind the 5 or the 1.
+static DECIMAL: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^\.\d{1,2}(?:\D|$)").expect("DECIMAL regex is valid"));
+
+/// A number behind a season: `Season 2 05`, but not `Season 2 1080p`.
+static COUNTS: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^[\s._-]+\d{2,3}(?:\W|_|$)").expect("COUNTS regex is valid"));
 
 /// The type that the caller knows.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -31,13 +43,7 @@ impl Given {
         if self == Self::Episode {
             return Some(self);
         }
-        let fn_start = crate::filename_start(input);
-        let is_year = |m: &MatchSpan| m.property == Property::Year && m.start >= fn_start;
-        let has_year = matches.iter().any(is_year);
-        if matches
-            .iter()
-            .any(|m| is_clear(input, fn_start, has_year, m))
-        {
+        if says_episode(input, matches) {
             return None;
         }
         // Not the tag `SP`
@@ -63,25 +69,38 @@ impl Given {
     }
 }
 
-/// Whether a match clearly says that the name is an episode's or a season's.
-fn is_clear(input: &str, fn_start: usize, has_year: bool, m: &MatchSpan) -> bool {
-    let text = input.get(m.start..m.end).unwrap_or_default();
-    let is_in_file = m.start >= fn_start;
-    match m.property {
-        // Not the numbers in `01 - Night Ferry.mkv` and `Night Ferry (2017) - 5.1`
-        Property::Episode | Property::AbsoluteEpisode => {
-            let is_number = !text.contains(char::is_alphabetic);
-            let is_loose = m.start == fn_start || has_year;
-            is_in_file && m.priority > priority::HEURISTIC && !(is_number && is_loose)
+/// Whether a name clearly says that it is an episode's or a season's.
+fn says_episode(input: &str, matches: &[MatchSpan]) -> bool {
+    let fn_start = crate::filename_start(input);
+    let file = letters(&input[fn_start..]);
+    let is_pack = |m: &MatchSpan| m.property == Property::Other && m.value == "Complete";
+    let seasons = matches.iter().filter(|m| m.property == Property::Season);
+    let is_clear = |m: &MatchSpan| {
+        let text = input.get(m.start..m.end).unwrap_or_default();
+        // The match of ` - 05.` has the dot, too.
+        let behind = &input[m.start + text.trim_end_matches('.').len()..];
+        let has = |is: fn(char) -> bool| text.contains(is);
+        match m.property {
+            // Not the numbers in `01 - Night Ferry.mkv` and `Night Ferry - 5.1`
+            Property::Episode | Property::AbsoluteEpisode if m.priority > priority::HEURISTIC => {
+                let is_first = m.start <= fn_start;
+                has(char::is_alphabetic) || !(is_first || DECIMAL.is_match(behind))
+            }
+            // `S02`, `第二季`, but not the film `Open Harbor Season 2 (2017)`, unless a number is
+            // behind it, or its folder says it and not the file
+            Property::Season => {
+                let is_word =
+                    text.is_ascii() && has(|c| c.is_alphabetic() && !c.eq_ignore_ascii_case(&'s'));
+                let start = crate::filename_start(&input[..m.start]);
+                !is_word
+                    || COUNTS.is_match(&input[m.end..])
+                    || (m.start < fn_start && !file.starts_with(&letters(&input[start..m.end])))
+            }
+            _ => false,
         }
-        Property::Season if is_in_file => {
-            text.starts_with(['S', 's']) && !text[1..].contains(char::is_alphabetic)
-        }
-        Property::Season => {
-            let start = crate::filename_start(&input[..m.start]);
-            let folder = input[start..].split(['/', '\\']).next().unwrap_or_default();
-            is_numbered(folder) || is_season_name(folder)
-        }
-        _ => false,
-    }
+    };
+    matches.iter().any(is_clear)
+        || (seasons.clone().count() > 0 && matches.iter().any(is_pack))
+        || seasons.count() > 1
+        || specials_folder(input).is_some()
 }

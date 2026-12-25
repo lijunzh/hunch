@@ -112,6 +112,7 @@ pub(crate) fn count_episodes(input: &str, division: &Division, matches: &mut Vec
     if division.given == Some(Given::Film) {
         return;
     }
+    let is_given = division.given == Some(Given::Episode);
     let is_season = |m: &MatchSpan| m.property == Property::Season;
     let numbers = Numbers {
         input,
@@ -121,8 +122,9 @@ pub(crate) fn count_episodes(input: &str, division: &Division, matches: &mut Vec
         in_season_folder: matches.iter().any(|m| is_season(m) && m.start < fn_start),
     };
     let mut found = Vec::new();
-    for number in numbers.in_order() {
-        let (is_episode, why) = numbers.judge(&number);
+    let in_order = numbers.in_order();
+    for number in &in_order {
+        let (is_episode, why) = numbers.judge(number);
         let read_as = match is_episode {
             true => "an episode",
             false if matches!(number.place, Place::BehindYear | Place::BehindTags) => "no episode",
@@ -130,21 +132,15 @@ pub(crate) fn count_episodes(input: &str, division: &Division, matches: &mut Vec
         };
         log(input, number.text.clone(), read_as, why);
         if is_episode {
-            found = numbers.count(&number);
+            found = numbers.count(number);
             break;
         }
     }
     if found.is_empty() {
         found.extend(part_of_series(input).filter(|part| part.start >= fn_start));
     }
-    if found.is_empty() && division.given == Some(Given::Episode) {
-        // `Night Ferry Part 2`
-        let is_part = |m: &&MatchSpan| m.property == Property::Part && m.start >= fn_start;
-        let part = matches.iter().find(is_part);
-        found.extend(part.map(|part| MatchSpan {
-            property: Property::Episode,
-            ..part.clone()
-        }));
+    if found.is_empty() && is_given && !matches.iter().any(|m| m.value == "Complete") {
+        found = numbers.surest(&in_order);
     }
     // `Dark Harbor/Specials/Dark.Harbor.05.mkv`
     if !found.iter().chain(matches.iter()).any(is_season)
@@ -169,17 +165,38 @@ impl Numbers<'_> {
             numbers.extend(self.number(text.range(), found.name("last").map(|m| m.range())));
         }
         numbers.sort_by_key(|n| {
-            let rank = match n.place {
+            Reverse(match n.place {
                 Place::BehindSeason => 4,
                 _ if n.is_padded => 3,
                 _ if n.is_long => 2,
                 Place::BehindYear => 1,
                 _ => 0,
-            };
-            // Not the 7 in `Samurai 7 16`
-            Reverse((rank, n.digits > 1))
+            })
         });
         numbers
+    }
+
+    /// The episode of a name that must have one: the last number that could count, or the 2 in
+    /// `Night Ferry Part 2`.
+    fn surest(&self, numbers: &[Number]) -> Vec<MatchSpan> {
+        let behind = |number: &Number| &self.input[number.text.end..];
+        let can_count = |number: &&Number| {
+            !number.is_long && !is_measure(&self.input[number.text.clone()], behind(number))
+        };
+        let numbers = numbers.iter().filter(can_count);
+        if let Some(number) = numbers.max_by_key(|n| (n.digits > 1, n.text.start)) {
+            return self.count(number);
+        }
+        let fn_start = self.input.len() - self.name.len();
+        let is_part = |m: &&MatchSpan| m.property == Property::Part && m.start >= fn_start;
+        let has_season = self.matches.iter().any(|m| m.property == Property::Season);
+        let part = self.matches.iter().find(is_part).filter(|_| !has_season);
+        let property = Property::Episode;
+        let episode = part.map(|part| MatchSpan {
+            property,
+            ..part.clone()
+        });
+        episode.into_iter().collect()
     }
 
     /// A number of the name, unless something else explains it.
@@ -346,7 +363,6 @@ impl Numbers<'_> {
             true => year.is_some_and(|year| number.text.end <= year.start),
             false => year.is_some(),
         };
-        let is_given = self.division.given == Some(Given::Episode);
         let is_film = match number.is_long {
             true => path_hints_movie(self.input),
             false => says_film(self.input),
@@ -355,14 +371,13 @@ impl Numbers<'_> {
             _ if is_measure(text, behind) => (false, "it measures something"),
             Place::BehindSeason => (true, "a season is right in front of it"),
             _ if self.in_season_folder && has_two => (true, "its folder is a season's"),
-            _ if is_film && !is_given => (false, "its name or a folder says that it is a film"),
+            _ if is_film => (false, "its name or a folder says that it is a film"),
             Place::BehindYear if is_date(behind) => (false, "another number is right behind it"),
             // `Night Ferry (2017)_05_Spain`, as some subtitles are named
             Place::BehindYear if behind.strip_prefix('_').is_some_and(is_word) => {
                 (false, "it counts the languages of a film")
             }
             Place::BehindYear => (true, "a year or a part is right in front of it"),
-            _ if is_given && !number.is_long => (true, "the caller says that it is an episode"),
             _ if has_year => (false, "the year says that it is a film"),
             _ if number.is_long && self.counts_through() => {
                 (true, "a fansub name counts its episodes through")

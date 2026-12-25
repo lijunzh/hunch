@@ -69,14 +69,13 @@ hunch --type movie "Night Ferry 13.mkv"    # the film "Night Ferry 13"
 hunch --type episode "Night Ferry 13.mkv"  # episode 13 of "Night Ferry"
 ```
 
-- **What the name says clearly counts more:** `S01E05`, `Episode 5`, ` - 05` or a
-  season's folder make it an episode also with `--type movie`, unless the name
-  has a year and only a bare number like the 05. Trailers and other extras stay
-  extras.
+- **What the name says clearly counts more:** `S01E05`, `Episode 5`, ` - 05`, `S02` or
+  a season's folder make it an episode also with `--type movie`. Trailers and other
+  extras stay extras.
 - **With `movie`, no other number counts an episode:** `Harbor Collection/01 - Night
   Ferry.mkv` is the film "Night Ferry".
-- **With `episode`, a number counts even if it could belong to a film,** and so does
-  a part: `Night Ferry Part 2.mkv` is episode 2.
+- **With `episode`, a number or a part counts even if it could belong to a film:**
+  `Night Ferry 5.mkv`, `Night Ferry Part 2.mkv`.
 
 Some other types look like one of these, so hunch can only read them if you say what
 they are:

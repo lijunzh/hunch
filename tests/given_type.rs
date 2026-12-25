@@ -23,16 +23,37 @@ fn a_type_changes_nothing_that_the_name_says_clearly() {
         (MediaType::Movie, episode),
         (MediaType::Movie, "Dark Harbor - 05.mkv"),
         (MediaType::Movie, "Dark Harbor/Season 1/05 - Low Tide.mkv"),
+        (MediaType::Movie, "Dark Harbor (2017) - 05.mkv"),
         (MediaType::Movie, "Dark.Harbor.S02.1080p.WEB.x264-GRP"),
+        (MediaType::Movie, "Dark Harbor S01-S03 1080p"),
+        (MediaType::Movie, "Dark Harbor Seasons 1-3 1080p"),
+        (MediaType::Movie, "Dark Harbor Season 2 05.mkv"),
+        (MediaType::Movie, "Dark Harbor/Specials/05 - Low Tide.mkv"),
+        // The mark can be in a folder with the show's name.
+        (
+            MediaType::Movie,
+            "Dark.Harbor.S01E05.720p.HDTV.x264-GRP/grp-dh105.mkv",
+        ),
+        (
+            MediaType::Movie,
+            "Dark.Harbor.S01.720p.WEB-DL.x264-GRP/05.mkv",
+        ),
+        (MediaType::Movie, "Dark Harbor Season 1/05 - Low Tide.mkv"),
         (MediaType::Movie, extra),
         (MediaType::Episode, episode),
         (MediaType::Episode, extra),
+        (
+            MediaType::Episode,
+            "Dark.Harbor.S04.Part.2.1080p.WEB.x264-GRP",
+        ),
+        (MediaType::Episode, "Dark Harbor 7 Complete 1080p"),
         (MediaType::Extra, "Night Ferry (2017).mkv"),
         (MediaType::Extra, episode),
         (MediaType::Extra, extra),
     ] {
         let given = hunch_as(name, media_type).to_flat_map();
-        assert_eq!(given, hunch(name).to_flat_map(), "{name}");
+        let without = Pipeline::new().with_new_core().run(name).to_flat_map();
+        assert_eq!(given, without, "{name}");
     }
 }
 
@@ -71,6 +92,17 @@ fn a_film_or_an_episode_settles_what_a_number_is() {
             "Night Ferry (2017) Part 2.mkv",
             film("Night Ferry"),
             ("Night Ferry", None, Some(2)),
+        ),
+        // The show's own number stands in front.
+        (
+            "Station 24 13.mkv",
+            film("Station 24 13"),
+            ("Station 24", None, Some(13)),
+        ),
+        (
+            "Station 7 16 [1080p].mkv",
+            film("Station 7 16"),
+            ("Station 7", None, Some(16)),
         ),
         // The number of a collection, and a sound's channels
         (
