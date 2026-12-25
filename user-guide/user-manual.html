@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-06477570.js";
+            window.path_to_searchindex_js = "../searchindex-c41d52ac.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-a419962a.js"></script>
@@ -228,7 +228,7 @@ the parser sees the folder it belongs to.</p>
 <tr><td><code>--context &lt;DIR&gt;</code></td><td>Use sibling files for better title detection</td></tr>
 <tr><td><code>--batch &lt;DIR&gt;</code></td><td>Parse all media files in a directory</td></tr>
 <tr><td><code>-r</code>, <code>--recursive</code></td><td>Recurse into subdirectories (with <code>--batch</code>). Symlinks are skipped (loop-safe, sandbox-safe), and traversal stops at 32 levels deep.</td></tr>
-<tr><td><code>--type &lt;TYPE&gt;</code></td><td>What you know the names to be (<a href="#if-you-know-the-type">more</a>). Not needed for films, shows and songs</td></tr>
+<tr><td><code>--type &lt;TYPE&gt;</code></td><td>What you know the names to be (<a href="#if-you-know-the-type">more</a>). Films, shows and songs can do without it</td></tr>
 <tr><td><code>-j</code>, <code>--json</code></td><td>Compact JSON output, one object per line (default is pretty-printed)</td></tr>
 <tr><td><code>-j -</code></td><td>Read the names from standard input, one per line (<a href="#from-python-or-another-language">example</a>)</td></tr>
 <tr><td><code>-v</code>, <code>--verbose</code></td><td>Enable debug logging</td></tr>
@@ -236,8 +236,21 @@ the parser sees the folder it belongs to.</p>
 </table>
 </div>
 <h3 id="if-you-know-the-type"><a class="header" href="#if-you-know-the-type">If you know the type</a></h3>
-<p>hunch tells films, episodes and songs apart by itself. Some other types look like
-one of these, so it can only read them if you say what they are:</p>
+<p>hunch tells films, episodes and songs apart by itself. If you know which one a name
+is, say so, because some names leave it open:</p>
+<pre><code class="language-bash">hunch --type movie "Night Ferry 13.mkv"    # the film "Night Ferry 13"
+hunch --type episode "Night Ferry 13.mkv"  # episode 13 of "Night Ferry"
+</code></pre>
+<ul>
+<li><strong>What the name says clearly counts more:</strong> <code>S01E05</code>, <code>Episode 5</code>, <code> - 05</code>, <code>S02</code> or
+a season’s folder make it an episode also with <code>--type movie</code>. Trailers and other
+extras stay extras.</li>
+<li><strong>With <code>movie</code>, no other number counts an episode:</strong> <code>Harbor Collection/01 - Night Ferry.mkv</code> is the film “Night Ferry”.</li>
+<li><strong>With <code>episode</code>, a number or a part counts even if it could belong to a film:</strong>
+<code>Night Ferry 5.mkv</code>, <code>Night Ferry Part 2.mkv</code>.</li>
+</ul>
+<p>Some other types look like one of these, so hunch can only read them if you say what
+they are:</p>
 <pre><code class="language-bash">hunch --type audiobook "The Night Ferry by Mara Quill.m4b"
 hunch --type sport -j - &lt; matches.txt
 </code></pre>
@@ -391,8 +404,8 @@ let book = hunch_as("The Night Ferry by Mara Quill.m4b", MediaType::Audiobook);
 assert_eq!(book.author(), Some("Mara Quill"));
 assert_eq!(book.title(), Some("The Night Ferry"));
 <span class="boring">}</span></code></pre>
-<p><code>Pipeline::run_as</code> does the same. Films, episodes and extras are read as without a
-type (<a href="#if-you-know-the-type">which types there are</a>).</p>
+<p><code>Pipeline::run_as</code> does the same (<a href="#if-you-know-the-type">which types there are</a>).
+<code>MediaType::Extra</code> changes nothing.</p>
 <h3 id="pipeline-reuse"><a class="header" href="#pipeline-reuse">Pipeline reuse</a></h3>
 <p>A <code>Pipeline</code> of your own does the same as <code>hunch()</code>. The rules are compiled
 once per program, on the first call (about 20 ms), and every later call uses

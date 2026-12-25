@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-06477570.js";
+            window.path_to_searchindex_js = "../searchindex-c41d52ac.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-a419962a.js"></script>
@@ -216,7 +216,7 @@ useful for real media libraries.</p>
 <tr><td>Made for</td><td>Rust, command line</td><td>Python, command line</td><td>JavaScript, WASM, command line</td></tr>
 <tr><td>Reads the files of a folder together</td><td>yes</td><td>no</td><td>no</td></tr>
 <tr><td>Says how sure it is</td><td>yes</td><td>no</td><td>no</td></tr>
-<tr><td>Can be told whether a name is a film or an episode</td><td>no</td><td>yes</td><td>yes</td></tr>
+<tr><td>Can be told whether a name is a film or an episode</td><td>yes</td><td>yes</td><td>yes</td></tr>
 <tr><td>License</td><td>MIT</td><td>LGPL-3.0</td><td>LGPL-3.0</td></tr>
 </tbody>
 </table>
@@ -329,7 +329,8 @@ such as <code>205-206.mkv</code>, follow the same rules; a longer run needs a ma
 <h3 id="numbered-films-without-a-year"><a class="header" href="#numbered-films-without-a-year">Numbered films without a year</a></h3>
 <p><code>Harbor Collection/01 - Night Ferry (2017).mkv</code> is a film, because episodes
 rarely have a year in brackets. Without it, <code>Harbor Collection/01 - Night Ferry.mkv</code>
-looks just like an episode of a show, and is read as one.</p>
+looks just like an episode of a show, and is read as one, unless you say
+<code>--type movie</code>.</p>
 <h3 id="malformed-filenames"><a class="header" href="#malformed-filenames">Malformed filenames</a></h3>
 <p>hunch assumes that a name has some structure to recover. From a name without
 any, such as <code>asdf_final2(1).mkv</code>, it takes what is left as the title and
