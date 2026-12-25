@@ -19,6 +19,13 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Changed
+
+- **With `--batch -r`, more extras get the title of their film or show.** hunch
+  now decides once what each folder is: a film or show, a part of one, or only
+  a place where files are kept. In `Night Ferry (2017) 1080p BluRay/`, the file
+  `Promos/Promotional Film.mkv` has the title "Night Ferry".
+
 ## [2.13.0] - 2026-12-25
 
 Reads audiobooks, podcasts, music videos and sport if you say what they are, with `--type` or `hunch_as`. Without a type, only a few titles change.

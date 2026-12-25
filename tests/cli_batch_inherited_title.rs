@@ -364,3 +364,103 @@ fn a_shows_folder_says_how_its_title_is_spelled() {
         "Mara's Harbor",
     )]);
 }
+
+/// Each folder is one thing: storage, a film or show, or a part of one.
+#[test]
+fn a_part_of_a_film_or_show_has_its_title() {
+    assert_titles(&[
+        (
+            &[
+                "Night Ferry (2017) + Extras (1080p BluRay x265)/Night Ferry (2017).mkv",
+                "Night Ferry (2017) + Extras (1080p BluRay x265)/Promos/Promotional Film.mkv",
+            ],
+            "Night Ferry",
+        ),
+        // No loose file names the show here.
+        (
+            &[
+                "Dark Harbor (1999) Season 2/Season 2/S02E01.mkv",
+                "Dark Harbor (1999) Season 2/Boat Walkthrough/S02E01 - Fog.mkv",
+            ],
+            "Dark Harbor",
+        ),
+        (
+            &["Night.Ferry.2017.DVDRip.x264-GRP/grp-ferry/grp-ferry.avi"],
+            "Night Ferry",
+        ),
+        // Only the episodes know the show.
+        (
+            &[
+                "Season 2/Dark.Harbor.S02E01.mkv",
+                "Season 2/Dark.Harbor.S02E02.mkv",
+                "Season 2/Making Of/05.mkv",
+            ],
+            "Dark Harbor",
+        ),
+    ]);
+}
+
+#[test]
+fn a_film_beside_the_seasons_does_not_name_the_show() {
+    assert_titles(&[(
+        &[
+            "Dark Harbor (2019) (Season 1+2) + Prelude/Dark.Harbor.Prelude.1080p.mkv",
+            "Dark Harbor (2019) (Season 1+2) + Prelude/Dark Harbor S01 1080p/S01E05 - Fog.mkv",
+        ],
+        "Dark Harbor",
+    )]);
+}
+
+#[test]
+fn a_year_makes_no_film_of_a_place() {
+    assert_titles(&[
+        (&["Movies 2019/Night Ferry/Night Ferry.mkv"], "Night Ferry"),
+        (&["Downloads 2024/Low Tide/movie.mkv"], "Low Tide"),
+        (
+            &["Harbor Collection (1999-2011)/Low Tide/movie.mkv"],
+            "Low Tide",
+        ),
+        (
+            &[
+                "Night Ferry (1979-1997)/Night Ferry (1979).mkv",
+                "Night Ferry (1979-1997)/Low Tide/Low Tide.mkv",
+            ],
+            "Low Tide",
+        ),
+    ]);
+}
+
+#[test]
+fn films_and_shows_in_a_shows_folder_keep_their_titles() {
+    let season = "Dark Harbor/Season 1/S01E01.mkv";
+    assert_titles(&[
+        (
+            &[season, "Dark Harbor/The Lost Ship/The Lost Ship.mkv"],
+            "The Lost Ship",
+        ),
+        (
+            &[season, "Dark Harbor/Movies/The Lost Ship.mkv"],
+            "The Lost Ship",
+        ),
+        (
+            &[season, "Dark Harbor/Dark Harbor Rebels/01.mkv"],
+            "Dark Harbor Rebels",
+        ),
+        (
+            &["Dark.Harbor.S01-S03.1080p-GRP/Movies/The Lost Ship.mkv"],
+            "The Lost Ship",
+        ),
+    ]);
+}
+
+#[test]
+fn a_bare_season_has_the_title_of_the_episodes_beside_it() {
+    assert_titles(&[(
+        &[
+            "Dark.Harbor.S01E01.mkv",
+            "Dark.Harbor.S01E02.mkv",
+            "Season 2/01.mkv",
+        ],
+        "Dark Harbor",
+    )]);
+}
