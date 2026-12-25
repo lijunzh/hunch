@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-46097db1.js";
+            window.path_to_searchindex_js = "searchindex-c61fa78b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-a419962a.js"></script>
@@ -362,7 +362,7 @@ properties, it carries fields that start with an underscore:</p>
 </thead>
 <tbody>
 <tr><td><code>_filename</code></td><td>The input exactly as given. With <code>--batch</code>, the file’s name; with <code>--batch -r</code>, its path from the folder</td></tr>
-<tr><td><code>_confidence</code></td><td><code>high</code>, <code>medium</code> or <code>low</code>. On <code>low</code>, retry with <code>--context &lt;dir&gt;</code> or <code>--batch</code> (they don’t change how a song is read), or check the result before acting on it</td></tr>
+<tr><td><code>_confidence</code></td><td><code>high</code>, <code>medium</code> or <code>low</code>: how sure hunch is of the title and the type (<a href="#confidence">what they mean</a>). On <code>low</code>, retry with <code>--context &lt;dir&gt;</code> or <code>--batch</code> (they don’t change how a song is read), or check the result before acting on it</td></tr>
 <tr><td><code>_error</code></td><td>Only with <code>hunch -j -</code>: why this line has no result. There is no other field then</td></tr>
 </tbody>
 </table>
@@ -504,6 +504,21 @@ fn main() {
     }
 }</code></pre>
 <h3 id="confidence"><a class="header" href="#confidence">Confidence</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>When</th><th style="text-align: right">Of real names, right</th></tr>
+</thead>
+<tbody>
+<tr><td><code>high</code></td><td>A film’s year, a season and an episode, or a database id is in the name, or the files beside it agree on the title</td><td style="text-align: right">95%</td></tr>
+<tr><td><code>medium</code></td><td>Only a season or tags such as <code>1080p</code> set the title off, the episode is a guess from a bare number, or the name has a second title</td><td style="text-align: right">76%</td></tr>
+<tr><td><code>low</code></td><td>Nothing but a date sets the title off, or it can be two titles in one: <code>Night Ferry aka Nachtfähre</code>, <code>暗い港 Dark Harbor</code>, <code>Night Ferry - The Return</code></td><td style="text-align: right">62%</td></tr>
+</tbody>
+</table>
+</div>
+<p>A <code>low</code> title often isn’t misread, but a film database may not find it as it is:
+search for its parts, too. This is about films and shows; for songs see
+<a href="#music">Music</a>. Up to version 2.14.0 the confidence counted tags, so <code>Dark Harbor - S01E05.mkv</code> was <code>medium</code> and a title with “aka” could be <code>high</code>.</p>
 <pre class="playground"><code class="language-rust">use hunch::{hunch, Confidence};
 
 fn main() {
