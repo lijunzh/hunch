@@ -3845,6 +3845,43 @@
   source: Web
   type: movie
 
+# These end a title more often than not, if they are written like this.
+? Night Ferry 3D (2017).mkv
+? Night.Ferry.3D.2017.mkv
+: title: Night Ferry 3D
+  year: 2017
+  type: movie
+
+? Night Ferry 3D.mkv
+: title: Night Ferry 3D
+  type: movie
+
+? Night.Ferry.VHS.2017.mkv
+: title: Night Ferry VHS
+  year: 2017
+  type: movie
+
+? The Amber Web.mkv
+: title: The Amber Web
+  type: movie
+
+# Another mark for the picture says that 3D is one.
+? Night.Ferry.3D.2017.1080p.BluRay.Half-SBS.x264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  other: [3D, Half Side By Side]
+  screen_size: 1080p
+  source: Blu-ray
+  video_codec: H.264
+  release_group: GRP
+  type: movie
+
+? Night Ferry web.mkv
+? Night.Ferry.WEB.mkv
+: title: Night Ferry
+  source: Web
+  type: movie
+
 # A cut keeps its words together, wherever it stands.
 ? Night Ferry (2005)/Night Ferry Ultimate Collector's Edition.mkv
 : title: Night Ferry

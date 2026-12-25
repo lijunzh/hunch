@@ -333,6 +333,12 @@ impl Region<'_> {
         if self.is_set_off(m, touches_end && !is_word) {
             return Some((TAG, "another separator sets it off"));
         }
+        if touches_end && !is_first && self.is_end_of_title(m) {
+            return Some((
+                WORD,
+                "written like this, it is more often the end of a title",
+            ));
+        }
         // `Complete Night Ferry Collection`, `Night Ferry The Complete Series`,
         // `Night Ferry Complete Second Season`, `Night.Ferry.The.Complete.Season.1`
         let is_pack = |word: &String| PACKS.contains(&word.as_str());
@@ -499,6 +505,28 @@ impl Region<'_> {
         let before = self.before(m);
         (before.ends_with(['.', '_']) || (by_hyphen && before.ends_with('-')))
             && before.trim_matches(OTHERS).contains(' ')
+    }
+
+    /// Tags that end a title more often, counted in real films: `Night Ferry 3D` without another
+    /// mark for the picture (60 titles, 18 tags), `Night VHS 2017`, and `The Glass Web`.
+    fn is_end_of_title(&self, m: &MatchSpan) -> bool {
+        // The last one as in `3D.COMPLETE.BLURAY`
+        const PICTURES: &[&str] = &["sbs", "hsbs", "ou", "hou", "half", "complete"];
+        let text = self.text(m).to_lowercase();
+        let behind = &self.input[m.end..self.name.end.max(m.end)];
+        let year = behind.trim_start_matches([' ', '.', '_', '(', '[']);
+        let has_year = self.is_marked() && year.starts_with(|c: char| c.is_ascii_digit());
+        match m.value.as_str() {
+            "3D" => !lower_words(behind)
+                .iter()
+                .any(|w| PICTURES.contains(&w.as_str())),
+            _ if m.property != Property::Source => false,
+            _ if text == "web" => {
+                let is_last = lower_words(behind).is_empty() && self.before(m).ends_with(' ');
+                is_last && self.text(m) == "Web"
+            }
+            _ => has_year && text == "vhs",
+        }
     }
 
     /// `Lost in the Amazon`, `Harbor in HD S01E05`
