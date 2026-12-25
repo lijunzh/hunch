@@ -20,7 +20,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use crate::matcher::span::{MatchSpan, Property};
-use crate::pipeline::zone_rules::{is_in_capitals, year_that_ends_title};
+use crate::pipeline::clues::zone_rules::{is_in_capitals, year_that_ends_title};
 use crate::properties::title::{clean_bonus_title, clean_title, title_of_folders};
 use crate::zone_map::ZoneMap;
 

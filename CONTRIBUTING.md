@@ -94,6 +94,11 @@ the fields that are wrong, and the tests fail when a list changes:
 
 The command above rewrites the lists. Check the diff before you commit it.
 
+The lists in `tests/fixtures/new-core/` say what a new way of telling titles
+from tags reads differently (`better` or `worse`). Users don't get it yet. If
+they change with your fix, that's fine: commit them with it. If a name in
+`names.yml` there breaks, say so in the PR; you don't have to repair it.
+
 `.github/scripts/exam.py` scores a hunch binary on Sonarr's and Radarr's own
 test names, which hunch isn't tuned on. Read its docstring before you use it.
 
@@ -115,7 +120,7 @@ is Rust code in `src/properties/`.
 
 1. Create `src/rules/<name>.toml`, like the files there. The comments in
    `src/matcher/rule_loader.rs` explain every key.
-2. Add a `LazyLock<RuleSet>` static in `src/pipeline/rule_registry.rs`, and
+2. Add a `LazyLock<RuleSet>` static in `src/pipeline/clues/rule_registry.rs`, and
    register it in `build_toml_rules` there with its property, priority and
    segment scope.
 3. Add the property to the list in `src/matcher/span.rs`, and an example to the

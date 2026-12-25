@@ -20,7 +20,7 @@ const COLLECTIONS: &[&str] = &[
 ];
 
 /// The folders of a path as byte ranges, outermost first.
-fn folders(input: &str) -> Vec<(usize, usize)> {
+pub(crate) fn folders(input: &str) -> Vec<(usize, usize)> {
     let fn_start = crate::filename_start(input);
     let mut start = 0;
     input[..fn_start]
@@ -40,7 +40,7 @@ fn is_year_in(m: &MatchSpan, (start, end): (usize, usize)) -> bool {
 /// The first of two years is the title in `1923 (2022)/` and part of it in
 /// `2001 Night Ferry (1968)/`. In `2011-2017` both are years. A file name that
 /// repeats the title starts with it, too: `1923 (2022)/1923.S01E01.mkv`.
-pub(super) fn drop_years_in_folder_titles(input: &str, matches: &mut Vec<MatchSpan>) {
+pub(crate) fn drop_years_in_folder_titles(input: &str, matches: &mut Vec<MatchSpan>) {
     let fn_start = crate::filename_start(input);
     for folder in folders(input) {
         let mut years: Vec<_> = matches
@@ -65,7 +65,7 @@ pub(super) fn drop_years_in_folder_titles(input: &str, matches: &mut Vec<MatchSp
 
 /// Drop the years of all folders but the one that is named after the film or
 /// show, and of that one, too, if the file has the title and the year.
-pub(super) fn keep_own_year(input: &str, is_extra: bool, matches: &mut Vec<MatchSpan>) {
+pub(crate) fn keep_own_year(input: &str, is_extra: bool, matches: &mut Vec<MatchSpan>) {
     let fn_start = crate::filename_start(input);
     let in_file = |m: &&MatchSpan| m.start >= fn_start;
     // Behind the episode it belongs to that, as in `S01E05 - Winter 1944`.
@@ -114,43 +114,44 @@ pub(super) fn keep_own_year(input: &str, is_extra: bool, matches: &mut Vec<Match
 
 /// Whether a folder has a year and is named after the film or show.
 fn is_named_after_title(input: &str, folder: (usize, usize), matches: &[MatchSpan]) -> bool {
-    let in_folder = |m: &&MatchSpan| folder.0 <= m.start && m.end <= folder.1;
-    let Some(year) = matches
-        .iter()
-        .filter(|m| is_year_in(m, folder))
-        .map(|m| m.start)
-        .min()
-    else {
+    let Some(year) = first_year(folder, matches) else {
         return false;
     };
-    let has_title = matches
-        .iter()
-        .filter(in_folder)
-        .any(|m| m.property == Property::Title && m.end > m.start);
-    if has_title {
-        return true;
-    }
+    let is_title = |m: &MatchSpan| {
+        m.property == Property::Title && folder.0 <= m.start && m.end <= folder.1 && m.end > m.start
+    };
+    let words = letters(&input[folder.0..year]);
+    let in_file = letters(&input[crate::filename_start(input)..]);
+    matches.iter().any(is_title)
+        || (!words.is_empty() && in_file.starts_with(&words))
+        || has_film_with_year(input, folder, matches)
+}
 
-    let before = input[folder.0..year].trim_end_matches(|c: char| !c.is_alphanumeric());
-    let words = letters(before);
-    if words.is_empty() {
+fn first_year(folder: (usize, usize), matches: &[MatchSpan]) -> Option<usize> {
+    let years = matches.iter().filter(|m| is_year_in(m, folder));
+    years.map(|m| m.start).min()
+}
+
+/// Whether a folder has the title and the year of a film or show: `Night Ferry (2017)/`
+/// or a release, `Night.Ferry.2017.1080p/`, but not `Added 2024/` or `Movies 2022/`.
+pub(crate) fn has_film_with_year(
+    input: &str,
+    folder: (usize, usize),
+    matches: &[MatchSpan],
+) -> bool {
+    let Some(year) = first_year(folder, matches) else {
         return false;
-    }
-    if letters(&input[crate::filename_start(input)..]).starts_with(&words) {
-        return true;
-    }
+    };
+    let before = input[folder.0..year].trim_end_matches(|c: char| !c.is_alphanumeric());
     let last_word = before
         .rsplit(|c: char| !c.is_alphanumeric())
         .next()
         .unwrap_or_default()
         .to_lowercase();
-    if is_generic_dir(before) || COLLECTIONS.contains(&last_word.as_str()) {
-        return false;
-    }
-    // `Night Ferry (2017)` or a release, `Night.Ferry.2017.1080p`. Not `Added 2024`.
-    input[..year].ends_with(['(', '['])
-        || matches
-            .iter()
-            .filter(in_folder)
-            .any(|m| m.property != Property::Year)
+    let is_other =
+        |m: &MatchSpan| m.property != Property::Year && folder.0 <= m.start && m.end <= folder.1;
+    !before.is_empty()
+        && !is_generic_dir(before)
+        && !COLLECTIONS.contains(&last_word.as_str())
+        && (input[..year].ends_with(['(', '[']) || matches.iter().any(is_other))
 }

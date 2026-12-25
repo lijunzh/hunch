@@ -1,6 +1,6 @@
 //! Tests for token-matching constraints (not_before, not_after, requires_context, etc.)
 //!
-//! These exercise the branching logic in `pipeline/matching.rs` through
+//! These exercise the branching logic in `pipeline/clues/matching.rs` through
 //! the full pipeline, using known TOML rules that have these constraints.
 
 use hunch::hunch;

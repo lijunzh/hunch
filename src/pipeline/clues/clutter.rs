@@ -15,7 +15,7 @@ use std::sync::LazyLock;
 use log::debug;
 use regex::Regex;
 
-use super::reading::music::ENDINGS;
+use super::SOUND_ENDINGS;
 
 use crate::matcher::span::{MatchSpan, Property};
 use crate::properties::episodes::letters;
@@ -135,7 +135,7 @@ const TAGS: &[Property] = &[
 const MAX_BESIDE: usize = 24;
 
 /// Where a video's id is at the end of a name.
-pub(super) fn video_id(name: &str) -> Option<Span> {
+pub(crate) fn video_id(name: &str) -> Option<Span> {
     let cap = VIDEO_ID.captures(name)?;
     let all = cap.get(0)?.range();
     let id = cap.name("id").or(cap.name("behind_dash"))?.as_str();
@@ -541,7 +541,7 @@ fn find(input: &str) -> Option<(Span, Option<Span>)> {
     let start = crate::filename_start(input);
     let name = &input[start..];
     let stem = match name.rsplit_once('.') {
-        Some((_, extension)) if ENDINGS.contains(&&*extension.to_lowercase()) => return None,
+        Some((_, extension)) if SOUND_ENDINGS.contains(&&*extension.to_lowercase()) => return None,
         Some((stem, extension))
             if (2..=4).contains(&extension.len())
                 && extension.bytes().all(|b| b.is_ascii_alphanumeric())
@@ -579,11 +579,11 @@ fn titles_of(input: &str) -> Vec<String> {
 }
 
 /// A video's path without what people add to its title.
-pub(super) struct Cleaned {
+pub(crate) struct Cleaned {
     /// `Low Tide -trailer.mp4`, which is read as an extra.
-    pub(super) path: String,
+    pub(crate) path: String,
     /// `Low Tide Official Trailer HD.mp4`, which still says that the picture is HD.
-    pub(super) before: String,
+    pub(crate) before: String,
 }
 
 /// Whether a name without an id is that of a release or a file in a library, so that words such
@@ -608,7 +608,7 @@ fn is_from_library(name: &str, read: impl Fn(&str) -> Vec<MatchSpan>) -> bool {
 }
 
 /// Take away what people add to the title of a video: `Low Tide Official Trailer HD`.
-pub(super) fn without_clutter<'a>(
+pub(crate) fn without_clutter<'a>(
     input: &str,
     beside: impl Iterator<Item = &'a str>,
     read: impl Fn(&str) -> Vec<MatchSpan>,

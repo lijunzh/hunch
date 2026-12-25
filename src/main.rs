@@ -1,9 +1,10 @@
 //! Hunch CLI — parse media filenames from the command line.
 
-use std::borrow::Cow;
+use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use clap::error::ErrorKind;
 use clap::{CommandFactory, Parser};
@@ -97,6 +98,10 @@ struct Cli {
         value_parser = ["music", "music_video", "audiobook", "podcast", "sport"])]
     media_type: Option<String>,
 
+    /// Read films and shows with the core that is not finished yet. For hunch's own tests.
+    #[arg(long = "new-core", hide = true)]
+    new_core: bool,
+
     /// Output raw JSON (default is pretty-printed).
     #[arg(short = 'j', long = "json")]
     json: bool,
@@ -127,7 +132,10 @@ fn main() {
         env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("off")).init();
     }
 
-    let pipeline = Pipeline::new();
+    let pipeline = match cli.new_core {
+        true => Pipeline::new().with_new_core(),
+        false => Pipeline::new(),
+    };
 
     // ── Batch mode ──────────────────────────────────────────────────────
     if let Some(ref batch_dir) = cli.batch_dir {
@@ -272,44 +280,29 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
     // Value: indices into files
     let groups = group_by_parent(&files);
 
-    // In recursive mode, process groups top-down and cache titles so child
-    // directories can inherit parent context. BTreeMap iteration is already
-    // sorted lexically, which means parents come before children. (#94)
-    let mut dir_titles: BTreeMap<String, SharedTitle> = BTreeMap::new();
+    // With `-r`, what each folder is, so that a season or an extra gets the title of its show or
+    // film. (#94)
+    let roles = match recursive {
+        true => folder_roles(pipeline, &files, &groups),
+        false => BTreeMap::new(),
+    };
 
     for (parent_key, indices) in &groups {
         let is_sound = |i: &usize| has_extension(Path::new(&files[*i].input), SOUND_EXTENSIONS);
         let videos: Vec<usize> = indices.iter().copied().filter(|i| !is_sound(i)).collect();
         let group_paths: Vec<&str> = videos.iter().map(|&i| files[i].input.as_str()).collect();
 
-        // Look up the nearest ancestor's cached title as a fallback hint.
-        // This propagates invariance results from parent directories to
-        // child directories like SP/, 特典映像/. (#94)
-        //
-        // Suppress the fallback for child directories whose names signal
-        // "this is auxiliary content, not show episodes" — Sample/,
-        // Subs/, Extras/, Specials/, Bonus/, Featurettes/. These should
-        // not inherit the parent's title because the parent's invariance
-        // was computed over a different content type. (#97, #208)
-        let fallback_title: Option<Cow<'_, str>> = if recursive {
-            let dir_name = Path::new(parent_key)
-                .file_name()
-                .and_then(|n| n.to_str())
-                .unwrap_or("");
-            if is_inheritance_blocking_dir(dir_name) {
-                None
-            } else {
-                find_ancestor_title(pipeline, parent_key, &dir_titles)
+        // Files in `Sample/`, `Extras/` or `Movies/` are no episodes, so no title helps them.
+        // (#97, #208)
+        let name = folder_name(parent_key);
+        let fallback_title = match roles.get(parent_key) {
+            Some(Role::Part(title) | Role::Beside(title)) if !is_inheritance_blocking_dir(name) => {
+                Some(title.as_str())
             }
-        } else {
-            None
+            _ => None,
         };
 
-        let mut group_titles: Vec<String> = Vec::new();
-
-        let mut results = pipeline
-            .run_batch(&group_paths, fallback_title.as_deref())
-            .into_iter();
+        let mut results = pipeline.run_batch(&group_paths, fallback_title).into_iter();
         for &idx in indices {
             let file = &files[idx];
             let result = if is_sound(&idx) {
@@ -318,37 +311,31 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
                 let Some(result) = results.next() else {
                     break;
                 };
-                // Collect titles for parent context caching.
-                if let Some(title) = result.title() {
-                    group_titles.push(title.to_string());
-                }
                 result
             };
             print_result(&file.name, &result, json, true);
         }
-
-        // Cache the title most of this directory group shares so child
-        // directories can inherit it as fallback context. (#94)
-        if recursive && let Some(title) = majority_title(&group_titles) {
-            let says_it = |i: &usize| {
-                let name = Path::new(&files[*i].input)
-                    .file_name()
-                    .and_then(|n| n.to_str());
-                let own = pipeline.run(name.unwrap_or_default());
-                own.title().is_some_and(|own| plain(own) == plain(&title))
-            };
-            let is_in_names = videos.iter().any(says_it);
-            dir_titles.insert(parent_key.clone(), SharedTitle { title, is_in_names });
-        }
     }
 }
 
-/// The title that most loose files of a folder have.
-struct SharedTitle {
-    title: String,
-    /// Whether a file's own name says it. A file without a title has its folder's name:
-    /// `trailer.mkv` in `Filme/` is called "Filme".
-    is_in_names: bool,
+/// The last name of a path.
+fn folder_name(path: &str) -> &str {
+    let name = Path::new(path).file_name();
+    name.and_then(|name| name.to_str()).unwrap_or_default()
+}
+
+/// What a folder is. Each is decided once, from the outermost inwards, before any file is read.
+#[derive(Debug, PartialEq)]
+enum Role {
+    /// `Downloads/`: only says where files are kept.
+    Storage,
+    /// `Dark.Harbor.S02/`, `Night Ferry (2017)/` with the film in it: whatever is in there
+    /// belongs to the film or show with this title.
+    Work(String),
+    /// `Season 2/`, `Bonus Disc/`: a part of the film or show with this title.
+    Part(String),
+    /// `SP/` beside loose episodes with this title. A folder in it can be something else.
+    Beside(String),
 }
 
 /// A title without its signs, spaces and case.
@@ -430,66 +417,146 @@ fn group_by_parent(files: &[BatchFile]) -> BTreeMap<String, Vec<usize>> {
     groups
 }
 
-/// Find the title of the nearest folder above whose loose files share one, if the files in
-/// `child_key` belong to it.
+/// Decide what each folder is, from its own name, the folder it is in and the files in it.
 ///
-/// - In a bare season (`Season 2/`) they always do.
-/// - In the title's own folder (`Night Ferry (2017)/`, `Dark.Harbor.S02/`) they do, too, also in
-///   folders with a name, such as `Special Features/`. Only a name with a season or year of its
-///   own is something else: `Other Show/Season 1/`. In a season, a year alone says nothing.
-/// - In any other folder (`Downloads/`) each folder with a title of its own is something else.
-fn find_ancestor_title<'a>(
+/// `groups` has the files of each folder. A folder without a title of its own (`Season 2/`, `SP/`)
+/// is a part of the film or show that it is in. Elsewhere, a season has the title of its episodes,
+/// or of the loose episodes beside it. With a title, the first line that fits decides:
+///
+/// - `S02E05 - Low Tide/` in a show's folder is a part of it.
+/// - With a season, it is a show. With a year, it is a film or show if it has tags such as `1080p`
+///   or a file in it says so. But in `Season 2/` nothing is, and in `Dark Harbor S02/` the 1999 of
+///   `05 - Summer of 1999/` says nothing.
+/// - It is one, too, if most files in it have the same title. With seasons in it, it is no part
+///   of anything else.
+/// - Anything else in a film's or show's folder is a part of it, and elsewhere storage.
+fn folder_roles(
     pipeline: &Pipeline,
-    child_key: &str,
-    dir_titles: &'a BTreeMap<String, SharedTitle>,
-) -> Option<Cow<'a, str>> {
-    // The slash marks a name as a folder's.
-    let read = |name: &str| pipeline.run(&format!("{name}/"));
-    let above = Path::new(child_key).ancestors().skip(1);
-    let (parent, SharedTitle { title, is_in_names }) = above
-        .filter_map(|dir| Some((dir, dir_titles.get(dir.to_str()?)?)))
-        .next()?;
-    // `Harbor - Glass (2015)/` alone reads "Harbor Glass", the film in it "Harbor - Glass".
-    let is_title = |own: &str| plain(own) == plain(title);
-
-    let name = parent.file_name().and_then(|name| name.to_str());
-    let folder = read(name.unwrap_or_default());
-    let is_season = folder.season().is_some();
-    if is_season && folder.title().is_none() {
-        return Some(Cow::Borrowed(title));
-    }
-    // `Station.19.S04/` alone reads "Station", and `Night Ferry Part II (1995)/` "Night Ferry".
-    let is_start = |own: &str| plain(title).starts_with(&plain(own));
-    let is_works = is_season || folder.year().is_some();
-    let is_own = folder
-        .title()
-        .is_some_and(|own| is_works && is_start(own) || *is_in_names && is_title(own));
-
-    let mut spelling = Cow::Borrowed(title.as_str());
-    let mut has_name = false;
-    for component in Path::new(child_key).strip_prefix(parent).ok()?.components() {
-        let folder = read(component.as_os_str().to_str()?);
-        let has_season = folder.season().is_some();
-        // The 1999 of `05 - Summer of 1999/` in a season says nothing.
-        let has_year = !is_season && folder.year().is_some();
-        // The title in `S02E05 - Low Tide/` is the episode's.
-        let is_part = is_own && folder.episode_title() == folder.title();
-        has_name |= !is_part && folder.title().is_some_and(|own| !is_title(own));
-        if has_name && (!is_own || has_season || has_year) {
-            return None;
-        }
-        // `Mara's Harbor/` below a loose `maras.harbor.s02e05.mkv` keeps its spelling.
-        if let Some(own) = folder
-            .title()
-            .filter(|own| !has_name && !is_own && is_title(own))
-        {
-            spelling = Cow::Owned(own.to_string());
-        }
-        if has_season {
-            break;
+    files: &[BatchFile],
+    groups: &BTreeMap<String, Vec<usize>>,
+) -> BTreeMap<String, Role> {
+    let above = |key: &str| {
+        let above = Path::new(key).parent()?.to_str()?;
+        (!above.is_empty()).then(|| above.to_string())
+    };
+    let mut names: BTreeMap<String, HunchResult> = BTreeMap::new();
+    for key in groups.keys() {
+        let mut next = Some(key.clone());
+        while let Some(key) = next.filter(|key| !names.contains_key(key)) {
+            next = above(&key);
+            // The slash marks a name as a folder's.
+            let name = pipeline.run(&format!("{}/", folder_name(&key)));
+            names.insert(key, name);
         }
     }
-    Some(spelling)
+    let is_bare_season = |name: &HunchResult| name.season().is_some() && name.title().is_none();
+
+    // The titles that a folder's own files say by themselves, all or only those of episodes.
+    let read_files = |key: &str| {
+        let videos = groups.get(key).into_iter().flatten().filter_map(|&i| {
+            let path = Path::new(&files[i].input);
+            let name = path.file_name()?.to_str()?;
+            (!has_extension(path, SOUND_EXTENSIONS)).then(|| pipeline.run(name))
+        });
+        let titles = videos.filter_map(|file| Some((file.title()?.to_string(), file.is_episode())));
+        let (all, of_episodes): (Vec<_>, Vec<_>) = titles
+            .map(|(title, is_episode)| (title.clone(), is_episode.then_some(title)))
+            .unzip();
+        (all, of_episodes.into_iter().flatten().collect::<Vec<_>>())
+    };
+    let read = RefCell::new(BTreeMap::new());
+    let titles_in = |key: &str| {
+        let known = read.borrow().get(key).cloned();
+        known.unwrap_or_else(|| {
+            let titles = Rc::new(read_files(key));
+            read.borrow_mut().insert(key.to_string(), titles.clone());
+            titles
+        })
+    };
+    // `movie.mkv` in `Night Ferry (2017)/` has the folder's title.
+    let is_read_so = |key: &str, own: &str| {
+        let files = groups
+            .get(key)
+            .into_iter()
+            .flatten()
+            .map(|&i| &files[i].input);
+        let titles = files.filter_map(|path| Some(pipeline.run(path).title()?.to_string()));
+        says(&titles.collect::<Vec<_>>(), own)
+    };
+    let show_in = |key: &str| majority_title(&titles_in(key).1);
+    // `library/Season 2/` can have the episodes of any show.
+    let has_seasons = |key: &str, title: &str| {
+        let below = names.range(key.to_string()..);
+        let below = below.take_while(|(name, _)| name.starts_with(key));
+        let below =
+            below.filter(|(name, own)| above(name).as_deref() == Some(key) && is_bare_season(own));
+        let mut below = below.map(|(name, _)| show_in(name)).peekable();
+        below.peek().is_some()
+            && below.all(|other| other.is_none_or(|other| plain(&other) == plain(title)))
+    };
+
+    let mut roles: BTreeMap<String, Role> = BTreeMap::new();
+    for (key, name) in &names {
+        let above = above(key);
+        let inside = above.as_ref().and_then(|above| match roles.get(above)? {
+            Role::Work(title) | Role::Part(title) => Some(title.clone()),
+            Role::Storage | Role::Beside(_) => None,
+        });
+        let beside = || {
+            let above = above.as_ref()?;
+            match &roles[above] {
+                Role::Beside(title) => Some(title.clone()),
+                _ => show_in(above),
+            }
+        };
+        let season_above = above.as_ref().map(|above| &names[above]);
+        let season_above = season_above.filter(|name| inside.is_some() && name.season().is_some());
+        let has_season =
+            name.season().is_some() && season_above.is_none_or(|above| above.title().is_some());
+        let has_year = name.year().is_some() && season_above.is_none();
+        let is_episode = name.episode().is_some() || name.episode_title() == name.title();
+        let role = match (name.title(), inside) {
+            (None, Some(title)) => Role::Part(title),
+            (None, None) if is_bare_season(name) => match show_in(key) {
+                Some(title) => Role::Work(title),
+                None => beside().map_or(Role::Storage, Role::Part),
+            },
+            (None, None) => beside().map_or(Role::Storage, Role::Beside),
+            (Some(_), Some(title)) if is_episode => Role::Part(title),
+            (Some(own), _) if has_season || has_year => {
+                // `Station.19.S04/` alone reads "Station", and `NIGHT FERRY (2017)/` shouts. A film
+                // beside a show's seasons doesn't name the show.
+                let (all, of_episodes) = &*titles_in(key);
+                let mut titles = if has_season { of_episodes } else { all }.iter();
+                let in_files = titles.find(|title| plain(title).starts_with(&plain(own)));
+                // `Movies 2019/` and `Harbor Collection (1999-2011)/` have a year, too.
+                let is_release = name.source().or(name.screen_size()).is_some();
+                if !(has_season || is_release || in_files.is_some() || is_read_so(key, own)) {
+                    Role::Storage
+                } else {
+                    let in_files = in_files.filter(|title| title.contains(char::is_uppercase));
+                    Role::Work(in_files.map_or(own, |title| title).to_string())
+                }
+            }
+            // But `grp-ferry/grp-ferry.avi` in a film's folder is that film.
+            (Some(own), None) if says(&titles_in(key).0, own) => Role::Work(own.to_string()),
+            (Some(own), Some(_))
+                if own.contains(char::is_uppercase) && says(&titles_in(key).0, own) =>
+            {
+                Role::Work(own.to_string())
+            }
+            (Some(own), _) if has_seasons(key, own) => Role::Storage,
+            (Some(_), Some(title)) => Role::Part(title),
+            (Some(_), None) => Role::Storage,
+        };
+        roles.insert(key.clone(), role);
+    }
+    roles
+}
+
+/// Whether most titles are this one.
+fn says(titles: &[String], own: &str) -> bool {
+    majority_title(titles).is_some_and(|title| plain(&title) == plain(own))
 }
 
 /// Find the title that most of a group's results share.
@@ -778,7 +845,7 @@ fn dir_contains_media_inner(dir: &Path, depth: usize) -> bool {
 /// episodes" — i.e., its files should NOT inherit the parent's title via
 /// the ancestor-title fallback.
 ///
-/// Two flavors of blocking:
+/// Three flavors of blocking:
 ///
 /// - **Sample/preview content** (`sample`, `samples`, `subs`, `subtitles`,
 ///   `featurettes`) — clips and packaging, not the show itself. (#97)
@@ -787,6 +854,7 @@ fn dir_contains_media_inner(dir: &Path, depth: usize) -> bool {
 ///   title metadata. Without blocking, a `Show/Extras/Bonus.mkv` file in
 ///   a batch alongside an unrelated `Movie.mkv` could inherit "Movie"
 ///   from the batch-root cache. (#208)
+/// - **Films** (`movies`, `films`) — a show's films have titles of their own.
 fn is_inheritance_blocking_dir(name: &str) -> bool {
     matches!(
         name.to_ascii_lowercase().as_str(),
@@ -799,6 +867,10 @@ fn is_inheritance_blocking_dir(name: &str) -> bool {
             | "extra"
             | "specials"
             | "bonus"
+            | "movie"
+            | "movies"
+            | "film"
+            | "films"
     )
 }
 

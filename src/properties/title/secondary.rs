@@ -4,7 +4,7 @@ use super::clean::{clean_episode_title, clean_title};
 use super::find_first_structural_separator;
 use super::strategies::{self, StrategyContext, TitleStrategy};
 use crate::matcher::span::{MatchSpan, Property};
-use crate::pipeline::zone_rules::{before_article, words_after_year};
+use crate::pipeline::clues::zone_rules::{before_article, words_after_year};
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
 
@@ -295,18 +295,13 @@ pub fn extract_film_title(
         return None;
     }
 
-    let title_end = find_first_structural_separator(&title_cleaned)
+    let title = find_first_structural_separator(&title_cleaned)
         .map(|offset| title_cleaned[..offset].trim().to_string())
         .unwrap_or(title_cleaned);
 
     Some((
         MatchSpan::new(fn_start, film_match.start, Property::FilmTitle, film_title),
-        MatchSpan::new(
-            after_film,
-            title_end.len() + after_film,
-            Property::Title,
-            title_end,
-        ),
+        MatchSpan::new(after_film, title_end, Property::Title, title),
     ))
 }
 

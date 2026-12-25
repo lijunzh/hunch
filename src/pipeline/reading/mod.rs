@@ -2,8 +2,7 @@
 //! is clear comes first, then what is doubtful, and what is left is a title.
 //!
 //! This is meant to be the one way for every type of media. Songs use it first ([`music`]);
-//! films and shows are still read by the rest of the pipeline and are to follow. What all of
-//! them need is here:
+//! films and shows are to follow ([`films`]). What all of them need is here:
 //!
 //! - the names of a path ([`names`]),
 //! - the year of a name ([`year_of`]),
@@ -13,6 +12,7 @@
 //!
 //! What differs is whose titles a path has. Each type says that in a file of its own.
 
+pub(crate) mod films;
 pub(crate) mod music;
 pub(crate) mod named;
 pub(crate) mod numbers;

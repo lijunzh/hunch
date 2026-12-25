@@ -733,7 +733,11 @@ fn episode_title_words(input: &str, fn_start: usize, matches: &mut Vec<MatchSpan
 
 /// `complete_seasons`: "Complete" right after a season is a tag, even in a name
 /// without others: `Show Seasons 1 & 2 - Complete`.
-fn complete_seasons(input: &str, token_stream: &TokenStream, matches: &mut Vec<MatchSpan>) {
+pub(crate) fn complete_seasons(
+    input: &str,
+    token_stream: &TokenStream,
+    matches: &mut Vec<MatchSpan>,
+) {
     static COMPLETE: LazyLock<regex::Regex> = LazyLock::new(|| {
         regex::Regex::new(
             r"(?i)^[\s._-]+[\[(]?(?P<tag>complete(?:[\s._-]+(?:series|seasons?|collection|pack))?)[\s._-]*(?:$|[\[\])(])",
@@ -789,7 +793,7 @@ pub(super) fn in_brackets(input: &str, start: usize, position: usize) -> bool {
 }
 
 /// Where the text after leading `[Group]` brackets starts.
-pub(super) fn after_groups(input: &str, start: usize) -> usize {
+pub(crate) fn after_groups(input: &str, start: usize) -> usize {
     let mut rest = &input[start..];
     while let Some((_, after)) = rest.strip_prefix('[').and_then(|r| r.split_once(']')) {
         rest = after.trim_start_matches([' ', '.', '_', '-']);
@@ -895,7 +899,7 @@ pub(crate) fn words_after_year(
 /// such files often carry a placeholder number, and the release folder
 /// names the episode they belong to. A sample inside a multi-episode pack
 /// keeps its own number. guessit 4.5 behaves the same way.
-fn filename_episode_beats_directory(
+pub(crate) fn filename_episode_beats_directory(
     fn_start: usize,
     token_stream: &TokenStream,
     matches: &mut Vec<MatchSpan>,

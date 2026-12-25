@@ -19,8 +19,17 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Changed
+
+- **With `--batch -r`, more extras get the title of their film or show.** hunch
+  now decides once what each folder is: a film or show, a part of one, or only
+  a place where files are kept. In `Night Ferry (2017) 1080p BluRay/`, the file
+  `Promos/Promotional Film.mkv` has the title "Night Ferry".
+
 ### Fixed
 
+- `--type` no longer crashes on film numbers followed by a non-ASCII title,
+  such as `Harbor Talk-f12-Été.mp4`.
 - **Film titles that end in "E"** keep the letter and the release year, as in
   `Quiet E 2008 1080p.mkv` and `La Porte Fermée 2019 1080p.mkv`. Joined episode
   markers, `Ep`, ranges, versions and season context still identify episodes.

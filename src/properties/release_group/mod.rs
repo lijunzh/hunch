@@ -31,7 +31,7 @@ mod validation;
 use regex::{Captures, Regex};
 
 use crate::matcher::span::{MatchSpan, Property};
-use crate::pipeline::zone_rules::{is_in_capitals, words_after_year, year_that_ends_title};
+use crate::pipeline::clues::zone_rules::{is_in_capitals, words_after_year, year_that_ends_title};
 use crate::properties::extras::ending_after_tags;
 use crate::properties::subtitle_language::language_ending;
 use crate::tokenizer::TokenStream;

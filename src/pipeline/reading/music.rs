@@ -12,16 +12,9 @@ use super::numbers::{InFront, in_front};
 use super::{Reading, names, year_of};
 use crate::hunch_result::{Confidence, HunchResult};
 use crate::matcher::span::{MatchSpan, Property};
-use crate::pipeline::clutter::video_id;
+use crate::pipeline::clues::{SOUND_ENDINGS, clutter::video_id};
 use crate::properties::episodes::letters;
 use crate::properties::{date, year};
-
-/// The endings of sound files. Not `mka` and `ac3`, which are more often the sound of a video
-/// beside them.
-pub(crate) const ENDINGS: &[&str] = &[
-    "aac", "aif", "aiff", "ape", "dff", "dsf", "flac", "m4a", "m4b", "mp3", "oga", "ogg", "opus",
-    "wav", "wma", "wv",
-];
 
 /// What the artist of an album by many is called.
 const MANY: &str = "Various Artists";
@@ -375,7 +368,7 @@ fn is_in_shows_folder(path: &str, name: &str, tags: &[MatchSpan]) -> bool {
 /// show beside them. Nor the last word of `Mr.Harbors.Opus`.
 pub(crate) fn ending(path: &str) -> Option<&str> {
     let (stem, ending) = path[crate::filename_start(path)..].rsplit_once('.')?;
-    let is_sound = ENDINGS
+    let is_sound = SOUND_ENDINGS
         .iter()
         .any(|sound| sound.eq_ignore_ascii_case(ending));
     let is_word = ["Ape", "Opus"].contains(&ending);

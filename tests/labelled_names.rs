@@ -66,7 +66,7 @@ enum Mode {
 }
 
 /// Every labelled file with what hunch reads from its name.
-fn read(mode: Mode) -> Vec<(&'static Group, &'static File, HunchResult)> {
+fn read(mode: Mode, pipeline: &Pipeline) -> Vec<(&'static Group, &'static File, HunchResult)> {
     let groups = parallel(&GROUPS, |group| {
         let mut folders: BTreeMap<&str, Vec<&File>> = BTreeMap::new();
         for file in &group.files {
@@ -77,8 +77,8 @@ fn read(mode: Mode) -> Vec<(&'static Group, &'static File, HunchResult)> {
         for files in folders.into_values() {
             let paths: Vec<&str> = files.iter().map(|f| f.path.as_str()).collect();
             let read = match mode {
-                Mode::Alone => paths.iter().map(|path| PIPELINE.run(path)).collect(),
-                Mode::Folder => PIPELINE.run_batch(&paths, None),
+                Mode::Alone => paths.iter().map(|path| pipeline.run(path)).collect(),
+                Mode::Folder => pipeline.run_batch(&paths, None),
             };
             results.extend(files.into_iter().zip(read));
         }
@@ -145,14 +145,18 @@ fn wrong_fields(file: &File, r: &HunchResult) -> Vec<&'static str> {
 }
 
 fn check(mode: Mode, list: &str) {
-    let wrong: Vec<String> = read(mode)
-        .iter()
-        .filter_map(|(group, file, r)| {
+    let wrong_on = |pipeline: &Pipeline| -> Vec<String> {
+        let files = read(mode, pipeline);
+        let wrong = files.iter().filter_map(|(group, file, r)| {
             let fields = wrong_fields(file, r).join(",");
             (!fields.is_empty()).then(|| format!("{fields}\t{}\t{}", group.id, file.path))
-        })
-        .collect();
+        });
+        wrong.collect()
+    };
+    let wrong = wrong_on(&PIPELINE);
     known_wrong::check(list, &wrong);
+    let on_new_core = wrong_on(&Pipeline::new().with_new_core());
+    known_wrong::check_new_core(list, &wrong, &on_new_core);
 }
 
 #[test]
@@ -169,7 +173,7 @@ fn names_in_folders() {
 #[ignore = "prints the scores"]
 fn score() {
     for (name, mode) in [("alone", Mode::Alone), ("in folders", Mode::Folder)] {
-        let files = read(mode);
+        let files = read(mode, &PIPELINE);
         let wrong = files.iter().map(|(_, file, r)| wrong_fields(file, r));
         let labelled_wrong = wrong.filter(|w| w.iter().any(|field| !field.starts_with('+')));
         let right = files.len() - labelled_wrong.count();
