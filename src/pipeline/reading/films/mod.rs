@@ -67,9 +67,10 @@ impl Division {
     /// The same, if the number in front of the title belongs to it: every file beside
     /// `2001.A.Space.Odyssey.1080p.mkv` starts with it.
     pub(crate) fn with_number_in_front(&self, input: &str, number: Range<usize>) -> Self {
-        let between = input.get(number.end..self.title.start).unwrap_or_default();
         let mut division = self.clone();
-        if !between.is_empty() && !between.contains(char::is_alphanumeric) {
+        // `None` if it is in the title: `夜船2000 The Harbor Master`
+        let between = input.get(number.end..self.title.start);
+        if between.is_some_and(|between| !between.contains(char::is_alphanumeric)) {
             division.title.start = number.start;
             division.year = division.year.filter(|year| *year != number);
         }

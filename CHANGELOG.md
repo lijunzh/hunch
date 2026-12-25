@@ -31,8 +31,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Changed
 
-- **hunch tells titles from tags in a new way.** Of 276,633 real names, about
-  3,900 read better than in 2.13.0 and about 200 worse.
+- **hunch tells titles from tags in a new way.** On 278,580 real names
+  that it wasn't tuned on, films go from 88.2% to 89.3% right and shows from
+  87.3% to 89.4%. 14 names read better for each one that reads worse.
   - **Numbers count episodes more often.** `Night Ferry 05.mkv`,
     `Night Ferry 13.mkv`, `Dark Harbor 13 - Low Tide.mkv` and
     `Night Ferry (2017) 05.mkv` are episodes now.

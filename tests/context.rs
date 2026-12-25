@@ -380,6 +380,11 @@ fn a_shared_year_that_opens_the_name_is_the_title() {
         assert_eq!(r.title(), Some("2001 A Space Odyssey"));
         assert_eq!(r.year(), None);
     }
+    // Nothing has to be between them.
+    let versions = ["2001夜船の旅.1080p.mkv", "2001夜船の旅.720p.mkv"];
+    for r in Pipeline::new().run_batch(&versions, None) {
+        assert_eq!(r.title(), Some("2001夜船の旅"));
+    }
     // Here it is in the middle of the title.
     let parts = [
         "夜船2000 The Harbor Master (1999)-cd1.avi",

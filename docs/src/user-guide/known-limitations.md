@@ -144,7 +144,7 @@ understanding beyond hunch's current deterministic filename heuristics.
 ### Numbers without a marker
 
 `Night Ferry 13.mkv` can be episode 13 of a show or the 13th film of a series.
-hunch goes by what such names mostly are:
+Read alone, hunch goes by what such names mostly are:
 
 | Name | Read as |
 |---|---|
@@ -153,6 +153,8 @@ hunch goes by what such names mostly are:
 | `Night Ferry 13 (2017).mkv` | The film "Night Ferry 13" |
 | `Movies/Night Ferry 13.mkv`, `Night Ferry 13/Night Ferry 13.mkv` | The film "Night Ferry 13" |
 | `Night Ferry 205.mkv` | Season 2, episode 5 |
+
+With `--batch`, files that are numbered one after another are episodes.
 
 So a film like `Terminal 12.mkv` is read as an episode, unless its year, its
 folder or [`--type movie`](user-manual.md#if-you-know-the-type) says that it is a
