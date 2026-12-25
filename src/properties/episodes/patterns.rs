@@ -17,9 +17,10 @@ pub(super) type Regex = BoundedRegex;
 
 /// S01E02, S01E02E03, S01E02-E05, S01E02-05, S01E02+E03, S01.E02.E03,
 /// S01E02,E05. The season may be a year: S2018E09.
+/// `SE01E02`, the German `S1F2`, and the halves of an episode, `S01E02A`, count as well.
 pub(super) static SXXEXX: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z0-9])S(?P<season>(?:19[3-9]|20[0-3])\d|\d{1,3})[. ]?E(?:P)?(?P<ep_start>\d{1,5})(?P<ep_rest>(?:(?:[-+]E|[. ]E|, ?E|E)\d{1,5}|[-+]\d{1,4})+)?(?:v\d{1,2})?(?P<end>[^a-z0-9]|$)",
+        r"(?i)(?<![a-z0-9])SE?(?P<season>(?:19[3-9]|20[0-3])\d|\d{1,3})[. ]?(?:EP?|F)(?P<ep_start>\d{1,5})(?:(?P<ep_rest>(?:(?:[-+]E|[. ]E|, ?E|E)\d{1,5}|[-+]\d{1,4})+)?(?:v\d{1,2})?|[a-d])(?P<end>[^a-z0-9]|$)",
     )
 });
 
@@ -65,10 +66,10 @@ pub(super) static EP_ONLY: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
-/// Episode 1, Episode.01.
+/// Episode 1, Episode.01, and with any separator `Episodul 1`, `EPS 1`.
 pub(super) static EPISODE_WORD: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z])Episodes?\s*\.?\s*(?P<episode>\d{1,4})(?:\s*[-~]\s*(?P<ep_end>\d{1,4}))?(?![a-z0-9])",
+        r"(?i)(?<![a-z])(?:Episodes?\s*\.?\s*|(?:Episod(?:ul)?|EPS)[\s._-]*)(?P<episode>\d{1,4})(?:\s*[-~]\s*(?P<ep_end>\d{1,4}))?(?![a-z0-9])",
     )
 });
 
@@ -107,6 +108,14 @@ pub(super) static NUMBERED_FILM: LazyLock<regex::Regex> = LazyLock::new(|| {
 /// every space as an underscore. A bracket may follow: `- 01(DVD)`.
 pub(super) static ANIME_EPISODE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?<![a-z0-9])[-][\s_]+(?P<episode>\d{1,4})(?:[\s_.(\[]|$)"));
+
+/// ` - 1.4GB`, ` - 25 fps`, ` - 23.976`, ` - 5.1`: no episode.
+pub(super) static SIZE_OR_RATE: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(
+        r"(?i)^(?:\d+(?:\.\d+)?[\s_]?(?:[mg]i?b|fps)|(?:23|29|59)\.9[74]6?|[57]\.1)(?:[^a-z0-9]|$)",
+    )
+    .expect("SIZE_OR_RATE regex is valid")
+});
 
 /// The same in names with dots: `.-.01.`. Four digits would be a year.
 pub(super) static DOTTED_ANIME_EPISODE: LazyLock<Regex> =

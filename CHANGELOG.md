@@ -19,6 +19,18 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Changed
+
+- **A number from 1900 to 1919 behind a title is a film's year,** also without round
+  brackets: `Dark.Harbor.1910.mkv` is a film from 1910 and no longer season 19,
+  episode 10. In a folder `Season 19/` it stays an episode.
+
+### Fixed
+
+- A size, a frame rate or `5.1` behind a dash is no episode:
+  `Night Ferry (2017) 720p - HDRip - x264 - 1.4GB.mkv` is a film.
+- `S01E04B`, `SE01E04`, the German `S1F4`, `Episodul 4` and `EPS 4` are episodes.
+
 ## [2.14.0] - 2026-12-25
 
 Tells titles from tags in a new way, which reads more real films and shows right. `--type` now takes `movie` and `episode`, too.

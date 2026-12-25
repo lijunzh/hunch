@@ -3210,10 +3210,27 @@
 : title: "1917"
   year: 2019
 
+# Without brackets, too. Real names have films of these years, and no season 19.
 ? Dark.Harbor.1910.mkv
+: title: Dark Harbor
+  year: 1910
+  type: movie
+
+? Dark.Harbor.1910.1080p.BluRay.x264-GRP.mkv
+: title: Dark Harbor
+  year: 1910
+  screen_size: 1080p
+  release_group: GRP
+  type: movie
+
+? Dark Harbor/Season 19/Dark Harbor 1910.mkv
 : title: Dark Harbor
   season: 19
   episode: 10
+
+? The Legend of 1900.mkv
+: title: The Legend of 1900
+  type: movie
 
 # No show is that old: behind an episode it is the absolute episode.
 ? Dark Harbor S21E15 (1905) 1080p.mkv
@@ -4761,4 +4778,42 @@
 : title: Night Ferry
   other: [Complete, Rip]
   source: DVD
+  type: episode
+
+# --- A number behind a dash that measures something ---
+
+? Night Ferry (2017) 720p - HDRip - x264 - 1.4GB - ESubs.mkv
+: title: Night Ferry
+  year: 2017
+  size: 1.4GB
+  type: movie
+
+? Night Ferry (2017) 720p HD - AVC - 5.1 - MP4 - 1.4GB.mkv
+: title: Night Ferry
+  year: 2017
+  size: 1.4GB
+  type: movie
+
+? Night Ferry (2017) - DVDRip - 23.976fps.mkv
+: title: Night Ferry
+  year: 2017
+  type: movie
+
+# --- Other ways to write season and episode ---
+
+? Dark.Harbor.S01E04B.Low.Tide.1080p.mkv
+? Dark Harbor SE01E04 Low Tide.mkv
+? Dark Harbor - SE01 EP04 - Low Tide.mkv
+? Dark Harbor - S1F4 Low Tide.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 4
+  episode_title: Low Tide
+  type: episode
+
+? Dark Harbor - Episodul 4 - Low Tide.mkv
+? Dark Harbor EPS 4 - Low Tide.mkv
+: title: Dark Harbor
+  episode: 4
+  episode_title: Low Tide
   type: episode

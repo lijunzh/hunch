@@ -113,7 +113,7 @@ fn a_film_or_an_episode_settles_what_a_number_is() {
         (
             "Night Ferry (2017) - x264 - 5.1.mkv",
             film("Night Ferry"),
-            ("Night Ferry", None, Some(5)),
+            ("Night Ferry", None, None),
         ),
     ];
     for (name, film, episode) in names {

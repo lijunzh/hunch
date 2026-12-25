@@ -147,6 +147,7 @@ fn match_anime_episode(input: &str, matches: &mut Vec<MatchSpan>) {
             let n: u32 = number.as_str().parse().unwrap_or(0);
             let rest = &input[number.end()..];
             (1900..=2099).contains(&n)
+                || SIZE_OR_RATE.is_match(&input[number.start()..])
                 || in_season(number.start())
                 || (!number.as_str().starts_with('0') && WORDS_THEN_YEAR.is_match(rest))
         })

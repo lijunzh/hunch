@@ -42,7 +42,6 @@ language,title	movies.yml	Mit.dem.Bauch.durch.die.Wand.SWiSSGERMAN.DOKU.DVDRiP.x
 release_group,title	movies.yml	blow-how.to.be.single.2016.1080p.bluray.x264.mkv
 release_group,title	movies.yml	ulshd-the.right.stuff.1983.multi.1080p.bluray.x264.mkv
 other,release_group	movies.yml	The.Hobbit.The.Desolation.of.Smaug.Extended.HFR.48fps.ITA.ENG.AC3.BDRip.1080p.x264_ZMachine.mkv
-type,year	movies.yml	The.Immigrant.1917.1080p.BluRay.x264-GRP.mkv
 edition,title	movies.yml	Extended.2019.1080p.mkv
 other,title	movies.yml	Proper.2020.720p.mkv
 country,title	movies.yml	US.2019.1080p.mkv
@@ -100,7 +99,7 @@ season,title	episodes.yml	Something.1xAll.Season.Complete-FlexGet
 other,season,title,type	episodes.yml	Something.1xAll-FlexGet
 year	episodes.yml	FlexGet.US.S2013E14.Title.Here.720p.HDTV.AAC5.1.x264-NOGRP
 season	episodes.yml	FlexGet.Series.2013.14.of.21.Title.Here.720p.HDTV.AAC5.1.x264-NOGRP
-episode,episode_count,title	episodes.yml	Show.Name.Episodul.5.din.12.HDTV
+episode_count	episodes.yml	Show.Name.Episodul.5.din.12.HDTV
 episode,season,title,type	episodes.yml	FooBar 360 1080i
 episode,season,title,type	episodes.yml	FooBar 360
 episode,episode_title,season,title	episodes.yml	Show.Name.100.Event.2010.11.23.HDTV.XViD.Etc-Group
@@ -276,7 +275,7 @@ container	various.yml	Some.Release.2020.1080p.x264-GRP.tbn
 container	various.yml	Some.Release.2020.1080p.x264-GRP.webp
 cd,cd_count,title	various.yml	Movie cd1of2.avi
 screen_size	various.yml	Movie.1920×1080.BluRay.mkv
-other,type	various.yml	www.4MovieRulz.be - Ginny Weds Sunny (2020) 1080p Hindi Proper HDRip x264 DD5.1 - 2.4GB ESub.mkv
+other	various.yml	www.4MovieRulz.be - Ginny Weds Sunny (2020) 1080p Hindi Proper HDRip x264 DD5.1 - 2.4GB ESub.mkv
 language,release_group	various.yml	Goof.Troop.1x24.Waste.Makes.Haste.720p.HDTV.x264.CZ-SDTV
 episode_title	various.yml	Black.Sails.S02E02.X.1080p.WEB-DL.DD5.1.H.264-BS.mkv
 episode	various.yml	Show.Name.S03E21.22.FASTSUB.VOSTFR.HDTV.XviD.GROUP
