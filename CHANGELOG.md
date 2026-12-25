@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.14.0] - 2026-12-25
+
+Tells titles from tags in a new way, which reads more real films and shows right. `--type` now takes `movie` and `episode`, too.
+
 ### Added
 
 - **`--type movie` and `--type episode`** settle what a name leaves open, for apps
@@ -40,6 +44,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   - **Words of a title stay in it** when they are also tags:
     `The.Harbor.Collector.2017.1080p.mkv` has the title "The Harbor Collector",
     and `Lost.in.the.Amazon.2017.1080p.mkv` "Lost in the Amazon".
+  - **Both years of a span** are given: `Dark Harbor (2011-2017) S01E05.mkv` has
+    `"year": [2011, 2017]`. 2.13.0 gave only the last one. In Rust, `year()` is
+    the first.
   - **What reads worse:** a film that ends in a number of two digits, if neither
     a year nor a folder says that it is a film, such as `Terminal 12.mkv`. With
     `--type movie` it is one; `Terminal 12 (2017).mkv` and `Movies/Terminal
@@ -1965,6 +1972,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.14.0]: https://github.com/lijunzh/hunch/releases/tag/v2.14.0
 [2.13.0]: https://github.com/lijunzh/hunch/releases/tag/v2.13.0
 [2.12.0]: https://github.com/lijunzh/hunch/releases/tag/v2.12.0
 [2.11.0]: https://github.com/lijunzh/hunch/releases/tag/v2.11.0

@@ -2,14 +2,25 @@
 
 ## How accurate hunch is
 
-On 226 names that it isn't tuned on, hunch gets **89.8%** completely right: the
+On 226 names that it isn't tuned on, hunch gets **88.9%** completely right: the
 title, and the season, episode, date or year (December 2026, hunch
-v2.12.0). The names come from the parser tests of
+v2.14.0). The names come from the parser tests of
 [Sonarr](https://github.com/Sonarr/Sonarr) and
 [Radarr](https://github.com/Radarr/Radarr), so many are hard cases. They are only
 counted, never read to fix something.
 
 `python3 .github/scripts/exam.py <hunch program>` repeats the test.
+
+A larger test has 278,580 names of releases and files from OpenSubtitles' list,
+which were only counted, too. Right means title, type and year for a film, and
+show, type, season and episode for an episode. The names aren't published.
+
+| Names completely right | Names | hunch 2.14.0 | hunch 2.13.0 | guessit 4.5.5 |
+|---|---:|---:|---:|---:|
+| Films | 197,838 | **89.3%** | 88.2% | 88.2% |
+| Episodes | 80,742 | **89.4%** | 87.3% | 89.1% |
+| Films, with the [type](user-manual.md#if-you-know-the-type) given | 197,838 | **89.6%** | | 88.8% |
+| Episodes, with the type given | 80,742 | **90.5%** | | 89.4% |
 
 ## How hunch is checked
 
@@ -32,7 +43,7 @@ On the 226 names above:
 
 | | hunch | guessit 4.5.5 | guessit-js 5.5.1 |
 |---|---|---|---|
-| Names completely right | **89.8%** | 85.0% | 85.0% |
+| Names completely right | **88.9%** | 85.0% | 85.0% |
 | Time per name | 0.04 ms | 2.4 ms | 0.9 ms |
 | Made for | Rust, command line | Python, command line | JavaScript, WASM, command line |
 | Reads the files of a folder together | yes | no | no |
@@ -40,25 +51,25 @@ On the 226 names above:
 | Can be told whether a name is a film or an episode | yes | yes | yes |
 | License | MIT | LGPL-3.0 | LGPL-3.0 |
 
-hunch alone is right on 21 of these names, guessit alone on 10. Both miss 13.
+hunch alone is right on 19 of these names, guessit alone on 10. Both miss 15.
 [guessit-js](https://github.com/opensubtitles/guessit-js) is OpenSubtitles' port
 of guessit. The times are processor time on an M4 Max, without the start of the
 program. `python3 .github/scripts/exam.py <hunch program> <guessit program>`
 repeats the first row.
 
-hunch passes **1,302 of the 1,629 cases (79.9%)** in the test suite of guessit
-v4.5.5 (December 2026, hunch v2.12.0). By property:
+hunch passes **1,329 of the 1,629 cases (81.6%)** in the test suite of guessit
+v4.5.5 (December 2026, hunch v2.14.0). By property:
 
 | Property | Right |
 |---|---|
 | `video_codec` | 98.4% |
 | `source` | 97.0% |
-| `season` | 95.8% |
-| `type` | 95.2% |
-| `episode` | 94.2% |
+| `type` | 96.3% |
+| `season` | 95.6% |
+| `episode` | 95.4% |
 | `release_group` | 91.3% |
-| `title` | 90.9% |
-| `episode_title` | 77.6% |
+| `title` | 91.7% |
+| `episode_title` | 81.5% |
 | `subtitle_language` | 76.9% |
 
 `cargo test compatibility_report --release -- --ignored --nocapture` prints the
