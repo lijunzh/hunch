@@ -19,14 +19,18 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-25
+
+Reads songs in folders as music, finds the titles of YouTube videos, and marks trailers, clips and samples as extras. Apps that take every result for a film or an episode should check the type.
+
 ### Added
 
 - **Titles of videos from YouTube** lose what people add to them: `Night Ferry ｜
   Full Movie HD ｜ Drama [dQw4w9WgXcQ].mp4` is "Night Ferry". That goes for names
   with a video's id, as yt-dlp writes it (most are recognized), and for words
   such as `Official Trailer` and `Full Movie`. Without an id, names with an
-  episode, a release group or a database id stay as they are. What they say about picture, sound
-  and languages is still reported.
+  episode, a release group or a database id stay as they are. What they say
+  about picture, sound and languages is still reported.
 - **Songs are read as music.** `Harbor Lights/Night Ferry (2017)/03 - Low
   Tide.flac` has the type `music` and the new properties `artist`, `album` and
   `track`; a song on somebody else's album has an `album_artist`, too. The
@@ -63,7 +67,7 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   other shows and films in a folder such as `Downloads/` or `TV/`. Seasons,
   extras and other named folders of the same show or film still get it. In a
   folder with a year in its name, such as `Movies 2019/`, it can still go down
-  too far.
+  too far ([#415](https://github.com/lijunzh/hunch/issues/415)).
 - **A word `He` in a title** is no longer read as the High Efficiency audio
   profile unless `AAC` is right beside it: `The.Last.Lamp.He.Lit...` keeps its
   full title, while `HE-AAC`, `AAC-HE`, `HE.AAC` and `HEAAC` still report the
@@ -1888,6 +1892,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.12.0]: https://github.com/lijunzh/hunch/releases/tag/v2.12.0
 [2.11.0]: https://github.com/lijunzh/hunch/releases/tag/v2.11.0
 [2.10.1]: https://github.com/lijunzh/hunch/releases/tag/v2.10.1
 [2.10.0]: https://github.com/lijunzh/hunch/releases/tag/v2.10.0

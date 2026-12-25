@@ -4,7 +4,7 @@
 
 On 226 names that it isn't tuned on, hunch gets **89.8%** completely right: the
 title, and the season, episode, date or year (December 2026, hunch
-v2.10.1). The names come from the parser tests of
+v2.12.0). The names come from the parser tests of
 [Sonarr](https://github.com/Sonarr/Sonarr) and
 [Radarr](https://github.com/Radarr/Radarr), so many are hard cases. They are only
 counted, never read to fix something.
@@ -46,15 +46,15 @@ of guessit. The times are processor time on an M4 Max, without the start of the
 program. `python3 .github/scripts/exam.py <hunch program> <guessit program>`
 repeats the first row.
 
-hunch passes **1,308 of the 1,629 cases (80.3%)** in the test suite of guessit
-v4.5.5 (December 2026, hunch v2.11.0). By property:
+hunch passes **1,302 of the 1,629 cases (79.9%)** in the test suite of guessit
+v4.5.5 (December 2026, hunch v2.12.0). By property:
 
 | Property | Right |
 |---|---|
 | `video_codec` | 98.4% |
 | `source` | 97.0% |
-| `type` | 96.0% |
 | `season` | 95.8% |
+| `type` | 95.2% |
 | `episode` | 94.2% |
 | `release_group` | 91.3% |
 | `title` | 90.9% |
@@ -62,7 +62,8 @@ v4.5.5 (December 2026, hunch v2.11.0). By property:
 | `subtitle_language` | 76.9% |
 
 `cargo test compatibility_report --release -- --ignored --nocapture` prints the
-whole table.
+whole table. Eight of the wrong types are samples (`….sample.mkv`), which hunch
+calls extras.
 
 These differences are on purpose, so they don't count as wrong above:
 
