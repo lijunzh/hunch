@@ -258,9 +258,11 @@ impl Pipeline {
         let has_sound = music::ending(path).is_some();
         let is_open = given.is_none_or(|given| given == MediaType::Extra);
         // `Harbor Lights - Night Ferry (2017) [FLAC]` is as good as told.
-        let given = match is_open && !has_sound && named::says_format(path) {
-            true if named::is_music(path, &self.finder.pass1(path).0) => Some(MediaType::Music),
-            _ => given,
+        let film = || videos::read(&self.finder, self.reader, path);
+        let is_told = is_open && !has_sound && named::says_format(path);
+        let given = match is_told && named::is_music(path, &film()) {
+            true => Some(MediaType::Music),
+            false => given,
         };
         let is_music = given == Some(MediaType::Music);
         match given.and_then(named::kind_of) {

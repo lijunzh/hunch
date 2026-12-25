@@ -25,7 +25,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   and a sound file's ending: `Harbor Lights - Night Ferry (2017) [FLAC]` has the type
   `music`, the artist "Harbor Lights" and the album "Night Ferry". Before, it was a film
   called "Harbor Lights - Night Ferry". `FLAC`, `MP3`, `320 kbps`, `24Bit` and `96kHz`
-  count, unless the name also says something about the picture or has an episode.
+  count, unless hunch also finds a sign of a film, an episode or an extra (`1080p`,
+  `BluRay`, `S01`, `Trailer`).
   **Such a result has no `title`.** Files with a video's ending and `--batch` don't
   change. To read such a name as a film, use `--type movie`.
 - **A number from 1900 to 1919 behind a title is a film's year,** also without round

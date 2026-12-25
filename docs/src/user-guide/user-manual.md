@@ -547,10 +547,10 @@ Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
 - **An album's name is enough if it says how the music is stored** (from the version
   after 2.14.0 on): `FLAC`, `MP3`, a bit rate such as `320 kbps`, `24Bit` or `96kHz`.
   `Harbor Lights - Night Ferry (2017) [FLAC]` has the type `music`, an `artist` and
-  an `album`, but no `title`. It stays a film or an episode if the name also says
-  something about the picture (`1080p`, `x264`, `BluRay`, `DVDRip`) or has an
-  episode's number, a season or a database id. A folder's name with a slash behind
-  it is read as before, and so is every video file.
+  an `album`, but no `title`. It stays a film, an episode or an extra if hunch
+  finds a sign of one, such as `1080p`, `x264`, `HDR`, `BluRay`, `WEB-DL`, a season,
+  an episode's number, `Trailer`, a database id or a video's ending. A folder's name
+  with a slash behind it is read as before.
 - **Sound files are** `.aac`, `.aif`, `.aiff`, `.ape`, `.dff`, `.dsf`, `.flac`,
   `.m4a`, `.m4b`, `.mp3`, `.oga`, `.ogg`, `.opus`, `.wav`, `.wma` and `.wv`.
   Audiobooks are read as music, too.

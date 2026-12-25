@@ -67,6 +67,17 @@ fn a_film_or_show_can_name_its_sound() {
         "Dark Harbor S01 [FLAC]",
         "Dark Harbor S01E05 MP3",
         "[GRP] Dark Harbor - 05 [FLAC]",
+        "[GRP] Dark Harbor - NCOP1 [FLAC]",
+        "[GRP] Dark Harbor - OVA [FLAC]",
+        "Dark Harbor 05 FLAC",
+        "Dark Harbor/Season 1/Low Tide [FLAC]",
+        "MP3: The Night Ferry (2017)",
+        "[GRP] Night Ferry (Hi10P FLAC)",
+        "Night.Ferry.2017.WEB-DL.FLAC.2.0-GRP",
+        "Night Ferry 2017 REMUX FLAC 2.0",
+        "Night Ferry (2017) AC3 192kbps",
+        "Night Ferry (2017) [FLAC].mkv.part",
+        "Night Ferry (2017) Trailer MP3",
         "The Naked Ape",
     ] {
         assert!(!hunch(name).is_music(), "{name}");
