@@ -55,7 +55,8 @@ per line and read one line of JSON for each. Start with the
 [example in Python](https://lijunzh.github.io/hunch/user-guide/user-manual.html#from-python-or-another-language).
 
 **Songs in folders** (from version 2.12 on): `Harbor Lights/Night Ferry (2017)/03 - Low
-Tide.flac` has the type `music`, with artist, album, year and track. See
+Tide.flac` has the type `music`, with artist, album, year and track. So does an album's
+name that says `FLAC` or `MP3` (after version 2.14.0). See
 [Music](https://lijunzh.github.io/hunch/user-guide/user-manual.html#music).
 
 **Films and episodes, if you know which:** `hunch --type movie "Night Ferry 13.mkv"`

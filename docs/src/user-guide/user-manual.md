@@ -91,7 +91,7 @@ hunch --type sport -j - < matches.txt
 | `audiobook` | A song, or a film if the name has no sound file's ending | `author`, `title`; for the parts of a book `track` and `disc`, too |
 | `podcast` | A song, an episode, or a film | `title` (the podcast's), `episode` or `date`, `episode_title` |
 | `sport` | A film, an episode, or an extra (`Final`) | `title` (the league or event), `date` or `episode` (the round), `episode_title` (the game) |
-| `music` | A film, if the name has no sound file's ending | `artist` and `title`, or `album` if the name says what its sound is, such as `[FLAC]` |
+| `music` | A film, if the name has no sound file's ending and doesn't [say how it is stored](#music) | `artist` and `title`, or `album` if the name says what its sound is, such as `[FLAC]` |
 
 - **These are first versions.** On small sets of real names, 70 to 80 of 100 are
   read right. `_confidence` is `medium` at most, except for sound files read as
@@ -544,6 +544,13 @@ Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
   name can tell. Otherwise the folder above counts as the artist, and the
   confidence is `medium` at most.
 - **`edition` is what the album's folder says,** such as "2011 Remaster".
+- **An album's name is enough if it says how the music is stored** (from the version
+  after 2.14.0 on): `FLAC`, `MP3`, a bit rate such as `320 kbps`, `24Bit` or `96kHz`.
+  `Harbor Lights - Night Ferry (2017) [FLAC]` has the type `music`, an `artist` and
+  an `album`, but no `title`. It stays a film or an episode if the name also says
+  something about the picture (`1080p`, `x264`, `BluRay`, `DVDRip`) or has an
+  episode's number, a season or a database id. A folder's name with a slash behind
+  it is read as before, and so is every video file.
 - **Sound files are** `.aac`, `.aif`, `.aiff`, `.ape`, `.dff`, `.dsf`, `.flac`,
   `.m4a`, `.m4b`, `.mp3`, `.oga`, `.ogg`, `.opus`, `.wav`, `.wma` and `.wv`.
   Audiobooks are read as music, too.
@@ -556,7 +563,8 @@ Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
   called `theme`, such as `theme.mp3`, which media servers play behind the menu
   of a film or show.
 - **Videos of songs** are read as films, unless you [say what they
-  are](#if-you-know-the-type). So are albums whose name has no file's ending.
+  are](#if-you-know-the-type). So are albums whose name has neither a sound file's
+  ending nor a word such as `[FLAC]`.
 
 ---
 

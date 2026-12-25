@@ -256,6 +256,12 @@ impl Pipeline {
     /// it say anything about the videos beside it.
     fn pick(&self, path: &str, given: Option<MediaType>) -> Core {
         let has_sound = music::ending(path).is_some();
+        let is_open = given.is_none_or(|given| given == MediaType::Extra);
+        // `Harbor Lights - Night Ferry (2017) [FLAC]` is as good as told.
+        let given = match is_open && !has_sound && named::says_format(path) {
+            true if named::is_music(path, &self.finder.pass1(path).0) => Some(MediaType::Music),
+            _ => given,
+        };
         let is_music = given == Some(MediaType::Music);
         match given.and_then(named::kind_of) {
             Some(kind) if !(is_music && has_sound) => return Core::Named(kind),
