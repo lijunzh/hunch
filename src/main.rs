@@ -1,5 +1,6 @@
 //! Hunch CLI — parse media filenames from the command line.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
@@ -61,7 +62,10 @@ const SOUND_EXTENSIONS: &[&str] = &[
     'Anime/', 'Season 1/' for accurate type detection.
 
     Without -r, files in deep subdirectories lose their path context
-    and bonus content may be misclassified as movies."
+    and bonus content may be misclassified as movies.
+
+  Read songs by their folders (Artist/Album/03 - Song.flac):
+    hunch --batch /path/to/music/ -r -j"
 )]
 #[command(version)]
 struct Cli {
@@ -250,7 +254,7 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
     // In recursive mode, process groups top-down and cache titles so child
     // directories can inherit parent context. BTreeMap iteration is already
     // sorted lexically, which means parents come before children. (#94)
-    let mut dir_titles: BTreeMap<String, String> = BTreeMap::new();
+    let mut dir_titles: BTreeMap<String, SharedTitle> = BTreeMap::new();
 
     for (parent_key, indices) in &groups {
         let is_sound = |i: &usize| has_extension(Path::new(&files[*i].input), SOUND_EXTENSIONS);
@@ -266,7 +270,7 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
         // Subs/, Extras/, Specials/, Bonus/, Featurettes/. These should
         // not inherit the parent's title because the parent's invariance
         // was computed over a different content type. (#97, #208)
-        let fallback_title: Option<&str> = if recursive {
+        let fallback_title: Option<Cow<'_, str>> = if recursive {
             let dir_name = Path::new(parent_key)
                 .file_name()
                 .and_then(|n| n.to_str())
@@ -282,7 +286,9 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
 
         let mut group_titles: Vec<String> = Vec::new();
 
-        let mut results = pipeline.run_batch(&group_paths, fallback_title).into_iter();
+        let mut results = pipeline
+            .run_batch(&group_paths, fallback_title.as_deref())
+            .into_iter();
         for &idx in indices {
             let file = &files[idx];
             let result = if is_sound(&idx) {
@@ -303,9 +309,31 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
         // Cache the title most of this directory group shares so child
         // directories can inherit it as fallback context. (#94)
         if recursive && let Some(title) = majority_title(&group_titles) {
-            dir_titles.insert(parent_key.clone(), title);
+            let says_it = |i: &usize| {
+                let name = Path::new(&files[*i].input)
+                    .file_name()
+                    .and_then(|n| n.to_str());
+                let own = pipeline.run(name.unwrap_or_default());
+                own.title().is_some_and(|own| plain(own) == plain(&title))
+            };
+            let is_in_names = videos.iter().any(says_it);
+            dir_titles.insert(parent_key.clone(), SharedTitle { title, is_in_names });
         }
     }
+}
+
+/// The title that most loose files of a folder have.
+struct SharedTitle {
+    title: String,
+    /// Whether a file's own name says it. A file without a title has its folder's name:
+    /// `trailer.mkv` in `Filme/` is called "Filme".
+    is_in_names: bool,
+}
+
+/// A title without its signs, spaces and case.
+fn plain(title: &str) -> String {
+    let title = title.to_lowercase().replace('&', "and");
+    title.chars().filter(|c| c.is_alphanumeric()).collect()
 }
 
 /// One file to parse in batch mode.
@@ -381,56 +409,66 @@ fn group_by_parent(files: &[BatchFile]) -> BTreeMap<String, Vec<usize>> {
     groups
 }
 
-/// Find the cached title from the nearest ancestor directory.
+/// Find the title of the nearest folder above whose loose files share one, if the files in
+/// `child_key` belong to it.
 ///
-/// Walks up the directory tree from `child_key` and returns the first
-/// cached title found, provided the directories below it do not supply
-/// their own title before a season folder. Once a season folder is reached,
-/// its descendants belong to the show, even if they have names of their own.
+/// - In a bare season (`Season 2/`) they always do.
+/// - In the title's own folder (`Night Ferry (2017)/`, `Dark.Harbor.S02/`) they do, too, also in
+///   folders with a name, such as `Special Features/`. Only a name with a season or year of its
+///   own is something else: `Other Show/Season 1/`. In a season, a year alone says nothing.
+/// - In any other folder (`Downloads/`) each folder with a title of its own is something else.
 fn find_ancestor_title<'a>(
     pipeline: &Pipeline,
     child_key: &str,
-    dir_titles: &'a BTreeMap<String, String>,
-) -> Option<&'a str> {
-    let mut current = child_key;
-    loop {
-        let parent = Path::new(current)
-            .parent()
-            .and_then(|p| p.to_str())
-            .unwrap_or("");
+    dir_titles: &'a BTreeMap<String, SharedTitle>,
+) -> Option<Cow<'a, str>> {
+    // The slash marks a name as a folder's.
+    let read = |name: &str| pipeline.run(&format!("{name}/"));
+    let above = Path::new(child_key).ancestors().skip(1);
+    let (parent, SharedTitle { title, is_in_names }) = above
+        .filter_map(|dir| Some((dir, dir_titles.get(dir.to_str()?)?)))
+        .next()?;
+    // `Harbor - Glass (2015)/` alone reads "Harbor Glass", the film in it "Harbor - Glass".
+    let is_title = |own: &str| plain(own) == plain(title);
 
-        if parent == current {
+    let name = parent.file_name().and_then(|name| name.to_str());
+    let folder = read(name.unwrap_or_default());
+    let is_season = folder.season().is_some();
+    if is_season && folder.title().is_none() {
+        return Some(Cow::Borrowed(title));
+    }
+    // `Station.19.S04/` alone reads "Station", and `Night Ferry Part II (1995)/` "Night Ferry".
+    let is_start = |own: &str| plain(title).starts_with(&plain(own));
+    let is_works = is_season || folder.year().is_some();
+    let is_own = folder
+        .title()
+        .is_some_and(|own| is_works && is_start(own) || *is_in_names && is_title(own));
+
+    let mut spelling = Cow::Borrowed(title.as_str());
+    let mut has_name = false;
+    for component in Path::new(child_key).strip_prefix(parent).ok()?.components() {
+        let folder = read(component.as_os_str().to_str()?);
+        let has_season = folder.season().is_some();
+        // The 1999 of `05 - Summer of 1999/` in a season says nothing.
+        let has_year = !is_season && folder.year().is_some();
+        // The title in `S02E05 - Low Tide/` is the episode's.
+        let is_part = is_own && folder.episode_title() == folder.title();
+        has_name |= !is_part && folder.title().is_some_and(|own| !is_title(own));
+        if has_name && (!is_own || has_season || has_year) {
+            return None;
+        }
+        // `Mara's Harbor/` below a loose `maras.harbor.s02e05.mkv` keeps its spelling.
+        if let Some(own) = folder
+            .title()
+            .filter(|own| !has_name && !is_own && is_title(own))
+        {
+            spelling = Cow::Owned(own.to_string());
+        }
+        if has_season {
             break;
         }
-
-        if let Some(title) = dir_titles.get(parent) {
-            // A cached title from a season folder belongs to its show.
-            if let Some(name) = Path::new(parent).file_name().and_then(|n| n.to_str()) {
-                let result = pipeline.run(&format!("{name}/"));
-                if result.season().is_some() && result.title().is_none() {
-                    return Some(title.as_str());
-                }
-            }
-
-            // Check each directory below the cache in order. A named show
-            // before a season starts a new context; a named folder within
-            // a season does not. A trailing slash marks each name as a folder.
-            for component in Path::new(child_key).strip_prefix(parent).ok()?.components() {
-                let name = component.as_os_str().to_str()?;
-                let result = pipeline.run(&format!("{name}/"));
-                if result.title().is_some() {
-                    return None;
-                }
-                if result.season().is_some() {
-                    break;
-                }
-            }
-            return Some(title.as_str());
-        }
-
-        current = parent;
     }
-    None
+    Some(spelling)
 }
 
 /// Find the title that most of a group's results share.

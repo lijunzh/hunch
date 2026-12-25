@@ -228,10 +228,11 @@ static ONLY_EDITION: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
-/// What the sound is, which is never part of a title: `[FLAC]`, `[24bit 96kHz]`, `(320)`.
+/// What the sound is, which is never part of a title: `[FLAC]`, `[16Bit-44.1kHz]`, `(320)`,
+/// `[5.1]`.
 static FORMAT: LazyLock<Regex> = LazyLock::new(|| {
     regex(
-        r"(?i)^(?:[\s,._/-]|flac|mp3|m4a|aac|alac|ape|wav|dsd\d*|lossless|hi-?res|cbr|vbr|v0|320|web|vinyl|sacd|\d+cd|\d+\s?(?:kbps|bits?|khz)|\d{2}-\d{2,3}(?:\.\d)?)+$",
+        r"(?i)^(?:[\s,._/-]|flac|mp3|m4a|aac|alac|ape|wav|dsd\d*|lossless|hi-?res|cbr|vbr|v0|320|web|vinyl|sacd|\d+cd|[57]\.1(?:\s?ch)?|\d+(?:\.\d)?\s?(?:kbps|bits?|khz)|\d{2}-\d{2,3}(?:\.\d)?)+$",
     )
 });
 
@@ -394,7 +395,10 @@ pub(crate) fn result(path: &str, tags: Vec<MatchSpan>) -> HunchResult {
     };
     let mut found = reading.into_matches(path);
     let is_of_sound = |tag: &MatchSpan| {
-        let is_about = matches!(tag.property, Property::AudioCodec | Property::AudioBitRate);
+        let is_about = matches!(
+            tag.property,
+            Property::AudioCodec | Property::AudioBitRate | Property::AudioChannels
+        );
         is_about && !found.iter().any(|part| part.overlaps(tag))
     };
     let mut of_sound: Vec<_> = tags.into_iter().filter(is_of_sound).collect();
@@ -605,8 +609,9 @@ fn named(path: &str, folders: Vec<Range<usize>>) -> (Vec<Range<usize>>, bool) {
     let below = folders
         .into_iter()
         .skip(root.map_or(of_user, |root| root + 1));
-    // `FLAC/Harbor Lights/`
-    let below = below.filter(|folder| !FORMAT.is_match(&path[folder.clone()]));
+    // `FLAC/Harbor Lights/`, but not an album called `7.1/`
+    let is_format = |folder: &str| FORMAT.is_match(folder) && !matches!(folder, "5.1" | "7.1");
+    let below = below.filter(|folder| !is_format(&path[folder.clone()]));
     let names: Vec<_> = below.skip_while(|folder| is_in(folder, SHELVES)).collect();
     // `Harbor Lights/Albums/Night Ferry/`, `Harbor Lights/Singles/`
     let is_kind = |folder: &Range<usize>| KIND.is_match(path[folder.clone()].trim());
@@ -1833,6 +1838,14 @@ mod tests {
             ),
             ("Night Ferry (2017) (Live)", "Night Ferry | 2017 | Live"),
             ("Night Ferry (2017) FLAC", "Night Ferry | 2017 | -"),
+            ("Night Ferry [FLAC 5.1]", "Night Ferry | - | -"),
+            ("Night Ferry (7.1ch)", "Night Ferry | - | -"),
+            ("Night Ferry [24bit 96kHz]", "Night Ferry | - | -"),
+            (
+                "(2016) Night Ferry [16Bit-44.1kHz]",
+                "Night Ferry | 2016 | -",
+            ),
+            ("7.0", "7.0 | - | -"),
             ("Night Ferry CD2", "Night Ferry | - | -"),
             ("Special CD 07 (2011)", "Special CD 07 | 2011 | -"),
             ("Best of 1992", "Best of 1992 | - | -"),
