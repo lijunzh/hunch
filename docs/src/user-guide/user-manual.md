@@ -54,9 +54,44 @@ hunch --batch /path/to/movies/ -r -j
 | `--context <DIR>` | Use sibling files for better title detection |
 | `--batch <DIR>` | Parse all media files in a directory |
 | `-r`, `--recursive` | Recurse into subdirectories (with `--batch`). Symlinks are skipped (loop-safe, sandbox-safe), and traversal stops at 32 levels deep. |
+| `--type <TYPE>` | What you know the names to be ([more](#if-you-know-the-type)). Not needed for films, shows and songs |
 | `-j`, `--json` | Compact JSON output, one object per line (default is pretty-printed) |
 | `-j -` | Read the names from standard input, one per line ([example](#from-python-or-another-language)) |
 | `-v`, `--verbose` | Enable debug logging |
+
+### If you know the type
+
+hunch tells films, episodes and songs apart by itself. Some other types look like
+one of these, so it can only read them if you say what they are:
+
+```bash
+hunch --type audiobook "The Night Ferry by Mara Quill.m4b"
+hunch --type sport -j - < matches.txt
+```
+
+| Type | What hunch takes it for without `--type` | What it gives |
+|---|---|---|
+| `music_video` | A film, or an episode if it has a number in front | `artist`, `title` |
+| `audiobook` | A song, or a film if the name has no sound file's ending | `author`, `title`; for the parts of a book `track` and `disc`, too |
+| `podcast` | A song, an episode, or a film | `title` (the podcast's), `episode` or `date`, `episode_title` |
+| `sport` | A film, an episode, or an extra (`Final`) | `title` (the league or event), `date` or `episode` (the round), `episode_title` (the game) |
+| `music` | A film, if the name has no sound file's ending | `artist` and `title`, or `album` if the name says what its sound is, such as `[FLAC]` |
+
+- **These are first versions.** On small sets of real names, 70 to 80 of 100 are
+  read right. `_confidence` is `medium` at most, except for sound files read as
+  `music`.
+- **An audiobook's name rarely says which side is the author.** hunch takes the one
+  that looks more like a person's name. If both do, it takes the first:
+  `Low Tide - Mara Quill` has the author "Low Tide".
+- **A league and its game need something between them,** such as a year, a day, a
+  number or a dash. `Harbor League All-Star Game 2017` has the title "Harbor League All-Star Game".
+- **With `music`, every name is read as a song or an album,** also one that looks
+  like an episode.
+- **Folders help:** `Mara Quill/The Night Ferry/03.mp3`, `Harbor Talk/Season
+  2/12 - Low Tide.mp3`. Other folders between a show and its episodes, such as
+  `Week 12/`, are taken for the show.
+- **It reads each name by itself,** so it doesn't work with `--batch` and
+  `--context` yet.
 
 ### Scripts and AI agents
 
@@ -180,6 +215,19 @@ fn main() {
     assert_eq!(result.title(), Some("十二国記"));
 }
 ```
+
+### If you know the type (added in v2.13.0)
+
+```rust
+use hunch::{MediaType, hunch_as};
+
+let book = hunch_as("The Night Ferry by Mara Quill.m4b", MediaType::Audiobook);
+assert_eq!(book.author(), Some("Mara Quill"));
+assert_eq!(book.title(), Some("The Night Ferry"));
+```
+
+`Pipeline::run_as` does the same. Films, episodes and extras are read as without a
+type ([which types there are](#if-you-know-the-type)).
 
 ### Pipeline reuse
 
@@ -337,7 +385,7 @@ A property that a name gives more than once comes back as a JSON array:
 | `date` | 2024-03-15 | `Show.2024.03.15` |
 | `container` | mkv | `movie.mkv` |
 | `mimetype` | video/x-matroska | (from the container) |
-| `type` | movie / episode / extra / music | (inferred) |
+| `type` | movie / episode / extra / music | (inferred). With [`--type`](#if-you-know-the-type) also music_video / audiobook / podcast / sport |
 
 ### Video
 
@@ -451,6 +499,7 @@ Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
 | `album` | Night Ferry | the same |
 | `album_artist` | Various Artists | `Various Artists/Harbor Hits/06 - Mara Quill - Low Tide.mp3` |
 | `track` | 3 | `03 - Low Tide.flac` |
+| `author` | Mara Quill | `The Night Ferry by Mara Quill.m4b` with [`--type audiobook`](#if-you-know-the-type) |
 | `disc` | 2 | `CD2/03 - Low Tide.flac`, `203 - Low Tide.flac` |
 
 - **`album_artist` is only there** if the song has an artist of its own.
@@ -479,7 +528,8 @@ Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
 - **`--batch` reads sound files, too,** each by itself. It leaves out those
   called `theme`, such as `theme.mp3`, which media servers play behind the menu
   of a film or show.
-- **Videos of songs** are read as films.
+- **Videos of songs** are read as films, unless you [say what they
+  are](#if-you-know-the-type). So are albums whose name has no file's ending.
 
 ---
 

@@ -58,6 +58,11 @@ per line and read one line of JSON for each. Start with the
 Tide.flac` has the type `music`, with artist, album, year and track. See
 [Music](https://lijunzh.github.io/hunch/user-guide/user-manual.html#music).
 
+**Audiobooks, podcasts, music videos and sport** (from version 2.13 on) look like
+other types, so say what they are: `hunch --type audiobook "The Night Ferry by Mara
+Quill.m4b"`. See [If you know the
+type](https://lijunzh.github.io/hunch/user-guide/user-manual.html#if-you-know-the-type).
+
 **Videos from YouTube:** `Official Trailer`, `Full Movie` and the like are no part
 of the title, and trailers have the type `extra`. See
 [Titles of videos](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#titles-of-videos).

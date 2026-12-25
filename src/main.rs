@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use clap::error::ErrorKind;
 use clap::{CommandFactory, Parser};
-use hunch::{Confidence, Pipeline};
+use hunch::{Confidence, HunchResult, MediaType, Pipeline};
 
 /// Media file extensions recognized for batch/context scanning.
 ///
@@ -92,6 +92,11 @@ struct Cli {
     #[arg(short = 'r', long = "recursive", requires = "batch_dir")]
     recursive: bool,
 
+    /// What you know the names to be, for types that look like others.
+    #[arg(long = "type", value_name = "TYPE", conflicts_with_all = ["batch_dir", "context_dir"],
+        value_parser = ["music", "music_video", "audiobook", "podcast", "sport"])]
+    media_type: Option<String>,
+
     /// Output raw JSON (default is pretty-printed).
     #[arg(short = 'j', long = "json")]
     json: bool,
@@ -130,8 +135,15 @@ fn main() {
         return;
     }
 
+    let media_type = cli.media_type.as_deref().map(|name| match name {
+        "music" => MediaType::Music,
+        "music_video" => MediaType::MusicVideo,
+        "audiobook" => MediaType::Audiobook,
+        "podcast" => MediaType::Podcast,
+        _ => MediaType::Sport,
+    });
     if names_from_stdin {
-        run_stdin(&pipeline);
+        run_stdin(&pipeline, media_type);
         return;
     }
 
@@ -158,7 +170,7 @@ fn main() {
         // Siblings are bare names, but the target may be given as a path.
         let own_name = filename.rsplit(['/', '\\']).next().unwrap_or(filename);
         let result = if siblings.is_empty() {
-            pipeline.run(filename)
+            run(&pipeline, filename, media_type)
         } else {
             // Exclude the target from its own siblings.
             let sibs: Vec<&str> = siblings
@@ -175,6 +187,7 @@ fn main() {
         // the files beside them.
         if !cli.json
             && !result.is_music()
+            && media_type.is_none()
             && result.confidence() == Confidence::Low
             && cli.context_dir.is_none()
             && cli.batch_dir.is_none()
@@ -188,12 +201,20 @@ fn main() {
 
 // ── Names from standard input ───────────────────────────────────────────
 
+/// Read one name by itself, as the type that the user gave or as what it looks like.
+fn run(pipeline: &Pipeline, name: &str, media_type: Option<MediaType>) -> HunchResult {
+    match media_type {
+        Some(media_type) => pipeline.run_as(name, media_type),
+        None => pipeline.run(name),
+    }
+}
+
 /// Parse one name per line from stdin and answer each with one line of JSON.
 ///
 /// The caller can only match the two by their order, so every line needs
 /// exactly one answer, whatever is in it. It may also wait for that answer
 /// before it writes the next name.
-fn run_stdin(pipeline: &Pipeline) {
+fn run_stdin(pipeline: &Pipeline, media_type: Option<MediaType>) {
     for line in std::io::stdin().lock().split(b'\n') {
         let line = line.unwrap_or_else(|e| {
             eprintln!("Error: cannot read standard input: {e}");
@@ -202,7 +223,7 @@ fn run_stdin(pipeline: &Pipeline) {
         // Programs on Windows end their lines with "\r\n".
         let name = line.strip_suffix(b"\r").unwrap_or(&line);
         match std::str::from_utf8(name) {
-            Ok(name) => print_result(name, &pipeline.run(name), true, false),
+            Ok(name) => print_result(name, &run(pipeline, name, media_type), true, false),
             Err(_) => print_line(r#"{"_error":"not valid UTF-8"}"#),
         }
     }

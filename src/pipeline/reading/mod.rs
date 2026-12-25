@@ -14,6 +14,7 @@
 //! What differs is whose titles a path has. Each type says that in a file of its own.
 
 pub(crate) mod music;
+pub(crate) mod named;
 pub(crate) mod numbers;
 
 use std::ops::Range;
