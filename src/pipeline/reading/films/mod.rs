@@ -1,10 +1,12 @@
 //! Films and shows on the new core. It reads a name the way a person does: find the first thing
-//! that can't be part of the title, then judge the doubtful words in front of it.
+//! that can't be part of the title, then judge the doubtful words in front of it, and last the
+//! numbers.
 //!
 //! This is the one place that decides
 //!
-//! - which year-like number of a name is its year ([`choose_year`]) and
-//! - which words that could be tags are words of a title ([`words`]).
+//! - which year-like number of a name is its year ([`choose_year`]),
+//! - which words that could be tags are words of a title ([`words`]) and
+//! - what a number without a marker is ([`numbers`]).
 //!
 //! It drops the matches that turn out to be title, and says where the title is
 //! ([`Division::title`]). Each decision goes to the log with its reason (`hunch --verbose`).
@@ -12,13 +14,14 @@
 //! The rules are set by hand, by what such words most often are in the names of real files, and
 //! not by single names.
 //!
-//! Users don't get this yet: [`Reader`](crate::pipeline::videos::Reader) chooses. What a number
-//! without a marker is, as in `Night Ferry 13`, is still decided by the old rules.
+//! Users don't get this yet: [`Reader`](crate::pipeline::videos::Reader) chooses.
 
+mod numbers;
 mod tag_rules;
 mod title;
 mod words;
 
+pub(crate) use numbers::count_episodes;
 pub(crate) use title::{drop_year_of_title, title};
 
 use std::ops::Range;
@@ -28,10 +31,11 @@ use log::debug;
 use regex::Regex;
 
 use crate::matcher::engine;
-use crate::matcher::span::{MatchSpan, Property};
+use crate::matcher::span::{MatchSpan, Property, Source};
 use crate::pipeline::clues::Finder;
 use crate::pipeline::clues::folder_years::drop_years_in_folder_titles;
 use crate::pipeline::clues::zone_rules::after_groups;
+use crate::priority;
 use crate::properties::episodes::{letters, numbered_film};
 use crate::properties::screen_size;
 use crate::properties::subtitle_language::language_ending;
@@ -46,6 +50,8 @@ use words::{End, Place, Region, Strength, bracket_that_ends, has_words, is_artic
 pub(crate) struct Division {
     /// Where the title is. A number that turns out to be an episode ends it earlier.
     pub(crate) title: Range<usize>,
+    /// Where a title ends that a folder has with its year.
+    known: Option<usize>,
     /// The film's or show's year.
     pub(crate) year: Option<Range<usize>>,
     /// Whether the year is what ends the title.
@@ -119,6 +125,13 @@ pub(crate) fn pass1<'a>(
 ) -> (Vec<MatchSpan>, TokenStream<'a>, Division) {
     let tokens = tokenizer::tokenize(input);
     let (mut matches, of_folders) = finder.find_all(input, &tokens);
+    // What a number without a marker is comes last ([`count_episodes`]), except for the one that
+    // the file's name starts with: `Season 2/05 [1080p].mkv`.
+    matches.retain(|m| {
+        let is_guess = m.property == Property::Episode && m.priority <= priority::HEURISTIC;
+        let is_first = m.start == tokens.filename_start;
+        is_first || !(is_guess || m.source == Source::Heuristic)
+    });
     // Name cropped pictures by their class, before the rules that look for 2160p.
     screen_size::classify_dimensions(input, &mut matches);
     // `Season 20/2005.mkv`: the number that names the episode isn't a year.
@@ -208,6 +221,7 @@ fn divide(
         episode_titles.extend(name.episode_title(first));
         if is_file {
             division.title = title.clone();
+            division.known = known;
             let year_start = division.year.as_ref().map(|year| year.start);
             division.year_ends_title = first.is_some_and(|c| year_start == Some(c.start));
             file_start = start;

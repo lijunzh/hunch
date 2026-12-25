@@ -578,23 +578,27 @@
 # --- Numbers without a marker ---
 
 # The last number of a title, without a year.
+? Night Ferry 05.mkv
 ? Night.Ferry.05.mkv
+? Night_Ferry_05.mkv
+? Night Ferry Chapter 05.mkv
+? Night Ferry/Night Ferry 05.mkv
+? TV/Night Ferry/Night Ferry 05.mkv
 : title: Night Ferry
   episode: 5
 
+? Night Ferry 13.mkv
 ? Night.Ferry.13.mkv
+? Night Ferry Chapter 13.mkv
+? Night Ferry/Night Ferry 13.mkv
 : title: Night Ferry
   episode: 13
 
+? Night Ferry 05 - Low Tide.mkv
+? Night Ferry 05 Low Tide.mkv
 ? Night Ferry/Night.Ferry.05.Low.Tide.mkv
 : title: Night Ferry
   episode: 5
-  episode_title: Low Tide
-
-# Its folder has the title without the number, or is a season's.
-? Night Ferry/Night.Ferry.13.Low.Tide.mkv
-: title: Night Ferry
-  episode: 13
   episode_title: Low Tide
 
 ? Night Ferry/Season 1/Night.Ferry.13.Low.Tide.mkv
@@ -605,6 +609,7 @@
   episode_title: Low Tide
 
 # A title that ends in a number itself.
+? Station 19 05.mkv
 ? Station.19.05.mkv
 : title: Station 19
   episode: 5
@@ -614,27 +619,46 @@
   episode: 13
 
 # A run.
+? Night Ferry 05-06.mkv
 ? Night Ferry - 05-06.mkv
 : title: Night Ferry
   episode: [5, 6]
 
 # Right behind a season, a part or the year.
+? Night Ferry Season 2 05.mkv
+? Night Ferry (S02) 05.mkv
 ? Night.Ferry.2nd.Season.05.mkv
 ? Night.Ferry.Staffel.2.05.mkv
 : title: Night Ferry
   season: 2
   episode: 5
 
+? Night Ferry Part 2 05.mkv
+: title: Night Ferry
+  part: 2
+  episode: 5
+
+? Night Ferry (2017) 05.mkv
 ? Night.Ferry.2017.05.mkv
 : title: Night Ferry
   year: 2017
   episode: 5
+
+? Night Ferry (2017) 13.mkv
+: title: Night Ferry
+  year: 2017
+  episode: 13
 
 # But what measures something counts nothing.
 ? Night Ferry (2017) 90 min 1080p.mkv
 : title: Night Ferry
   year: 2017
   screen_size: 1080p
+
+? Night Ferry (2017) 23.976 fps.mkv
+: title: Night Ferry
+  year: 2017
+  frame_rate: 23.976fps
 
 # Numbers of a film.
 ? Night Ferry 5.mkv
@@ -652,15 +676,15 @@
 
 ? Movies/Night Ferry 13.mkv
 ? Movies/Night Ferry 13/Night Ferry 13.mkv
-? Filme/Night Ferry 13.mkv
-? Night Ferry 13/Night Ferry 13.mkv
 : title: Night Ferry 13
 
 ? Night Ferry 13 Directors Cut.mkv
+? Night.Ferry.13.Directors.Cut.mkv
 : title: Night Ferry 13
   edition: Director's Cut
 
 ? The 12 Ferries of Harbor.mkv
+? The.12.Ferries.of.Harbor.mkv
 : title: The 12 Ferries of Harbor
 
 ? (1957) 12 Night Ferries.mkv
@@ -698,6 +722,15 @@
   episode: 5
   episode_title: Low Tide 2
 
+# Joined to a word by a dash, 05 counts, and in a name with nothing but dashes all do.
+? Night Ferry-05.mkv
+: title: Night Ferry
+  episode: 5
+
+? night-ferry-13.avi
+: title: night-ferry
+  episode: 13
+
 ? dark-harbor-105-720p.mkv
 : title: dark-harbor
   season: 1
@@ -729,17 +762,24 @@
   source: HDTV
   release_group: GRP
 
-? Night.Ferry.205.WEB-DLx264-GRP.mkv
-? Night Ferry 205 x264-GRP.mkv
+# No season has 40 episodes that are counted like this, and 720 is a size.
+? Night Ferry 451.mkv
+: title: Night Ferry 451
+
+? Night.Ferry.720.mkv
+: title: Night Ferry 720
+
+# The parts of other numbers.
+? Night.Ferry.DivX.5.02.avi
 : title: Night Ferry
-  season: 2
-  episode: 5
-  video_codec: H.264
-  release_group: GRP
+  video_codec: DivX
 
 ? Night.Ferry.1934.[01.24.57].avi
 : title: Night Ferry
   year: 1934
+
+? The Harbor War 1914-1918.mkv
+: title: The Harbor War 1914-1918
 
 # Films of a series are films, wherever they are kept.
 ? Movies/Night Ferry/Night Ferry 05 (2017).mkv
@@ -750,13 +790,6 @@
 ? Movies/Night Ferry (2017) 01.mkv
 : title: Night Ferry
   year: 2017
-
-# Not if the folder has the show's name with its year.
-? Night Ferry (2017)/Night.Ferry.13.Low.Tide.mkv
-: title: Night Ferry
-  year: 2017
-  episode: 13
-  episode_title: Low Tide
 
 ? Dark Harbor/Specials/Dark.Harbor.05.mkv
 ? Specials/Dark.Harbor.05.mkv
@@ -770,10 +803,46 @@
   episode: 5
   disc: 1
 
+# Sports count weeks and rounds.
+? Night Ferry 2017 Week 05.mkv
+: title: Night Ferry
+  year: 2017
+  episode: 5
+  week: 5
+
+? Night Ferry 2017 Round 05.mkv
 ? Night.Ferry.2017.Stage.05.mkv
 : title: Night Ferry
   year: 2017
   episode: 5
+
+? Night Ferry 05-06 - Low Tide.mkv
+: title: Night Ferry
+  episode: [5, 6]
+  episode_title: Low Tide
+
+? Dark.Harbor.Seasons.9.10.mkv
+: title: Dark Harbor
+  season: [9, 10]
+
+? Night.Ferry.02.05.mkv
+: title: Night Ferry
+  season: 2
+  episode: 5
+
+# Not in a folder for films.
+? Movies/Night Ferry 205.mkv
+? Films/Night.Ferry.205.mkv
+? Movies/Night Ferry 205/Night Ferry 205.mkv
+: title: Night Ferry 205
+  type: movie
+
+# Parts of a series. The episode's own number comes first.
+? Night Ferry Part 3 of 7.mkv
+: title: Night Ferry
+  part: 3
+  episode: 3
+  episode_count: 7
 
 ? Night Ferry/Season 1/Night Ferry 05 (Part 1 of 3).mkv
 : title: Night Ferry

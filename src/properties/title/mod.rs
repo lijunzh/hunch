@@ -17,11 +17,11 @@ mod clean;
 mod secondary;
 mod strategies;
 
-pub(crate) use secondary::path_hints_episode;
 pub use secondary::{
     extract_alternative_titles, extract_episode_title, extract_film_title, infer_media_type,
     split_absolute_number, split_at_show_folder, split_double_titles, titles_after_year,
 };
+pub(crate) use secondary::{path_hints_episode, path_hints_movie, says_film};
 pub use strategies::{TitleConfidence, TitleExtraction};
 
 use crate::FILENAME_SEPS as SEPS;
