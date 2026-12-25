@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-25
+
+Reads songs in folders as music, finds the titles of YouTube videos, and marks trailers, clips and samples as extras. Apps that take every result for a film or an episode should check the type.
+
 ### Added
 
 - **Titles of videos from YouTube** lose what people add to them: `Night Ferry ｜
@@ -1884,6 +1888,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.12.0]: https://github.com/lijunzh/hunch/releases/tag/v2.12.0
 [2.11.0]: https://github.com/lijunzh/hunch/releases/tag/v2.11.0
 [2.10.1]: https://github.com/lijunzh/hunch/releases/tag/v2.10.1
 [2.10.0]: https://github.com/lijunzh/hunch/releases/tag/v2.10.0
