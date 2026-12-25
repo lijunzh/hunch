@@ -756,6 +756,46 @@
 
 # --- Films ---
 
+? Night Ferry.mkv
+: title: Night Ferry
+  container: mkv
+  type: movie
+
+? Night Ferry.mts
+: title: Night Ferry
+  container: mts
+  type: movie
+
+? Night Ferry.3g2
+: title: Night Ferry
+  container: 3g2
+  type: movie
+
+? Night Ferry.asf
+: title: Night Ferry
+  container: asf
+  type: movie
+
+? Night Ferry.mk3d
+: title: Night Ferry
+  container: mk3d
+  type: movie
+
+? Night Ferry.rm
+: title: Night Ferry
+  container: rm
+  type: movie
+
+? Night Ferry.rmvb
+: title: Night Ferry
+  container: rmvb
+  type: movie
+
+? Night Ferry.smi
+: title: Night Ferry
+  container: smi
+  type: movie
+
 ? Night.Ferry.2017.1080p.BluRay.x264-GRP.mkv
 ? Night Ferry (2017) 1080p BluRay x264-GRP.mkv
 ? Night Ferry (2017)/Night.Ferry.2017.1080p.BluRay.x264-GRP.mkv
