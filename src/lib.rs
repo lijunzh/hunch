@@ -77,7 +77,7 @@
 //!
 //! ```bash
 //! # CLI: use --verbose for debug, RUST_LOG for trace
-//! hunch -v "Movie.2024.1080p.mkv"
+//! hunch --verbose "Movie.2024.1080p.mkv"
 //! RUST_LOG=hunch=trace hunch "Movie.2024.1080p.mkv"
 //! ```
 //!

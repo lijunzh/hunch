@@ -31,18 +31,18 @@ hunch --context ./Season1/ "(BD)十二国記 第13話「月の影 影の海　�
 hunch --batch ./Season1/ --json
 
 # Recursive batch: parse an entire media library (RECOMMENDED)
-hunch --batch /path/to/tv/ -r -j
-hunch --batch /path/to/movies/ -r -j
+hunch --batch /path/to/tv/ --recursive --json
+hunch --batch /path/to/movies/ --recursive --json
 ```
 
-> **💡 Important:** For media libraries, always use `--batch -r` from the
+> **💡 Important:** For media libraries, always use `--batch --recursive` from the
 > library root (e.g., `tv/`, `movies/`) rather than running `--batch` on
-> each subdirectory individually. The `-r` flag preserves full relative
+> each subdirectory individually. The `--recursive` flag preserves full relative
 > paths like `tv/Anime/Show/Extra/Menu.mkv`, which gives the parser
 > critical context from directory names (`tv/`, `Anime/`, `Season 1/`)
 > for accurate type detection and title extraction.
 >
-> Without `-r`, files in deep subdirectories lose their path context.
+> Without `--recursive`, files in deep subdirectories lose their path context.
 > For example, `Extras/On the Set.mkv` would be classified as a movie,
 > but `tv/Anime/Show/Extras/On the Set.mkv` is an extra of "Show", because
 > the parser sees the folder it belongs to.
@@ -56,7 +56,7 @@ hunch --batch /path/to/movies/ -r -j
 | `-r`, `--recursive` | Recurse into subdirectories (with `--batch`). Symlinks are skipped (loop-safe, sandbox-safe), and traversal stops at 32 levels deep. |
 | `--type <TYPE>` | What you know the names to be ([more](#if-you-know-the-type)). Films, shows and songs can do without it |
 | `-j`, `--json` | Compact JSON output, one object per line (default is pretty-printed) |
-| `-j -` | Read the names from standard input, one per line ([example](#from-python-or-another-language)) |
+| `--json -` | Read the names from standard input, one per line ([example](#from-python-or-another-language)) |
 | `-v`, `--verbose` | Enable debug logging |
 
 ### If you know the type
@@ -82,7 +82,7 @@ they are:
 
 ```bash
 hunch --type audiobook "The Night Ferry by Mara Quill.m4b"
-hunch --type sport -j - < matches.txt
+hunch --type sport --json - < matches.txt
 ```
 
 | Type | What hunch takes it for without `--type` | What it gives |
@@ -111,20 +111,20 @@ hunch --type sport -j - < matches.txt
 
 ### Scripts and AI agents
 
-With `-j`, each result is one JSON object per line. Besides the parsed
+With `--json`, each result is one JSON object per line. Besides the parsed
 properties, it carries fields that start with an underscore:
 
 | Field | Meaning |
 |---|---|
-| `_filename` | The input exactly as given. With `--batch`, the file's name; with `--batch -r`, its path from the folder |
+| `_filename` | The input exactly as given. With `--batch`, the file's name; with `--batch --recursive`, its path from the folder |
 | `_confidence` | `high`, `medium` or `low`: how sure hunch is of the title and the type ([what they mean](#confidence)). On `low`, retry with `--context <dir>` or `--batch` (they don't change how a song is read), or check the result before acting on it |
-| `_error` | Only with `hunch -j -`: why this line has no result. There is no other field then |
+| `_error` | Only with `hunch --json -`: why this line has no result. There is no other field then |
 
 With `--batch`, files whose names are not valid UTF-8 are skipped, with a
 warning on stderr.
 
 ```bash
-$ hunch -j "The Matrix (1999) {imdb-tt0133093}.mkv"
+$ hunch --json "The Matrix (1999) {imdb-tt0133093}.mkv"
 {"_confidence":"high","_filename":"The Matrix (1999) {imdb-tt0133093}.mkv","container":"mkv","imdb_id":"tt0133093","mimetype":"video/x-matroska","title":"The Matrix","type":"movie","year":1999}
 ```
 
@@ -134,7 +134,7 @@ renamed library can be matched to its database entries without a lookup.
 
 #### From Python or another language
 
-Keep one `hunch -j -` open for all names (hunch 2.11 or later). It reads them
+Keep one `hunch --json -` open for all names (hunch 2.11 or later). It reads them
 from standard input, one name or path per line, and answers each at once with
 one line of JSON. The rules are loaded only once that way, not for every name.
 In Python:
@@ -144,7 +144,7 @@ import json
 import subprocess
 
 hunch = subprocess.Popen(
-    ["hunch", "-j", "-"],
+    ["hunch", "--json", "-"],
     stdin=subprocess.PIPE,
     stdout=subprocess.PIPE,
     encoding="utf-8",
@@ -161,10 +161,10 @@ print(parse("Dark Harbor/Season 2/205.mkv")["title"])  # Dark Harbor
 hunch.communicate()  # closes its input, which ends it
 ```
 
-For names in a file, the shell is enough: `hunch -j - < names.txt`.
+For names in a file, the shell is enough: `hunch --json - < names.txt`.
 
 - **Every line gets exactly one answer,** in the same order. An empty line is
-  answered like `hunch -j ""`, and a line that is not valid UTF-8 with
+  answered like `hunch --json ""`, and a line that is not valid UTF-8 with
   `{"_error":"not valid UTF-8"}`.
 - **Each name is read by itself,** without the other lines as context. For the
   files of a folder, `--batch` is more accurate.
@@ -173,7 +173,7 @@ For names in a file, the shell is enough: `hunch -j - < names.txt`.
   wait for each other.
 - **A line break in a name** would make two names of it, so replace it, as the
   example does.
-- **`-` only works as `hunch -j -`,** without other names, `--context` or
+- **`-` only works as `hunch --json -`,** without other names, `--context` or
   `--batch`. A file that is really called `-` is `./-`.
 
 ### Logging
@@ -183,7 +183,7 @@ This is invaluable for debugging misparses.
 
 ```bash
 # Debug level via --verbose
-hunch -v "Movie.2024.1080p.BluRay.x264-GROUP.mkv"
+hunch --verbose "Movie.2024.1080p.BluRay.x264-GROUP.mkv"
 
 # Fine-grained control via RUST_LOG
 RUST_LOG=hunch=trace hunch "Movie.2024.1080p.mkv"
@@ -391,7 +391,7 @@ that users notice:
   new JSON fields, which programs should ignore if they don't know them.
 - **The wording and layout** of what the program prints for people.
 
-JSON fields of `hunch -j` are not renamed or removed without a note in the
+JSON fields of `hunch --json` are not renamed or removed without a note in the
 changelog under "CLI output".
 
 ---
@@ -579,7 +579,7 @@ Title extraction is the hardest problem. The engine finds the gap before
 the first tech anchor — if it can't find anchors, the title boundary is
 a guess. Use `--context` to provide sibling files for structural evidence.
 
-For batch processing, use `--batch -r` from the library root to give
+For batch processing, use `--batch --recursive` from the library root to give
 the parser full path context. See [Cross-file context](#cross-file-context).
 
 ### Why is the year detected as title content?
@@ -609,7 +609,7 @@ Yes. CJK, Cyrillic, Arabic filenames all work. Cross-file context
 ### How do I debug a misparse?
 
 ```bash
-hunch -v "problematic.filename.mkv"
+hunch --verbose "problematic.filename.mkv"
 # or for maximum detail:
 RUST_LOG=hunch=trace hunch "problematic.filename.mkv"
 ```

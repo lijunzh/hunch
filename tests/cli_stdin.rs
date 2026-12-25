@@ -142,7 +142,10 @@ fn a_dash_only_works_alone_and_with_json() {
     ] {
         let out = run(args, "Night.Ferry.2017.mkv\n");
         let stderr = String::from_utf8(out.stderr).unwrap();
-        assert!(stderr.contains("only works as 'hunch -j -'"), "{stderr}");
+        assert!(
+            stderr.contains("only works as 'hunch --json -'"),
+            "{stderr}"
+        );
         assert_eq!(out.status.code(), Some(2), "{args:?}");
         assert!(out.stdout.is_empty(), "{args:?}");
     }

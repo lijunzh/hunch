@@ -71,8 +71,8 @@ fn flat_batch_warns_when_subdirs_have_media() {
         "expected 'subdirectory/ies' in warning, got: {stderr}"
     );
     assert!(
-        stderr.contains("-r"),
-        "expected '-r' suggestion in warning, got: {stderr}"
+        stderr.contains("--recursive"),
+        "expected '--recursive' suggestion in warning, got: {stderr}"
     );
 }
 
@@ -137,7 +137,7 @@ fn warning_includes_example_command() {
     let stderr = String::from_utf8_lossy(&output.stderr);
     // Warning should include an actionable example with the actual path.
     assert!(
-        stderr.contains(&format!("hunch --batch {dir_str} -r -j")),
+        stderr.contains(&format!("hunch --batch {dir_str} --recursive --json")),
         "expected example command with actual path, got: {stderr}"
     );
 }
