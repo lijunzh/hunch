@@ -117,7 +117,7 @@ properties, it carries fields that start with an underscore:
 | Field | Meaning |
 |---|---|
 | `_filename` | The input exactly as given. With `--batch`, the file's name; with `--batch -r`, its path from the folder |
-| `_confidence` | `high`, `medium` or `low`. On `low`, retry with `--context <dir>` or `--batch` (they don't change how a song is read), or check the result before acting on it |
+| `_confidence` | `high`, `medium` or `low`: how sure hunch is of the title and the type ([what they mean](#confidence)). On `low`, retry with `--context <dir>` or `--batch` (they don't change how a song is read), or check the result before acting on it |
 | `_error` | Only with `hunch -j -`: why this line has no result. There is no other field then |
 
 With `--batch`, files whose names are not valid UTF-8 are skipped, with a
@@ -285,6 +285,17 @@ fn main() {
 ```
 
 ### Confidence
+
+| | When | Of real names, right |
+|---|---|---:|
+| `high` | A film's year, a season and an episode, or a database id is in the name, or the files beside it agree on the title | 95% |
+| `medium` | Only a season or tags such as `1080p` set the title off, the episode is a guess from a bare number, or the name has a second title | 76% |
+| `low` | Nothing but a date sets the title off, or it can be two titles in one: `Night Ferry aka Nachtfähre`, `暗い港 Dark Harbor`, `Night Ferry - The Return` | 62% |
+
+A `low` title often isn't misread, but a film database may not find it as it is:
+search for its parts, too. This is about films and shows; for songs see
+[Music](#music). Up to version 2.14.0 the confidence counted tags, so `Dark Harbor -
+S01E05.mkv` was `medium` and a title with "aka" could be `high`.
 
 ```rust
 use hunch::{hunch, Confidence};

@@ -124,13 +124,48 @@ pub(super) fn apply_invariance_signals(
     }
 }
 
-/// Compute confidence level based on structural signals and match sources.
+/// How sure hunch is of the title and the type.
+///
+/// High: the files beside it agree on the title, or the name has a database id, or it says
+/// what it is, a film by its year or an episode by its season and number. A date alone isn't
+/// enough, because photos and recordings have one, too: `IMG_20240315_101112.mp4`.
+/// Low: nothing sets the title off, or it can be two titles.
 pub(super) fn compute_confidence(
     result: &HunchResult,
     siblings_agree_on_title: bool,
     matches: &[MatchSpan],
 ) -> Confidence {
-    let tech_properties = [
+    let has = |property| result.first(property).is_some();
+    let title = result.title().unwrap_or_default();
+    if siblings_agree_on_title && !title.is_empty() {
+        return Confidence::High;
+    }
+    if title.chars().count() < 2 {
+        return Confidence::Low;
+    }
+    if [Property::ImdbId, Property::TmdbId, Property::TvdbId]
+        .map(has)
+        .contains(&true)
+    {
+        return Confidence::High;
+    }
+    let is_episode = result.is_episode();
+    if can_be_two_titles(title) {
+        return Confidence::Low;
+    }
+
+    let is_settled = match is_episode {
+        true => has(Property::Season) && has(Property::Episode),
+        false => has(Property::Year),
+    };
+    // A bare number that only the files beside it could confirm.
+    let is_guess = matches.iter().any(|m| m.source == Source::Heuristic)
+        && !matches.iter().any(|m| m.source == Source::Context);
+    // `Night Ferry (Nachtfähre) (2017)`: a film list can have either.
+    if is_settled && !is_guess && !has(Property::AlternativeTitle) {
+        return Confidence::High;
+    }
+    let tags = [
         Property::VideoCodec,
         Property::AudioCodec,
         Property::ScreenSize,
@@ -138,51 +173,25 @@ pub(super) fn compute_confidence(
         Property::Season,
         Property::Episode,
     ];
-    let anchor_count = tech_properties
-        .iter()
-        .filter(|p| result.first(**p).is_some())
-        .count();
-
-    let has_title = result.title().is_some();
-    let title_len = result.title().map(|t| t.chars().count()).unwrap_or(0);
-
-    // Check if any result property is backed only by heuristic sources
-    // with no context confirmation.
-    let has_heuristic_only = matches.iter().any(|m| m.source == Source::Heuristic)
-        && !matches.iter().any(|m| m.source == Source::Context);
-
-    // High: the sibling files agree on a title, or ≥3 anchors with a reasonable title.
-    if siblings_agree_on_title && has_title {
-        return Confidence::High;
+    match is_settled || tags.map(has).contains(&true) {
+        true => Confidence::Medium,
+        false => Confidence::Low,
     }
-    if anchor_count >= 3 && has_title && title_len >= 2 {
-        // Cap at Medium if heuristic-only matches are present.
-        if has_heuristic_only {
-            return Confidence::Medium;
-        }
-        return Confidence::High;
-    }
+}
 
-    // Low: no title, or title is suspiciously short.
-    if !has_title || title_len <= 1 {
-        return Confidence::Low;
-    }
-
-    // High: a database id (`{imdb-tt0133093}`, `{tmdb-12345}`) means the
-    // name was written by a library manager and describes itself.
-    let has_database_id = [Property::ImdbId, Property::TmdbId, Property::TvdbId]
-        .iter()
-        .any(|p| result.first(*p).is_some());
-    if has_database_id {
-        return Confidence::High;
-    }
-
-    // Medium: everything else.
-    if anchor_count >= 1 {
-        Confidence::Medium
-    } else {
-        Confidence::Low
-    }
+/// `Dunkler Hafen aka Dark Harbor`, `暗い港 Dark Harbor`, `Dunkler Hafen - Dark Harbor`:
+/// a translation, a subtitle or a name can be in it.
+fn can_be_two_titles(title: &str) -> bool {
+    let has_aka = title
+        .split_whitespace()
+        .skip(1)
+        .any(|word| word.replace('.', "").eq_ignore_ascii_case("aka"));
+    let letters = || title.chars().filter(|c| c.is_alphabetic());
+    // With the letters of Vietnamese
+    let is_latin = |c: &char| matches!(c, '\0'..'\u{370}' | '\u{1e00}'..'\u{1f00}');
+    let has_two_scripts =
+        letters().filter(is_latin).count() > 2 && letters().filter(|c| !is_latin(c)).count() > 1;
+    has_aka || has_two_scripts || title.contains(" - ")
 }
 
 /// Subtitle container extensions.

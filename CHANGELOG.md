@@ -24,6 +24,17 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 - **A number from 1900 to 1919 behind a title is a film's year,** also without round
   brackets: `Dark.Harbor.1910.mkv` is a film from 1910 and no longer season 19,
   episode 10. In a folder `Season 19/` it stays an episode.
+- **`_confidence` and `confidence()` say how sure hunch is of the title and the type,**
+  instead of counting tags. No other field changes. An app that acts on it sees:
+  - **More `high`** (78% instead of 47% of 276,633 real names, 95.5% of them right):
+    a film's year, or a season and an episode, is enough.
+    `Night Ferry (2017).mkv` was `low`, `Dark Harbor - S01E05.mkv` `medium`.
+  - **`medium` is rarer** (10% instead of 31%): a film without a year
+    (`Night.Ferry.1080p.BluRay.x264.mkv` was `high`), an episode without a season, a
+    season without an episode, or a name with a second title.
+  - **`low` also means that a title can be two in one:** `Night Ferry aka Nachtfähre
+    (2017).mkv`, `Night Ferry - The Return (2017).mkv`, `暗い港 Dark Harbor
+    S01E05.mkv`. Search for its parts, too. 12% instead of 21%; 62% are right.
 
 ### Fixed
 
