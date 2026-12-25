@@ -543,6 +543,9 @@ Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
   `Downloads` are known, and a year between the two, `[FLAC]` or the song's own
   name can tell. Otherwise the folder above counts as the artist, and the
   confidence is `medium` at most.
+- **What only says what an upload is, is left out of the title** (from the version
+  after 2.14.0 on), if it stands in brackets at the end: `(Official Video)`,
+  `[Lyrics]`, `(HD)`. `(Remix)`, `(Live)` and `(feat. Mara Quill)` stay.
 - **`edition` is what the album's folder says,** such as "2011 Remaster".
 - **An album's name is enough if it says how the music is stored** (from the version
   after 2.14.0 on): `FLAC`, `MP3`, a bit rate such as `320 kbps`, `24Bit` or `96kHz`.
