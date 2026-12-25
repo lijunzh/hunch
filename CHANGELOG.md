@@ -29,8 +29,8 @@ Reads songs in folders as music, finds the titles of YouTube videos, and marks t
   Full Movie HD ｜ Drama [dQw4w9WgXcQ].mp4` is "Night Ferry". That goes for names
   with a video's id, as yt-dlp writes it (most are recognized), and for words
   such as `Official Trailer` and `Full Movie`. Without an id, names with an
-  episode, a release group or a database id stay as they are. What they say about picture, sound
-  and languages is still reported.
+  episode, a release group or a database id stay as they are. What they say
+  about picture, sound and languages is still reported.
 - **Songs are read as music.** `Harbor Lights/Night Ferry (2017)/03 - Low
   Tide.flac` has the type `music` and the new properties `artist`, `album` and
   `track`; a song on somebody else's album has an `album_artist`, too. The
@@ -67,7 +67,7 @@ Reads songs in folders as music, finds the titles of YouTube videos, and marks t
   other shows and films in a folder such as `Downloads/` or `TV/`. Seasons,
   extras and other named folders of the same show or film still get it. In a
   folder with a year in its name, such as `Movies 2019/`, it can still go down
-  too far.
+  too far ([#415](https://github.com/lijunzh/hunch/issues/415)).
 - **A year in round brackets in front of the title** no longer hides it:
   `(2019) Dark Harbor.mkv` and `(2019) Dark Harbor/Season 1/05.mkv` had no
   title.
