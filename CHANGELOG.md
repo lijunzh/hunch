@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.14.0] - 2026-12-25
+
+Tells titles from tags in a new way, which reads more real films and shows right. `--type` now takes `movie` and `episode`, too.
+
 ### Added
 
 - **`--type movie` and `--type episode`** settle what a name leaves open, for apps
@@ -1965,6 +1969,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.14.0]: https://github.com/lijunzh/hunch/releases/tag/v2.14.0
 [2.13.0]: https://github.com/lijunzh/hunch/releases/tag/v2.13.0
 [2.12.0]: https://github.com/lijunzh/hunch/releases/tag/v2.12.0
 [2.11.0]: https://github.com/lijunzh/hunch/releases/tag/v2.11.0
