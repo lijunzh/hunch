@@ -863,6 +863,16 @@
 : title: Night Ferry AKA
   year: 2017
 
+# Nor at "Aka", which is a word of other languages, too.
+? Yoru no Aka Fune (2017).mkv
+: title: Yoru no Aka Fune
+  year: 2017
+
+? Night Ferry (Aka no Fune) (2017).mkv
+: title: Night Ferry
+  alternative_title: Aka no Fune
+  year: 2017
+
 ? Dark Harbor S01E05 AKA Low Tide.mkv
 : title: Dark Harbor
   season: 1

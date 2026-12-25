@@ -55,7 +55,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   `Night.Ferry.AKA.Nachtfähre.2017.1080p.mkv` has the title "Night Ferry" and the
   `alternative_title` "Nachtfähre". Before, all of it was the title. In
   `Night Ferry (aka Nachtfähre) (2017).mkv` the "aka" no longer stays in the
-  `alternative_title`.
+  `alternative_title`. "Aka" with one capital stays, because it is also a word:
+  `Yoru no Aka Fune`.
 - A size, a frame rate or `5.1` behind a dash is no episode:
   `Night Ferry (2017) 720p - HDRip - x264 - 1.4GB.mkv` is a film.
 - `S01E04B`, `SE01E04`, the German `S1F4`, `Episodul 4` and `EPS 4` are episodes.
