@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-1d1b4b0f.js";
+            window.path_to_searchindex_js = "../searchindex-9b142c55.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-a419962a.js"></script>
@@ -203,17 +203,17 @@ hunch --context ./Season1/ "(BD)十二国記 第13話「月の影 影の海　�
 hunch --batch ./Season1/ --json
 
 # Recursive batch: parse an entire media library (RECOMMENDED)
-hunch --batch /path/to/tv/ -r -j
-hunch --batch /path/to/movies/ -r -j
+hunch --batch /path/to/tv/ --recursive --json
+hunch --batch /path/to/movies/ --recursive --json
 </code></pre>
 <blockquote>
-<p><strong>💡 Important:</strong> For media libraries, always use <code>--batch -r</code> from the
+<p><strong>💡 Important:</strong> For media libraries, always use <code>--batch --recursive</code> from the
 library root (e.g., <code>tv/</code>, <code>movies/</code>) rather than running <code>--batch</code> on
-each subdirectory individually. The <code>-r</code> flag preserves full relative
+each subdirectory individually. The <code>--recursive</code> flag preserves full relative
 paths like <code>tv/Anime/Show/Extra/Menu.mkv</code>, which gives the parser
 critical context from directory names (<code>tv/</code>, <code>Anime/</code>, <code>Season 1/</code>)
 for accurate type detection and title extraction.</p>
-<p>Without <code>-r</code>, files in deep subdirectories lose their path context.
+<p>Without <code>--recursive</code>, files in deep subdirectories lose their path context.
 For example, <code>Extras/On the Set.mkv</code> would be classified as a movie,
 but <code>tv/Anime/Show/Extras/On the Set.mkv</code> is an extra of “Show”, because
 the parser sees the folder it belongs to.</p>
@@ -230,7 +230,7 @@ the parser sees the folder it belongs to.</p>
 <tr><td><code>-r</code>, <code>--recursive</code></td><td>Recurse into subdirectories (with <code>--batch</code>). Symlinks are skipped (loop-safe, sandbox-safe), and traversal stops at 32 levels deep.</td></tr>
 <tr><td><code>--type &lt;TYPE&gt;</code></td><td>What you know the names to be (<a href="#if-you-know-the-type">more</a>). Films, shows and songs can do without it</td></tr>
 <tr><td><code>-j</code>, <code>--json</code></td><td>Compact JSON output, one object per line (default is pretty-printed)</td></tr>
-<tr><td><code>-j -</code></td><td>Read the names from standard input, one per line (<a href="#from-python-or-another-language">example</a>)</td></tr>
+<tr><td><code>--json -</code></td><td>Read the names from standard input, one per line (<a href="#from-python-or-another-language">example</a>)</td></tr>
 <tr><td><code>-v</code>, <code>--verbose</code></td><td>Enable debug logging</td></tr>
 </tbody>
 </table>
@@ -252,7 +252,7 @@ extras stay extras.</li>
 <p>Some other types look like one of these, so hunch can only read them if you say what
 they are:</p>
 <pre><code class="language-bash">hunch --type audiobook "The Night Ferry by Mara Quill.m4b"
-hunch --type sport -j - &lt; matches.txt
+hunch --type sport --json - &lt; matches.txt
 </code></pre>
 <div class="table-wrapper">
 <table>
@@ -285,7 +285,7 @@ like an episode.</li>
 <code>--context</code> yet.</li>
 </ul>
 <h3 id="scripts-and-ai-agents"><a class="header" href="#scripts-and-ai-agents">Scripts and AI agents</a></h3>
-<p>With <code>-j</code>, each result is one JSON object per line. Besides the parsed
+<p>With <code>--json</code>, each result is one JSON object per line. Besides the parsed
 properties, it carries fields that start with an underscore:</p>
 <div class="table-wrapper">
 <table>
@@ -293,22 +293,22 @@ properties, it carries fields that start with an underscore:</p>
 <tr><th>Field</th><th>Meaning</th></tr>
 </thead>
 <tbody>
-<tr><td><code>_filename</code></td><td>The input exactly as given. With <code>--batch</code>, the file’s name; with <code>--batch -r</code>, its path from the folder</td></tr>
+<tr><td><code>_filename</code></td><td>The input exactly as given. With <code>--batch</code>, the file’s name; with <code>--batch --recursive</code>, its path from the folder</td></tr>
 <tr><td><code>_confidence</code></td><td><code>high</code>, <code>medium</code> or <code>low</code>: how sure hunch is of the title and the type (<a href="#confidence">what they mean</a>). On <code>low</code>, retry with <code>--context &lt;dir&gt;</code> or <code>--batch</code> (they don’t change how a song is read), or check the result before acting on it</td></tr>
-<tr><td><code>_error</code></td><td>Only with <code>hunch -j -</code>: why this line has no result. There is no other field then</td></tr>
+<tr><td><code>_error</code></td><td>Only with <code>hunch --json -</code>: why this line has no result. There is no other field then</td></tr>
 </tbody>
 </table>
 </div>
 <p>With <code>--batch</code>, files whose names are not valid UTF-8 are skipped, with a
 warning on stderr.</p>
-<pre><code class="language-bash">$ hunch -j "The Matrix (1999) {imdb-tt0133093}.mkv"
+<pre><code class="language-bash">$ hunch --json "The Matrix (1999) {imdb-tt0133093}.mkv"
 {"_confidence":"high","_filename":"The Matrix (1999) {imdb-tt0133093}.mkv","container":"mkv","imdb_id":"tt0133093","mimetype":"video/x-matroska","title":"The Matrix","type":"movie","year":1999}
 </code></pre>
 <p>Plex/Jellyfin-style database tags (<code>{tmdb-…}</code>, <code>{imdb-tt…}</code>,
 <code>[tvdbid-…]</code>) come back as <code>tmdb_id</code>, <code>imdb_id</code> and <code>tvdb_id</code>, so a
 renamed library can be matched to its database entries without a lookup.</p>
 <h4 id="from-python-or-another-language"><a class="header" href="#from-python-or-another-language">From Python or another language</a></h4>
-<p>Keep one <code>hunch -j -</code> open for all names (hunch 2.11 or later). It reads them
+<p>Keep one <code>hunch --json -</code> open for all names (hunch 2.11 or later). It reads them
 from standard input, one name or path per line, and answers each at once with
 one line of JSON. The rules are loaded only once that way, not for every name.
 In Python:</p>
@@ -316,7 +316,7 @@ In Python:</p>
 import subprocess
 
 hunch = subprocess.Popen(
-    ["hunch", "-j", "-"],
+    ["hunch", "--json", "-"],
     stdin=subprocess.PIPE,
     stdout=subprocess.PIPE,
     encoding="utf-8",
@@ -332,10 +332,10 @@ print(parse("Dark Harbor/Season 2/205.mkv")["title"])  # Dark Harbor
 
 hunch.communicate()  # closes its input, which ends it
 </code></pre>
-<p>For names in a file, the shell is enough: <code>hunch -j - &lt; names.txt</code>.</p>
+<p>For names in a file, the shell is enough: <code>hunch --json - &lt; names.txt</code>.</p>
 <ul>
 <li><strong>Every line gets exactly one answer,</strong> in the same order. An empty line is
-answered like <code>hunch -j ""</code>, and a line that is not valid UTF-8 with
+answered like <code>hunch --json ""</code>, and a line that is not valid UTF-8 with
 <code>{"_error":"not valid UTF-8"}</code>.</li>
 <li><strong>Each name is read by itself,</strong> without the other lines as context. For the
 files of a folder, <code>--batch</code> is more accurate.</li>
@@ -344,14 +344,14 @@ thread. If nobody reads, hunch stops when the pipe is full, and both programs
 wait for each other.</li>
 <li><strong>A line break in a name</strong> would make two names of it, so replace it, as the
 example does.</li>
-<li><strong><code>-</code> only works as <code>hunch -j -</code>,</strong> without other names, <code>--context</code> or
+<li><strong><code>-</code> only works as <code>hunch --json -</code>,</strong> without other names, <code>--context</code> or
 <code>--batch</code>. A file that is really called <code>-</code> is <code>./-</code>.</li>
 </ul>
 <h3 id="logging"><a class="header" href="#logging">Logging</a></h3>
 <p>Hunch uses the <a href="https://docs.rs/log"><code>log</code></a> crate for diagnostic output.
 This is invaluable for debugging misparses.</p>
 <pre><code class="language-bash"># Debug level via --verbose
-hunch -v "Movie.2024.1080p.BluRay.x264-GROUP.mkv"
+hunch --verbose "Movie.2024.1080p.BluRay.x264-GROUP.mkv"
 
 # Fine-grained control via RUST_LOG
 RUST_LOG=hunch=trace hunch "Movie.2024.1080p.mkv"
@@ -525,7 +525,7 @@ type for some names. That is the point of an update.</li>
 new JSON fields, which programs should ignore if they don’t know them.</li>
 <li><strong>The wording and layout</strong> of what the program prints for people.</li>
 </ul>
-<p>JSON fields of <code>hunch -j</code> are not renamed or removed without a note in the
+<p>JSON fields of <code>hunch --json</code> are not renamed or removed without a note in the
 changelog under “CLI output”.</p>
 <hr>
 <h2 id="all-properties"><a class="header" href="#all-properties">All properties</a></h2>
@@ -751,7 +751,7 @@ ending nor a word such as <code>[FLAC]</code>.</li>
 <p>Title extraction is the hardest problem. The engine finds the gap before
 the first tech anchor — if it can’t find anchors, the title boundary is
 a guess. Use <code>--context</code> to provide sibling files for structural evidence.</p>
-<p>For batch processing, use <code>--batch -r</code> from the library root to give
+<p>For batch processing, use <code>--batch --recursive</code> from the library root to give
 the parser full path context. See <a href="#cross-file-context">Cross-file context</a>.</p>
 <h3 id="why-is-the-year-detected-as-title-content"><a class="header" href="#why-is-the-year-detected-as-title-content">Why is the year detected as title content?</a></h3>
 <p>Year-like numbers (e.g., “2001” in “2001.A.Space.Odyssey.1968”) are
@@ -771,7 +771,7 @@ one name costs tens of milliseconds at worst. See
 <p>Yes. CJK, Cyrillic, Arabic filenames all work. Cross-file context
 (<code>--context</code> / <code>--batch</code>) significantly improves CJK title extraction.</p>
 <h3 id="how-do-i-debug-a-misparse"><a class="header" href="#how-do-i-debug-a-misparse">How do I debug a misparse?</a></h3>
-<pre><code class="language-bash">hunch -v "problematic.filename.mkv"
+<pre><code class="language-bash">hunch --verbose "problematic.filename.mkv"
 # or for maximum detail:
 RUST_LOG=hunch=trace hunch "problematic.filename.mkv"
 </code></pre>

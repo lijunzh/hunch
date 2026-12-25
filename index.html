@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-1d1b4b0f.js";
+            window.path_to_searchindex_js = "searchindex-9b142c55.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-a419962a.js"></script>
@@ -233,8 +233,11 @@ macOS or Windows.</p>
 </code></pre>
 <p>Many names at once give one line of JSON each, with <code>_confidence</code> (<code>high</code>, <code>medium</code>
 or <code>low</code>):</p>
-<pre><code class="language-bash">hunch --batch /path/to/tv/ -r -j   # a whole library; episodes in a folder help to read each other
-hunch -j - &lt; names.txt             # one name per line, from a file or another program
+<pre><code class="language-bash"># A whole library; episodes in a folder help to read each other
+hunch --batch /path/to/tv/ --recursive --json
+
+# One name per line, from a file or another program
+hunch --json - &lt; names.txt
 </code></pre>
 <p>To call hunch from Python or another language, start with
 <a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#from-python-or-another-language">this example</a>.</p>
