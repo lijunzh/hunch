@@ -73,7 +73,7 @@ pub(super) fn clean_episode_title(raw: &str) -> String {
 ///
 /// Composition: same pipeline as [`clean_title`] but with
 /// [`DashPolicy::PreserveStructuralDash`] and no trailing-keyword strip.
-pub(super) fn clean_title_preserve_dashes(raw: &str) -> String {
+pub(crate) fn clean_title_preserve_dashes(raw: &str) -> String {
     let s = strip_leading_brackets(raw);
     let s = strip_paren_year(&s);
     let s = strip_paren_groups(&s);

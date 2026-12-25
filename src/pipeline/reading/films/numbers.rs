@@ -25,7 +25,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::{Division, log};
+use super::{Division, Given, log};
 use crate::matcher::span::{MatchSpan, Property, Source as Origin};
 use crate::properties::episodes::{is_measure, letters, part_of_series, specials_folder};
 use crate::properties::title::{is_dvd_file, path_hints_movie, says_film};
@@ -109,6 +109,10 @@ pub(crate) fn count_episodes(input: &str, division: &Division, matches: &mut Vec
     if matches.iter().any(is_marker) || is_dvd_file(&input[fn_start..]) {
         return;
     }
+    if division.given == Some(Given::Film) {
+        return;
+    }
+    let is_given = division.given == Some(Given::Episode);
     let is_season = |m: &MatchSpan| m.property == Property::Season;
     let numbers = Numbers {
         input,
@@ -118,8 +122,9 @@ pub(crate) fn count_episodes(input: &str, division: &Division, matches: &mut Vec
         in_season_folder: matches.iter().any(|m| is_season(m) && m.start < fn_start),
     };
     let mut found = Vec::new();
-    for number in numbers.in_order() {
-        let (is_episode, why) = numbers.judge(&number);
+    let in_order = numbers.in_order();
+    for number in &in_order {
+        let (is_episode, why) = numbers.judge(number);
         let read_as = match is_episode {
             true => "an episode",
             false if matches!(number.place, Place::BehindYear | Place::BehindTags) => "no episode",
@@ -127,12 +132,15 @@ pub(crate) fn count_episodes(input: &str, division: &Division, matches: &mut Vec
         };
         log(input, number.text.clone(), read_as, why);
         if is_episode {
-            found = numbers.count(&number);
+            found = numbers.count(number);
             break;
         }
     }
     if found.is_empty() {
         found.extend(part_of_series(input).filter(|part| part.start >= fn_start));
+    }
+    if found.is_empty() && is_given && !matches.iter().any(|m| m.value == "Complete") {
+        found = numbers.surest(&in_order);
     }
     // `Dark Harbor/Specials/Dark.Harbor.05.mkv`
     if !found.iter().chain(matches.iter()).any(is_season)
@@ -166,6 +174,29 @@ impl Numbers<'_> {
             })
         });
         numbers
+    }
+
+    /// The episode of a name that must have one: the last number that could count, or the 2 in
+    /// `Night Ferry Part 2`.
+    fn surest(&self, numbers: &[Number]) -> Vec<MatchSpan> {
+        let behind = |number: &Number| &self.input[number.text.end..];
+        let can_count = |number: &&Number| {
+            !number.is_long && !is_measure(&self.input[number.text.clone()], behind(number))
+        };
+        let numbers = numbers.iter().filter(can_count);
+        if let Some(number) = numbers.max_by_key(|n| (n.digits > 1, n.text.start)) {
+            return self.count(number);
+        }
+        let fn_start = self.input.len() - self.name.len();
+        let is_part = |m: &&MatchSpan| m.property == Property::Part && m.start >= fn_start;
+        let has_season = self.matches.iter().any(|m| m.property == Property::Season);
+        let part = self.matches.iter().find(is_part).filter(|_| !has_season);
+        let property = Property::Episode;
+        let episode = part.map(|part| MatchSpan {
+            property,
+            ..part.clone()
+        });
+        episode.into_iter().collect()
     }
 
     /// A number of the name, unless something else explains it.

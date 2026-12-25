@@ -33,8 +33,9 @@ use crate::zone_map::ZoneMap;
 pub(super) enum Reader {
     /// The one that users get. It goes when the new one takes over.
     Classic,
-    /// The one that is to follow ([`films`]). Only hunch's own tests choose it.
-    New,
+    /// The one that is to follow ([`films`]), with what the caller says the name is. Users get it
+    /// if they say so.
+    New(Option<films::Given>),
 }
 
 /// What Pass 1 finds: the matches, the tokens and where the title is.
@@ -55,8 +56,8 @@ impl Reader {
                 let division = None;
                 (matches, tokens, Layout { zones, division })
             }
-            Reader::New => {
-                let (matches, tokens, division) = films::pass1(finder, input);
+            Reader::New(given) => {
+                let (matches, tokens, division) = films::pass1(finder, input, given);
                 let zones = division.zones(input);
                 let division = Some(division);
                 (matches, tokens, Layout { zones, division })
@@ -440,7 +441,9 @@ fn pass2(
         // The year of a folder like `Added 2024/` says nothing about the file.
         let mut own_matches = all_matches.clone();
         folder_years::keep_own_year(input, false, &mut own_matches);
-        title::infer_media_type(input, &own_matches)
+        let looks_like = title::infer_media_type(input, &own_matches);
+        let given = layout.division.as_ref().and_then(|division| division.given);
+        given.map_or(looks_like, |given| given.settle(looks_like))
     };
     if media_type == "movie" {
         // The bare number in `Movie.10` is the film's. Clear markers (SxxExx)

@@ -19,6 +19,16 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Added
+
+- **`--type movie` and `--type episode`** settle what a name leaves open, for apps
+  that know which library a file is in. `Night Ferry 13.mkv` is the film "Night
+  Ferry 13", or episode 13 of "Night Ferry". A clear mark such as `S01E05` still
+  makes it an episode, and a trailer stays an extra. In Rust, `hunch_as` and
+  `Pipeline::run_as` take `MediaType::Movie` and `MediaType::Episode`; before,
+  these two changed nothing. See [If you know the
+  type](https://lijunzh.github.io/hunch/user-guide/user-manual.html#if-you-know-the-type).
+
 ### Changed
 
 - **With `--batch -r`, more extras get the title of their film or show.** hunch

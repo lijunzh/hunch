@@ -1,14 +1,14 @@
 //! The title of a film or show. [`divide`](super::divide) says where it is in the file's name;
 //! what is left to do here is to clean it, or to take a folder's.
 
-use super::Division;
+use super::{Division, Given};
 use crate::matcher::span::{MatchSpan, Property};
 use crate::properties::title::{
-    TitleConfidence, TitleExtraction, clean_title, clean_title_before_year, clean_title_with_part,
-    dashed_title_end, ends_title, find_first_structural_separator, folder_with_title,
-    in_folder_of_show, is_abbreviated, is_above_library, is_bracketed_year, is_dvd_file,
-    is_in_show, is_tech_property, number_of_show, pick_better_casing, single_dash_title_end,
-    strip_marker_before_number,
+    TitleConfidence, TitleExtraction, clean_title, clean_title_before_year,
+    clean_title_preserve_dashes, clean_title_with_part, dashed_title_end, ends_title,
+    find_first_structural_separator, folder_with_title, in_folder_of_show, is_abbreviated,
+    is_above_library, is_bracketed_year, is_dvd_file, is_in_show, is_tech_property, number_of_show,
+    pick_better_casing, single_dash_title_end, strip_marker_before_number,
 };
 
 /// Extract the title: the one in the file's name, or else a folder's.
@@ -33,7 +33,7 @@ pub(crate) fn title(
         && first.is_some_and(|m| {
             m.end <= place.start && !is_tech_property(m.property) && m.property != Property::Year
         });
-    let own = title_in_file(input, matches, place)
+    let own = title_in_file(input, matches, division)
         .filter(|_| !is_beside && !is_dvd_file(&input[fn_start..]));
     let Some(mut own) = own else {
         let number = first.and_then(|m| number_of_show(input, m, matches));
@@ -90,8 +90,9 @@ fn last_resort(input: &str, matches: &[MatchSpan]) -> Option<MatchSpan> {
 fn title_in_file(
     input: &str,
     matches: &[MatchSpan],
-    place: &std::ops::Range<usize>,
+    division: &Division,
 ) -> Option<TitleExtraction> {
+    let place = &division.title;
     let fn_start = crate::filename_start(input);
     // The title of `[Group][Harbor][05]` can look like a group, too, and so can the
     // brackets in `[Group](Subs)Harbor - 05`.
@@ -118,6 +119,8 @@ fn title_in_file(
     let set_off = dashed_end.or_else(|| find_first_structural_separator(raw));
     let raw = &raw[..set_off.unwrap_or(raw.len())];
     let cleaned = match is_next(ends_title) || dashed_end.is_some() {
+        // The film `Open Harbor Season 2`
+        _ if division.given == Some(Given::Film) => clean_title_preserve_dashes(raw),
         true => clean_title_before_year(raw),
         false => clean_title_with_part(raw),
     };

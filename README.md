@@ -58,6 +58,9 @@ per line and read one line of JSON for each. Start with the
 Tide.flac` has the type `music`, with artist, album, year and track. See
 [Music](https://lijunzh.github.io/hunch/user-guide/user-manual.html#music).
 
+**Films and episodes, if you know which:** `hunch --type movie "Night Ferry 13.mkv"`
+is the film "Night Ferry 13", `--type episode` makes it episode 13.
+
 **Audiobooks, podcasts, music videos and sport** (from version 2.13 on) look like
 other types, so say what they are: `hunch --type audiobook "The Night Ferry by Mara
 Quill.m4b"`. See [If you know the
