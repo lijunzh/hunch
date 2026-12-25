@@ -29,18 +29,18 @@ use crate::matcher::span::{MatchSpan, Property};
 use crate::properties::episodes::numbered_film;
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
-use clean::{
-    clean_dashed_title, clean_title_before_year, is_abbreviated, is_likely_extension,
-    pick_better_casing, strip_marker_before_number,
+use clean::{clean_dashed_title, is_likely_extension};
+pub(crate) use clean::{
+    clean_title, clean_title_before_year, clean_title_with_part, is_abbreviated, is_generic_dir,
+    is_numbered, is_season_name, pick_better_casing, strip_marker_before_number,
 };
-pub(crate) use clean::{clean_title, is_generic_dir, is_numbered};
 use strategies::{StrategyContext, TitleStrategy};
 
 /// Characters we strip from title boundaries.
 const BRACKETS: &[char] = &['(', ')', '[', ']', '{', '}'];
 
 /// Whether a property is a technical metadata property (not a title word).
-fn is_tech_property(p: Property) -> bool {
+pub(crate) fn is_tech_property(p: Property) -> bool {
     matches!(
         p,
         Property::VideoCodec
@@ -271,7 +271,7 @@ pub fn extract_title(
 }
 
 /// The files of every DVD have the same names: `VIDEO_TS.VOB`, `VTS_01_1.VOB`.
-fn is_dvd_file(filename: &str) -> bool {
+pub(crate) fn is_dvd_file(filename: &str) -> bool {
     let (stem, _) = crate::tokenizer::split_extension(filename);
     let stem = stem.to_lowercase();
     stem == "video_ts"
@@ -390,7 +390,7 @@ fn handle_empty_title(
 /// A TV folder can also be a part of the show, as in `Dark Harbor/TV/S02/`. It
 /// is the library in `TV Shows/1936/Season 2/1936.S02E05.mkv`, where the show's
 /// folder is in it.
-fn is_above_library(input: &str, title: &MatchSpan) -> bool {
+pub(crate) fn is_above_library(input: &str, title: &MatchSpan) -> bool {
     let (folders, filename) = input[title.end..].split_at(crate::filename_start(input) - title.end);
     let mut folders = folders.split(['/', '\\']).peekable();
     while let Some(folder) = folders.next() {
@@ -408,7 +408,7 @@ fn is_above_library(input: &str, title: &MatchSpan) -> bool {
 
 /// Whether a file or folder name that begins at `start` begins with this year
 /// in round brackets: `(2019) Dark Harbor`.
-fn is_bracketed_year(input: &str, start: usize, year: &MatchSpan) -> bool {
+pub(crate) fn is_bracketed_year(input: &str, start: usize, year: &MatchSpan) -> bool {
     year.property == Property::Year
         && input[start..year.start] == *"("
         && input[year.end..].starts_with(')')
@@ -448,7 +448,7 @@ fn title_after_bracketed_year(
 
 /// Whether a file is in a season's folder or the specials, or in some folder of
 /// a TV library without an episode number of its own.
-fn is_in_show(input: &str, filename_start: usize, matches: &[MatchSpan]) -> bool {
+pub(crate) fn is_in_show(input: &str, filename_start: usize, matches: &[MatchSpan]) -> bool {
     let is_marker = |m: &&MatchSpan| matches!(m.property, Property::Season | Property::Episode);
     let folders = input[..filename_start].trim_end_matches(['/', '\\']);
     let folder = folders[crate::filename_start(folders)..].to_lowercase();
@@ -467,7 +467,11 @@ fn is_in_show(input: &str, filename_start: usize, matches: &[MatchSpan]) -> bool
 /// The number that a show is named after, if nothing else is the title and the
 /// season or the episode is right behind it: `1936.S02E05`, `1936 Season 2`. Not
 /// a number alone, as in `1957 - 12 Angry Men`.
-fn number_of_show(input: &str, year: &MatchSpan, matches: &[MatchSpan]) -> Option<MatchSpan> {
+pub(crate) fn number_of_show(
+    input: &str,
+    year: &MatchSpan,
+    matches: &[MatchSpan],
+) -> Option<MatchSpan> {
     let next = matches
         .iter()
         .filter(|m| m.start >= year.end)
@@ -563,7 +567,7 @@ fn has_parent_dir(input: &str) -> bool {
 /// trim point directly rather than asking this function. See
 /// [`dashed_title_end`] and `strategies::AfterBracketGroup`, which trims
 /// trailing separators by hand instead. See also #124 / #127.
-pub(super) fn find_first_structural_separator(raw: &str) -> Option<usize> {
+pub(crate) fn find_first_structural_separator(raw: &str) -> Option<usize> {
     // The earliest hit across any separator wins.
     [first_of(raw, DASHES), first_of(raw, OTHER_SEPARATORS)]
         .into_iter()
@@ -572,7 +576,7 @@ pub(super) fn find_first_structural_separator(raw: &str) -> Option<usize> {
 }
 
 /// Dashes that may split a title from what follows, or sit inside it.
-const DASHES: &[&str] = &[" - ", "_-_", ".-."];
+pub(crate) const DASHES: &[&str] = &[" - ", "_-_", ".-."];
 
 /// Structural separators that are never part of a title.
 const OTHER_SEPARATORS: &[&str] = &[" (", "_(", ".(", "--"];
@@ -595,7 +599,7 @@ fn first_of(raw: &str, separators: &[&str]) -> Option<usize> {
 
 /// Whether a bracket is inside a title: `You Are (Not) Alone`. Another title or
 /// a country comes last: `Night Ferry (Nachtfähre)`.
-fn words_follow_bracket(raw: &str) -> bool {
+pub(crate) fn words_follow_bracket(raw: &str) -> bool {
     clean::BRACKET_IN_TITLE.is_match(raw)
 }
 
@@ -605,7 +609,7 @@ fn words_follow_bracket(raw: &str) -> bool {
 /// work before the marker. Before a technical tag the text can be anything:
 /// `Echec et Mort - Hard to Kill - Steven Seagal 1080p` lists another title
 /// and an actor.
-fn ends_title(p: Property) -> bool {
+pub(crate) fn ends_title(p: Property) -> bool {
     matches!(
         p,
         Property::Season
@@ -618,7 +622,7 @@ fn ends_title(p: Property) -> bool {
 
 /// Where a title with a dash inside it ends, or `None` if `raw` has no such
 /// dash. `raw` is the text before a match that [`ends_title`].
-fn dashed_title_end(raw: &str) -> Option<usize> {
+pub(crate) fn dashed_title_end(raw: &str) -> Option<usize> {
     let end = first_of(raw, OTHER_SEPARATORS).unwrap_or(raw.len());
     // The dash before the marker itself is not inside the title.
     let title = raw[..end].trim_end_matches([' ', '.', '_', '-']);
@@ -629,7 +633,7 @@ fn dashed_title_end(raw: &str) -> Option<usize> {
 /// or year after it, one dash sets off a subtitle: `Film - Subtitle 1080p`.
 /// More list other titles or people: `Echec et Mort - Hard to Kill - Steven
 /// Seagal 1080p`.
-fn single_dash_title_end(raw: &str) -> Option<usize> {
+pub(crate) fn single_dash_title_end(raw: &str) -> Option<usize> {
     let end = dashed_title_end(raw)?;
     let dashes: usize = DASHES.iter().map(|d| raw[..end].matches(d).count()).sum();
     (dashes == 1).then_some(end)
@@ -638,15 +642,24 @@ fn single_dash_title_end(raw: &str) -> Option<usize> {
 /// The title that the folders of `path` give, the closest one first. It keeps
 /// its dashes: `Dark Harbor - Night Shift (2015)/`.
 pub(crate) fn title_of_folders(path: &str, matches: &[MatchSpan]) -> Option<String> {
-    let folder = strategies::ParentDir
-        .try_extract(&StrategyContext {
-            input: path,
-            matches,
-            filename_start: path.len(),
-        })
-        .filter(|_| has_parent_dir(path))?;
+    let folder = folder_with_title(path, path.len(), matches)?;
     let title = clean_dashed_title(&path[folder.start..folder.end]);
     Some(title).filter(|title| !title.is_empty())
+}
+
+/// The title of the closest folder that has one.
+pub(crate) fn folder_with_title(
+    input: &str,
+    filename_start: usize,
+    matches: &[MatchSpan],
+) -> Option<MatchSpan> {
+    let context = StrategyContext {
+        input,
+        matches,
+        filename_start,
+    };
+    let folder = strategies::ParentDir.try_extract(&context);
+    folder.filter(|_| has_parent_dir(input))
 }
 
 /// Clean the name of an extra: `Making.Of` → "Making Of". Dashes stay.
@@ -656,7 +669,7 @@ pub(crate) fn clean_bonus_title(raw: &str) -> String {
 
 /// Whether the file is in a season's folder, or in a folder named like the
 /// text before the first dash: `Show/Show - Low Tide.mkv`.
-fn in_folder_of_show(
+pub(crate) fn in_folder_of_show(
     input: &str,
     matches: &[MatchSpan],
     filename_start: usize,

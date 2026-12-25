@@ -1,9 +1,7 @@
-//! The core that reads films and shows today. Songs and the types that the caller names are read
-//! by the new one ([`reading`](super::reading)), which is to take over films and shows, too.
-//! Then this module goes. Until then the new core gets the release group from here, too ([`tags`]).
+//! Reads films and shows, alone or with the files beside them: first the clues ([`Reader::pass1`]),
+//! then the release group, the title and what is left ([`pass2`]).
 //!
-//! It looks for the release group, the title and the rest around the clues that are there
-//! ([`pass2`]), and compares a file with those beside it ([`invariance`]).
+//! Two cores can tell the title from the tags. Everything else is the same for both.
 
 mod context;
 mod invariance;
@@ -14,8 +12,9 @@ use std::borrow::Cow;
 
 use log::{debug, trace};
 
-use super::clues::{Clues, Finder, clutter, folder_years, zone_rules};
+use super::clues::{Finder, clutter, folder_years, zone_rules};
 use super::limit_input;
+use super::reading::films;
 use crate::hunch_result::HunchResult;
 use crate::matcher::span::{MatchSpan, Property};
 use crate::priority;
@@ -28,6 +27,43 @@ use crate::properties::title;
 use crate::properties::title::{TitleConfidence, TitleExtraction};
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
+
+/// Which core tells the title of a film or show from the tags.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) enum Reader {
+    /// The one that users get. It goes when the new one takes over.
+    Classic,
+    /// The one that is to follow ([`films`]). Only hunch's own tests choose it.
+    New,
+}
+
+/// What Pass 1 finds: the matches, the tokens and where the title is.
+type Clues<'a> = (Vec<MatchSpan>, TokenStream<'a>, Layout);
+
+/// Where the title and the tags are in a name.
+struct Layout {
+    zones: ZoneMap,
+    /// Only the new core has it.
+    division: Option<films::Division>,
+}
+
+impl Reader {
+    fn pass1<'a>(self, finder: &Finder, input: &'a str) -> Clues<'a> {
+        match self {
+            Reader::Classic => {
+                let (matches, tokens, zones) = finder.pass1(input);
+                let division = None;
+                (matches, tokens, Layout { zones, division })
+            }
+            Reader::New => {
+                let (matches, tokens, division) = films::pass1(finder, input);
+                let zones = division.zones(input);
+                let division = Some(division);
+                (matches, tokens, Layout { zones, division })
+            }
+        }
+    }
+}
 
 /// A title supplied to [`pass2`] from outside the file itself.
 ///
@@ -95,17 +131,17 @@ const ABOUT_VIDEO: &[Property] = &[
 ];
 
 /// Read a name by itself.
-pub(super) fn read(finder: &Finder, input: &str) -> HunchResult {
-    let input = prepare(finder, input, std::iter::empty());
-    let (mut matches, token_stream, zone_map) = finder.pass1(&input.path);
+pub(super) fn read(finder: &Finder, reader: Reader, input: &str) -> HunchResult {
+    let input = prepare(finder, reader, input, std::iter::empty());
+    let (mut matches, token_stream, zone_map) = reader.pass1(finder, &input.path);
     let path = &*input.path;
     let result = pass2(path, &mut matches, &zone_map, &token_stream, None, None);
-    with_what_was_said(finder, result, &input)
+    with_what_was_said(finder, reader, result, &input)
 }
 
 /// The clues in a name with the release group and the other tags that only [`pass2`] finds.
-pub(super) fn tags(finder: &Finder, path: &str) -> Vec<MatchSpan> {
-    let (mut tags, tokens, zones) = finder.pass1(path);
+pub(super) fn tags(finder: &Finder, reader: Reader, path: &str) -> Vec<MatchSpan> {
+    let (mut tags, tokens, zones) = reader.pass1(finder, path);
     let _ = pass2(path, &mut tags, &zones, &tokens, None, None);
     tags
 }
@@ -113,33 +149,37 @@ pub(super) fn tags(finder: &Finder, path: &str) -> Vec<MatchSpan> {
 /// Read a name with those beside it and a title from the folders above, if there are any.
 pub(super) fn read_with_siblings(
     finder: &Finder,
+    reader: Reader,
     input: &str,
     siblings: &[&str],
     fallback_title: Option<&str>,
 ) -> HunchResult {
     if siblings.is_empty() && fallback_title.is_none() {
-        return read(finder, input);
+        return read(finder, reader, input);
     }
 
     // No siblings but a fallback title: skip invariance, run pass1
     // and let pass2 weigh the fallback against the file's own
     // extraction by confidence.
     if siblings.is_empty() {
-        let input = prepare(finder, input, std::iter::empty());
-        let (mut matches, ts, zm) = finder.pass1(&input.path);
+        let input = prepare(finder, reader, input, std::iter::empty());
+        let (mut matches, ts, zm) = reader.pass1(finder, &input.path);
         let hint = fallback_title.map(|fb| TitleHint {
             value: fb.to_string(),
             position: None,
             source: "fallback",
         });
         let result = pass2(&input.path, &mut matches, &zm, &ts, hint, None);
-        return with_what_was_said(finder, result, &input);
+        return with_what_was_said(finder, reader, result, &input);
     }
 
-    let inputs = prepare_all(finder, &[&[input], siblings].concat());
+    let inputs = prepare_all(finder, reader, &[&[input], siblings].concat());
     let (input, siblings) = (&*inputs[0].path, &inputs[1..]);
-    let target = finder.pass1(input);
-    let sibling_passes: Vec<_> = siblings.iter().map(|s| finder.pass1(&s.path)).collect();
+    let target = reader.pass1(finder, input);
+    let sibling_passes: Vec<_> = siblings
+        .iter()
+        .map(|s| reader.pass1(finder, &s.path))
+        .collect();
     let analyses: Vec<_> = siblings
         .iter()
         .zip(&sibling_passes)
@@ -152,23 +192,30 @@ pub(super) fn read_with_siblings(
         &analyses.iter().collect::<Vec<_>>(),
         fallback_title,
     );
-    with_what_was_said(finder, result, &inputs[0])
+    with_what_was_said(finder, reader, result, &inputs[0])
 }
 
 /// Read all files of one directory, each with the others beside it.
 pub(super) fn read_batch(
     finder: &Finder,
+    reader: Reader,
     inputs: &[&str],
     fallback_title: Option<&str>,
 ) -> Vec<HunchResult> {
     if let [input] = inputs {
-        return vec![read_with_siblings(finder, input, &[], fallback_title)];
+        return vec![read_with_siblings(
+            finder,
+            reader,
+            input,
+            &[],
+            fallback_title,
+        )];
     }
 
-    let inputs = prepare_all(finder, inputs);
+    let inputs = prepare_all(finder, reader, inputs);
     let passes: Vec<_> = inputs
         .iter()
-        .map(|input| finder.pass1(&input.path))
+        .map(|input| reader.pass1(finder, &input.path))
         .collect();
     let analyses: Vec<_> = inputs
         .iter()
@@ -186,18 +233,19 @@ pub(super) fn read_batch(
                 &siblings,
                 fallback_title,
             );
-            with_what_was_said(finder, result, &inputs[i])
+            with_what_was_said(finder, reader, result, &inputs[i])
         })
         .collect()
 }
 
 fn prepare<'a>(
     finder: &Finder,
+    reader: Reader,
     input: &'a str,
     beside: impl Iterator<Item = &'a str>,
 ) -> Prepared<'a> {
     let path = without_flags(limit_input(input));
-    match clutter::without_clutter(&path, beside, |name| finder.pass1(name).0) {
+    match clutter::without_clutter(&path, beside, |name| reader.pass1(finder, name).0) {
         Some(cleaned) => Prepared {
             path: Cow::Owned(cleaned.path),
             before: Some(cleaned.before),
@@ -207,11 +255,11 @@ fn prepare<'a>(
 }
 
 /// The paths of one directory as they are read, each with the others beside it.
-fn prepare_all<'a>(finder: &Finder, inputs: &[&'a str]) -> Vec<Prepared<'a>> {
+fn prepare_all<'a>(finder: &Finder, reader: Reader, inputs: &[&'a str]) -> Vec<Prepared<'a>> {
     let others = |at| inputs[..at].iter().chain(&inputs[at + 1..]).copied();
     let numbered = inputs.iter().enumerate();
     numbered
-        .map(|(at, input)| prepare(finder, input, others(at)))
+        .map(|(at, input)| prepare(finder, reader, input, others(at)))
         .collect()
 }
 
@@ -219,6 +267,7 @@ fn prepare_all<'a>(finder: &Finder, inputs: &[&'a str]) -> Vec<Prepared<'a>> {
 /// languages: `Low Tide Full Movie HD 1080p`.
 fn with_what_was_said(
     finder: &Finder,
+    reader: Reader,
     mut result: HunchResult,
     input: &Prepared<'_>,
 ) -> HunchResult {
@@ -226,7 +275,7 @@ fn with_what_was_said(
         return result;
     };
     let start = crate::filename_start(before);
-    let (matches, ..) = finder.pass1(before);
+    let (matches, ..) = reader.pass1(finder, before);
     let is_missing = |m: &&MatchSpan| {
         let is_known = result.all(m.property).iter().any(|value| *value == m.value);
         // A film's video has the date of its upload.
@@ -251,7 +300,7 @@ fn with_what_was_said(
 /// from path-prefix accidents.
 fn finish_with_siblings(
     input: &str,
-    (matches, token_stream, zone_map): &Clues<'_>,
+    (matches, token_stream, layout): &Clues<'_>,
     target: &invariance::FileAnalysis<'_>,
     siblings: &[&invariance::FileAnalysis<'_>],
     fallback_title: Option<&str>,
@@ -310,7 +359,7 @@ fn finish_with_siblings(
     pass2(
         input,
         &mut matches,
-        zone_map,
+        layout,
         token_stream,
         title_hint,
         Some(&report),
@@ -329,11 +378,12 @@ fn finish_with_siblings(
 fn pass2(
     input: &str,
     all_matches: &mut Vec<MatchSpan>,
-    zone_map: &ZoneMap,
+    layout: &Layout,
     token_stream: &TokenStream,
     title_hint: Option<TitleHint>,
     report: Option<&invariance::InvarianceReport>,
 ) -> HunchResult {
+    let zone_map = &layout.zones;
     // Step 5: Trailers, featurettes and other extras.
     bonus::end_title_at_tags(input, all_matches);
     let extra = extras::mark(input, zone_map, all_matches);
@@ -410,7 +460,10 @@ fn pass2(
             MatchSpan::new(0, 0, Property::Title, title),
             TitleConfidence::Weak,
         )),
-        None => title::extract_title(input, all_matches, zone_map, token_stream),
+        None => match &layout.division {
+            Some(division) => films::title(input, all_matches, division),
+            None => title::extract_title(input, all_matches, zone_map, token_stream),
+        },
     };
     // What the names of a film's extras share is not its title.
     let title_hint = title_hint.filter(|hint| bonus_title.is_none() || hint.source == "fallback");
@@ -426,7 +479,10 @@ fn pass2(
         );
         // Reclaimables inside the title span (e.g. `Part N` in anime
         // titles, or `3D` in `Pacific.Rim.3D`) get absorbed.
-        title::absorb_reclaimable(&final_title, all_matches);
+        match layout.division {
+            Some(_) => films::drop_year_of_title(&final_title, all_matches),
+            None => title::absorb_reclaimable(&final_title, all_matches),
+        }
         all_matches.push(final_title);
     }
     // Film title: when -fNN- marker exists, split franchise from movie title.
@@ -514,7 +570,7 @@ fn pass2(
 /// What comparing a file with the others in its folder needs from Pass 1.
 fn analyze<'a>(
     input: &'a str,
-    (matches, _, zone_map): &'a Clues<'_>,
+    (matches, _, layout): &'a Clues<'_>,
 ) -> invariance::FileAnalysis<'a> {
     // As in Pass 2, which marks the extra for good.
     let mut own_matches = matches.clone();
@@ -527,7 +583,7 @@ fn analyze<'a>(
         [stem, language, _] => stem.eq_ignore_ascii_case("trailer") && language.len() <= 3,
         _ => false,
     };
-    let is_extra = is_trailer || extras::mark(input, zone_map, &mut own_matches).is_some();
+    let is_extra = is_trailer || extras::mark(input, &layout.zones, &mut own_matches).is_some();
     invariance::FileAnalysis::new(input, matches, is_extra)
 }
 

@@ -94,6 +94,11 @@ the fields that are wrong, and the tests fail when a list changes:
 
 The command above rewrites the lists. Check the diff before you commit it.
 
+The lists in `tests/fixtures/new-core/` say what a new way of telling titles
+from tags reads differently (`better` or `worse`). Users don't get it yet. If
+they change with your fix, that's fine: commit them with it. If a name in
+`names.yml` there breaks, say so in the PR; you don't have to repair it.
+
 `.github/scripts/exam.py` scores a hunch binary on Sonarr's and Radarr's own
 test names, which hunch isn't tuned on. Read its docstring before you use it.
 

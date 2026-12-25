@@ -178,6 +178,42 @@ impl Finder {
         (all_matches, token_stream, zone_map)
     }
 
+    /// Everything that could be a clue, wherever it stands. What the rules for file names find in
+    /// folders comes second: it only tells where a folder's title ends, as in `Dark Harbor US/`.
+    pub(super) fn find_all(
+        &self,
+        input: &str,
+        tokens: &TokenStream,
+    ) -> (Vec<MatchSpan>, Vec<MatchSpan>) {
+        // Without a zone for the title, nothing is left out.
+        let zone_map = &ZoneMap {
+            title_zone: 0..0,
+            tech_zone: 0..input.len(),
+            has_anchors: true,
+            year: None,
+            dir_zones: Vec::new(),
+        };
+        let matches = self.match_all(input, tokens, zone_map);
+        let mut of_folders = Vec::new();
+        let is_folder = |s: &&tokenizer::PathSegment| s.kind == tokenizer::SegmentKind::Directory;
+        let of_files = |rule: &&TomlRule| rule.scope == SegmentScope::FilenameOnly;
+        for rule in self.toml_rules.iter().filter(of_files) {
+            for segment in tokens.segments.iter().filter(is_folder) {
+                let context = MatchContext {
+                    input,
+                    tokens: tokens.segment_tokens(segment),
+                    rule_set: rule.rules,
+                    property: rule.property,
+                    priority: matching::effective_priority_for_segment(rule.priority, true),
+                    zone_map,
+                    dir_zone: None,
+                };
+                matching::match_tokens_in_segment(&context, &mut of_folders);
+            }
+        }
+        (matches, of_folders)
+    }
+
     /// Run all matchers: TOML token rules + legacy raw-string matchers.
     fn match_all(
         &self,

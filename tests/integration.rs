@@ -868,7 +868,7 @@ fn bit_rate_mbits_plural_suffix() {
 // The other two #146 Pass 2 mutants (lines 454, 515) are killed by
 // the unit tests on the hoisted `compute_override_title_span` and
 // `release_group_overlaps_episode_title` helpers in
-// `src/pipeline/classic/pass2_helpers.rs`.
+// `src/pipeline/videos/pass2_helpers.rs`.
 
 #[test]
 fn movie_context_drops_heuristic_episode_match() {
@@ -877,7 +877,7 @@ fn movie_context_drops_heuristic_episode_match() {
     // matches with priority <= HEURISTIC when media_type == "movie".
     //
     // Pins the `<= -> >` mutant on `m.priority <= priority::HEURISTIC`
-    // in src/pipeline/classic/mod.rs. With the mutation, retain would drop only
+    // in src/pipeline/videos/mod.rs. With the mutation, retain would drop only
     // matches with priority STRICTLY GREATER than HEURISTIC (i.e., the
     // strong matches would be dropped while weak ones survive — exactly
     // the wrong direction). The bare "10" would then surface as an

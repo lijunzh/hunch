@@ -1,19 +1,20 @@
 //! Reads a name: `clues` finds what is clear in it, then one of two cores makes sense of it.
 //!
 //! - [`clues`]: tokens, zones and matches such as `1080p`. Both cores start from them.
-//! - [`classic`]: the core for films and shows.
+//! - [`videos`]: films and shows. Until the new core takes over, the old one tells their titles.
 //! - [`reading`]: the new core, for songs and for the types that only the caller knows.
 //!
 //! [`Pipeline::pick`] is the only place that picks the core.
 
-mod classic;
 pub(crate) mod clues;
 mod reading;
+mod videos;
 
 use crate::hunch_result::{HunchResult, MediaType};
 use crate::matcher::span::MatchSpan;
 use clues::Finder;
 use reading::{music, named};
+use videos::Reader;
 
 /// The two-pass parsing pipeline.
 ///
@@ -27,6 +28,7 @@ use reading::{music, named};
 #[must_use = "a Pipeline is only useful when you call `.run()` / `.run_with_context()` on it"]
 pub struct Pipeline {
     finder: Finder,
+    reader: Reader,
 }
 
 impl Default for Pipeline {
@@ -44,7 +46,15 @@ impl Pipeline {
     pub fn new() -> Self {
         Self {
             finder: Finder::new(),
+            reader: Reader::Classic,
         }
+    }
+
+    /// Read films and shows with the core that is not finished yet, to compare the two.
+    #[doc(hidden)]
+    pub fn with_new_core(self) -> Self {
+        let reader = Reader::New;
+        Self { reader, ..self }
     }
 
     /// Run the full pipeline on an input string.
@@ -60,7 +70,7 @@ impl Pipeline {
     /// Title, episode_title, alternative_title use all resolved matches.
     pub fn run(&self, input: &str) -> HunchResult {
         self.read_new(input, None)
-            .unwrap_or_else(|| classic::read(&self.finder, input))
+            .unwrap_or_else(|| videos::read(&self.finder, self.reader, input))
     }
 
     /// Read a name as the type of media that the caller knows it to be.
@@ -70,7 +80,7 @@ impl Pipeline {
     /// Films, episodes and extras are read as by [`run`](Self::run).
     pub fn run_as(&self, input: &str, media_type: MediaType) -> HunchResult {
         self.read_new(input, Some(media_type))
-            .unwrap_or_else(|| classic::read(&self.finder, input))
+            .unwrap_or_else(|| videos::read(&self.finder, self.reader, input))
     }
 
     /// Parse a filename using sibling filenames for cross-file title detection.
@@ -161,9 +171,9 @@ impl Pipeline {
         let siblings: Vec<&str> = siblings
             .iter()
             .copied()
-            .filter(|s| matches!(self.pick(limit_input(s), None), Core::Classic))
+            .filter(|s| matches!(self.pick(limit_input(s), None), Core::Videos))
             .collect();
-        classic::read_with_siblings(&self.finder, input, &siblings, fallback_title)
+        videos::read_with_siblings(&self.finder, self.reader, input, &siblings, fallback_title)
     }
 
     /// Parse all files of one directory, each with the others as context.
@@ -216,18 +226,18 @@ impl Pipeline {
                 .filter_map(|song| song.or_else(|| others.next()))
                 .collect();
         }
-        classic::read_batch(&self.finder, inputs, fallback_title)
+        videos::read_batch(&self.finder, self.reader, inputs, fallback_title)
     }
 
-    /// What the new core says about a name, or `None` if the classic one reads it.
+    /// What the new core says about a name, or `None` for films and shows.
     fn read_new(&self, input: &str, given: Option<MediaType>) -> Option<HunchResult> {
         let path = limit_input(input);
         match self.pick(path, given) {
-            Core::Classic => None,
+            Core::Videos => None,
             Core::Music(tags) => Some(music::result(path, tags)),
             Core::Named(kind) => {
                 // The release group and the other tags are found as in films.
-                let tags = classic::tags(&self.finder, path);
+                let tags = videos::tags(&self.finder, self.reader, path);
                 let reading = named::read(path, kind, &tags);
                 Some(named::result(path, kind, reading, &tags))
             }
@@ -243,22 +253,22 @@ impl Pipeline {
         let is_music = given == Some(MediaType::Music);
         match given.and_then(named::kind_of) {
             Some(kind) if !(is_music && has_sound) => return Core::Named(kind),
-            _ if !has_sound => return Core::Classic,
+            _ if !has_sound => return Core::Videos,
             _ => {}
         }
         let (tags, ..) = self.finder.pass1(path);
         if is_music || music::is_song(path, &tags) {
             Core::Music(tags)
         } else {
-            Core::Classic
+            Core::Videos
         }
     }
 }
 
-/// The core that reads a name. All but the first are parts of the new one.
+/// What reads a name. All but the first are parts of the new core.
 enum Core {
     /// Films and shows
-    Classic,
+    Videos,
     /// Songs, with the clues in their path
     Music(Vec<MatchSpan>),
     /// A type that the caller gave

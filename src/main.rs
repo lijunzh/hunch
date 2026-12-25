@@ -98,6 +98,10 @@ struct Cli {
         value_parser = ["music", "music_video", "audiobook", "podcast", "sport"])]
     media_type: Option<String>,
 
+    /// Read films and shows with the core that is not finished yet. For hunch's own tests.
+    #[arg(long = "new-core", hide = true)]
+    new_core: bool,
+
     /// Output raw JSON (default is pretty-printed).
     #[arg(short = 'j', long = "json")]
     json: bool,
@@ -128,7 +132,10 @@ fn main() {
         env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("off")).init();
     }
 
-    let pipeline = Pipeline::new();
+    let pipeline = match cli.new_core {
+        true => Pipeline::new().with_new_core(),
+        false => Pipeline::new(),
+    };
 
     // ── Batch mode ──────────────────────────────────────────────────────
     if let Some(ref batch_dir) = cli.batch_dir {
