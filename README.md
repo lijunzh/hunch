@@ -81,9 +81,9 @@ To call hunch from Python or another language, start with
 | | How well |
 |---|---|
 | **Movies, TV episodes, anime** | What hunch is made for: [how accurate it is](https://lijunzh.github.io/hunch/user-guide/known-limitations.html) |
-| **Trailers and other extras** | Have the type `extra`, also with the names that [videos on YouTube](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#titles-of-videos) have |
+| **Trailers and other extras** | Have the type `extra` if they end in `-trailer`, say [`Official Trailer`](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#titles-of-videos) or are in [a folder such as `Featurettes/`](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#extras-in-folders-with-other-names) |
 | **Songs in folders** | Good if they are sorted as `Artist/Album/03 - Song.flac`: [Music](https://lijunzh.github.io/hunch/user-guide/user-manual.html#music) |
-| **Albums by name, songs from YouTube** | Weaker. Add `--type music` if the name has no sound file's ending. After version 2.14.0, `FLAC` or `MP3` in an album's name is enough |
+| **Albums by name, songs from YouTube** | Weaker. Add `--type music` if the name has no sound file's ending. After version 2.14.0, `FLAC` or `MP3` in an album's name is [mostly enough](https://lijunzh.github.io/hunch/user-guide/user-manual.html#music), and "(Official Audio)" is no longer part of a song's title |
 | **Music videos, audiobooks, podcasts, sport** | First versions, and only with `--type`, because they look like other types |
 
 ### Limits
@@ -93,6 +93,7 @@ To call hunch from Python or another language, start with
 - **Some names can mean two things.** `Night Ferry 13.mkv` is read as episode 13. If you
   know better, say so: `--type movie` makes it the film "Night Ferry 13"
   ([all types](https://lijunzh.github.io/hunch/user-guide/user-manual.html#if-you-know-the-type)).
+  `--type` doesn't work with `--batch` yet.
 - **Some can't be read reliably at all:**
   [what hunch can't read](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#what-hunch-cant-read).
 
