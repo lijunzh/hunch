@@ -115,7 +115,7 @@ is Rust code in `src/properties/`.
 
 1. Create `src/rules/<name>.toml`, like the files there. The comments in
    `src/matcher/rule_loader.rs` explain every key.
-2. Add a `LazyLock<RuleSet>` static in `src/pipeline/rule_registry.rs`, and
+2. Add a `LazyLock<RuleSet>` static in `src/pipeline/clues/rule_registry.rs`, and
    register it in `build_toml_rules` there with its property, priority and
    segment scope.
 3. Add the property to the list in `src/matcher/span.rs`, and an example to the

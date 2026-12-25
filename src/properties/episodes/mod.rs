@@ -26,7 +26,7 @@
 //! via `filename.starts_with('[')`) are **fragile heuristics** that
 //! guess based on position and format conventions. These should be
 //! superseded by cross-file context when available (see
-//! `pipeline/invariance.rs`).
+//! `pipeline/classic/invariance.rs`).
 //! Until then, they run at low priority as last-resort fallbacks.
 
 mod multilingual;
@@ -1287,7 +1287,7 @@ fn try_cjk_cumulative_episode(input: &str, matches: &mut Vec<MatchSpan>) {
 /// The `is_anime_style` check (`filename.starts_with('[')`) is also
 /// fragile — it assumes bracket-prefixed filenames are anime.
 ///
-/// **Principled fix:** Use cross-file context (`pipeline/invariance.rs`) to
+/// **Principled fix:** Use cross-file context (`pipeline/classic/invariance.rs`) to
 /// detect episode numbering patterns across siblings instead of guessing
 /// from digit positions in a single filename.
 fn try_digit_decomposition(input: &str, matches: &mut Vec<MatchSpan>) {
