@@ -75,16 +75,26 @@ fn an_album_is_called_the_same_alone_and_as_a_folder() {
 
 #[test]
 fn an_album_keeps_a_title_that_looks_like_a_tag() {
-    for album in [
-        "Night Ferry 2K",
-        "Harbor Atmos",
-        "FLAC Harbor",
-        "1080p",
-        "R.E.M.",
-    ] {
-        let song = hunch(&format!("Harbor Lights/{album} (2017)/03 - Low Tide.flac"));
-        assert_eq!(song.album(), Some(album));
+    let album_of = |name: &str| {
+        let song = hunch(&format!("{name}/03 - Low Tide.flac"));
+        assert_eq!(song.artist(), Some("Harbor Lights"), "{name}");
+        assert_eq!(song.year(), Some(2017), "{name}");
+        song.album().unwrap_or_default().to_string()
+    };
+    for album in ["FLAC Harbor", "The MP3 Album", "Night Ferry 2K", "R.E.M."] {
+        assert_eq!(album_of(&format!("Harbor Lights - {album} (2017)")), album);
+        assert_eq!(album_of(&format!("Harbor Lights/{album} (2017)")), album);
     }
+    // What stands behind the format counts, too.
+    for name in [
+        "Harbor Lights - Night Ferry [FLAC] (2017)",
+        "Harbor Lights - Night Ferry (2017, FLAC)",
+        "Harbor Lights [FLAC] - Night Ferry (2017)",
+    ] {
+        assert_eq!(album_of(name), "Night Ferry", "{name}");
+    }
+    let edition = hunch("Harbor Lights - Night Ferry (2017) FLAC (2019 Remaster) [Mara]/03.flac");
+    assert_eq!(edition.edition(), Some("2019 Remaster"));
 }
 
 #[test]

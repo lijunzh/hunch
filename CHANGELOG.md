@@ -49,9 +49,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 - A size, a frame rate or `5.1` behind a dash is no episode:
   `Night Ferry (2017) 720p - HDRip - x264 - 1.4GB.mkv` is a film.
 - `S01E04B`, `SE01E04`, the German `S1F4`, `Episodul 4` and `EPS 4` are episodes.
-- A song's album ends where its folder says how it is stored:
-  `Harbor Lights - Night Ferry (2017) MP3 320kbps [Mara]/03 - Low Tide.mp3` is on
-  "Night Ferry", no longer on "Night Ferry (2017) MP3 320kbps [Mara]".
+- A song's album no longer takes in what stands behind its folder's year, if that says
+  how the album is stored: `Harbor Lights - Night Ferry (2017) MP3 320kbps [Mara]/03 -
+  Low Tide.mp3` is on "Night Ferry", no longer on "Night Ferry (2017) MP3 320kbps
+  [Mara]".
 
 ## [2.14.0] - 2026-12-25
 

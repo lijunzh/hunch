@@ -19,7 +19,7 @@ use regex::Regex;
 use self::folders::Folders;
 use self::marks::{is_glued, year_behind};
 use self::sides::{Part, Parts, track_at_end};
-pub(super) use self::tags::end_at_format;
+pub(super) use self::tags::end_behind_year;
 use self::tags::{is_whole_book, tags_of, title_part};
 use super::music::{self, value};
 use super::{Reading, names};
