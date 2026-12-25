@@ -1844,6 +1844,56 @@
 
 # --- Resolutions ---
 
+# Numbers before the x264 and x265 codecs are not picture widths.
+? Dark Harbor 205 x264-GRP.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 5
+  type: episode
+  video_codec: H.264
+  release_group: GRP
+  aspect_ratio: !!null
+
+? Dark Harbor 205 X265-GRP.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 5
+  type: episode
+  video_codec: H.265
+  release_group: GRP
+  aspect_ratio: !!null
+
+? Night Ferry 720 x265.mkv
+: title: Night Ferry
+  season: 7
+  episode: 20
+  type: episode
+  video_codec: H.265
+  aspect_ratio: !!null
+
+# The real resolution still supplies the ratio beside a codec.
+? Dark Harbor 205 x264 640x480-GRP.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 5
+  type: episode
+  video_codec: H.264
+  release_group: GRP
+  aspect_ratio: 1.333
+  screen_size: 480p
+
+? Night Ferry 640 x 480.avi
+: title: Night Ferry
+  season: 6
+  episode: 40
+  episode_title: x 480
+  aspect_ratio: 1.333
+
+? Night Ferry 1920x1080.mkv
+: title: Night Ferry
+  screen_size: 1080p
+  aspect_ratio: 1.778
+
 # A film with its black bars cut off is named by its width, like the full
 # picture. The height alone (`804p`) is no resolution anyone uses.
 ? Night.Ferry.2017.1920x804.BluRay.x265.mkv
