@@ -240,9 +240,14 @@ fn divide(
         let first = name.next_clear(start, false);
         let title = name.region(start, first, Place::Front).title();
         let mut title = title.start..title.end.max(known.unwrap_or(0));
+        // `Night Ferry (2017)/sample[ABC].mkv`: the folder has the title.
+        let is_in_folder = name.is_only_sample(segment.start)
+            && folders
+                .iter()
+                .any(|folder| !letters(&input[folder.title.clone()]).is_empty());
         for (region, is_only) in name.titles_in_brackets(segment.start, &title) {
             let other = region.title();
-            match is_only {
+            match is_only && !is_in_folder {
                 true => title = other,
                 false => in_brackets.push(other),
             }
@@ -518,6 +523,14 @@ impl<'a> Name<'a> {
                 is_marker: true,
             }))
             .min_by_key(|c| (c.start, !c.is_marker, usize::MAX - c.end))
+    }
+
+    /// `sample[ABC].mkv`: a file with nothing but the word in front of its brackets.
+    fn is_only_sample(&self, name_start: usize) -> bool {
+        let name = &self.input[name_start..self.end];
+        let front = name.find(['[', '(']).map_or("", |at| &name[..at]);
+        let front = front.trim_end_matches([' ', '.', '_', '-']);
+        self.is_file && front.eq_ignore_ascii_case("sample")
     }
 
     /// The brackets in front of the first clear thing that can hold a title, and
