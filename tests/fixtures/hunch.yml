@@ -2451,6 +2451,31 @@
 : title: The Last Episode
   year: 2012
 
+# A year behind "Episode" is no episode.
+? The Quiet Episode 2012 1080p.mkv
+: type: movie
+  title: The Quiet Episode
+  year: 2012
+
+# With a season or a range it is one.
+? Dark Harbor/Season 40/Episode 2012.mkv
+: type: episode
+  title: Dark Harbor
+  season: 40
+  episode: 2012
+
+? Dark.Harbor.S40.Episode.2012.720p.WEB.x264-GRP.mkv
+: type: episode
+  title: Dark Harbor
+  season: 40
+  episode: 2012
+  release_group: GRP
+
+? Dark Harbor Episodes 2012-2015.mkv
+: type: episode
+  title: Dark Harbor
+  episode: [2012, 2013, 2014, 2015]
+
 ? The Best Part (2019).mkv
 : title: The Best Part
   year: 2019

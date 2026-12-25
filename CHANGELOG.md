@@ -19,6 +19,12 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- **Film titles that end in "Episode"** keep their year: `The Quiet Episode
+  2012 1080p.mkv` was episode 2012 of "The Quiet". A number from 1920 to 2039
+  behind "Episode" is a year, unless a season or an episode range is given.
+
 ## [2.12.0] - 2026-12-25
 
 Reads songs in folders as music, finds the titles of YouTube videos, and marks trailers, clips and samples as extras. Apps that take every result for a film or an episode should check the type.
