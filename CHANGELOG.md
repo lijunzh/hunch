@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-12-25
+
+Reads audiobooks, podcasts, music videos and sport if you say what they are, with `--type` or `hunch_as`. Without a type, only a few titles change.
+
 ### Added
 
 - **`--type` says what a name is,** where the name itself doesn't: a music video,
@@ -1913,6 +1917,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.13.0]: https://github.com/lijunzh/hunch/releases/tag/v2.13.0
 [2.12.0]: https://github.com/lijunzh/hunch/releases/tag/v2.12.0
 [2.11.0]: https://github.com/lijunzh/hunch/releases/tag/v2.11.0
 [2.10.1]: https://github.com/lijunzh/hunch/releases/tag/v2.10.1
