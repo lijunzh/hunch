@@ -246,6 +246,8 @@ define_properties! {
     Album => "album",
     /// A song's number on its disc (e.g., `"3"` from `03 - Low Tide.flac`).
     Track => "track",
+    /// Who wrote an audiobook (e.g., `"Mara Quill"`).
+    Author => "author",
 }
 
 /// A single match found in the input string.

@@ -19,6 +19,19 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Added
+
+- **`--type` says what a name is,** where the name itself doesn't: a music video,
+  an audiobook, a podcast or a sport event. `hunch --type audiobook "The Night
+  Ferry by Mara Quill.m4b"` has the title "The Night Ferry" and the new property
+  `author`. These are first versions, which read 70 to 80 of 100 real names right.
+  `music` helps names without a sound file's ending. The type stays optional:
+  without it, hunch reads every name as before.
+  In Rust there are `hunch_as`, `Pipeline::run_as`, `author()` and four more
+  variants of `MediaType`. See [If you know the
+  type](https://lijunzh.github.io/hunch/user-guide/user-manual.html#if-you-know-the-type)
+  in the manual.
+
 ### Fixed
 
 - **Film titles that end in "Episode"** keep their year: `The Quiet Episode

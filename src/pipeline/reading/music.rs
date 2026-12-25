@@ -559,8 +559,13 @@ impl Album {
     }
 }
 
+/// Whether a text only says what the sound is: `FLAC`, `MP3 320`.
+pub(super) fn is_format(text: &str) -> bool {
+    FORMAT.is_match(text)
+}
+
 /// Whose folder it is: `VA`, `Harbor Lights (1987-2017) [FLAC]`, `Harbor Lights - Discography`.
-fn artist_in(path: &str, folder: &Range<usize>) -> String {
+pub(super) fn artist_in(path: &str, folder: &Range<usize>) -> String {
     static YEARS: LazyLock<Regex> = LazyLock::new(|| regex(r"^\d{4}\s?[-–]\s?(?:\d{2}){0,2}$"));
     let mut name = folder.clone();
     while let Some((start, inner)) = last_bracket(path, &name)
@@ -593,7 +598,7 @@ fn is_in_front(path: &str, file: &Range<usize>, name: &str) -> bool {
 }
 
 /// The folders that can name the artist and the album, and whether the last one is an album.
-fn named(path: &str, folders: Vec<Range<usize>>) -> (Vec<Range<usize>>, bool) {
+pub(super) fn named(path: &str, folders: Vec<Range<usize>>) -> (Vec<Range<usize>>, bool) {
     let is_in = |folder: &Range<usize>, list: &[&str]| {
         list.contains(&&*path[folder.clone()].trim().to_lowercase())
     };
@@ -626,7 +631,7 @@ fn named(path: &str, folders: Vec<Range<usize>>) -> (Vec<Range<usize>>, bool) {
 }
 
 /// The number of a disc: `CD2`, `Disc Two`.
-fn disc_in(text: &str) -> Option<String> {
+pub(super) fn disc_in(text: &str) -> Option<String> {
     let disc = DISC.captures(text)?;
     let disc = &disc["disc"];
     let word = NUMBERS
@@ -1130,7 +1135,7 @@ fn same(a: &str, b: &str) -> bool {
 
 /// A name as people write it: `low_tide` and `Let.It.Be` have spaces, `S.O.S` and `will.i.am`
 /// have none.
-fn value(text: &str) -> String {
+pub(super) fn value(text: &str) -> String {
     let text = text.trim_matches(['-', '–', '—', '_', ' ']);
     let text = text.trim_end_matches(',');
     // `Let.It.Be`, but not `12.05.1999`

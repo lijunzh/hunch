@@ -19,9 +19,9 @@ pub(crate) mod zone_rules;
 
 use std::borrow::Cow;
 
-use reading::music;
+use reading::{music, named};
 
-use crate::hunch_result::HunchResult;
+use crate::hunch_result::{HunchResult, MediaType};
 use crate::matcher::engine;
 use crate::matcher::span::{MatchSpan, Property};
 use crate::tokenizer::{self, TokenStream};
@@ -190,6 +190,25 @@ impl Pipeline {
         let path = &*input.path;
         let result = self.pass2(path, &mut matches, &zone_map, &token_stream, None, None);
         self.with_what_was_said(result, &input)
+    }
+
+    /// Read a name as the type of media that the caller knows it to be.
+    ///
+    /// Music videos, audiobooks, podcasts and sport need it, because their names look like films,
+    /// episodes or songs. For [`MediaType::Music`] it helps names without a sound file's ending.
+    /// Films, episodes and extras are read as by [`run`](Self::run).
+    pub fn run_as(&self, input: &str, media_type: MediaType) -> HunchResult {
+        let path = limit_input(input);
+        if media_type == MediaType::Music && music::ending(path).is_some() {
+            return music::result(path, self.pass1(path).0);
+        }
+        let Some(kind) = named::kind_of(media_type) else {
+            return self.run(input);
+        };
+        // The release group and the other tags are found as in films.
+        let (mut tags, tokens, zones) = self.pass1(path);
+        let _ = self.pass2(path, &mut tags, &zones, &tokens, None, None);
+        named::result(path, kind, named::read(path, kind, &tags), &tags)
     }
 
     /// Parse a filename using sibling filenames for cross-file title detection.

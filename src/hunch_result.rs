@@ -44,7 +44,7 @@ pub enum Confidence {
 /// added in minor releases without a SemVer break. Downstream `match`es must
 /// include a wildcard arm.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "lowercase")]
+#[serde(rename_all = "snake_case")]
 #[non_exhaustive]
 pub enum MediaType {
     /// A standalone movie / film.
@@ -59,6 +59,33 @@ pub enum MediaType {
     /// [`artist`](HunchResult::artist), [`album`](HunchResult::album) and
     /// [`track`](HunchResult::track) are known if its folders and name say them.
     Music,
+    /// The video of a song, with its [`artist`](HunchResult::artist). Only if the caller says so
+    /// ([`hunch_as`](crate::hunch_as)), as for the types below.
+    MusicVideo,
+    /// A book that is read aloud, with its [`author`](HunchResult::author).
+    Audiobook,
+    /// An episode of a podcast. Its fields are those of a show's episode.
+    Podcast,
+    /// A game, race or fight. Its fields are those of a show's episode, with the league or event
+    /// as the show.
+    Sport,
+}
+
+impl MediaType {
+    /// How the type is written in JSON: `"music_video"`.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Movie => "movie",
+            Self::Episode => "episode",
+            Self::Extra => "extra",
+            Self::Music => "music",
+            Self::MusicVideo => "music_video",
+            Self::Audiobook => "audiobook",
+            Self::Podcast => "podcast",
+            Self::Sport => "sport",
+        }
+    }
 }
 
 /// The result of parsing a media filename.
@@ -282,6 +309,10 @@ impl HunchResult {
             "episode" => Some(MediaType::Episode),
             "extra" => Some(MediaType::Extra),
             "music" => Some(MediaType::Music),
+            "music_video" => Some(MediaType::MusicVideo),
+            "audiobook" => Some(MediaType::Audiobook),
+            "podcast" => Some(MediaType::Podcast),
+            "sport" => Some(MediaType::Sport),
             _ => None,
         }
     }
@@ -327,6 +358,11 @@ impl HunchResult {
     /// the song's name says more.
     pub fn artist(&self) -> Option<&str> {
         self.first(Property::Artist)
+    }
+
+    /// Who wrote an audiobook.
+    pub fn author(&self) -> Option<&str> {
+        self.first(Property::Author)
     }
 
     /// Whose album a song is on, if the song has an [`artist`](Self::artist) of its

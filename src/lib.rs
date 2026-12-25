@@ -167,6 +167,19 @@ pub fn hunch(input: &str) -> HunchResult {
     Pipeline::default().run(input)
 }
 
+/// Read a name as the type of media that you know it to be. See [`Pipeline::run_as`].
+///
+/// ```rust
+/// use hunch::{MediaType, hunch_as};
+///
+/// let book = hunch_as("The Night Ferry by Mara Quill.m4b", MediaType::Audiobook);
+/// assert_eq!(book.author(), Some("Mara Quill"));
+/// assert_eq!(book.title(), Some("The Night Ferry"));
+/// ```
+pub fn hunch_as(input: &str, media_type: MediaType) -> HunchResult {
+    Pipeline::default().run_as(input, media_type)
+}
+
 /// Parse a media filename using sibling filenames for improved title detection.
 ///
 /// When you have sibling files from the same directory, pass them here to
