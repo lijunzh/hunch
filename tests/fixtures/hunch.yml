@@ -1140,6 +1140,26 @@
   subtitle_language: fr
   release_group: GRP
 
+? [ABC] Dark Harbor - 01 [1080P][CHS&CHT].mkv
+? [ABC] Dark Harbor - 01 [1080P][CHS+CHT].mkv
+? [ABC] Dark Harbor - 01 [1080P][CHS_CHT].mkv
+? [ABC] Dark Harbor - 01 [1080P][CHS_JPN&CHT_JPN].mkv
+? [ABC] Dark Harbor - 01 [1080P][CHS][CHT].mkv
+? [ABC] Dark Harbor - 01 [1080P][CHS CHT].mkv
+? [ABC] Dark Harbor - 01 [1080P][CHS, CHT].mkv
+: title: Dark Harbor
+  episode: 1
+  release_group: ABC
+  subtitle_language: [Simplified Chinese, Traditional Chinese]
+  type: episode
+
+? [ABC] Dark Harbor - 01 [1080P][CHS].mkv
+: title: Dark Harbor
+  episode: 1
+  release_group: ABC
+  subtitle_language: Simplified Chinese
+  type: episode
+
 ? Dark.Harbor.S01E01.FRENCHSUB.1080p.mkv
 ? Dark.Harbor.S01E01.FRESUB.1080p.mkv
 : title: Dark Harbor
