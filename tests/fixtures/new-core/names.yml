@@ -850,3 +850,87 @@
   episode: 5
   part: 1
   episode_count: 3
+
+# --- What the old core read right, too, or a real name showed ---
+
+# Fansub names count episodes, also without a dash or a leading zero.
+? "[Group] Night Ferry 13 [1080p].mkv"
+: title: Night Ferry
+  episode: 13
+  release_group: Group
+  screen_size: 1080p
+  type: episode
+
+# A pack of a whole show, and the article belongs to its tag.
+? Dark.Harbor.The.Complete.Series.720p.BluRay.x264-GRP
+: title: Dark Harbor
+  other: Complete
+  screen_size: 720p
+  source: Blu-ray
+  video_codec: H.264
+  release_group: GRP
+  type: episode
+
+? Night Ferry The Final Cut (2017)/x.mkv
+: title: Night Ferry
+  year: 2017
+  edition: Final Cut
+  type: movie
+
+# A folder with a year and seasons in it is a show, whatever is above it.
+? library/The Web/Season 1/01 [1080p].mkv
+: title: The Web
+  season: 1
+  episode: 1
+  screen_size: 1080p
+  type: episode
+
+? library/Extras (2017)/Season 1/01.mkv
+: title: Extras
+  year: 2017
+  season: 1
+  episode: 1
+  type: episode
+
+# A number behind the year can count the languages of a film's subtitles.
+? Night Ferry (2017)_05_Spain.srt
+: title: Night Ferry
+  year: 2017
+  type: movie
+
+# A sample says what the file is, unless a year or a number is right behind the word.
+? Night.Ferry.2017.1080p.BluRay.x264-GRP/Sample/sample.mkv
+: title: Night Ferry
+  year: 2017
+  screen_size: 1080p
+  source: Blu-ray
+  video_codec: H.264
+  other: Sample
+  type: extra
+
+? Night Ferry-sample.mkv
+: title: Night Ferry
+  other: Sample
+  type: movie
+
+? "[Group] Free Sample - 05.mkv"
+: title: Free Sample
+  episode: 5
+  release_group: Group
+  type: episode
+
+? Night.Ferry.The.Complete.Season.1.720p.WEB-DL.x264-GRP
+: title: Night Ferry
+  other: Complete
+  season: 1
+  screen_size: 720p
+  source: Web
+  video_codec: H.264
+  release_group: GRP
+  type: episode
+
+? Night Ferry Complete Second Season DVDRip.mkv
+: title: Night Ferry
+  other: [Complete, Rip]
+  source: DVD
+  type: episode

@@ -6,7 +6,7 @@
 
 use std::ops::Range;
 
-use super::{is_marker, log};
+use super::{has_season_below, is_marker, log};
 use crate::matcher::span::{MatchSpan, Property};
 use crate::pipeline::clues::folder_years::{folders, has_film_with_year};
 use crate::pipeline::clues::zone_rules::is_in_capitals;
@@ -52,10 +52,13 @@ const FILLERS: &[&str] = &[
 
 /// What a pack can be: `Complete Night Ferry Collection`.
 const PACKS: &[&str] = &[
+    "box",
     "boxset",
     "collection",
+    "miniseries",
     "pack",
     "saga",
+    "season",
     "seasons",
     "series",
     "trilogy",
@@ -266,6 +269,15 @@ impl Region<'_> {
         if !has_words(behind) && !is_first && !is_kind && behind.contains(char::is_alphanumeric) {
             return (TAG, "it says which version this is");
         }
+        // `Free.Sample.2012`, `[Group] Free Sample - 05`, but not `Night Ferry-sample`
+        if m.value == "Sample" && (touches_end || is_first && self.after(m).starts_with('-')) {
+            let is_title = self.is_marked() || self.is_before_number() || self.is_dashed();
+            let is_title = is_title && !is_first;
+            return (
+                !is_title,
+                "it says what the file is, unless a year or number follows",
+            );
+        }
         self.judge_by_look(m, is_first, touches_end)
             .unwrap_or_else(|| self.judge_by_place(m, is_first, touches_end))
     }
@@ -321,9 +333,17 @@ impl Region<'_> {
         if self.is_set_off(m, touches_end && !is_word) {
             return Some((TAG, "another separator sets it off"));
         }
-        // `Complete Night Ferry Collection`
+        // `Complete Night Ferry Collection`, `Night Ferry The Complete Series`,
+        // `Night Ferry Complete Second Season`, `Night.Ferry.The.Complete.Season.1`
         let is_pack = |word: &String| PACKS.contains(&word.as_str());
-        if is_first && m.value == "Complete" && lower_words(self.after(m)).iter().any(is_pack) {
+        let behind = lower_words(self.after(m));
+        let next = lower_words(&self.input[m.end..self.name.end.max(m.end)]);
+        let is_of_pack = next.first().is_some_and(is_pack)
+            || behind
+                .iter()
+                .take(if is_first { usize::MAX } else { 2 })
+                .any(is_pack);
+        if m.value == "Complete" && is_of_pack {
             return Some((TAG, "it says how much the name holds"));
         }
         let stands_out = self.stands_out(m, is_first);
@@ -716,7 +736,11 @@ impl Region<'_> {
                         title_of_folders(&self.input[..self.name.start], self.matches).is_some()
                     }
                 };
-                (!is_tag || is_bracketed) && !is_elsewhere()
+                // `Extras (2005)/Season 1/`
+                let is_show =
+                    is_bracketed && !self.is_file && has_season_below(self.input, self.name.end);
+                let is_named = has_article || is_show;
+                is_named || ((!is_tag || is_bracketed) && !is_elsewhere())
             }
             End::Tag => has_article || (is_word && first.property != Property::Language),
             // `The Dutch/`, but not `tv/` or `English/Dark Harbor/`.

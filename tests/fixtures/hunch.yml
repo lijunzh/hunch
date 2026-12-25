@@ -713,11 +713,6 @@
   season: 2
   episode: 5
 
-# Without a leading zero, the number may be part of the title.
-? "[Group] Night Ferry 13 [1080p].mkv"
-: title: Night Ferry 13
-  release_group: Group
-
 ? "[Group] Night Ferry 13 - 24 [1080p].mkv"
 : title: Night Ferry 13
   episode: 24
