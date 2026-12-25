@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-c051964c.js";
+            window.path_to_searchindex_js = "../searchindex-4bf3c21a.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-a419962a.js"></script>
@@ -184,7 +184,7 @@
 <h2 id="how-accurate-hunch-is"><a class="header" href="#how-accurate-hunch-is">How accurate hunch is</a></h2>
 <p>On 226 names that it isn’t tuned on, hunch gets <strong>89.8%</strong> completely right: the
 title, and the season, episode, date or year (December 2026, hunch
-v2.10.1). The names come from the parser tests of
+v2.12.0). The names come from the parser tests of
 <a href="https://github.com/Sonarr/Sonarr">Sonarr</a> and
 <a href="https://github.com/Radarr/Radarr">Radarr</a>, so many are hard cases. They are only
 counted, never read to fix something.</p>
@@ -226,8 +226,8 @@ useful for real media libraries.</p>
 of guessit. The times are processor time on an M4 Max, without the start of the
 program. <code>python3 .github/scripts/exam.py &lt;hunch program&gt; &lt;guessit program&gt;</code>
 repeats the first row.</p>
-<p>hunch passes <strong>1,308 of the 1,629 cases (80.3%)</strong> in the test suite of guessit
-v4.5.5 (December 2026, hunch v2.11.0). By property:</p>
+<p>hunch passes <strong>1,302 of the 1,629 cases (79.9%)</strong> in the test suite of guessit
+v4.5.5 (December 2026, hunch v2.12.0). By property:</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -236,8 +236,8 @@ v4.5.5 (December 2026, hunch v2.11.0). By property:</p>
 <tbody>
 <tr><td><code>video_codec</code></td><td>98.4%</td></tr>
 <tr><td><code>source</code></td><td>97.0%</td></tr>
-<tr><td><code>type</code></td><td>96.0%</td></tr>
 <tr><td><code>season</code></td><td>95.8%</td></tr>
+<tr><td><code>type</code></td><td>95.2%</td></tr>
 <tr><td><code>episode</code></td><td>94.2%</td></tr>
 <tr><td><code>release_group</code></td><td>91.3%</td></tr>
 <tr><td><code>title</code></td><td>90.9%</td></tr>
@@ -247,7 +247,8 @@ v4.5.5 (December 2026, hunch v2.11.0). By property:</p>
 </table>
 </div>
 <p><code>cargo test compatibility_report --release -- --ignored --nocapture</code> prints the
-whole table.</p>
+whole table. Eight of the wrong types are samples (<code>….sample.mkv</code>), which hunch
+calls extras.</p>
 <p>These differences are on purpose, so they don’t count as wrong above:</p>
 <div class="table-wrapper">
 <table>
