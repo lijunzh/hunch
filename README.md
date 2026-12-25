@@ -5,9 +5,9 @@
 [![Docs](https://img.shields.io/docsrs/hunch)](https://docs.rs/hunch)
 [![License](https://img.shields.io/crates/l/hunch.svg)](https://github.com/lijunzh/hunch/blob/main/LICENSE)
 
-**hunch reads the file name of a movie, TV episode or anime and returns what it
-says as data:** title, year, season, episode, codec and more than 50 properties
-in all. It works offline, as a command line tool and as a Rust library.
+**hunch reads the file name of a movie, TV episode, anime or song and returns what
+it says as data:** title, year, season, episode, artist, codec and more than 50
+properties in all. It works offline, as a command line tool and as a Rust library.
 
 ## Goal
 
@@ -17,8 +17,7 @@ hunch should say so instead of guessing silently.
 
 The same input always gives the same result, without a network or a database.
 hunch is inspired by [guessit](https://github.com/guessit-io/guessit) and
-measured against it, with rules of its own:
-[how accurate it is, and what it can't read](https://lijunzh.github.io/hunch/user-guide/known-limitations.html).
+measured against it, with rules of its own.
 
 ## Quick Start
 
@@ -27,6 +26,9 @@ brew install lijunzh/hunch/hunch   # macOS/Linux
 cargo install hunch                 # from source
 cargo binstall hunch                # pre-built binary
 ```
+
+Or download a [binary](https://github.com/lijunzh/hunch/releases/latest) for Linux,
+macOS or Windows.
 
 ### CLI
 
@@ -46,32 +48,55 @@ $ hunch "The.Walking.Dead.S05E03.720p.BluRay.x264-DEMAND.mkv"
 }
 ```
 
-**A whole library:** `hunch --batch /path/to/tv/ -r -j` prints one JSON object per
-media file, with `_confidence` (`high`, `medium` or `low`). The files of a folder
-help to read each other.
+A song's folders say whose it is:
 
-**From Python or another language:** keep one `hunch -j -` open, write one name
-per line and read one line of JSON for each. Start with the
-[example in Python](https://lijunzh.github.io/hunch/user-guide/user-manual.html#from-python-or-another-language).
+```bash
+$ hunch "Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac"
+{
+  "album": "Night Ferry",
+  "artist": "Harbor Lights",
+  "audio_codec": "FLAC",
+  "container": "flac",
+  "mimetype": "audio/flac",
+  "title": "Low Tide",
+  "track": 3,
+  "type": "music",
+  "year": 2017
+}
+```
 
-**Songs in folders** (from version 2.12 on): `Harbor Lights/Night Ferry (2017)/03 - Low
-Tide.flac` has the type `music`, with artist, album, year and track. So does an album's
-name that says `FLAC` or `MP3` (after version 2.14.0). See
-[Music](https://lijunzh.github.io/hunch/user-guide/user-manual.html#music).
+Many names at once give one line of JSON each, with `_confidence` (`high`, `medium`
+or `low`):
 
-**Films and episodes, if you know which:** `hunch --type movie "Night Ferry 13.mkv"`
-is the film "Night Ferry 13", `--type episode` makes it episode 13.
+```bash
+hunch --batch /path/to/tv/ -r -j   # a whole library; episodes in a folder help to read each other
+hunch -j - < names.txt             # one name per line, from a file or another program
+```
 
-**Audiobooks, podcasts, music videos and sport** (from version 2.13 on) look like
-other types, so say what they are: `hunch --type audiobook "The Night Ferry by Mara
-Quill.m4b"`. See [If you know the
-type](https://lijunzh.github.io/hunch/user-guide/user-manual.html#if-you-know-the-type).
+To call hunch from Python or another language, start with
+[this example](https://lijunzh.github.io/hunch/user-guide/user-manual.html#from-python-or-another-language).
 
-**Videos from YouTube:** `Official Trailer`, `Full Movie` and the like are no part
-of the title, and trailers have the type `extra`. See
-[Titles of videos](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#titles-of-videos).
+## What it reads
 
-### Library
+| | How well |
+|---|---|
+| **Movies, TV episodes, anime** | What hunch is made for: [how accurate it is](https://lijunzh.github.io/hunch/user-guide/known-limitations.html) |
+| **Trailers and other extras** | Have the type `extra`, also with the names that [videos on YouTube](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#titles-of-videos) have |
+| **Songs in folders** | Good if they are sorted as `Artist/Album/03 - Song.flac`: [Music](https://lijunzh.github.io/hunch/user-guide/user-manual.html#music) |
+| **Albums by name, songs from YouTube** | Weaker, so add `--type music`. After version 2.14.0, an album's name that says `FLAC` or `MP3` doesn't need it |
+| **Music videos, audiobooks, podcasts, sport** | First versions, and only with `--type`, because they look like other types |
+
+### Limits
+
+- **It reads names only:** not the tags inside a file, and no database. It doesn't
+  rename anything either.
+- **Some names can mean two things.** `Night Ferry 13.mkv` is read as episode 13. If you
+  know better, say so: `--type movie` makes it the film "Night Ferry 13"
+  ([all types](https://lijunzh.github.io/hunch/user-guide/user-manual.html#if-you-know-the-type)).
+- **Some can't be read reliably at all:**
+  [what hunch can't read](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#what-hunch-cant-read).
+
+## Rust library
 
 ```bash
 cargo add hunch
