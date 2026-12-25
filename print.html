@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-c61fa78b.js";
+            window.path_to_searchindex_js = "searchindex-373e6cc3.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-a419962a.js"></script>
@@ -220,7 +220,8 @@ help to read each other.</p>
 <p><strong>From Python or another language:</strong> keep one <code>hunch -j -</code> open, write one name
 per line and read one line of JSON for each. Start with the
 <a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#from-python-or-another-language">example in Python</a>.</p>
-<p><strong>Songs in folders</strong> (from version 2.12 on): <code>Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac</code> has the type <code>music</code>, with artist, album, year and track. See
+<p><strong>Songs in folders</strong> (from version 2.12 on): <code>Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac</code> has the type <code>music</code>, with artist, album, year and track. So does an album’s
+name that says <code>FLAC</code> or <code>MP3</code> (after version 2.14.0). See
 <a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#music">Music</a>.</p>
 <p><strong>Films and episodes, if you know which:</strong> <code>hunch --type movie "Night Ferry 13.mkv"</code>
 is the film “Night Ferry 13”, <code>--type episode</code> makes it episode 13.</p>
@@ -332,7 +333,7 @@ hunch --type sport -j - &lt; matches.txt
 <tr><td><code>audiobook</code></td><td>A song, or a film if the name has no sound file’s ending</td><td><code>author</code>, <code>title</code>; for the parts of a book <code>track</code> and <code>disc</code>, too</td></tr>
 <tr><td><code>podcast</code></td><td>A song, an episode, or a film</td><td><code>title</code> (the podcast’s), <code>episode</code> or <code>date</code>, <code>episode_title</code></td></tr>
 <tr><td><code>sport</code></td><td>A film, an episode, or an extra (<code>Final</code>)</td><td><code>title</code> (the league or event), <code>date</code> or <code>episode</code> (the round), <code>episode_title</code> (the game)</td></tr>
-<tr><td><code>music</code></td><td>A film, if the name has no sound file’s ending</td><td><code>artist</code> and <code>title</code>, or <code>album</code> if the name says what its sound is, such as <code>[FLAC]</code></td></tr>
+<tr><td><code>music</code></td><td>A film, if the name has no sound file’s ending and doesn’t <a href="#music">say how it is stored</a></td><td><code>artist</code> and <code>title</code>, or <code>album</code> if the name says what its sound is, such as <code>[FLAC]</code></td></tr>
 </tbody>
 </table>
 </div>
@@ -788,6 +789,13 @@ gives the same.</li>
 name can tell. Otherwise the folder above counts as the artist, and the
 confidence is <code>medium</code> at most.</li>
 <li><strong><code>edition</code> is what the album’s folder says,</strong> such as “2011 Remaster”.</li>
+<li><strong>An album’s name is enough if it says how the music is stored</strong> (from the version
+after 2.14.0 on): <code>FLAC</code>, <code>MP3</code>, a bit rate such as <code>320 kbps</code>, <code>24Bit</code> or <code>96kHz</code>.
+<code>Harbor Lights - Night Ferry (2017) [FLAC]</code> has the type <code>music</code>, an <code>artist</code> and
+an <code>album</code>, but no <code>title</code>. It stays a film, an episode or an extra if hunch
+finds a sign of one, such as <code>1080p</code>, <code>x264</code>, <code>HDR</code>, <code>BluRay</code>, <code>WEB-DL</code>, a season,
+an episode’s number, <code>Trailer</code>, a database id or a video’s ending. A folder’s name
+with a slash behind it is read as before.</li>
 <li><strong>Sound files are</strong> <code>.aac</code>, <code>.aif</code>, <code>.aiff</code>, <code>.ape</code>, <code>.dff</code>, <code>.dsf</code>, <code>.flac</code>,
 <code>.m4a</code>, <code>.m4b</code>, <code>.mp3</code>, <code>.oga</code>, <code>.ogg</code>, <code>.opus</code>, <code>.wav</code>, <code>.wma</code> and <code>.wv</code>.
 Audiobooks are read as music, too.</li>
@@ -800,7 +808,8 @@ dots for spaces and end with their codec: <code>Night.Ferry.2017.x264.AAC</code>
 called <code>theme</code>, such as <code>theme.mp3</code>, which media servers play behind the menu
 of a film or show.</li>
 <li><strong>Videos of songs</strong> are read as films, unless you <a href="#if-you-know-the-type">say what they
-are</a>. So are albums whose name has no file’s ending.</li>
+are</a>. So are albums whose name has neither a sound file’s
+ending nor a word such as <code>[FLAC]</code>.</li>
 </ul>
 <hr>
 <h2 id="faq"><a class="header" href="#faq">FAQ</a></h2>
