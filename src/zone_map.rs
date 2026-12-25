@@ -355,7 +355,7 @@ fn build_dir_zones(input: &str, token_stream: &TokenStream) -> Vec<SegmentZone> 
 ///
 /// ⚠️ **Heuristic fallback** — the "last candidate = year" rule is
 /// a positional heuristic. The principled solution is cross-file context
-/// (`pipeline/classic/invariance.rs`): if siblings share "2001" in the same position,
+/// (`pipeline/videos/invariance.rs`): if siblings share "2001" in the same position,
 /// it's title, not year. This fallback is acceptable until context-based
 /// year resolution is implemented.
 fn disambiguate_years(input: &str, fn_start: usize, _tech_zone_start: usize) -> Option<YearInfo> {

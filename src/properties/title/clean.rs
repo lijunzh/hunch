@@ -29,12 +29,20 @@ use std::sync::LazyLock;
 /// Standard title cleaning: separators → spaces, brackets stripped,
 /// trailing `Part N` / `Season N` / bonus markers removed.
 pub(crate) fn clean_title(raw: &str) -> String {
+    strip_trailing_keywords(&clean_words(raw))
+}
+
+/// [`clean_title`] for a name in which a `Part II` that is still there belongs to the title.
+pub(crate) fn clean_title_with_part(raw: &str) -> String {
+    strip_trailing_markers(&clean_words(raw))
+}
+
+fn clean_words(raw: &str) -> String {
     let s = strip_leading_brackets(raw);
     let s = strip_paren_year(&s);
     let s = strip_paren_groups(&s);
     let s = normalize_separators(&s, DashPolicy::WordDashOnly);
-    let s = trim_trailing_punct(&s);
-    strip_trailing_keywords(&s)
+    trim_trailing_punct(&s)
 }
 
 /// Episode-title cleaning: same as [`clean_title`] but keeps trailing
@@ -75,7 +83,7 @@ pub(super) fn clean_title_preserve_dashes(raw: &str) -> String {
 
 /// Clean a title that a year ends. Like [`clean_dashed_title`], but `Part II`
 /// is part of such a title: `Dune Part Two (2024)`.
-pub(super) fn clean_title_before_year(raw: &str) -> String {
+pub(crate) fn clean_title_before_year(raw: &str) -> String {
     trim_trailing_punct(&strip_trailing_markers(&clean_title_preserve_dashes(raw)))
 }
 
@@ -394,7 +402,7 @@ static RE_MARKER_BEFORE_NUMBER: LazyLock<regex::Regex> = LazyLock::new(|| {
 
 /// Drop the word that belongs to the number after the title: `Show Episode`,
 /// if `366v2` follows.
-pub(super) fn strip_marker_before_number(title: &str) -> String {
+pub(crate) fn strip_marker_before_number(title: &str) -> String {
     strip_if_nonempty(title, &RE_MARKER_BEFORE_NUMBER)
 }
 
@@ -511,7 +519,7 @@ pub(super) fn is_likely_extension(ext: &str) -> bool {
 }
 
 /// Detect if a title looks like a scene abbreviation.
-pub(super) fn is_abbreviated(title: &str) -> bool {
+pub(crate) fn is_abbreviated(title: &str) -> bool {
     let segments: Vec<&str> = title
         .split(|c: char| c.is_whitespace() || c == '-')
         .collect();
@@ -564,7 +572,7 @@ pub(super) fn casing_score(s: &str) -> i32 {
 ///
 /// Ties go to `a` (left-hand argument), via `>=`. Callers rely on this
 /// stable choice when the scores are identical.
-pub(super) fn pick_better_casing<'a>(a: &'a str, b: &'a str) -> &'a str {
+pub(crate) fn pick_better_casing<'a>(a: &'a str, b: &'a str) -> &'a str {
     if casing_score(a) >= casing_score(b) {
         a
     } else {
@@ -713,7 +721,7 @@ pub(crate) fn is_generic_dir(name: &str) -> bool {
 
 /// Whether a title is only the name of a season's folder that isn't on the
 /// lists above: `S01`, `1st Season`, `Series 1`.
-pub(super) fn is_season_name(title: &str) -> bool {
+pub(crate) fn is_season_name(title: &str) -> bool {
     static SEASON: LazyLock<regex::Regex> = LazyLock::new(|| {
         regex::Regex::new(
             r"(?i)^(?:S\d{1,3}|\d{1,2}(?:st|nd|rd|th) Season|Series (?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten))$",

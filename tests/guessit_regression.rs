@@ -12,7 +12,7 @@
 mod helpers;
 
 use helpers::{TestCase, known_wrong, load_test_cases};
-use hunch::hunch;
+use hunch::{Pipeline, hunch};
 use std::collections::HashMap;
 
 // ── Language normalization ──────────────────────────────────────────
@@ -91,8 +91,8 @@ struct PropResult {
 }
 
 /// Check a test case, returning per-property pass/fail and overall failures.
-fn check(tc: &TestCase) -> (Vec<PropResult>, Vec<String>) {
-    let result = hunch(&tc.filename);
+fn check(tc: &TestCase, pipeline: &Pipeline) -> (Vec<PropResult>, Vec<String>) {
+    let result = pipeline.run(&tc.filename);
     let got = result.to_flat_map();
     let mut prop_results = Vec::new();
     let mut failures = Vec::new();
@@ -242,17 +242,23 @@ fn names_wrong_are_the_known_ones() {
         assert!(!suite.is_empty(), "No test cases loaded from {path}");
         cases.extend(suite.into_iter().map(|case| (*label, case)));
     }
-    let wrong = known_wrong::parallel(&cases, |(label, case)| {
-        let (properties, _) = check(case);
-        let failed = properties.into_iter().filter(|p| !p.passed);
-        let mut names: Vec<String> = failed.map(|p| p.property).collect();
-        names.sort();
-        names.dedup();
-        let name = case.filename.replace(['\t', '\n'], " ");
-        (!names.is_empty()).then(|| format!("{}\t{label}\t{name}", names.join(",")))
-    });
-    let wrong: Vec<String> = wrong.into_iter().flatten().collect();
-    known_wrong::check("tests/fixtures/guessit-wrong.tsv", &wrong);
+    let wrong_on = |pipeline: &Pipeline| -> Vec<String> {
+        let wrong = known_wrong::parallel(&cases, |(label, case)| {
+            let (properties, _) = check(case, pipeline);
+            let failed = properties.into_iter().filter(|p| !p.passed);
+            let mut names: Vec<String> = failed.map(|p| p.property).collect();
+            names.sort();
+            names.dedup();
+            let name = case.filename.replace(['\t', '\n'], " ");
+            (!names.is_empty()).then(|| format!("{}\t{label}\t{name}", names.join(",")))
+        });
+        wrong.into_iter().flatten().collect()
+    };
+    let list = "tests/fixtures/guessit-wrong.tsv";
+    let wrong = wrong_on(&Pipeline::new());
+    known_wrong::check(list, &wrong);
+    let on_new_core = wrong_on(&Pipeline::new().with_new_core());
+    known_wrong::check_new_core(list, &wrong, &on_new_core);
 }
 
 // ── hunch's own names ───────────────────────────────────────────────
@@ -285,12 +291,29 @@ const COMPLETE: &[&str] = &[
 /// do, not a difference of opinion.
 #[test]
 fn own_names_wrong_are_the_known_ones() {
+    let names = "tests/fixtures/hunch.yml";
+    let list = "tests/fixtures/hunch-wrong.tsv";
+    let wrong = own_names_wrong_on(&Pipeline::new(), names);
+    known_wrong::check(list, &wrong);
+    let on_new_core = own_names_wrong_on(&Pipeline::new().with_new_core(), names);
+    known_wrong::check_new_core(list, &wrong, &on_new_core);
+}
+
+/// Names that the new core was made for. They move to hunch.yml when users get it.
+#[test]
+fn the_new_core_reads_its_own_names() {
+    let names = "tests/fixtures/new-core/names.yml";
+    let wrong = own_names_wrong_on(&Pipeline::new().with_new_core(), names);
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+fn own_names_wrong_on(pipeline: &Pipeline, names: &str) -> Vec<String> {
     let mut wrong = Vec::new();
-    for case in load_test_cases("tests/fixtures/hunch.yml") {
-        let (properties, _) = check(&case);
+    for case in load_test_cases(names) {
+        let (properties, _) = check(&case, pipeline);
         let failed = properties.into_iter().filter(|p| !p.passed);
         let mut names: Vec<String> = failed.map(|p| p.property).collect();
-        let got = hunch(&case.filename).to_flat_map();
+        let got = pipeline.run(&case.filename).to_flat_map();
         for property in COMPLETE {
             let is_extra = got.contains_key(*property) && !case.expected.contains_key(*property);
             let year_of_date = *property == "year" && case.expected.contains_key("date");
@@ -303,7 +326,7 @@ fn own_names_wrong_are_the_known_ones() {
             wrong.push(format!("{}\t{}", names.join(","), case.filename));
         }
     }
-    known_wrong::check("tests/fixtures/hunch-wrong.tsv", &wrong);
+    wrong
 }
 
 /// Apps cut the extension off, and folders have none. It says nothing about the
@@ -401,6 +424,7 @@ fn compatibility_report() {
     // HUNCH_RESULTS=<path> writes one line per case ("PASS|FAIL<TAB>file<TAB>
     // filename<TAB>failures"), for diffing two runs or two fixture sets.
     let mut results_log: Vec<String> = Vec::new();
+    let pipeline = Pipeline::new();
 
     for (label, path) in ALL_FIXTURES {
         let cases = load_test_cases(path);
@@ -408,7 +432,7 @@ fn compatibility_report() {
 
         for tc in &cases {
             total_cases += 1;
-            let (prop_results, failures) = check(tc);
+            let (prop_results, failures) = check(tc, &pipeline);
 
             for pr in &prop_results {
                 let entry = prop_stats.entry(pr.property.clone()).or_insert((0, 0));
