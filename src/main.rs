@@ -46,31 +46,31 @@ const SOUND_EXTENSIONS: &[&str] = &[
     hunch 'S01E03.mkv' --context /path/to/show/
 
   Parse many names, one per line, from a file or another program:
-    hunch -j - < names.txt
+    hunch --json - < names.txt
 
   Parse a playlist from YouTube, one folder for each show:
-    hunch --batch /path/to/playlist/ -j
+    hunch --batch /path/to/playlist/ --json
 
   Batch-parse a single directory:
-    hunch --batch /path/to/show/ -j
+    hunch --batch /path/to/show/ --json
 
   Batch-parse an entire media library (RECOMMENDED):
-    hunch --batch /path/to/tv/ -r -j
+    hunch --batch /path/to/tv/ --recursive --json
 
-    The -r flag recurses into subdirectories and preserves the full
+    The --recursive flag recurses into subdirectories and preserves the full
     relative path (e.g. tv/Anime/Show/Extra/file.mkv). This gives
     the parser critical context from directory names like 'tv/',
     'Anime/', 'Season 1/' for accurate type detection.
 
-    Without -r, files in deep subdirectories lose their path context
+    Without --recursive, files in deep subdirectories lose their path context
     and bonus content may be misclassified as movies.
 
   Read songs by their folders (Artist/Album/03 - Song.flac):
-    hunch --batch /path/to/music/ -r -j"
+    hunch --batch /path/to/music/ --recursive --json"
 )]
 #[command(version)]
 struct Cli {
-    /// Filename or release name to parse; with -j, `-` reads them from
+    /// Filename or release name to parse; with --json, `-` reads them from
     /// standard input, one per line.
     #[arg(conflicts_with = "batch_dir")]
     filename: Vec<String>,
@@ -81,8 +81,8 @@ struct Cli {
 
     /// Parse all media files in a directory (siblings used as mutual context).
     ///
-    /// For media libraries, use with -r to preserve full path context:
-    ///   hunch --batch /path/to/tv/ -r -j
+    /// For media libraries, use with --recursive to preserve full path context:
+    ///   hunch --batch /path/to/tv/ --recursive --json
     #[arg(long = "batch", value_name = "DIR", conflicts_with_all = ["context_dir", "filename"])]
     batch_dir: Option<PathBuf>,
 
@@ -116,7 +116,7 @@ fn main() {
 
     let names_from_stdin = cli.filename.iter().any(|name| name == "-");
     if names_from_stdin && (cli.filename.len() > 1 || cli.context_dir.is_some() || !cli.json) {
-        let message = "'-' reads names from standard input and only works as 'hunch -j -'. \
+        let message = "'-' reads names from standard input and only works as 'hunch --json -'. \
                        For a file called '-', write './-'";
         Cli::command()
             .error(ErrorKind::ArgumentConflict, message)
@@ -161,7 +161,7 @@ fn main() {
     if cli.filename.is_empty() {
         eprintln!("Usage: hunch <filename>");
         eprintln!("       hunch --batch <dir>");
-        eprintln!("       hunch -j -   (reads names from standard input)");
+        eprintln!("       hunch --json -   (reads names from standard input)");
         std::process::exit(1);
     }
 
@@ -800,9 +800,9 @@ fn warn_if_subdirs_have_media(batch_dir: &Path) {
     let dir_display = shell_arg(&batch_dir.to_string_lossy(), "<dir>");
     eprintln!(
         "hint: found media files in {n} subdirector{} being skipped. \
-         Use -r to include them\n      \
+         Use --recursive to include them\n      \
          with full path context (improves type detection and title extraction).\n      \
-         Example: hunch --batch {dir_display} -r -j",
+         Example: hunch --batch {dir_display} --recursive --json",
         if n == 1 { "y" } else { "ies" },
     );
 }

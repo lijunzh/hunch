@@ -184,7 +184,10 @@ fn suggested_commands_are_safe_to_paste() {
 
     touch(tmp.path(), &["my dir/sub/a.mkv"]);
     let out = run(&["--batch", "my dir"], tmp.path());
-    assert_eq!(pasted(&out.stderr, "hunch --batch ", " -r -j"), "my dir");
+    assert_eq!(
+        pasted(&out.stderr, "hunch --batch ", " --recursive --json"),
+        "my dir"
+    );
 }
 
 #[test]

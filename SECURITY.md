@@ -12,7 +12,7 @@ parent-directory path context) and produces structured metadata. It does
 - Persist any state to disk (the library is pure; the CLI only writes
   structured output to stdout)
 
-The CLI does perform **directory traversal** (`hunch --batch -r`),
+The CLI does perform **directory traversal** (`hunch --batch --recursive`),
 which is explicitly hardened: depth-bounded (`MAX_WALK_DEPTH = 32`)
 and symlink-skipping. See the rustdoc on
 [`walk_dir`](https://github.com/lijunzh/hunch/blob/main/src/main.rs) for the full threat-model rationale.
@@ -80,7 +80,7 @@ In-scope vulnerabilities include (but are not limited to):
 - **Denial of service** via crafted filenames or directory layouts
   (panics, stack overflows, unbounded resource consumption, regex
   catastrophic backtracking)
-- **Path traversal / sandbox escape** in the CLI's `--batch -r` mode
+- **Path traversal / sandbox escape** in the CLI's `--batch --recursive` mode
 - **Vulnerabilities in dependencies** that are exploitable through
   `hunch`'s public API
 

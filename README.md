@@ -69,8 +69,11 @@ Many names at once give one line of JSON each, with `_confidence` (`high`, `medi
 or `low`):
 
 ```bash
-hunch --batch /path/to/tv/ -r -j   # a whole library; episodes in a folder help to read each other
-hunch -j - < names.txt             # one name per line, from a file or another program
+# A whole library; episodes in a folder help to read each other
+hunch --batch /path/to/tv/ --recursive --json
+
+# One name per line, from a file or another program
+hunch --json - < names.txt
 ```
 
 To call hunch from Python or another language, start with
