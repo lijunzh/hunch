@@ -310,9 +310,9 @@ fn a_title_from_above_reaches_videos_beside_songs() {
     assert_eq!(results[1].title(), Some("Low Tide"));
 }
 
-/// The hint to try `--context` is for films and shows.
+/// The hint for a low confidence is for films and shows.
 #[test]
-fn an_uncertain_song_has_no_hint_for_context() {
+fn an_uncertain_song_has_no_hint() {
     let stderr = |name: &str| {
         let output = Command::new(env!("CARGO_BIN_EXE_hunch"))
             .arg(name)
@@ -320,6 +320,6 @@ fn an_uncertain_song_has_no_hint_for_context() {
             .unwrap();
         String::from_utf8(output.stderr).unwrap()
     };
-    assert!(stderr("Night Ferry.mkv").contains("--context"));
+    assert!(stderr("Night Ferry.mkv").contains("Low confidence"));
     assert_eq!(stderr("Low Tide.mp3"), "");
 }
