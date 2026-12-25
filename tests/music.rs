@@ -93,8 +93,15 @@ fn an_album_keeps_a_title_that_looks_like_a_tag() {
     ] {
         assert_eq!(album_of(name), "Night Ferry", "{name}");
     }
-    let edition = hunch("Harbor Lights - Night Ferry (2017) FLAC (2019 Remaster) [Mara]/03.flac");
-    assert_eq!(edition.edition(), Some("2019 Remaster"));
+    for (behind, edition) in [
+        ("FLAC (2019 Remaster) [Mara]", "2019 Remaster"),
+        ("[FLAC] (Live)", "Live"),
+    ] {
+        let song = hunch(&format!(
+            "Harbor Lights - Night Ferry (2017) {behind}/03.flac"
+        ));
+        assert_eq!(song.edition(), Some(edition), "{behind}");
+    }
 }
 
 #[test]
