@@ -312,7 +312,7 @@ fn a_title_from_above_reaches_videos_beside_songs() {
 
 /// The hint for a low confidence is for films and shows.
 #[test]
-fn an_uncertain_song_has_no_hint_for_context() {
+fn an_uncertain_song_has_no_hint() {
     let stderr = |name: &str| {
         let output = Command::new(env!("CARGO_BIN_EXE_hunch"))
             .arg(name)

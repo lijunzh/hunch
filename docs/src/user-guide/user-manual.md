@@ -58,7 +58,7 @@ hunch --batch /path/to/movies/ --recursive --json
 | `--batch <DIR>` | Parse all media files in a directory |
 | `-r`, `--recursive` | Recurse into subdirectories (with `--batch`). Symlinks are skipped (loop-safe, sandbox-safe), and traversal stops at 32 levels deep. |
 | `--type <TYPE>` | What you know the names to be ([more](#if-you-know-the-type)). Films, shows and songs can do without it |
-| `-j`, `--json` | How results are printed: one line of JSON each, with [`_filename` and `_confidence`](#scripts-and-ai-agents). Without it, each is JSON over several lines. Which files are read is up to `--batch` |
+| `-j`, `--json` | How results are printed: one line of JSON each, with [`_filename` and `_confidence`](#scripts-and-ai-agents). Without it, each is JSON over several lines. (`--batch` is about which files are read, not how they are printed.) |
 | `--json -` | Read the names from standard input, one per line ([example](#from-python-or-another-language)) |
 | `-v`, `--verbose` | Enable debug logging |
 
@@ -126,9 +126,8 @@ properties, it carries fields that start with an underscore:
 With `--batch`, files whose names are not valid UTF-8 are skipped, with a
 warning on stderr.
 
-The exit code is 0 if the names were read, also when the confidence is `low`; 1 if
-there was nothing to read, such as a folder that is missing or has no media files; and
-2 for a wrong option.
+The exit code is 0 if the names were read, also when the confidence is `low`; 1 if no
+name was given, or a folder is missing or has no media files; and 2 for a wrong option.
 
 ```bash
 $ hunch --json "The Matrix (1999) {imdb-tt0133093}.mkv"
@@ -312,7 +311,7 @@ fn main() {
     match result.confidence() {
         Confidence::High   => println!("Confident parse"),
         Confidence::Medium => println!("Reasonable parse"),
-        Confidence::Low    => println!("Consider using --context"),
+        Confidence::Low    => println!("Check it, or give the path from the show's folder"),
         // `Confidence` is `#[non_exhaustive]` so future variants land
         // without forcing a major-version bump. Add a wildcard arm to
         // your `match`es:

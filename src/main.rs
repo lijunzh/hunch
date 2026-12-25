@@ -43,7 +43,7 @@ const SOUND_EXTENSIONS: &[&str] = &[
     hunch 'Show.S01E03.720p.BluRay.x264-GROUP.mkv'
 
   Parse with sibling context (improves title detection):
-    hunch 'S01E03.mkv' --context /path/to/show/
+    hunch 'Show - 03.mkv' --context /path/to/show/
 
   Parse many names, one per line, from a file or another program:
     hunch --json - < names.txt
@@ -613,7 +613,7 @@ fn print_result(filename: &str, result: &hunch::HunchResult, json: bool, named: 
     let text = if json {
         // Machine-readable form of the low-confidence hint that pretty
         // mode prints to stderr, so scripts and agents can decide when to
-        // retry with --context or check the result.
+        // give more of the path or check the result.
         let confidence = match result.confidence() {
             Confidence::High => "high",
             Confidence::Medium => "medium",
