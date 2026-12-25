@@ -147,6 +147,7 @@ fn match_anime_episode(input: &str, matches: &mut Vec<MatchSpan>) {
             let n: u32 = number.as_str().parse().unwrap_or(0);
             let rest = &input[number.end()..];
             (1900..=2099).contains(&n)
+                || SIZE_OR_RATE.is_match(&input[number.start()..])
                 || in_season(number.start())
                 || (!number.as_str().starts_with('0') && WORDS_THEN_YEAR.is_match(rest))
         })
@@ -981,6 +982,23 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
         for cap in EPISODE_WORD.captures_iter(input) {
             let full = cap.get(0).expect("group 0 always present");
             let ep_start: u32 = parse_num(&cap, "episode").parse().unwrap_or(0);
+            // `10 Eps 2015` and `All Eps 2015` count nothing, and `eps1.4_low.tide` is a title.
+            let is_digit = |c: char| c.is_ascii_digit();
+            let (before, behind) = (&input[..full.start()], &input[full.end()..]);
+            if full
+                .as_str()
+                .get(..3)
+                .is_some_and(|word| word.eq_ignore_ascii_case("eps"))
+                && (ep_start > 999
+                    || before
+                        .trim_end_matches([' ', '.', '_', '-'])
+                        .ends_with(is_digit)
+                    || behind
+                        .strip_prefix('.')
+                        .is_some_and(|b| b.starts_with(is_digit)))
+            {
+                continue;
+            }
             // `The Quiet Episode 2012` is a film from 2012. With a season or
             // a range the number is an episode.
             if (1920..=2039).contains(&ep_start)

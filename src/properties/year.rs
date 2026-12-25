@@ -13,8 +13,8 @@ use crate::matcher::span::{MatchSpan, Property};
 use std::sync::LazyLock;
 
 const MIN_YEAR: i32 = 1920;
-/// 1900 to 1919 is more often an episode number, as in `Show.1910.mkv` (season
-/// 19, episode 10), so it needs the evidence of [`is_early_film_year`].
+/// 1900 to 1919 can also be something else, so it needs the evidence of
+/// [`is_early_film_year`].
 const MIN_EARLY_YEAR: i32 = 1900;
 const MAX_YEAR: i32 = 2029;
 
@@ -24,15 +24,41 @@ static YEAR_RE: LazyLock<Regex> =
 static EPISODE_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)s\d+[ ._-]?e\d|\d+x\d").expect("EPISODE_RE regex is valid"));
 
-/// Whether a number is in round brackets behind a title: `Night Ferry (1917)`.
+/// `1914-1918`, `1912-04-15`, and an episode's marker.
+static BEHIND_NO_YEAR: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)^(?:-\d|[ ._]\d{1,2}[ ._]\d{1,2}\b|.*(?:s\d+[ ._-]?e\d|\b\d{1,2}x\d))")
+        .expect("BEHIND_NO_YEAR regex is valid")
+});
+
+/// The folder of season 19: `Season 19/`, `S19/`.
+static SEASON_FOLDER: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)(?:^|[/\\ ._])(?:s|season[ ._]?|staffel[ ._]?)19[/\\]")
+        .expect("SEASON_FOLDER regex is valid")
+});
+
+/// Whether a number from 1900 to 1919 is a film's year: behind a title, as in
+/// `Night Ferry (1917)` or `Night.Ferry.1917.1080p`.
+///
 /// Behind an episode it isn't, because no show is that old; there it can be the
-/// absolute episode, as in `Show S21E15 (1905)`.
-fn is_early_film_year(before: &str, after: &str) -> bool {
-    let Some(before) = before.strip_suffix('(') else {
+/// absolute episode, as in `Show S21E15 (1905)`. Without round brackets it can also be
+/// part of a span, a date, an episode of season 19 or of a fansub group, and 1900 ends
+/// titles more often: `The Legend of 1900`.
+fn is_early_film_year(before: &str, year: &str, after: &str) -> bool {
+    let fn_start = crate::filename_start(before);
+    let title = &before[fn_start..];
+    if !title.contains(char::is_alphabetic) || EPISODE_RE.is_match(title) {
         return false;
-    };
-    let title = &before[crate::filename_start(before)..];
-    after.starts_with(')') && title.contains(char::is_alphabetic) && !EPISODE_RE.is_match(title)
+    }
+    if before.ends_with('(') && after.starts_with(')') {
+        return true;
+    }
+    let is_free = |c: char| matches!(c, ' ' | '.' | '_');
+    year != "1900"
+        && title.ends_with(is_free)
+        && !title.starts_with('[')
+        && (after.is_empty() || after.starts_with(|c| is_free(c) || matches!(c, '-' | '[' | ']')))
+        && !BEHIND_NO_YEAR.is_match(after)
+        && !SEASON_FOLDER.is_match(&before[..fn_start])
 }
 
 /// Scan for 4-digit year candidates (1920–2029, and from 1900 for early films)
@@ -59,7 +85,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
         let Ok(year) = raw.parse::<i32>() else {
             continue;
         };
-        let min_year = if is_early_film_year(&input[..m.start()], &input[m.end()..]) {
+        let min_year = if is_early_film_year(&input[..m.start()], m.as_str(), &input[m.end()..]) {
             MIN_EARLY_YEAR
         } else {
             MIN_YEAR
@@ -122,13 +148,29 @@ mod tests {
     }
 
     #[test]
-    fn years_before_1920_need_brackets_behind_a_title() {
-        let m = find_matches("Night Ferry (1917).mkv");
-        assert_eq!(m.len(), 1);
-        assert_eq!(m[0].value, "1917");
+    fn years_before_1920_need_a_title_in_front() {
+        for name in [
+            "Night Ferry (1917).mkv",
+            "Night.Ferry.1917.mkv",
+            "Night Ferry 1917",
+            "Night.Ferry.1917.1080p.BluRay.x264-GRP.mkv",
+            "Night.Ferry.1917.1920x1080.BluRay.mkv",
+        ] {
+            let m = find_matches(name);
+            assert_eq!(m.len(), 1, "{name}");
+            assert_eq!(m[0].value, "1917");
+        }
 
         for name in [
-            "Night.Ferry.1917.mkv",
+            "The Legend of 1900.mkv",
+            "The Harbor War 1914-1918.mkv",
+            "Night Ferry 1912.04.15.mkv",
+            "Night Ferry 1917 S01E05.mkv",
+            "Night Ferry 1x05 1917.mkv",
+            "Night Ferry 1917 1x05.mkv",
+            "Night Ferry/season_19/Night Ferry 1910.mkv",
+            "Night Ferry/Staffel 19/Night Ferry 1910.mkv",
+            "[Group] Night Ferry 1910 [1080p].mkv",
             "[Group] Show [1917].mkv",
             "Night Ferry (1899).mkv",
             "Night Ferry (1917 cut).mkv",
