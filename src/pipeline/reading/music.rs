@@ -8,6 +8,7 @@ use std::sync::LazyLock;
 
 use regex::{Captures, Regex};
 
+use super::named::end_behind_year;
 use super::numbers::{InFront, in_front};
 use super::{Reading, names, year_of};
 use crate::hunch_result::{Confidence, HunchResult};
@@ -660,6 +661,17 @@ impl AlbumName {
             has_format: false,
         };
         name.drop_tags(path);
+        // `Night Ferry (2017) MP3 320kbps [Mara]`, but `(2017) FLAC (2019 Remaster) [Mara]` and
+        // `(2017) [FLAC] (Live)` have an edition there, which `find_year` takes.
+        if let Some(end) = end_behind_year(path, &name.title, tags)
+            && let behind = &path[end..name.title.end]
+            && !EDITION.is_match(behind)
+            && !RECORDING.is_match(behind)
+        {
+            name.title.end = end;
+            name.has_format = true;
+            name.drop_tags(path);
+        }
         name.find_year(path, tags);
         name.drop_tags(path);
         name
