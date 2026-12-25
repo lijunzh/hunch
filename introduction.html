@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-57508025.js";
+            window.path_to_searchindex_js = "searchindex-1d1b4b0f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-a419962a.js"></script>
@@ -185,22 +185,23 @@
 <a href="https://crates.io/crates/hunch"><img src="https://img.shields.io/crates/v/hunch.svg" alt="Crates.io"></a>
 <a href="https://docs.rs/hunch"><img src="https://img.shields.io/docsrs/hunch" alt="Docs"></a>
 <a href="https://github.com/lijunzh/hunch/blob/main/LICENSE"><img src="https://img.shields.io/crates/l/hunch.svg" alt="License"></a></p>
-<p><strong>hunch reads the file name of a movie, TV episode or anime and returns what it
-says as data:</strong> title, year, season, episode, codec and more than 50 properties
-in all. It works offline, as a command line tool and as a Rust library.</p>
+<p><strong>hunch reads the file name of a movie, TV episode, anime or song and returns what
+it says as data:</strong> title, year, season, episode, artist, codec and more than 50
+properties in all. It works offline, as a command line tool and as a Rust library.</p>
 <h2 id="goal"><a class="header" href="#goal">Goal</a></h2>
 <p>Get the title, year, season and episode right on the names people really have,
 so that media apps don’t have to clean them up first. When a name isn’t clear,
 hunch should say so instead of guessing silently.</p>
 <p>The same input always gives the same result, without a network or a database.
 hunch is inspired by <a href="https://github.com/guessit-io/guessit">guessit</a> and
-measured against it, with rules of its own:
-<a href="https://lijunzh.github.io/hunch/user-guide/known-limitations.html">how accurate it is, and what it can’t read</a>.</p>
+measured against it, with rules of its own.</p>
 <h2 id="quick-start"><a class="header" href="#quick-start">Quick Start</a></h2>
 <pre><code class="language-bash">brew install lijunzh/hunch/hunch   # macOS/Linux
 cargo install hunch                 # from source
 cargo binstall hunch                # pre-built binary
 </code></pre>
+<p>Or download a <a href="https://github.com/lijunzh/hunch/releases/latest">binary</a> for Linux,
+macOS or Windows.</p>
 <h3 id="cli"><a class="header" href="#cli">CLI</a></h3>
 <pre><code class="language-bash">$ hunch "The.Walking.Dead.S05E03.720p.BluRay.x264-DEMAND.mkv"
 {
@@ -216,24 +217,54 @@ cargo binstall hunch                # pre-built binary
   "video_codec": "H.264"
 }
 </code></pre>
-<p><strong>A whole library:</strong> <code>hunch --batch /path/to/tv/ -r -j</code> prints one JSON object per
-media file, with <code>_confidence</code> (<code>high</code>, <code>medium</code> or <code>low</code>). The files of a folder
-help to read each other.</p>
-<p><strong>From Python or another language:</strong> keep one <code>hunch -j -</code> open, write one name
-per line and read one line of JSON for each. Start with the
-<a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#from-python-or-another-language">example in Python</a>.</p>
-<p><strong>Songs in folders</strong> (from version 2.12 on): <code>Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac</code> has the type <code>music</code>, with artist, album, year and track. So does an album’s
-name that says <code>FLAC</code> or <code>MP3</code> (after version 2.14.0). See
-<a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#music">Music</a>.</p>
-<p><strong>Films and episodes, if you know which:</strong> <code>hunch --type movie "Night Ferry 13.mkv"</code>
-is the film “Night Ferry 13”, <code>--type episode</code> makes it episode 13.</p>
-<p><strong>Audiobooks, podcasts, music videos and sport</strong> (from version 2.13 on) look like
-other types, so say what they are: <code>hunch --type audiobook "The Night Ferry by Mara Quill.m4b"</code>. See <a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#if-you-know-the-type">If you know the
-type</a>.</p>
-<p><strong>Videos from YouTube:</strong> <code>Official Trailer</code>, <code>Full Movie</code> and the like are no part
-of the title, and trailers have the type <code>extra</code>. See
-<a href="https://lijunzh.github.io/hunch/user-guide/known-limitations.html#titles-of-videos">Titles of videos</a>.</p>
-<h3 id="library"><a class="header" href="#library">Library</a></h3>
+<p>A song’s folders say whose it is:</p>
+<pre><code class="language-bash">$ hunch "Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac"
+{
+  "album": "Night Ferry",
+  "artist": "Harbor Lights",
+  "audio_codec": "FLAC",
+  "container": "flac",
+  "mimetype": "audio/flac",
+  "title": "Low Tide",
+  "track": 3,
+  "type": "music",
+  "year": 2017
+}
+</code></pre>
+<p>Many names at once give one line of JSON each, with <code>_confidence</code> (<code>high</code>, <code>medium</code>
+or <code>low</code>):</p>
+<pre><code class="language-bash">hunch --batch /path/to/tv/ -r -j   # a whole library; episodes in a folder help to read each other
+hunch -j - &lt; names.txt             # one name per line, from a file or another program
+</code></pre>
+<p>To call hunch from Python or another language, start with
+<a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#from-python-or-another-language">this example</a>.</p>
+<h2 id="what-it-reads"><a class="header" href="#what-it-reads">What it reads</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>How well</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Movies, TV episodes, anime</strong></td><td>What hunch is made for: <a href="https://lijunzh.github.io/hunch/user-guide/known-limitations.html">how accurate it is</a></td></tr>
+<tr><td><strong>Trailers and other extras</strong></td><td>Have the type <code>extra</code> if they end in <code>-trailer</code>, say <a href="https://lijunzh.github.io/hunch/user-guide/known-limitations.html#titles-of-videos"><code>Official Trailer</code></a> or are in <a href="https://lijunzh.github.io/hunch/user-guide/known-limitations.html#extras-in-folders-with-other-names">a folder such as <code>Featurettes/</code></a></td></tr>
+<tr><td><strong>Songs in folders</strong></td><td>Good if they are sorted as <code>Artist/Album/03 - Song.flac</code>: <a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#music">Music</a></td></tr>
+<tr><td><strong>Albums by name, songs from YouTube</strong></td><td>Weaker. Add <code>--type music</code> if the name has no sound file’s ending. After version 2.14.0, <code>FLAC</code> or <code>MP3</code> in an album’s name is <a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#music">mostly enough</a>, and “(Official Audio)” is no longer part of a song’s title</td></tr>
+<tr><td><strong>Music videos, audiobooks, podcasts, sport</strong></td><td>First versions, and only with <code>--type</code>, because they look like other types</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="limits"><a class="header" href="#limits">Limits</a></h3>
+<ul>
+<li><strong>It reads names only:</strong> not the tags inside a file, and no database. It doesn’t
+rename anything either.</li>
+<li><strong>Some names can mean two things.</strong> <code>Night Ferry 13.mkv</code> is read as episode 13. If you
+know better, say so: <code>--type movie</code> makes it the film “Night Ferry 13”
+(<a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#if-you-know-the-type">all types</a>).
+<code>--type</code> doesn’t work with <code>--batch</code> yet.</li>
+<li><strong>Some can’t be read reliably at all:</strong>
+<a href="https://lijunzh.github.io/hunch/user-guide/known-limitations.html#what-hunch-cant-read">what hunch can’t read</a>.</li>
+</ul>
+<h2 id="rust-library"><a class="header" href="#rust-library">Rust library</a></h2>
 <pre><code class="language-bash">cargo add hunch
 </code></pre>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
