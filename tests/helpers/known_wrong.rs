@@ -44,19 +44,6 @@ pub fn check(path: &str, wrong: &[String]) {
     );
 }
 
-/// Compare what the new core gets wrong with what the old one does, for the names of the list at
-/// `path`. What differs is in `new-core/` beside it: `worse` is wrong only on the new core.
-pub fn check_new_core(path: &str, old: &[String], new: &[String]) {
-    let without = |lines: &[String], others: &[String], mark: &str| -> Vec<String> {
-        let others: std::collections::HashSet<&String> = others.iter().collect();
-        let own = lines.iter().filter(|line| !others.contains(line));
-        own.map(|line| format!("{mark}\t{line}")).collect()
-    };
-    let mut differ = without(new, old, "worse");
-    differ.extend(without(old, new, "better"));
-    check(&path.replace("fixtures/", "fixtures/new-core/"), &differ);
-}
-
 /// `items.map(f)` on all cores, in order.
 pub fn parallel<'a, T: Sync, R: Send>(items: &'a [T], f: impl Fn(&'a T) -> R + Sync) -> Vec<R> {
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get());

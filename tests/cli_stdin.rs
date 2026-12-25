@@ -58,16 +58,16 @@ fn names_are_answered_in_order_as_on_the_command_line() {
 #[test]
 fn the_other_lines_are_no_context() {
     let names = [
-        "(BD)夜の船 第01話「港」(1440x1080 x264 flac).mkv",
-        "(BD)夜の船 第02話「灯台」(1440x1080 x264 flac).mkv",
+        "2001.A.Harbor.Story.1080p.mkv",
+        "2001.A.Harbor.Story.720p.mkv",
     ];
-    // Together they show which part is the title. Alone they don't.
+    // Together they show that the number is part of the title. Alone they don't.
     let together = hunch::Pipeline::new().run_batch(&names, None);
-    assert_eq!(together[1].title(), Some("夜の船"));
+    assert_eq!(together[1].title(), Some("2001 A Harbor Story"));
 
     for answer in answers(names.join("\n")) {
-        assert_eq!(answer.get("title"), None, "{answer}");
-        assert_eq!(answer["_confidence"], "low", "{answer}");
+        assert_eq!(answer["title"], "A Harbor Story", "{answer}");
+        assert_eq!(answer["year"], 2001, "{answer}");
     }
 }
 

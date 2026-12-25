@@ -31,6 +31,26 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Changed
 
+- **hunch tells titles from tags in a new way.** On 278,580 real names
+  that it wasn't tuned on, films go from 88.2% to 89.3% right and shows from
+  87.3% to 89.4%. 13 names read better for each one that reads worse.
+  - **Numbers count episodes more often.** `Night Ferry 05.mkv`,
+    `Night Ferry 13.mkv`, `Dark Harbor 13 - Low Tide.mkv` and
+    `Night Ferry (2017) 05.mkv` are episodes now.
+  - **Words of a title stay in it** when they are also tags:
+    `The.Harbor.Collector.2017.1080p.mkv` has the title "The Harbor Collector",
+    and `Lost.in.the.Amazon.2017.1080p.mkv` "Lost in the Amazon".
+  - **What reads worse:** a film that ends in a number of two digits, if neither
+    a year nor a folder says that it is a film, such as `Terminal 12.mkv`. With
+    `--type movie` it is one; `Terminal 12 (2017).mkv` and `Movies/Terminal
+    12.mkv` are films as before. Also a title that ends in a language
+    (`The.Old.German.2017.mkv`), one with a number behind "Final" or "Special"
+    (`Harbor Final 2 (2013).mkv`), and a number inside the title of a fansub name
+    (`[Group] The 12 Lanterns [1080p].mkv`). See [Numbers without a
+    marker](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#numbers-without-a-marker).
+  - **The way back:** `hunch --old-core`, or `Pipeline::new().with_old_core()` in
+    Rust, reads films and shows as 2.13.0 did. It stays for this release only, so
+    please [report](https://github.com/lijunzh/hunch/issues) names that need it.
 - **With `--batch -r`, more extras get the title of their film or show.** hunch
   now decides once what each folder is: a film or show, a part of one, or only
   a place where files are kept. In `Night Ferry (2017) 1080p BluRay/`, the file

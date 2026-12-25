@@ -205,15 +205,12 @@ fn bare_episode_three_digit_absolute() {
 }
 
 #[test]
-fn invariant_number_not_injected_as_episode() {
-    // "42" is the same in all siblings → invariant → NOT an episode.
-    let r = hunch_with_context("Show.42.720p.mkv", &["Show.42.1080p.mkv"]);
-    // 42 is invariant so should NOT be injected as episode.
-    assert_ne!(
-        r.episode(),
-        Some(42),
-        "invariant number should not be injected as episode"
-    );
+fn a_shared_number_is_read_as_it_is_alone() {
+    // The file beside it has the same number, which says nothing about it.
+    for name in ["Show.42.720p.mkv", "Show.4.720p.mkv"] {
+        let r = hunch_with_context(name, &[name.replace("720p", "1080p")]);
+        assert_eq!(r.episode(), hunch::hunch(name).episode(), "{name}");
+    }
 }
 
 // -- SxxExx still wins when present --
@@ -382,6 +379,20 @@ fn a_shared_year_that_opens_the_name_is_the_title() {
     for r in Pipeline::new().run_batch(&films, None) {
         assert_eq!(r.title(), Some("2001 A Space Odyssey"));
         assert_eq!(r.year(), None);
+    }
+    // Nothing has to be between them.
+    let versions = ["2001夜船の旅.1080p.mkv", "2001夜船の旅.720p.mkv"];
+    for r in Pipeline::new().run_batch(&versions, None) {
+        assert_eq!(r.title(), Some("2001夜船の旅"));
+    }
+    // Here it is in the middle of the title.
+    let parts = [
+        "夜船2000 The Harbor Master (1999)-cd1.avi",
+        "夜船2000 The Harbor Master (1999)-cd2.avi",
+    ];
+    for r in Pipeline::new().run_batch(&parts, None) {
+        assert_eq!(r.title(), Some("夜船2000 The Harbor Master"));
+        assert_eq!(r.year(), Some(1999));
     }
 }
 
