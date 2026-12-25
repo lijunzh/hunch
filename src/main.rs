@@ -51,8 +51,8 @@ const SOUND_EXTENSIONS: &[&str] = &[
   Parse a playlist from YouTube, one folder for each show:
     hunch --batch /path/to/playlist/ --json
 
-  Batch-parse a single directory:
-    hunch --batch /path/to/show/ --json
+  Batch-parse one show, from its own folder so that hunch sees its name:
+    hunch --batch /path/to/show/ --recursive --json
 
   Batch-parse an entire media library (RECOMMENDED):
     hunch --batch /path/to/tv/ --recursive --json
@@ -66,7 +66,10 @@ const SOUND_EXTENSIONS: &[&str] = &[
     and bonus content may be misclassified as movies.
 
   Read songs by their folders (Artist/Album/03 - Song.flac):
-    hunch --batch /path/to/music/ --recursive --json"
+    hunch --batch /path/to/music/ --recursive --json
+
+Manual:              https://lijunzh.github.io/hunch/user-guide/user-manual.html
+Report a wrong name: https://github.com/lijunzh/hunch/issues/new?template=failed_parse.yml"
 )]
 #[command(version)]
 struct Cli {
@@ -102,7 +105,9 @@ struct Cli {
     #[arg(long = "old-core", hide = true)]
     old_core: bool,
 
-    /// Output raw JSON (default is pretty-printed).
+    /// Print each result as one line of JSON, with `_filename` and `_confidence`.
+    ///
+    /// Without it, each result is JSON over several lines, for people to read.
     #[arg(short = 'j', long = "json")]
     json: bool,
 
@@ -176,6 +181,7 @@ fn main() {
         Vec::new()
     };
 
+    let mut low = 0;
     for filename in &cli.filename {
         // Siblings are bare names, but the target may be given as a path.
         let own_name = filename.rsplit(['/', '\\']).next().unwrap_or(filename);
@@ -193,20 +199,31 @@ fn main() {
 
         print_result(filename, &result, cli.json, false);
 
-        // Low-confidence hint (only in non-JSON mode). Songs are read without
-        // the files beside them.
-        if !cli.json
-            && !result.is_music()
-            && media_type.is_none()
-            && result.confidence() == Confidence::Low
-            && cli.context_dir.is_none()
-            && cli.batch_dir.is_none()
-        {
-            let file = shell_arg(filename, "<filename>");
-            eprintln!("\u{26a0} Low confidence result. Try: hunch --context . {file}");
-            eprintln!("  (sibling files can improve title detection)");
-        }
+        low += usize::from(is_doubtful(&result) && media_type.is_none());
     }
+    if !cli.json {
+        warn_if_doubtful(low, cli.filename.len());
+    }
+}
+
+/// Whether the hint of [`warn_if_doubtful`] is about this result. Songs are read without the
+/// files beside them.
+fn is_doubtful(result: &HunchResult) -> bool {
+    result.confidence() == Confidence::Low && !result.is_music()
+}
+
+/// Say once, behind all results, how many have low confidence and what can help. With `--json`,
+/// each result says so itself.
+fn warn_if_doubtful(low: usize, all: usize) {
+    match (low, all) {
+        (0, _) => return,
+        (_, 1) => eprintln!("\u{26a0} Low confidence result."),
+        _ => eprintln!("\u{26a0} Low confidence in {low} of {all} results (--json shows which)."),
+    }
+    eprintln!("  A path that starts at the show's or film's folder can help, such as");
+    eprintln!(
+        "  'Dark Harbor/Season 2/05.mkv'. For many files: hunch --batch <library> --recursive"
+    );
 }
 
 // ── Names from standard input ───────────────────────────────────────────
@@ -289,6 +306,7 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
         false => BTreeMap::new(),
     };
 
+    let mut low = 0;
     for (parent_key, indices) in &groups {
         let is_sound = |i: &usize| has_extension(Path::new(&files[*i].input), SOUND_EXTENSIONS);
         let videos: Vec<usize> = indices.iter().copied().filter(|i| !is_sound(i)).collect();
@@ -316,7 +334,11 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
                 result
             };
             print_result(&file.name, &result, json, true);
+            low += usize::from(is_doubtful(&result));
         }
+    }
+    if !json {
+        warn_if_doubtful(low, files.len());
     }
 }
 

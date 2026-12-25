@@ -34,7 +34,7 @@ body:
       description: OS, hunch version, install method.
       placeholder: |
         - OS: macOS 15.3
-        - Hunch: 2.8.3
+        - Hunch: (output of `hunch --version`)
         - Install: cargo install
     validations:
       required: false

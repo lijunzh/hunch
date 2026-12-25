@@ -103,7 +103,7 @@ To call hunch from Python or another language, start with
 ## Rust library
 
 ```bash
-cargo add hunch
+cargo add hunch --no-default-features   # leaves out what only the command line needs
 ```
 
 ```rust

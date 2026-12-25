@@ -171,30 +171,51 @@ fn suggested_commands_are_safe_to_paste() {
         String::from_utf8(out.stdout).unwrap()
     };
 
-    for name in [
+    for dir in [
         "clip",
         "it's a clip",
         "x$(touch PWNED)\"; echo no; \"",
         "`id`",
     ] {
-        let out = run(&[name], tmp.path());
-        assert_eq!(pasted(&out.stderr, "--context . ", "\n"), name);
+        touch(tmp.path(), &[&format!("{dir}/sub/a.mkv")]);
+        let out = run(&["--batch", dir], tmp.path());
+        let found = pasted(&out.stderr, "hunch --batch ", " --recursive --json");
+        assert_eq!(found, dir);
     }
     assert!(!tmp.path().join("PWNED").exists());
-
-    touch(tmp.path(), &["my dir/sub/a.mkv"]);
-    let out = run(&["--batch", "my dir"], tmp.path());
-    assert_eq!(
-        pasted(&out.stderr, "hunch --batch ", " --recursive --json"),
-        "my dir"
-    );
 }
 
 #[test]
+fn low_confidence_is_said_once_whatever_the_options() {
+    let tmp = TempDir::new().unwrap();
+    touch(tmp.path(), &["Season 2/205.mkv", "Season 2/206.mkv"]);
+    let warned = |args: &[&str]| {
+        let stderr = String::from_utf8(run(args, tmp.path()).stderr).unwrap();
+        assert!(stderr.matches("Low confidence").count() <= 1, "{stderr}");
+        stderr.lines().next().unwrap_or_default().to_string()
+    };
+    let one = "\u{26a0} Low confidence result.";
+    let two = "\u{26a0} Low confidence in 2 of 2 results (--json shows which).";
+    assert_eq!(warned(&["205.mkv"]), one);
+    assert_eq!(warned(&["--context", "Season 2", "205.mkv"]), one);
+    assert_eq!(warned(&["205.mkv", "206.mkv"]), two);
+    assert_eq!(warned(&["--batch", "Season 2"]), two);
+    assert_eq!(warned(&["--batch", "Season 2", "--json"]), "");
+    assert_eq!(warned(&["Dark Harbor/Season 2/205.mkv"]), "");
+}
+
+#[cfg(unix)]
+#[test]
 fn suggested_commands_do_not_repeat_control_characters() {
-    let out = run(&["clip\u{1b}[31m"], Path::new("."));
+    let tmp = TempDir::new().unwrap();
+    let files = ["clip\u{1b}[31m/a.mkv", "clip\u{1b}[31m/sub/a.mkv"];
+    touch(tmp.path(), &files);
+    let out = run(&["--batch", "clip\u{1b}[31m"], tmp.path());
     let stderr = String::from_utf8(out.stderr).unwrap();
-    assert!(stderr.contains("hunch --context . <filename>"), "{stderr}");
+    assert!(
+        stderr.contains("hunch --batch <dir> --recursive"),
+        "{stderr}"
+    );
     assert!(!stderr.contains('\u{1b}'));
 }
 

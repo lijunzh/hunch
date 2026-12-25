@@ -27,8 +27,8 @@ For CJK, anime, or ambiguous filenames, sibling files improve accuracy:
 # Single file with context from its directory
 hunch --context ./Season1/ "(BD)十二国記 第13話「月の影 影の海　終章」(1440x1080 x264-10bpp flac).mkv"
 
-# Batch mode: parse all files in a directory (mutual context)
-hunch --batch ./Season1/ --json
+# Batch mode: parse a show with all its seasons (mutual context)
+hunch --batch "Dark Harbor/" --recursive --json
 
 # Recursive batch: parse an entire media library (RECOMMENDED)
 hunch --batch /path/to/tv/ --recursive --json
@@ -46,6 +46,9 @@ hunch --batch /path/to/movies/ --recursive --json
 > For example, `Extras/On the Set.mkv` would be classified as a movie,
 > but `tv/Anime/Show/Extras/On the Set.mkv` is an extra of "Show", because
 > the parser sees the folder it belongs to.
+>
+> Start at the show's folder or above it. From `--batch "Dark Harbor/Season 2/"`,
+> hunch can't see the show's name, so files such as `05.mkv` get no title.
 
 ### Options
 
@@ -55,7 +58,7 @@ hunch --batch /path/to/movies/ --recursive --json
 | `--batch <DIR>` | Parse all media files in a directory |
 | `-r`, `--recursive` | Recurse into subdirectories (with `--batch`). Symlinks are skipped (loop-safe, sandbox-safe), and traversal stops at 32 levels deep. |
 | `--type <TYPE>` | What you know the names to be ([more](#if-you-know-the-type)). Films, shows and songs can do without it |
-| `-j`, `--json` | Compact JSON output, one object per line (default is pretty-printed) |
+| `-j`, `--json` | How results are printed: one line of JSON each, with [`_filename` and `_confidence`](#scripts-and-ai-agents). Without it, each is JSON over several lines. Which files are read is up to `--batch` |
 | `--json -` | Read the names from standard input, one per line ([example](#from-python-or-another-language)) |
 | `-v`, `--verbose` | Enable debug logging |
 
@@ -117,11 +120,15 @@ properties, it carries fields that start with an underscore:
 | Field | Meaning |
 |---|---|
 | `_filename` | The input exactly as given. With `--batch`, the file's name; with `--batch --recursive`, its path from the folder |
-| `_confidence` | `high`, `medium` or `low`: how sure hunch is of the title and the type ([what they mean](#confidence)). On `low`, retry with `--context <dir>` or `--batch` (they don't change how a song is read), or check the result before acting on it |
+| `_confidence` | `high`, `medium` or `low`: how sure hunch is of the title and the type ([what they mean](#confidence)). On `low`, give the path from the show's or film's folder (`Dark Harbor/Season 2/05.mkv`) or use `--batch --recursive` from there, or check the result before acting on it |
 | `_error` | Only with `hunch --json -`: why this line has no result. There is no other field then |
 
 With `--batch`, files whose names are not valid UTF-8 are skipped, with a
 warning on stderr.
+
+The exit code is 0 if the names were read, also when the confidence is `low`; 1 if
+there was nothing to read, such as a folder that is missing or has no media files; and
+2 for a wrong option.
 
 ```bash
 $ hunch --json "The Matrix (1999) {imdb-tt0133093}.mkv"
@@ -575,12 +582,16 @@ Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
 
 ### Why is the title wrong?
 
-Title extraction is the hardest problem. The engine finds the gap before
-the first tech anchor — if it can't find anchors, the title boundary is
-a guess. Use `--context` to provide sibling files for structural evidence.
+The title ends where the first year, episode or tag such as `1080p` begins. In a
+name without any of them, its end is a guess. Give hunch more to go by:
 
-For batch processing, use `--batch --recursive` from the library root to give
-the parser full path context. See [Cross-file context](#cross-file-context).
+- **The path from the show's or film's folder,** `Dark Harbor/Season 2/05.mkv`
+  instead of `05.mkv`.
+- **The whole library,** with `--batch --recursive`. See
+  [Cross-file context](#cross-file-context).
+- **The type,** if you know it: [`--type`](#if-you-know-the-type).
+
+If it is still wrong, please [report the name](https://github.com/lijunzh/hunch/issues/new?template=failed_parse.yml).
 
 ### Why is the year detected as title content?
 
@@ -614,4 +625,6 @@ hunch --verbose "problematic.filename.mkv"
 RUST_LOG=hunch=trace hunch "problematic.filename.mkv"
 ```
 
-The trace output shows every match, eviction, and decision.
+The trace output shows every match, eviction, and decision. You don't need it to
+[report a wrong name](https://github.com/lijunzh/hunch/issues/new?template=failed_parse.yml): the
+name and what you expected are enough.

@@ -21,6 +21,11 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Changed
 
+- **The hint for a low confidence says what helps:** a path that starts at the show's
+  or film's folder, or the whole library. Before, it proposed `--context .`, which
+  gives `205.mkv` in `Dark Harbor/Season 2/` no title. It now comes once, behind all
+  results, and also with `--batch` and `--context`. `hunch --help` links to the manual
+  and to the form for a wrong name.
 - **An album's name that says how it is stored is music,** also without `--type music`
   and a sound file's ending: `Harbor Lights - Night Ferry (2017) [FLAC]` has the type
   `music`, the artist "Harbor Lights" and the album "Night Ferry". Before, it was a film

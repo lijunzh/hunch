@@ -87,7 +87,8 @@ These differences are on purpose, so they don't count as wrong above:
 
 Some names can't be read reliably by a deterministic, offline parser that sees
 only the name. The rest of this page shows the main kinds; it is not a complete
-list.
+list. If hunch gets a name wrong that isn't of these kinds, please
+[report it](https://github.com/lijunzh/hunch/issues/new?template=failed_parse.yml).
 
 ### Extras in folders with other names
 
