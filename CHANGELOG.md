@@ -59,10 +59,11 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   and MK3D files, which were already recognized when parsed by name.
 - **Subtitle languages** are read from `FRENCHSUB` and `NLSUBBED`: these
   markers were mistaken for episode titles.
-- **Recursive batch titles** no longer leak from loose files into a different
-  show's named folder. Structural season and special folders can still inherit
-  a title from above, including named subfolders within a season, a show's own
-  folder or a film's.
+- **Titles with `--batch -r`:** the title of a loose file no longer goes down to
+  other shows and films in a folder such as `Downloads/` or `TV/`. Seasons,
+  extras and other named folders of the same show or film still get it. In a
+  folder with a year in its name, such as `Movies 2019/`, it can still go down
+  too far.
 - **A year in round brackets in front of the title** no longer hides it:
   `(2019) Dark Harbor.mkv` and `(2019) Dark Harbor/Season 1/05.mkv` had no
   title.

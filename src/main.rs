@@ -1,5 +1,6 @@
 //! Hunch CLI — parse media filenames from the command line.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
@@ -253,7 +254,7 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
     // In recursive mode, process groups top-down and cache titles so child
     // directories can inherit parent context. BTreeMap iteration is already
     // sorted lexically, which means parents come before children. (#94)
-    let mut dir_titles: BTreeMap<String, String> = BTreeMap::new();
+    let mut dir_titles: BTreeMap<String, SharedTitle> = BTreeMap::new();
 
     for (parent_key, indices) in &groups {
         let is_sound = |i: &usize| has_extension(Path::new(&files[*i].input), SOUND_EXTENSIONS);
@@ -269,7 +270,7 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
         // Subs/, Extras/, Specials/, Bonus/, Featurettes/. These should
         // not inherit the parent's title because the parent's invariance
         // was computed over a different content type. (#97, #208)
-        let fallback_title: Option<&str> = if recursive {
+        let fallback_title: Option<Cow<'_, str>> = if recursive {
             let dir_name = Path::new(parent_key)
                 .file_name()
                 .and_then(|n| n.to_str())
@@ -285,7 +286,9 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
 
         let mut group_titles: Vec<String> = Vec::new();
 
-        let mut results = pipeline.run_batch(&group_paths, fallback_title).into_iter();
+        let mut results = pipeline
+            .run_batch(&group_paths, fallback_title.as_deref())
+            .into_iter();
         for &idx in indices {
             let file = &files[idx];
             let result = if is_sound(&idx) {
@@ -306,9 +309,31 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
         // Cache the title most of this directory group shares so child
         // directories can inherit it as fallback context. (#94)
         if recursive && let Some(title) = majority_title(&group_titles) {
-            dir_titles.insert(parent_key.clone(), title);
+            let says_it = |i: &usize| {
+                let name = Path::new(&files[*i].input)
+                    .file_name()
+                    .and_then(|n| n.to_str());
+                let own = pipeline.run(name.unwrap_or_default());
+                own.title().is_some_and(|own| plain(own) == plain(&title))
+            };
+            let is_in_names = videos.iter().any(says_it);
+            dir_titles.insert(parent_key.clone(), SharedTitle { title, is_in_names });
         }
     }
+}
+
+/// The title that most loose files of a folder have.
+struct SharedTitle {
+    title: String,
+    /// Whether a file's own name says it. A file without a title has its folder's name:
+    /// `trailer.mkv` in `Filme/` is called "Filme".
+    is_in_names: bool,
+}
+
+/// A title without its signs, spaces and case.
+fn plain(title: &str) -> String {
+    let title = title.to_lowercase().replace('&', "and");
+    title.chars().filter(|c| c.is_alphanumeric()).collect()
 }
 
 /// One file to parse in batch mode.
@@ -390,34 +415,36 @@ fn group_by_parent(files: &[BatchFile]) -> BTreeMap<String, Vec<usize>> {
 /// - In a bare season (`Season 2/`) they always do.
 /// - In the title's own folder (`Night Ferry (2017)/`, `Dark.Harbor.S02/`) they do, too, also in
 ///   folders with a name, such as `Special Features/`. Only a name with a season or year of its
-///   own is something else: `Other Show/Season 1/`.
+///   own is something else: `Other Show/Season 1/`. In a season, a year alone says nothing.
 /// - In any other folder (`Downloads/`) each folder with a title of its own is something else.
 fn find_ancestor_title<'a>(
     pipeline: &Pipeline,
     child_key: &str,
-    dir_titles: &'a BTreeMap<String, String>,
-) -> Option<&'a str> {
+    dir_titles: &'a BTreeMap<String, SharedTitle>,
+) -> Option<Cow<'a, str>> {
     // The slash marks a name as a folder's.
     let read = |name: &str| pipeline.run(&format!("{name}/"));
     let above = Path::new(child_key).ancestors().skip(1);
-    let (parent, title) = above
+    let (parent, SharedTitle { title, is_in_names }) = above
         .filter_map(|dir| Some((dir, dir_titles.get(dir.to_str()?)?)))
         .next()?;
     // `Harbor - Glass (2015)/` alone reads "Harbor Glass", the film in it "Harbor - Glass".
-    let plain = |title: &str| -> String {
-        let title = title.to_lowercase().replace('&', "and");
-        title.chars().filter(|c| c.is_alphanumeric()).collect()
-    };
     let is_title = |own: &str| plain(own) == plain(title);
 
     let name = parent.file_name().and_then(|name| name.to_str());
     let folder = read(name.unwrap_or_default());
     let is_season = folder.season().is_some();
     if is_season && folder.title().is_none() {
-        return Some(title);
+        return Some(Cow::Borrowed(title));
     }
-    let is_own = folder.title().is_some_and(is_title);
+    // `Station.19.S04/` alone reads "Station", and `Night Ferry Part II (1995)/` "Night Ferry".
+    let is_start = |own: &str| plain(title).starts_with(&plain(own));
+    let is_works = is_season || folder.year().is_some();
+    let is_own = folder
+        .title()
+        .is_some_and(|own| is_works && is_start(own) || *is_in_names && is_title(own));
 
+    let mut spelling = Cow::Borrowed(title.as_str());
     let mut has_name = false;
     for component in Path::new(child_key).strip_prefix(parent).ok()?.components() {
         let folder = read(component.as_os_str().to_str()?);
@@ -430,11 +457,18 @@ fn find_ancestor_title<'a>(
         if has_name && (!is_own || has_season || has_year) {
             return None;
         }
+        // `Mara's Harbor/` below a loose `maras.harbor.s02e05.mkv` keeps its spelling.
+        if let Some(own) = folder
+            .title()
+            .filter(|own| !has_name && !is_own && is_title(own))
+        {
+            spelling = Cow::Owned(own.to_string());
+        }
         if has_season {
             break;
         }
     }
-    Some(title)
+    Some(spelling)
 }
 
 /// Find the title that most of a group's results share.

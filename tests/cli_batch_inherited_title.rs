@@ -291,3 +291,76 @@ fn what_has_a_season_or_year_of_its_own_keeps_its_title() {
         ),
     ]);
 }
+
+/// A loose file without a title has its folder's name, which says nothing about the rest.
+#[test]
+fn a_library_folder_is_no_title() {
+    assert_titles(&[
+        (
+            &["Filme/trailer.mkv", "Filme/Night Ferry/Night Ferry.mkv"],
+            "Night Ferry",
+        ),
+        (
+            &["Horror/clip.mkv", "Horror/Dark Harbor/Season 1/05.mkv"],
+            "Dark Harbor",
+        ),
+        // But a year or a season says what the folder is.
+        (
+            &[
+                "Night Ferry (2017)/movie.mkv",
+                "Night Ferry (2017)/Special Features/Deleted Scenes.mkv",
+            ],
+            "Night Ferry",
+        ),
+    ]);
+}
+
+/// Read alone, `Station.19.S04.1080p-GRP/` is "Station" and `Night Ferry Part II (1995)/` is
+/// "Night Ferry".
+#[test]
+fn a_folder_with_a_season_or_year_can_read_differently_from_its_files() {
+    assert_titles(&[
+        (
+            &[
+                "Station.19.S04.1080p-GRP/Station.19.S04E01.mkv",
+                "Station.19.S04.1080p-GRP/Station.19.S04E02.mkv",
+                "Station.19.S04.1080p-GRP/Low Tide/05.mkv",
+            ],
+            "Station 19",
+        ),
+        (
+            &[
+                "Night Ferry Part II (1995)/Night Ferry Part II (1995).mkv",
+                "Night Ferry Part II (1995)/Bonus Disc/Interview.mkv",
+            ],
+            "Night Ferry Part II",
+        ),
+        // But a short name or another film isn't what the folder is about.
+        (
+            &[
+                "Fog.S02.1080p-GRP/grp-f.s02e01.1080p.mkv",
+                "Fog.S02.1080p-GRP/grp-f.s02e02.1080p.mkv",
+                "Fog.S02.1080p-GRP/Shorts/02.mkv",
+            ],
+            "Fog",
+        ),
+        (
+            &[
+                "Dark Harbor S01-S03/The Lost Ship (2019).mkv",
+                "Dark Harbor S01-S03/Shorts/02.mkv",
+            ],
+            "Dark Harbor",
+        ),
+    ]);
+}
+
+#[test]
+fn a_shows_folder_says_how_its_title_is_spelled() {
+    assert_titles(&[(
+        &[
+            "maras.harbor.s02e05.1080p.web.h264-grp.mkv",
+            "Mara's Harbor/Season 1/S01E01 - Low Tide.mkv",
+        ],
+        "Mara's Harbor",
+    )]);
+}
