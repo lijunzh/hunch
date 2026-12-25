@@ -20,7 +20,7 @@ pub(super) type Regex = BoundedRegex;
 /// `SE01E02`, the German `S1F2`, and the halves of an episode, `S01E02A`, count as well.
 pub(super) static SXXEXX: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z0-9])SE?(?P<season>(?:19[3-9]|20[0-3])\d|\d{1,3})[. ]?(?:EP?|F)(?P<ep_start>\d{1,5})(?:(?P<ep_rest>(?:(?:[-+]E|[. ]E|, ?E|E)\d{1,5}|[-+]\d{1,4})+)?(?:v\d{1,2})?|[a-d])(?P<end>[^a-z0-9]|$)",
+        r"(?i)(?<![a-z0-9])SE?(?P<season>(?:19[3-9]|20[0-3])\d|\d{1,3})(?:[. ]?EP?|F)(?P<ep_start>\d{1,5})(?:(?P<ep_rest>(?:(?:[-+]E|[. ]E|, ?E|E)\d{1,5}|[-+]\d{1,4})+)?(?:v\d{1,2})?|[a-d])(?P<end>[^a-z0-9]|$)",
     )
 });
 

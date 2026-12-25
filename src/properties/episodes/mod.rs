@@ -982,16 +982,17 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
         for cap in EPISODE_WORD.captures_iter(input) {
             let full = cap.get(0).expect("group 0 always present");
             let ep_start: u32 = parse_num(&cap, "episode").parse().unwrap_or(0);
-            // `10 Eps 2015` counts the episodes, and `eps1.4_low.tide` is a title.
+            // `10 Eps 2015` and `All Eps 2015` count nothing, and `eps1.4_low.tide` is a title.
             let is_digit = |c: char| c.is_ascii_digit();
             let (before, behind) = (&input[..full.start()], &input[full.end()..]);
             if full
                 .as_str()
                 .get(..3)
                 .is_some_and(|word| word.eq_ignore_ascii_case("eps"))
-                && (before
-                    .trim_end_matches([' ', '.', '_', '-'])
-                    .ends_with(is_digit)
+                && (ep_start > 999
+                    || before
+                        .trim_end_matches([' ', '.', '_', '-'])
+                        .ends_with(is_digit)
                     || behind
                         .strip_prefix('.')
                         .is_some_and(|b| b.starts_with(is_digit)))
