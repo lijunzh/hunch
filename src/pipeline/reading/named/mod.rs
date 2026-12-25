@@ -1,5 +1,6 @@
 //! Types that a name doesn't give away, so that the caller names them: music videos,
 //! audiobooks, podcasts and sport. A music video looks like a film, an audiobook like an album.
+//! Music without a sound file's ending is read here, too. Its name can give it away ([`is_music`]).
 //!
 //! One reading serves all of them. It takes a name apart once: into the names between its dashes
 //! and pipes, and the marks among them: a day, a number or a year ([`marks`]). The type only
@@ -205,7 +206,61 @@ fn is_album(path: &str, tags: &[MatchSpan]) -> bool {
     let is_ending = |tag: &MatchSpan| tag.property == Property::Container && tag.end == path.len();
     let is_of_sound =
         |tag: &MatchSpan| matches!(tag.property, Property::AudioCodec | Property::AudioBitRate);
-    !tags.iter().any(is_ending) && tags.iter().any(is_of_sound)
+    !tags.iter().any(is_ending) && (says_format(path) || tags.iter().any(is_of_sound))
+}
+
+/// How music is stored: `[FLAC]`, `MP3@320`, `256 kbps`, `24Bit-96kHz`.
+static STORED: LazyLock<Regex> = LazyLock::new(|| {
+    regex(concat!(
+        r"(?i)(?:\b|_)(?:(?:flac|mp3)(?:\b|_)|(?:16|24)[\s-]?bits?\b",
+        r"|(?:128|160|192|224|256|320)\s?kbps\b|\d{2,3}(?:\.\d)?\s?khz\b)",
+    ))
+});
+
+/// Whether a name says how music is stored. Only then is it worth asking whether it [`is_music`].
+pub(crate) fn says_format(path: &str) -> bool {
+    STORED.is_match(&path[names(path).1])
+}
+
+/// Whether a name that [`says_format`] is music's, though it has no ending:
+/// `Harbor Lights - Night Ferry (2017) [FLAC]`. `film` is what it says if read as a film or show.
+///
+/// Films and shows name their sound, too. But then they are episodes or extras, or say something
+/// about the picture or the file: `Dark Harbor - 05 [FLAC]`, `Night Ferry 1080p BluRay FLAC`.
+pub(crate) fn is_music(path: &str, film: &HunchResult) -> bool {
+    use Property::*;
+    const OF_VIDEO: &[Property] = &[
+        ScreenSize,
+        VideoCodec,
+        VideoProfile,
+        ColorDepth,
+        FrameRate,
+        Container,
+        Other,
+        ImdbId,
+        TmdbId,
+        TvdbId,
+    ];
+    // What hunch has no tag of its own for: `432p`, `~xvid~mp3~`, `DvdRipXviD`, `WEB-DL`. And
+    // `theme.mp3` is a file.
+    static WORDS: LazyLock<Regex> = LazyLock::new(|| {
+        regex(concat!(
+            r"(?i)divx|xvid|hevc|dvd|esub|web-?(?:dl|rip)|(?:^|\D)\d{3,4}[pi]\b",
+            r"|\.(?:flac|mp3)$",
+        ))
+    });
+    let name = &path[names(path).1];
+    let is_only = |property, known: &[&str]| {
+        let found = film.all(property);
+        found.iter().all(|value| known.contains(value))
+    };
+    film.is_movie()
+        && !OF_VIDEO.iter().any(|&property| film.first(property).is_some())
+        && is_only(Source, &["Web", "CD", "Vinyl"])
+        && is_only(AudioCodec, &["FLAC", "MP3"])
+        && !WORDS.is_match(name)
+        // `MP3: The Night Ferry (2017)` is a title.
+        && STORED.find(name).is_some_and(|word| word.start() > 0)
 }
 
 /// What hunch says about a name of the type that the caller gave. `tags` are all matches in it,

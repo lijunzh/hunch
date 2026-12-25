@@ -24,6 +24,71 @@ fn a_song_has_its_own_type_and_fields() {
 }
 
 #[test]
+fn a_name_that_says_how_music_is_stored_is_music() {
+    for name in [
+        "Harbor Lights - Night Ferry (2017) [FLAC]",
+        "Harbor Lights - Night Ferry (2017) FLAC",
+        "Harbor Lights - Night Ferry (2017) [MP3@320]",
+        "Harbor Lights - Night Ferry (2017) Mp3 320kbps",
+        "Harbor Lights - Night Ferry (2017) [Mp3 320 Kbps]",
+        // no episode 20 of season 3
+        "Harbor Lights - Night Ferry (2017) 320 KBPS",
+        "Harbor Lights - Night Ferry (2017) [24Bit-96kHz]",
+        "Harbor Lights - Night Ferry (2017) [WEB FLAC]",
+        "Downloads/Harbor Lights - Night Ferry (2017) [FLAC]",
+        "Harbor Lights/Night Ferry (2017) [FLAC]",
+    ] {
+        let album = hunch(name);
+        assert_eq!(album.media_type(), Some(MediaType::Music), "{name}");
+        assert_eq!(album.artist(), Some("Harbor Lights"), "{name}");
+        assert_eq!(album.album(), Some("Night Ferry"), "{name}");
+        assert_eq!((album.title(), album.year()), (None, Some(2017)), "{name}");
+        assert_eq!(album.confidence(), Confidence::Medium, "{name}");
+        let told = hunch::hunch_as(name, MediaType::Music);
+        assert_eq!(album.to_flat_map(), told.to_flat_map(), "{name}");
+    }
+}
+
+#[test]
+fn a_film_or_show_can_name_its_sound() {
+    for name in [
+        "Night Ferry 2017 1080p BluRay FLAC x264",
+        "Night Ferry (2017) DVDRip MP3",
+        "Night.Ferry.(2017).432p.MPEG-4.Visual.MP3.English",
+        "Night Ferry 2017~xvid~mp3~esubs~GRP",
+        "[DvdRipXviDIta Mp3] Night Ferry",
+        "Night Ferry (2017) 950MB HEVCRip MP3 ESubs",
+        "Night Ferry (2017) (DD+ 5.1 - 512Kbps & AAC 2.0) - 2.6GB",
+        "Night Ferry (2,300Kbps 30.000fps)",
+        "Night Ferry (2017) {tmdb-12345} [FLAC]",
+        "Night.Ferry.2017.FLAC",
+        "Night Ferry (2017) [FLAC].mkv",
+        "Night Ferry (2017) [FLAC]/Night Ferry.mkv",
+        "Dark Harbor S01 [FLAC]",
+        "Dark Harbor S01E05 MP3",
+        "[GRP] Dark Harbor - 05 [FLAC]",
+        "[GRP] Dark Harbor - NCOP1 [FLAC]",
+        "[GRP] Dark Harbor - OVA [FLAC]",
+        "Dark Harbor 05 FLAC",
+        "Dark Harbor/Season 1/Low Tide [FLAC]",
+        "MP3: The Night Ferry (2017)",
+        "[GRP] Night Ferry (Hi10P FLAC)",
+        "Night.Ferry.2017.WEB-DL.FLAC.2.0-GRP",
+        "Night Ferry 2017 REMUX FLAC 2.0",
+        "Night Ferry (2017) AC3 192kbps",
+        "Night Ferry (2017) [FLAC].mkv.part",
+        "Night Ferry (2017) Trailer MP3",
+        "The Naked Ape",
+    ] {
+        assert!(!hunch(name).is_music(), "{name}");
+    }
+    // What the caller says counts more.
+    let film = hunch::hunch_as("Night Ferry (2017) [FLAC]", MediaType::Movie);
+    assert_eq!(film.title(), Some("Night Ferry"));
+    assert!(film.is_movie());
+}
+
+#[test]
 fn a_collection_without_a_songs_own_artist_is_by_various_artists() {
     let song = hunch("Various Artists/Harbor Hits/03 - Low Tide.mp3");
     assert_eq!(song.artist(), Some("Various Artists"));
