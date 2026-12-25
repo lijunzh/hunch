@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-dcdffb4b.js";
+            window.path_to_searchindex_js = "../searchindex-46097db1.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-a419962a.js"></script>
@@ -182,13 +182,29 @@
                     <main>
                         <h1 id="accuracy-and-limitations"><a class="header" href="#accuracy-and-limitations">Accuracy and Limitations</a></h1>
 <h2 id="how-accurate-hunch-is"><a class="header" href="#how-accurate-hunch-is">How accurate hunch is</a></h2>
-<p>On 226 names that it isn’t tuned on, hunch gets <strong>89.8%</strong> completely right: the
+<p>On 226 names that it isn’t tuned on, hunch gets <strong>88.9%</strong> completely right: the
 title, and the season, episode, date or year (December 2026, hunch
-v2.12.0). The names come from the parser tests of
+v2.14.0). The names come from the parser tests of
 <a href="https://github.com/Sonarr/Sonarr">Sonarr</a> and
 <a href="https://github.com/Radarr/Radarr">Radarr</a>, so many are hard cases. They are only
 counted, never read to fix something.</p>
 <p><code>python3 .github/scripts/exam.py &lt;hunch program&gt;</code> repeats the test.</p>
+<p>A larger test has 278,580 names of releases and files from OpenSubtitles’ list,
+which were only counted, too. Right means title, type and year for a film, and
+show, type, season and episode for an episode. The names aren’t published.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Names completely right</th><th style="text-align: right">Names</th><th style="text-align: right">hunch 2.14.0</th><th style="text-align: right">hunch 2.13.0</th><th style="text-align: right">guessit 4.5.5</th></tr>
+</thead>
+<tbody>
+<tr><td>Films</td><td style="text-align: right">197,838</td><td style="text-align: right"><strong>89.3%</strong></td><td style="text-align: right">88.2%</td><td style="text-align: right">88.2%</td></tr>
+<tr><td>Episodes</td><td style="text-align: right">80,742</td><td style="text-align: right"><strong>89.4%</strong></td><td style="text-align: right">87.3%</td><td style="text-align: right">89.1%</td></tr>
+<tr><td>Films, with the <a href="user-manual.html#if-you-know-the-type">type</a> given</td><td style="text-align: right">197,838</td><td style="text-align: right"><strong>89.6%</strong></td><td style="text-align: right"></td><td style="text-align: right">88.8%</td></tr>
+<tr><td>Episodes, with the type given</td><td style="text-align: right">80,742</td><td style="text-align: right"><strong>90.5%</strong></td><td style="text-align: right"></td><td style="text-align: right">89.4%</td></tr>
+</tbody>
+</table>
+</div>
 <h2 id="how-hunch-is-checked"><a class="header" href="#how-hunch-is-checked">How hunch is checked</a></h2>
 <ul>
 <li><strong>hunch’s own set decides what is right:</strong> several hundred invented names in
@@ -211,7 +227,7 @@ useful for real media libraries.</p>
 <tr><th></th><th>hunch</th><th>guessit 4.5.5</th><th>guessit-js 5.5.1</th></tr>
 </thead>
 <tbody>
-<tr><td>Names completely right</td><td><strong>89.8%</strong></td><td>85.0%</td><td>85.0%</td></tr>
+<tr><td>Names completely right</td><td><strong>88.9%</strong></td><td>85.0%</td><td>85.0%</td></tr>
 <tr><td>Time per name</td><td>0.04 ms</td><td>2.4 ms</td><td>0.9 ms</td></tr>
 <tr><td>Made for</td><td>Rust, command line</td><td>Python, command line</td><td>JavaScript, WASM, command line</td></tr>
 <tr><td>Reads the files of a folder together</td><td>yes</td><td>no</td><td>no</td></tr>
@@ -221,13 +237,13 @@ useful for real media libraries.</p>
 </tbody>
 </table>
 </div>
-<p>hunch alone is right on 21 of these names, guessit alone on 10. Both miss 13.
+<p>hunch alone is right on 19 of these names, guessit alone on 10. Both miss 15.
 <a href="https://github.com/opensubtitles/guessit-js">guessit-js</a> is OpenSubtitles’ port
 of guessit. The times are processor time on an M4 Max, without the start of the
 program. <code>python3 .github/scripts/exam.py &lt;hunch program&gt; &lt;guessit program&gt;</code>
 repeats the first row.</p>
-<p>hunch passes <strong>1,302 of the 1,629 cases (79.9%)</strong> in the test suite of guessit
-v4.5.5 (December 2026, hunch v2.12.0). By property:</p>
+<p>hunch passes <strong>1,329 of the 1,629 cases (81.6%)</strong> in the test suite of guessit
+v4.5.5 (December 2026, hunch v2.14.0). By property:</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -236,12 +252,12 @@ v4.5.5 (December 2026, hunch v2.12.0). By property:</p>
 <tbody>
 <tr><td><code>video_codec</code></td><td>98.4%</td></tr>
 <tr><td><code>source</code></td><td>97.0%</td></tr>
-<tr><td><code>season</code></td><td>95.8%</td></tr>
-<tr><td><code>type</code></td><td>95.2%</td></tr>
-<tr><td><code>episode</code></td><td>94.2%</td></tr>
+<tr><td><code>type</code></td><td>96.3%</td></tr>
+<tr><td><code>season</code></td><td>95.6%</td></tr>
+<tr><td><code>episode</code></td><td>95.4%</td></tr>
 <tr><td><code>release_group</code></td><td>91.3%</td></tr>
-<tr><td><code>title</code></td><td>90.9%</td></tr>
-<tr><td><code>episode_title</code></td><td>77.6%</td></tr>
+<tr><td><code>title</code></td><td>91.7%</td></tr>
+<tr><td><code>episode_title</code></td><td>81.5%</td></tr>
 <tr><td><code>subtitle_language</code></td><td>76.9%</td></tr>
 </tbody>
 </table>
