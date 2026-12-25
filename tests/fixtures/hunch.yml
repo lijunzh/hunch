@@ -166,6 +166,16 @@
   season: 1
   episode: 5
 
+# A tag in front of the show's folder name, with or without brackets.
+? "[BDRip] Dark Harbor S02 [ABC]/01.mkv"
+? "[1080p] Dark Harbor S02/01.mkv"
+? BDRip Dark Harbor S02/01.mkv
+? "[ABC] Dark Harbor S02 [BDRip]/01.mkv"
+? "Dark Harbor/[BDRip] Season 2/01.mkv"
+: title: Dark Harbor
+  season: 2
+  episode: 1
+
 ? Dark Harbor/Specials/02.mkv
 ? Dark Harbor S00E02.mkv
 : title: Dark Harbor

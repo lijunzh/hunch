@@ -10,7 +10,7 @@ use crate::matcher::span::{MatchSpan, Property};
 use super::super::clean::{
     clean_title, is_generic_dir, is_numbered, is_part_name, is_season_name, strip_extension,
 };
-use super::super::is_bracketed_year;
+use super::super::{is_bracketed_tag, is_bracketed_year};
 use super::{StrategyContext, TitleConfidence, TitleStrategy};
 
 pub(crate) struct ParentDir;
@@ -74,7 +74,9 @@ impl TitleStrategy for ParentDir {
             let title_end = first_match_in_dir.map(|m| m.start).unwrap_or(dir_end);
             let after_year =
                 first_match_in_dir.is_some_and(|m| is_bracketed_year(input, dir_start, m));
-            if title_end <= dir_start || after_year {
+            let after_tag =
+                first_match_in_dir.is_some_and(|m| is_bracketed_tag(input, dir_start, m));
+            if title_end <= dir_start || after_year || after_tag {
                 // Directory starts with a match (e.g., "S02 Some Series",
                 // "(2019) Some Series").
                 // Try extracting title from content AFTER the first match.

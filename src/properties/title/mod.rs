@@ -414,6 +414,11 @@ pub(crate) fn is_bracketed_year(input: &str, start: usize, year: &MatchSpan) -> 
         && input[year.end..].starts_with(')')
 }
 
+/// A tag in square brackets at `start`, as in `[BDRip] Dark Harbor S02`.
+pub(crate) fn is_bracketed_tag(input: &str, start: usize, tag: &MatchSpan) -> bool {
+    input[start..tag.start] == *"[" && input[tag.end..].starts_with(']')
+}
+
 /// The title in `(2019) Dark Harbor.mkv`. In a show's folder it is the
 /// episode's.
 fn title_after_bracketed_year(

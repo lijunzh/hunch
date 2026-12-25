@@ -26,6 +26,12 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   a place where files are kept. In `Night Ferry (2017) 1080p BluRay/`, the file
   `Promos/Promotional Film.mkv` has the title "Night Ferry".
 
+### Fixed
+
+- **A show's folder that starts with a tag in brackets** gives its title to the
+  files in it: `[BDRip] Dark Harbor S02/01.mkv` had no title, now "Dark
+  Harbor".
+
 ## [2.13.0] - 2026-12-25
 
 Reads audiobooks, podcasts, music videos and sport if you say what they are, with `--type` or `hunch_as`. Without a type, only a few titles change.
