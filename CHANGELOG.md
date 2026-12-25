@@ -21,6 +21,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- **Titles without other tags** no longer include the MTS, 3G2, ASF, MK3D,
+  RM, RMVB or SMI file extensions.
 - **Film titles that end in "Episode"** keep their year: `The Quiet Episode
   2012 1080p.mkv` was episode 2012 of "The Quiet". A number from 1920 to 2039
   behind "Episode" is a year, unless a season or an episode range is given.
