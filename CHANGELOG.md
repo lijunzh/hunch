@@ -28,6 +28,7 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- Paired subtitle tags such as `[CHS&CHT]` now report both Chinese variants.
 - `--type` no longer crashes on film numbers followed by a non-ASCII title,
   such as `Harbor Talk-f12-Été.mp4`.
 - **Film titles that end in "E"** keep the letter and the release year, as in

@@ -51,6 +51,12 @@ static LANG_SUBS: LazyLock<Regex> = LazyLock::new(|| {
     ).unwrap()
 });
 
+/// Paired Chinese subtitle tags, including bilingual tracks such as `[CHS_JPN&CHT_JPN]`.
+static PAIRED_SUBS: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i-u)\[(CH[ST])(?:_JPN)?[&+_](CH[ST])(?:_JPN)?\]")
+        .expect("valid paired subtitle pattern")
+});
+
 /// Legendado/Legendas
 static LEGENDADO: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)(?:Legenda(?:do|s|))(?:\.(?P<lang>PT(?:-BR)?|EN|ES|FR))?").unwrap()
@@ -339,6 +345,23 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
                 MatchSpan::new(full.start(), full.end(), Property::SubtitleLanguage, lang)
                     .with_priority(crate::priority::DEFAULT),
             );
+        }
+    }
+
+    let base = crate::filename_start(input);
+    for pair in PAIRED_SUBS.captures_iter(&input[base..]) {
+        for code in pair.iter().skip(1).flatten() {
+            if let Some(lang) = normalize_language(code.as_str()) {
+                matches.push(
+                    MatchSpan::new(
+                        base + code.start(),
+                        base + code.end(),
+                        Property::SubtitleLanguage,
+                        lang,
+                    )
+                    .with_priority(crate::priority::PATTERN),
+                );
+            }
         }
     }
 
