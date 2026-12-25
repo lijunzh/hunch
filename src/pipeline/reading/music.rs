@@ -8,6 +8,7 @@ use std::sync::LazyLock;
 
 use regex::{Captures, Regex};
 
+use super::named::end_at_format;
 use super::numbers::{InFront, in_front};
 use super::{Reading, names, year_of};
 use crate::hunch_result::{Confidence, HunchResult};
@@ -660,6 +661,12 @@ impl AlbumName {
             has_format: false,
         };
         name.drop_tags(path);
+        // `Night Ferry (2017) MP3 320kbps [Mara]`: more than a format in brackets at the end
+        if let Some(end) = end_at_format(path, &name.title, tags) {
+            name.title.end = end;
+            name.has_format = true;
+            name.drop_tags(path);
+        }
         name.find_year(path, tags);
         name.drop_tags(path);
         name

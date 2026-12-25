@@ -50,6 +50,44 @@ fn a_name_that_says_how_music_is_stored_is_music() {
 }
 
 #[test]
+fn an_album_is_called_the_same_alone_and_as_a_folder() {
+    for name in [
+        "Harbor Lights - Night Ferry (2017) Mp3 320kbps [Mara]",
+        "Harbor Lights - Night Ferry (2017) [FLAC] [Mara]",
+        "Harbor Lights - Night Ferry (2017) FLAC [Mara]",
+    ] {
+        let alone = hunch::hunch_as(name, MediaType::Music);
+        let song = hunch(&format!("{name}/03 - Low Tide.mp3"));
+        assert_eq!(song.title(), Some("Low Tide"), "{name}");
+        assert_eq!(song.artist(), Some("Harbor Lights"), "{name}");
+        assert_eq!(song.album(), Some("Night Ferry"), "{name}");
+        assert_eq!(song.year(), Some(2017), "{name}");
+        let of_album = |found: &hunch::HunchResult| {
+            [found.artist(), found.album()].map(|text| text.map(str::to_string))
+        };
+        assert_eq!(of_album(&song), of_album(&alone), "{name}");
+    }
+    let edition = "Harbor Lights - Night Ferry (Deluxe Edition) (2017) FLAC [Mara]/CD1/03.flac";
+    let edition = hunch(edition);
+    assert_eq!(edition.album(), Some("Night Ferry"));
+    assert_eq!(edition.edition(), Some("Deluxe Edition"));
+}
+
+#[test]
+fn an_album_keeps_a_title_that_looks_like_a_tag() {
+    for album in [
+        "Night Ferry 2K",
+        "Harbor Atmos",
+        "FLAC Harbor",
+        "1080p",
+        "R.E.M.",
+    ] {
+        let song = hunch(&format!("Harbor Lights/{album} (2017)/03 - Low Tide.flac"));
+        assert_eq!(song.album(), Some(album));
+    }
+}
+
+#[test]
 fn a_film_or_show_can_name_its_sound() {
     for name in [
         "Night Ferry 2017 1080p BluRay FLAC x264",
