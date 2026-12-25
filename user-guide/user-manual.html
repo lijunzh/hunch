@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d3196577.js";
+            window.path_to_searchindex_js = "../searchindex-57508025.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-a419962a.js"></script>
@@ -443,14 +443,14 @@ fn main() {
 </thead>
 <tbody>
 <tr><td><code>high</code></td><td>A film’s year, a season and an episode, or a database id is in the name, or the files beside it agree on the title</td><td style="text-align: right">95%</td></tr>
-<tr><td><code>medium</code></td><td>Only a season or tags such as <code>1080p</code> set the title off, the episode is a guess from a bare number, or the name has a second title</td><td style="text-align: right">76%</td></tr>
-<tr><td><code>low</code></td><td>Nothing but a date sets the title off, or it can be two titles in one: <code>Night Ferry aka Nachtfähre</code>, <code>暗い港 Dark Harbor</code>, <code>Night Ferry - The Return</code></td><td style="text-align: right">62%</td></tr>
+<tr><td><code>medium</code></td><td>Only a season or tags such as <code>1080p</code> set the title off, the episode is a guess from a bare number, or the name has a second title, as in <code>Night Ferry aka Nachtfähre</code></td><td style="text-align: right">73%</td></tr>
+<tr><td><code>low</code></td><td>Nothing but a date sets the title off, or it can be two titles in one: <code>暗い港 Dark Harbor</code>, <code>Night Ferry - The Return</code></td><td style="text-align: right">65%</td></tr>
 </tbody>
 </table>
 </div>
 <p>A <code>low</code> title often isn’t misread, but a film database may not find it as it is:
 search for its parts, too. This is about films and shows; for songs see
-<a href="#music">Music</a>. Up to version 2.14.0 the confidence counted tags, so <code>Dark Harbor - S01E05.mkv</code> was <code>medium</code> and a title with “aka” could be <code>high</code>.</p>
+<a href="#music">Music</a>. Up to version 2.14.0 the confidence counted tags, so <code>Dark Harbor - S01E05.mkv</code> was <code>medium</code> and <code>Night.Ferry.1080p.BluRay.x264.mkv</code> was <code>high</code>.</p>
 <pre class="playground"><code class="language-rust">use hunch::{hunch, Confidence};
 
 fn main() {
@@ -653,7 +653,7 @@ HDR10. A name without one gives none, which doesn’t mean that the video is SDR
 <tbody>
 <tr><td><code>episode_title</code></td><td>Low Tide</td><td><code>Show.S01E02.Low.Tide.720p</code></td></tr>
 <tr><td><code>film_title</code></td><td>James Bond</td><td><code>James_Bond-f17-Goldeneye</code></td></tr>
-<tr><td><code>alternative_title</code></td><td>Nachtfähre</td><td><code>Night Ferry (Nachtfähre) (2017)</code></td></tr>
+<tr><td><code>alternative_title</code></td><td>Nachtfähre</td><td><code>Night Ferry (Nachtfähre) (2017)</code>, <code>Night Ferry aka Nachtfähre (2017)</code></td></tr>
 <tr><td><code>bonus</code></td><td>1</td><td><code>x01</code></td></tr>
 <tr><td><code>bonus_title</code></td><td>On the Set</td><td><code>Night Ferry (2017)/Featurettes/On the Set.mkv</code></td></tr>
 <tr><td><code>episode_details</code></td><td>Special</td><td><code>Special</code></td></tr>
