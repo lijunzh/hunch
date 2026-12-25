@@ -588,6 +588,25 @@ fn split_at_bars(value: &str) -> Option<Vec<String>> {
     Some(titles)
 }
 
+/// The titles in `Night Ferry aka Low Tide`, or `None` if `value` has no "aka".
+/// One title is left of `aka Low Tide` and of `Night Ferry AKA`.
+fn split_at_aka(value: &str) -> Option<Vec<String>> {
+    let is_aka = |word: &&str| {
+        let word = word.trim_matches(['(', ')']).replace('.', "");
+        word.eq_ignore_ascii_case("aka")
+    };
+    let words: Vec<&str> = value.split_whitespace().collect();
+    if !words.iter().any(is_aka) {
+        return None;
+    }
+    let titles = words
+        .split(is_aka)
+        .map(|title| title.join(" ").trim_matches([' ', '-', ',']).to_string())
+        .filter(|title| !title.is_empty())
+        .collect();
+    Some(titles)
+}
+
 /// Split a title that gives two names, usually a translation and the original.
 /// The first is the title and the others are alternative titles.
 ///
@@ -608,7 +627,12 @@ pub fn split_double_titles(matches: &mut Vec<MatchSpan>) {
         if !matches!(m.property, Property::Title | Property::AlternativeTitle) {
             return true;
         }
-        let Some(mut titles) = split_at_bars(&m.value) else {
+        // "Aka" at either end of a title is a word of it.
+        let is_split =
+            |titles: &Vec<String>| titles.len() > 1 || m.property == Property::AlternativeTitle;
+        let Some(mut titles) =
+            split_at_bars(&m.value).or_else(|| split_at_aka(&m.value).filter(is_split))
+        else {
             return true;
         };
         if titles.is_empty() {

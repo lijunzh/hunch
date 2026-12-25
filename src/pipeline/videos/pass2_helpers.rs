@@ -179,19 +179,15 @@ pub(super) fn compute_confidence(
     }
 }
 
-/// `Dunkler Hafen aka Dark Harbor`, `暗い港 Dark Harbor`, `Dunkler Hafen - Dark Harbor`:
-/// a translation, a subtitle or a name can be in it.
+/// `暗い港 Dark Harbor`, `Dunkler Hafen - Dark Harbor`: a translation, a subtitle or a
+/// name can be in it.
 fn can_be_two_titles(title: &str) -> bool {
-    let has_aka = title
-        .split_whitespace()
-        .skip(1)
-        .any(|word| word.replace('.', "").eq_ignore_ascii_case("aka"));
     let letters = || title.chars().filter(|c| c.is_alphabetic());
     // With the letters of Vietnamese
     let is_latin = |c: &char| matches!(c, '\0'..'\u{370}' | '\u{1e00}'..'\u{1f00}');
     let has_two_scripts =
         letters().filter(is_latin).count() > 2 && letters().filter(|c| !is_latin(c)).count() > 1;
-    has_aka || has_two_scripts || title.contains(" - ")
+    has_two_scripts || title.contains(" - ")
 }
 
 /// Subtitle container extensions.
