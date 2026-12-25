@@ -4795,6 +4795,7 @@
   type: movie
 
 ? Night Ferry (2017) - DVDRip - 23.976fps.mkv
+? Night Ferry (2017) - DVDRip - 23.976.mkv
 : title: Night Ferry
   year: 2017
   type: movie
@@ -4813,7 +4814,22 @@
 
 ? Dark Harbor - Episodul 4 - Low Tide.mkv
 ? Dark Harbor EPS 4 - Low Tide.mkv
+? Dark Harbor Episod 4 - Low Tide.mkv
 : title: Dark Harbor
   episode: 4
   episode_title: Low Tide
+  type: episode
+
+# Not a count of episodes, and not a title.
+? Dark.Harbor.S01.Complete.10.Eps.2015.1080p.WEB-DL.mkv
+: title: Dark Harbor
+  year: 2015
+  season: 1
+  type: episode
+
+? Dark Harbor/Season 1/05 - eps1.4_low.tide.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: eps1 4 low tide
   type: episode

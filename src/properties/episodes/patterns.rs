@@ -112,7 +112,7 @@ pub(super) static ANIME_EPISODE: LazyLock<Regex> =
 /// ` - 1.4GB`, ` - 25 fps`, ` - 23.976`, ` - 5.1`: no episode.
 pub(super) static SIZE_OR_RATE: LazyLock<regex::Regex> = LazyLock::new(|| {
     regex::Regex::new(
-        r"(?i)^(?:\d+(?:\.\d+)?[\s_]?(?:[mg]i?b|fps)|(?:23|29|59)\.9[74]6?|[57]\.1)(?:[^a-z0-9]|$)",
+        r"(?i)^(?:\d+(?:\.\d+)?[\s_]?(?:[mg]i?b|fps)|23\.9(?:76?|8)|29\.97|59\.94|[57]\.1)(?:[^a-z0-9]|$)",
     )
     .expect("SIZE_OR_RATE regex is valid")
 });
