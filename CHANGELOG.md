@@ -38,6 +38,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- An episode inside a multi-season pack takes the season in its filename or nearest
+  season folder: `Dark Harbor Seasons 1-3/Season 2/05.mkv` is season 2, episode 5.
+  Numbered `Specials/` under a pack with no single season keep season 0.
 - A size, a frame rate or `5.1` behind a dash is no episode:
   `Night Ferry (2017) 720p - HDRip - x264 - 1.4GB.mkv` is a film.
 - `S01E04B`, `SE01E04`, the German `S1F4`, `Episodul 4` and `EPS 4` are episodes.

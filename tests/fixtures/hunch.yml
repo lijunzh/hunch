@@ -4833,3 +4833,62 @@
   episode: 5
   episode_title: eps1 4 low tide
   type: episode
+
+# An episode takes the season of its own folder, not the whole pack.
+? Dark Harbor S01-S02/Dark Harbor S01/01 - Fog.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  episode_title: Fog
+  type: episode
+
+? Dark Harbor Seasons 1-3/Season 2/05 - Fog.mkv
+? Dark Harbor Seasons 1-3/Series 2/Disc 1/05 - Fog.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 5
+  episode_title: Fog
+  type: episode
+
+? Dark Harbor S01-S03 1080p/Season 2/05.mkv
+? Dark Harbor S01-S03 1080p/Season 2/205.mkv
+? Dark Harbor S01-S03 1080p/Dark Harbor S02/Dark Harbor S02E05.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 5
+  type: episode
+
+? Dark Harbor S01-S03 1080p/
+: title: Dark Harbor
+  season: [1, 2, 3]
+  type: episode
+
+? North Quay S01-S04/Season 2/North.Quay.Season.4.Episode.5.mkv
+? North Quay/Season 2/North.Quay.Season.4.Episode.5.mkv
+: title: North Quay
+  season: 4
+  episode: 5
+  type: episode
+
+? North Quay S01-S04/Specials/05 - Fog.mkv
+? North Quay/Specials/05 - Fog.mkv
+: title: North Quay
+  season: 0
+  episode: 5
+  episode_title: Fog
+  type: episode
+
+? North Quay S01-S04/Season 3/Specials/05 - Fog.mkv
+? North Quay/Season 3/Specials/05 - Fog.mkv
+: title: North Quay
+  season: 3
+  episode: 5
+  episode_title: Fog
+  type: episode
+
+? North Quay S01-S04/Specials/North.Quay.S04E05.mkv
+? North Quay S01-S04/Specials/North.Quay.Season.4.Episode.5.mkv
+: title: North Quay
+  season: 4
+  episode: 5
+  type: episode

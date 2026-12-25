@@ -19,7 +19,7 @@ use crate::hunch_result::HunchResult;
 use crate::matcher::span::{MatchSpan, Property};
 use crate::priority;
 use crate::properties::bonus;
-use crate::properties::episodes::is_title_of_folder;
+use crate::properties::episodes::{closest_season_start, is_title_of_folder};
 use crate::properties::extras;
 use crate::properties::release_group;
 use crate::properties::subtitle_language::{language_ending, without_flags};
@@ -548,6 +548,14 @@ fn pass2(
     // Of the years in folders, only the title's own counts. The titles above
     // still need the others, to end there.
     folder_years::keep_own_year(input, extra.is_some(), all_matches);
+
+    // Outer season markers still end folder titles, but only the closest season counts.
+    if media_type == "episode"
+        && fn_start != 0
+        && let Some(start) = closest_season_start(input, all_matches)
+    {
+        all_matches.retain(|m| m.property != Property::Season || m.start >= start);
+    }
 
     let proper_count = proper_count::compute_proper_count(input, all_matches);
 

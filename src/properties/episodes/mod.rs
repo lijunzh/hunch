@@ -342,6 +342,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
     // `第二季`, `第3集`. Structural markers, so they run before the
     // standalone heuristics below.
     multilingual::find(input, &mut matches);
+    add_closer_season(input, &mut matches);
 
     // Episode standalone: E01, "Episode 1", anime, versioned, Cap.NNN
     try_episode_standalone(input, &mut matches);
@@ -360,7 +361,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
     // `Season 2/01.mp4`, `庆余年第二季/01.mp4`: a filename that is only a
     // number, under a folder that names the season, is the episode. So is the
     // number in `Season 2/03.Low.Tide.mkv`.
-    let specials = specials_folder(input).filter(|_| !has_property(&matches, Property::Season));
+    let specials = specials_folder(input);
     if !has_property(&matches, Property::Episode) {
         if specials.is_some() || has_property(&matches, Property::Season) {
             try_bare_number_filename(input, &mut matches);
@@ -386,9 +387,10 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
 
     // `Show/Specials/02.mkv`: media servers keep specials as season 0. Without
     // an episode number the folder may as well hold a film's extras.
+    // A named season wins, but a pack's season range does not name one.
     if let Some((start, end)) = specials
         && has_property(&matches, Property::Episode)
-        && !has_property(&matches, Property::Season)
+        && !has_own_season(input, start, &matches)
     {
         matches.push(
             MatchSpan::new(start, end, Property::Season, "0")
@@ -587,6 +589,47 @@ fn try_nxn(input: &str, matches: &mut Vec<MatchSpan>) {
 }
 
 // ── Group 3: Season patterns ───────────────────────────────────────
+
+/// Start of the path component containing the innermost season marker.
+pub(crate) fn closest_season_start(input: &str, matches: &[MatchSpan]) -> Option<usize> {
+    let last = matches
+        .iter()
+        .filter(|m| m.property == Property::Season)
+        .map(|m| m.start)
+        .max()?;
+    Some(crate::filename_start(&input[..last]))
+}
+
+/// A pack's range can win the pattern search before a closer season is read.
+fn add_closer_season(input: &str, matches: &mut Vec<MatchSpan>) {
+    let Some(closest) = closest_season_start(input, matches) else {
+        return;
+    };
+    // If the folder already identifies an episode, the filename needs
+    // another episode marker, not merely a season, to override it.
+    if matches.iter().any(|m| {
+        m.property == Property::Episode && crate::filename_start(&input[..m.start]) == closest
+    }) {
+        return;
+    }
+    let mut end = input.len();
+    for (offset, _) in input.rmatch_indices(['/', '\\']) {
+        if offset < closest {
+            break;
+        }
+        let mut seasons = Vec::new();
+        try_season_patterns(&input[offset..end], &mut seasons);
+        if !seasons.is_empty() {
+            for mut season in seasons {
+                season.start += offset;
+                season.end += offset;
+                matches.push(season);
+            }
+            break;
+        }
+        end = offset + 1;
+    }
+}
 
 /// Season ranges, concatenated, word-based, roman, path-based.
 fn try_season_patterns(input: &str, matches: &mut Vec<MatchSpan>) {
@@ -1635,6 +1678,20 @@ pub(crate) fn specials_folder(input: &str) -> Option<(usize, usize)> {
         let name = &input[start..end];
         name.eq_ignore_ascii_case("specials") || name.eq_ignore_ascii_case("special")
     })
+}
+
+/// An explicit filename season or a single season named by a folder.
+fn has_own_season(input: &str, folder_start: usize, matches: &[MatchSpan]) -> bool {
+    let Some(closest) = closest_season_start(input, matches) else {
+        return false;
+    };
+    let mut seasons = matches
+        .iter()
+        .filter(|m| m.property == Property::Season && m.start >= closest);
+    closest >= folder_start
+        || seasons
+            .next()
+            .is_some_and(|first| seasons.all(|m| m.value == first.value))
 }
 
 /// Whether one of the folders starts with this number, like the show "24".
