@@ -3586,6 +3586,39 @@
   other: Sample
   type: extra
 
+# A group in brackets behind the word is no title: the folder has it.
+? Night Ferry (2017)/sample[ABC].mkv
+: title: Night Ferry
+  year: 2017
+  release_group: ABC
+  other: Sample
+
+? Night.Ferry.2017.HDRip.XviD.AC3-GRP[ABC]/Sample/sample[ABC].avi
+: title: Night Ferry
+  year: 2017
+  release_group: ABC
+  other: [Rip, Sample]
+
+? Dark.Harbor.S01E05.HDTV.x264-GRP[ABC]/Sample/sample[ABC].mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  release_group: ABC
+  other: Sample
+
+? Night.Ferry.2017.HDRip.XviD.AC3-GRP/Sample/sample-GRP.avi
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+  other: [Rip, Sample]
+
+? Night Ferry (2017)/Trailer[ABC].mkv
+: title: Night Ferry
+  year: 2017
+  release_group: ABC
+  other: Trailer
+  type: extra
+
 # Not samples: a title, an episode's title and a release that has one.
 ? Sample (2019).mkv
 : title: Sample

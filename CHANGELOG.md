@@ -59,6 +59,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   `Yoru no Aka Fune`.
 - A size, a frame rate or `5.1` behind a dash is no episode:
   `Night Ferry (2017) 720p - HDRip - x264 - 1.4GB.mkv` is a film.
+- A sample with only a group in brackets, such as `Night Ferry (2017)/sample[ABC].mkv`,
+  gets the title of its folder and no longer the group.
 - `S01E04B`, `SE01E04`, the German `S1F4`, `Episodul 4` and `EPS 4` are episodes.
 - A song's album no longer takes in what stands behind its folder's year, if a tag such
   as `FLAC` or `320kbps` is there: `Harbor Lights - Night Ferry (2017) MP3 320kbps [Mara]/03 -
