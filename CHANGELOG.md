@@ -68,6 +68,10 @@ Reads songs in folders as music, finds the titles of YouTube videos, and marks t
   extras and other named folders of the same show or film still get it. In a
   folder with a year in its name, such as `Movies 2019/`, it can still go down
   too far ([#415](https://github.com/lijunzh/hunch/issues/415)).
+- **A word `He` in a title** is no longer read as the High Efficiency audio
+  profile unless `AAC` is right beside it: `The.Last.Lamp.He.Lit...` keeps its
+  full title, while `HE-AAC`, `AAC-HE`, `HE.AAC` and `HEAAC` still report the
+  profile.
 - **A year in round brackets in front of the title** no longer hides it:
   `(2019) Dark Harbor.mkv` and `(2019) Dark Harbor/Season 1/05.mkv` had no
   title.

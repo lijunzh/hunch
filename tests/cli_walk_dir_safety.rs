@@ -274,8 +274,20 @@ fn walk_dir_survives_unreadable_subdir() {
     let unreadable = root.join("locked");
     fs::create_dir(&unreadable).unwrap();
     fs::write(unreadable.join("hidden.mkv"), b"").unwrap();
-    // 0o000 = no perms; read_dir on this dir will return EACCES.
     fs::set_permissions(&unreadable, fs::Permissions::from_mode(0o000)).unwrap();
+    // Privileged runners can still list a directory with no mode bits.
+    match fs::read_dir(&unreadable) {
+        Ok(_) => {
+            fs::set_permissions(&unreadable, fs::Permissions::from_mode(0o755)).unwrap();
+            eprintln!("Skipping unreadable-directory case: the test user can still list it");
+            return;
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::PermissionDenied => {}
+        Err(error) => {
+            fs::set_permissions(&unreadable, fs::Permissions::from_mode(0o755)).unwrap();
+            panic!("Could not check directory permissions: {error}");
+        }
+    }
 
     let result = Command::cargo_bin("hunch")
         .unwrap()
