@@ -101,14 +101,16 @@ fn confidence_is_about_the_title_and_the_type() {
         ("Late Desk 2024-03-15 720p.mkv", Medium),
         ("Night Ferry 13 1080p BluRay x264.mkv", Medium),
         ("Night Ferry (Nachtfähre) (2017).mkv", Medium),
+        (
+            "Night.Ferry.AKA.Nachtfahre.2017.1080p.BluRay.x264.mkv",
+            Medium,
+        ),
         ("Night Ferry Ω (2017).mkv", High),
         ("Night Ferry.mkv", Low),
         ("X (2017).mkv", Low),
         // Photos and recordings have a date, too.
         ("IMG_20240315_101112.mp4", Low),
         // Two titles in one, whatever else is known
-        ("Night.Ferry.AKA.Nachtfahre.2017.1080p.BluRay.x264.mkv", Low),
-        ("Night Ferry a.k.a. Nachtfähre (2017).mkv", Low),
         ("暗い港 Dark Harbor S01E05 1080p.mkv", Low),
         ("Night Ferry - The Return (2017).mkv", Low),
     ] {

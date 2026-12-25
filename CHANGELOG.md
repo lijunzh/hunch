@@ -45,12 +45,18 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   - **`medium` is rarer** (10% instead of 31%): a film without a year
     (`Night.Ferry.1080p.BluRay.x264.mkv` was `high`), an episode without a season, a
     season without an episode, or a name with a second title.
-  - **`low` also means that a title can be two in one:** `Night Ferry aka Nachtfähre
-    (2017).mkv`, `Night Ferry - The Return (2017).mkv`, `暗い港 Dark Harbor
-    S01E05.mkv`. Search for its parts, too. 12% instead of 21%; 62% are right.
+  - **`low` also means that a title can be two in one:** `Night Ferry - The Return
+    (2017).mkv`, `暗い港 Dark Harbor S01E05.mkv`. Search for its parts, too. 11%
+    instead of 21%; 65% are right.
 
 ### Fixed
 
+- **Two titles joined by "aka" are split,** also as `AKA` and `a.k.a.`:
+  `Night.Ferry.AKA.Nachtfähre.2017.1080p.mkv` has the title "Night Ferry" and the
+  `alternative_title` "Nachtfähre". Before, all of it was the title. In
+  `Night Ferry (aka Nachtfähre) (2017).mkv` the "aka" no longer stays in the
+  `alternative_title`. "Aka" with one capital stays, because it is also a word:
+  `Yoru no Aka Fune`.
 - A size, a frame rate or `5.1` behind a dash is no episode:
   `Night Ferry (2017) 720p - HDRip - x264 - 1.4GB.mkv` is a film.
 - `S01E04B`, `SE01E04`, the German `S1F4`, `Episodul 4` and `EPS 4` are episodes.

@@ -289,13 +289,13 @@ fn main() {
 | | When | Of real names, right |
 |---|---|---:|
 | `high` | A film's year, a season and an episode, or a database id is in the name, or the files beside it agree on the title | 95% |
-| `medium` | Only a season or tags such as `1080p` set the title off, the episode is a guess from a bare number, or the name has a second title | 76% |
-| `low` | Nothing but a date sets the title off, or it can be two titles in one: `Night Ferry aka Nachtfähre`, `暗い港 Dark Harbor`, `Night Ferry - The Return` | 62% |
+| `medium` | Only a season or tags such as `1080p` set the title off, the episode is a guess from a bare number, or the name has a second title, as in `Night Ferry aka Nachtfähre` | 73% |
+| `low` | Nothing but a date sets the title off, or it can be two titles in one: `暗い港 Dark Harbor`, `Night Ferry - The Return` | 65% |
 
 A `low` title often isn't misread, but a film database may not find it as it is:
 search for its parts, too. This is about films and shows; for songs see
 [Music](#music). Up to version 2.14.0 the confidence counted tags, so `Dark Harbor -
-S01E05.mkv` was `medium` and a title with "aka" could be `high`.
+S01E05.mkv` was `medium` and `Night.Ferry.1080p.BluRay.x264.mkv` was `high`.
 
 ```rust
 use hunch::{hunch, Confidence};
@@ -487,7 +487,7 @@ HDR10. A name without one gives none, which doesn't mean that the video is SDR.
 |---|---|---|
 | `episode_title` | Low Tide | `Show.S01E02.Low.Tide.720p` |
 | `film_title` | James Bond | `James_Bond-f17-Goldeneye` |
-| `alternative_title` | Nachtfähre | `Night Ferry (Nachtfähre) (2017)` |
+| `alternative_title` | Nachtfähre | `Night Ferry (Nachtfähre) (2017)`, `Night Ferry aka Nachtfähre (2017)` |
 | `bonus` | 1 | `x01` |
 | `bonus_title` | On the Set | `Night Ferry (2017)/Featurettes/On the Set.mkv` |
 | `episode_details` | Special | `Special` |

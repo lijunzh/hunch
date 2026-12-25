@@ -827,6 +827,58 @@
   alternative_title: Night Ferry
   year: 2017
 
+# Two titles joined by "aka": the first is the title.
+? Night Ferry aka Nachtfähre (2017).mkv
+? Night Ferry a.k.a. Nachtfähre (2017).mkv
+? Night.Ferry.AKA.Nachtfähre.2017.1080p.BluRay.x264.mkv
+? Night.Ferry.A.K.A.Nachtfähre.2017.1080p.mkv
+? Night Ferry (aka Nachtfähre) (2017).mkv
+? Night Ferry (AKA) Nachtfähre (2017).mkv
+? Night Ferry - aka Nachtfähre (2017).mkv
+: title: Night Ferry
+  alternative_title: Nachtfähre
+  year: 2017
+
+? Night Ferry AKA Nachtfähre AKA Le Bac de Nuit 2017 1080p.mkv
+: title: Night Ferry
+  alternative_title: [Nachtfähre, Le Bac de Nuit]
+  year: 2017
+
+? Dark.Harbor.AKA.Dunkler.Hafen.S01E05.1080p.mkv
+: title: Dark Harbor
+  alternative_title: Dunkler Hafen
+  season: 1
+  episode: 5
+
+# Not with a title on one side only.
+? AKA (2017).mkv
+: title: AKA
+  year: 2017
+
+? AKA Night Ferry (2017).mkv
+: title: AKA Night Ferry
+  year: 2017
+
+? Night Ferry AKA (2017).mkv
+: title: Night Ferry AKA
+  year: 2017
+
+# Nor at "Aka", which is a word of other languages, too.
+? Yoru no Aka Fune (2017).mkv
+: title: Yoru no Aka Fune
+  year: 2017
+
+? Night Ferry (Aka no Fune) (2017).mkv
+: title: Night Ferry
+  alternative_title: Aka no Fune
+  year: 2017
+
+? Dark Harbor S01E05 AKA Low Tide.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: AKA Low Tide
+
 # A year that is part of the title, or stands before it.
 ? Night Ferry - 2049 (2017).mkv
 : title: Night Ferry - 2049

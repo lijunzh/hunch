@@ -31,7 +31,7 @@ use crate::matcher::span::{MatchSpan, Property};
 #[non_exhaustive]
 pub enum Confidence {
     /// Nothing sets the title off, there is none, or it can be two titles in one:
-    /// `Night Ferry aka Nachtfähre`.
+    /// `暗い港 Dark Harbor`.
     Low,
     /// Tags set the title off, but neither a year nor a season and episode does; or the
     /// episode is a guess from a bare number, or the name has another title, too.
