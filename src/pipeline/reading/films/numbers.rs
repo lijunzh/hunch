@@ -326,6 +326,7 @@ impl Numbers<'_> {
         let text = &self.input[number.text.clone()];
         let behind = &self.input[number.text.end..];
         let has_two = number.digits > 1;
+        let is_word = |text: &str| text.starts_with(char::is_alphabetic);
         let year = self.division.year.as_ref();
         let has_year = match number.is_long {
             true => year.is_some_and(|year| number.text.end <= year.start),
@@ -341,6 +342,10 @@ impl Numbers<'_> {
             _ if self.in_season_folder && has_two => (true, "its folder is a season's"),
             _ if is_film => (false, "its name or a folder says that it is a film"),
             Place::BehindYear if is_date(behind) => (false, "another number is right behind it"),
+            // `Night Ferry (2017)_05_Spain`, as some subtitles are named
+            Place::BehindYear if behind.strip_prefix('_').is_some_and(is_word) => {
+                (false, "it counts the languages of a film")
+            }
             Place::BehindYear => (true, "a year or a part is right in front of it"),
             _ if has_year => (false, "the year says that it is a film"),
             _ if number.is_long && self.counts_through() => {
@@ -358,10 +363,6 @@ impl Numbers<'_> {
             _ if self.is_folder(number.text.end) => (false, "its folder is called that, too"),
             Place::BeforeWords if !self.counts_through() => (false, "more of the title follows"),
             _ if !has_two => (false, "a single digit counts films more often"),
-            // `[Group] Night Ferry 13 [1080p]`
-            _ if self.counts_through() && self.input[self.division.title.clone()].contains(' ') => {
-                (false, "fansub names set an episode off, or write 013")
-            }
             _ => (
                 true,
                 "films rarely count that far, and no year says that it is one",

@@ -34,7 +34,7 @@ use crate::matcher::engine;
 use crate::matcher::span::{MatchSpan, Property, Source};
 use crate::pipeline::clues::Finder;
 use crate::pipeline::clues::folder_years::drop_years_in_folder_titles;
-use crate::pipeline::clues::zone_rules::after_groups;
+use crate::pipeline::clues::zone_rules::{after_groups, before_article};
 use crate::priority;
 use crate::properties::episodes::{letters, numbered_film};
 use crate::properties::screen_size;
@@ -62,14 +62,6 @@ pub(crate) struct Division {
 }
 
 impl Division {
-    /// Where the year starts, if it ends the title.
-    pub(crate) fn year_behind_title(&self) -> Option<usize> {
-        self.year
-            .as_ref()
-            .filter(|_| self.year_ends_title)
-            .map(|year| year.start)
-    }
-
     /// The same for the code that both cores share. It asks where the year is, and whether the
     /// title ends there.
     pub(crate) fn zones(&self, input: &str) -> ZoneMap {
@@ -81,8 +73,21 @@ impl Division {
             end: year.end,
             title_years: Vec::new(),
         });
-        let year_start = self.year.as_ref().map(|year| year.start);
-        let end = self.year_behind_title().unwrap_or(self.title.end);
+        // The brackets of `(2017)` belong to it.
+        let in_brackets = |year: &YearInfo| {
+            input[..year.start].ends_with('(') && input[year.end..].starts_with(')')
+        };
+        let year = year.map(|year| match in_brackets(&year) {
+            true => YearInfo {
+                start: year.start - 1,
+                end: year.end + 1,
+                ..year
+            },
+            false => year,
+        });
+        let year_start = year.as_ref().map(|year| year.start);
+        let ending_year = year_start.filter(|_| self.year_ends_title);
+        let end = ending_year.unwrap_or(self.title.end);
         let is_other = !self.year_ends_title && year_start == Some(end);
         let end = end + usize::from(is_other);
         ZoneMap {
@@ -140,8 +145,14 @@ pub(crate) fn pass1<'a>(
     matches.retain(|m| m.property != Property::Year || Some((m.start, m.end)) != episode);
     drop_years_in_folder_titles(input, &mut matches);
     engine::resolve_conflicts(&mut matches);
+    // A name can't run into the extension: `Away From Home.mkv`.
+    let extension = matches.iter().find(|m| m.is_extension).map(|m| m.start);
+    matches.retain(|m| {
+        m.property != Property::Website || extension.is_none_or(|start| m.end <= start)
+    });
     tag_rules::drop_places(input, &mut matches);
     let division = divide(input, &tokens, &mut matches, of_folders);
+    take_article(input, &mut matches);
     tag_rules::apply(input, &tokens, &mut matches);
     (matches, tokens, division)
 }
@@ -316,6 +327,22 @@ fn divide(
     };
     division.has_tags = matches.iter().any(is_clear) || first_clear.is_some();
     division
+}
+
+/// `Dark Harbor The Complete Series/`, `Night Ferry The Final Cut (2017)/`: the article belongs to
+/// the tag behind it.
+fn take_article(input: &str, matches: &mut [MatchSpan]) {
+    let takes_one = |m: &&mut MatchSpan| {
+        m.property == Property::Edition || ["Complete", "Final"].contains(&&*m.value)
+    };
+    for m in matches.iter_mut().filter(takes_one) {
+        let before = input[..m.start].trim_end_matches([' ', '.', '_']);
+        let name = before_article(before);
+        let has_name = name.trim_end_matches([' ', '.', '_', '-']);
+        if name.len() < before.len() && has_name.ends_with(char::is_alphanumeric) {
+            m.start = name.len();
+        }
+    }
 }
 
 /// Whether the file's name has the title, unlike `05.mkv`, `Part 1 - Low Tide.mkv` and
@@ -561,9 +588,7 @@ impl<'a> Name<'a> {
 
     /// Whether the folder below this one is a season's.
     fn has_season_folder(&self) -> bool {
-        let below = self.input[self.end..].trim_start_matches(['/', '\\']);
-        let folder = below.split(['/', '\\']).next().unwrap_or_default();
-        below.len() > folder.len() && (is_numbered(folder) || is_season_name(folder))
+        has_season_below(self.input, self.end)
     }
 
     /// The part from `start` to the next clear thing.
@@ -647,6 +672,13 @@ impl<'a> Name<'a> {
             return Some(self.region(start, next, place).title());
         }
     }
+}
+
+/// Whether the folder that ends at `end` has a season's folder in it, on the way to the file.
+fn has_season_below(input: &str, end: usize) -> bool {
+    let below = input[end..].trim_start_matches(['/', '\\']);
+    let folder = below.split(['/', '\\']).next().unwrap_or_default();
+    below.len() > folder.len() && (is_numbered(folder) || is_season_name(folder))
 }
 
 /// Whether `text` has a word in Latin letters. Tags such as `GB` or `BIG5` are all

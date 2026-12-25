@@ -19,7 +19,6 @@ worse	season	episodes.yml	Something Seasons 4 Complete
 worse	episode,season,title,type	episodes.yml	FooBar 360 1080i
 worse	episode,season,title,type	episodes.yml	FooBar 360
 worse	episode,episode_title	episodes.yml	[Deep] Tegami Bachi (REVERSE) - Letter Bee - 29 (04) test
-worse	other,title	episodes.yml	Show Name The Complete Seasons 1 to 5 720p BluRay x265 HEVC-SUJAIDR[UTR]
 worse	other,source	episodes.yml	Show Name 3x18 Un Tuffo Nel Passato ITA HDTVMux x264 Group
 worse	other,source	episodes.yml	Show Name 3x18 Un Tuffo Nel Passato ITA HDTVMux x264 NovaRip
 worse	other,source	episodes.yml	Show Name 3x18 Un Tuffo Nel Passato ITA HDTVMux x264 NovaRip
@@ -32,7 +31,6 @@ worse	screen_size	various.yml	Movies/El Bosque Animado (1987)/El.Bosque.Animado.
 worse	screen_size	various.yml	Movies/El Bosque Animado (1987)/El.Bosque.Animado.[Jose.Luis.Cuerda.1987].[Xvid-Dvdrip-720x432].avi
 worse	other,streaming_service	various.yml	Show.Name.SBS.HDTV.x264-GRP.mkv
 worse	edition	rules/edition.yml	Super Movie Alternative XViD
-worse	other,title	rules/other.yml	Breathe.Complete.Series.1080p-GRP
 better	audio_codec,release_group,title,video_codec	movies.yml	Movies/Persepolis (2007)/[XCT] Persepolis [H264+Aac-128(Fr-Eng)+ST(Fr-Eng)+Ind].mkv
 better	screen_size,type	movies.yml	movies/Steig Larsson Millenium Trilogy (2009) BRrip 720 AAC x264/(1)The Girl With The Dragon Tattoo (2009) BRrip 720 AAC x264.mkv
 better	language,title	movies.yml	Movies/Ne.Le.Dis.A.Personne.Fr 2 cd/personnea_mp.avi
@@ -52,7 +50,11 @@ better	episode_details	episodes.yml	Battlestar.Galactica.S00.Pilot.FRENCH.DVDRip
 better	episode,title,type	episodes.yml	[Evil-Saizen]_Laughing_Salesman_14_[DVD][1C98686A].mkv
 better	episode,title,type	episodes.yml	[DeadFish] 01 - Tari Tari [BD][720p][AAC].mp4
 better	other,season,title,type	episodes.yml	Something Seasons 4 Complete
+better	episode,title,type	episodes.yml	[Ignored] Test 12
+better	episode,title,type	episodes.yml	[FlexGet] Test 12
 better	episode,title,type	episodes.yml	[Kaerizaki-Fansub] High School DxD New 04 VOSTFR HD (1280x720) V2.mp4
+better	episode,title,type	episodes.yml	[Group Name] Show Name.13
+better	episode,title,type	episodes.yml	[Group Name] Show Name 13
 better	episode,episode_title,title	episodes.yml	[Deep] Tegami Bachi (REVERSE) - Letter Bee - 29 (04) test
 better	year	episodes.yml	Once Upon a Time [S01-07] (2011-2017) WEB-DLRip by Generalfilm
 better	language	episodes.yml	Fear the Walking Dead - 01x02 - So Close, Yet So Far.REPACK-KILLERS.French.C.updated.Addic7ed.com.mkv
