@@ -257,8 +257,6 @@ fn names_wrong_are_the_known_ones() {
     let list = "tests/fixtures/guessit-wrong.tsv";
     let wrong = wrong_on(&Pipeline::new());
     known_wrong::check(list, &wrong);
-    let on_new_core = wrong_on(&Pipeline::new().with_new_core());
-    known_wrong::check_new_core(list, &wrong, &on_new_core);
 }
 
 // ── hunch's own names ───────────────────────────────────────────────
@@ -295,16 +293,6 @@ fn own_names_wrong_are_the_known_ones() {
     let list = "tests/fixtures/hunch-wrong.tsv";
     let wrong = own_names_wrong_on(&Pipeline::new(), names);
     known_wrong::check(list, &wrong);
-    let on_new_core = own_names_wrong_on(&Pipeline::new().with_new_core(), names);
-    known_wrong::check_new_core(list, &wrong, &on_new_core);
-}
-
-/// Names that the new core was made for. They move to hunch.yml when users get it.
-#[test]
-fn the_new_core_reads_its_own_names() {
-    let names = "tests/fixtures/new-core/names.yml";
-    let wrong = own_names_wrong_on(&Pipeline::new().with_new_core(), names);
-    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
 fn own_names_wrong_on(pipeline: &Pipeline, names: &str) -> Vec<String> {

@@ -13,8 +13,6 @@
 //!
 //! The rules are set by hand, by what such words most often are in the names of real files, and
 //! not by single names.
-//!
-//! Users don't get this yet: [`Reader`](crate::pipeline::videos::Reader) chooses.
 
 mod given;
 mod numbers;
@@ -66,6 +64,18 @@ pub(crate) struct Division {
 }
 
 impl Division {
+    /// The same, if the number in front of the title belongs to it: every file beside
+    /// `2001.A.Space.Odyssey.1080p.mkv` starts with it.
+    pub(crate) fn with_number_in_front(&self, input: &str, number: Range<usize>) -> Self {
+        let between = input.get(number.end..self.title.start).unwrap_or_default();
+        let mut division = self.clone();
+        if !between.is_empty() && !between.contains(char::is_alphanumeric) {
+            division.title.start = number.start;
+            division.year = division.year.filter(|year| *year != number);
+        }
+        division
+    }
+
     /// The same for the code that both cores share. It asks where the year is, and whether the
     /// title ends there.
     pub(crate) fn zones(&self, input: &str) -> ZoneMap {

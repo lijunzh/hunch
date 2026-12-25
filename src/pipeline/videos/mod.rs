@@ -31,10 +31,9 @@ use crate::zone_map::ZoneMap;
 /// Which core tells the title of a film or show from the tags.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(super) enum Reader {
-    /// The one that users get. It goes when the new one takes over.
+    /// The one of hunch 2.13, as a way back for one release.
     Classic,
-    /// The one that is to follow ([`films`]), with what the caller says the name is. Users get it
-    /// if they say so.
+    /// The one that users get ([`films`]), with what the caller says the name is.
     New(Option<films::Given>),
 }
 
@@ -386,9 +385,13 @@ fn pass2(
 ) -> HunchResult {
     let zone_map = &layout.zones;
     // The new core counts episodes first, once the files beside it had their say.
-    if let Some(division) = &layout.division {
+    let mut division = layout.division.clone();
+    if let Some(division) = &mut division {
         if let Some(report) = report {
             pass2_helpers::apply_invariance_signals(input, all_matches, report);
+            for year in report.year_signals.iter().filter(|year| year.is_invariant) {
+                *division = division.with_number_in_front(input, year.start..year.end);
+            }
         }
         films::count_episodes(input, division, all_matches);
     }
@@ -429,7 +432,7 @@ fn pass2(
     // When an InvarianceReport is available, use its signals to:
     //   - Suppress Year matches for invariant year-like numbers (they're title content)
     //   - Inject episode matches for sequential variant numbers
-    if let Some(report) = report.filter(|_| layout.division.is_none()) {
+    if let Some(report) = report.filter(|_| division.is_none()) {
         pass2_helpers::apply_invariance_signals(input, all_matches, report);
     }
 
@@ -471,7 +474,7 @@ fn pass2(
             MatchSpan::new(0, 0, Property::Title, title),
             TitleConfidence::Weak,
         )),
-        None => match &layout.division {
+        None => match &division {
             Some(division) => films::title(input, all_matches, division),
             None => title::extract_title(input, all_matches, zone_map, token_stream),
         },
@@ -490,7 +493,7 @@ fn pass2(
         );
         // Reclaimables inside the title span (e.g. `Part N` in anime
         // titles, or `3D` in `Pacific.Rim.3D`) get absorbed.
-        match layout.division {
+        match division {
             Some(_) => films::drop_year_of_title(&final_title, all_matches),
             None => title::absorb_reclaimable(&final_title, all_matches),
         }

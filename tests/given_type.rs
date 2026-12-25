@@ -52,7 +52,7 @@ fn a_type_changes_nothing_that_the_name_says_clearly() {
         (MediaType::Extra, extra),
     ] {
         let given = hunch_as(name, media_type).to_flat_map();
-        let without = Pipeline::new().with_new_core().run(name).to_flat_map();
+        let without = hunch(name).to_flat_map();
         assert_eq!(given, without, "{name}");
     }
 }

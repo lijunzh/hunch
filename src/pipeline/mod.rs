@@ -1,8 +1,8 @@
 //! Reads a name: `clues` finds what is clear in it, then one of two cores makes sense of it.
 //!
 //! - [`clues`]: tokens, zones and matches such as `1080p`. Both cores start from them.
-//! - [`videos`]: films and shows. Until the new core takes over, the old one tells their titles.
-//! - [`reading`]: the new core, for songs and for the types that only the caller knows.
+//! - [`videos`]: films and shows. The new core tells their titles, or the old one if asked to.
+//! - [`reading`]: the new core, for all of them.
 //!
 //! [`Pipeline::pick`] is the only place that picks the core.
 
@@ -46,14 +46,15 @@ impl Pipeline {
     pub fn new() -> Self {
         Self {
             finder: Finder::new(),
-            reader: Reader::Classic,
+            reader: Reader::New(None),
         }
     }
 
-    /// Read films and shows with the core that is not finished yet, to compare the two.
+    /// Read films and shows as hunch 2.13 did, if the new core gets your names wrong.
+    /// It goes in the release after the one that brought the new core.
     #[doc(hidden)]
-    pub fn with_new_core(self) -> Self {
-        let reader = Reader::New(None);
+    pub fn with_old_core(self) -> Self {
+        let reader = Reader::Classic;
         Self { reader, ..self }
     }
 

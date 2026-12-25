@@ -155,8 +155,6 @@ fn check(mode: Mode, list: &str) {
     };
     let wrong = wrong_on(&PIPELINE);
     known_wrong::check(list, &wrong);
-    let on_new_core = wrong_on(&Pipeline::new().with_new_core());
-    known_wrong::check_new_core(list, &wrong, &on_new_core);
 }
 
 #[test]

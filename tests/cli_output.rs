@@ -145,6 +145,15 @@ fn a_single_file_keeps_its_plain_pretty_output() {
     assert!(results(&out)[0].get("_filename").is_none());
 }
 
+/// The way back to the core of 2.13, for one release.
+#[test]
+fn the_old_core_can_still_be_asked_for() {
+    let read = |args: &[&str]| results(&run(args, Path::new("."))).remove(0);
+    let name = "Night Ferry 13.mkv";
+    assert_eq!(read(&[name])["episode"], 13);
+    assert_eq!(read(&["--old-core", name])["title"], "Night Ferry 13");
+}
+
 #[cfg(unix)]
 #[test]
 fn suggested_commands_are_safe_to_paste() {

@@ -66,10 +66,11 @@ pub(crate) fn title(
 }
 
 /// The title in a name that is all in brackets, `[Night Ferry 1080p]`, unless they have
-/// the group, or in one that is a single tag: `Festival`.
+/// the group, or in one that is a single tag: `Festival`, but not `05`.
 fn last_resort(input: &str, matches: &[MatchSpan]) -> Option<MatchSpan> {
     let word = clean_title(input);
-    if (1..=10).contains(&word.len()) && !input.contains(['/', '\\', '.', '[']) {
+    let is_episode = matches.iter().any(|m| m.property == Property::Episode);
+    if !is_episode && (1..=10).contains(&word.len()) && !input.contains(['/', '\\', '.', '[']) {
         return Some(MatchSpan::new(0, input.len(), Property::Title, word));
     }
     let start = crate::filename_start(input);

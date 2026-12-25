@@ -98,9 +98,9 @@ struct Cli {
         value_parser = ["movie", "episode", "music", "music_video", "audiobook", "podcast", "sport"])]
     media_type: Option<String>,
 
-    /// Read films and shows with the core that is not finished yet. For hunch's own tests.
-    #[arg(long = "new-core", hide = true)]
-    new_core: bool,
+    /// Read films and shows as hunch 2.13 did. It goes in the release after the next one.
+    #[arg(long = "old-core", hide = true)]
+    old_core: bool,
 
     /// Output raw JSON (default is pretty-printed).
     #[arg(short = 'j', long = "json")]
@@ -132,8 +132,8 @@ fn main() {
         env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("off")).init();
     }
 
-    let pipeline = match cli.new_core {
-        true => Pipeline::new().with_new_core(),
+    let pipeline = match cli.old_core {
+        true => Pipeline::new().with_old_core(),
         false => Pipeline::new(),
     };
 
