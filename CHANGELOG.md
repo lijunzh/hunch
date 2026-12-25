@@ -26,6 +26,11 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   a place where files are kept. In `Night Ferry (2017) 1080p BluRay/`, the file
   `Promos/Promotional Film.mkv` has the title "Night Ferry".
 
+### Fixed
+
+- `--type` no longer crashes on film numbers followed by a non-ASCII title,
+  such as `Harbor Talk-f12-Été.mp4`.
+
 ## [2.13.0] - 2026-12-25
 
 Reads audiobooks, podcasts, music videos and sport if you say what they are, with `--type` or `hunch_as`. Without a type, only a few titles change.

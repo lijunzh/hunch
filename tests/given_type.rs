@@ -156,6 +156,19 @@ fn every_form_is_read_as_before() {
 }
 
 #[test]
+fn film_numbers_before_non_ascii_titles_work_with_every_type() {
+    for (_, media_type) in TYPES {
+        for name in [
+            "Harbor Talk-f12-Été.mp4",
+            "Harbor Talk -f01-é.mkv",
+            "Harbor Talk -f01-🎬.mkv",
+        ] {
+            assert_eq!(hunch_as(name, media_type).media_type(), Some(media_type));
+        }
+    }
+}
+
+#[test]
 fn every_type_answers_odd_names() {
     for (_, media_type) in TYPES {
         for name in [
