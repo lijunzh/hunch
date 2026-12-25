@@ -8,7 +8,7 @@ use regex::Regex;
 use super::marks::is_glued;
 use super::{CLOSED, Kind, OPEN, Sides, are_words, open_bracket, regex, trim};
 use crate::matcher::span::{MatchSpan, Property};
-use crate::pipeline::clutter::video_id;
+use crate::pipeline::clues::clutter::video_id;
 use crate::pipeline::reading::{music, names};
 
 /// The ending of a sound file. Audible's own ones are only books.

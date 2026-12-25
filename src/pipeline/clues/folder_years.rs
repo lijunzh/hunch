@@ -65,7 +65,7 @@ pub(super) fn drop_years_in_folder_titles(input: &str, matches: &mut Vec<MatchSp
 
 /// Drop the years of all folders but the one that is named after the film or
 /// show, and of that one, too, if the file has the title and the year.
-pub(super) fn keep_own_year(input: &str, is_extra: bool, matches: &mut Vec<MatchSpan>) {
+pub(crate) fn keep_own_year(input: &str, is_extra: bool, matches: &mut Vec<MatchSpan>) {
     let fn_start = crate::filename_start(input);
     let in_file = |m: &&MatchSpan| m.start >= fn_start;
     // Behind the episode it belongs to that, as in `S01E05 - Winter 1944`.

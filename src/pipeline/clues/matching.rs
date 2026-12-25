@@ -178,7 +178,7 @@ pub(crate) fn match_tokens_in_segment(ctx: &MatchContext, matches: &mut Vec<Matc
 
 // ── Pass 1 match_all helpers (#146 mutant kills) ─────────────────────
 //
-// Two tiny pure helpers extracted from `Pipeline::match_all` so the
+// Two tiny pure helpers extracted from `Finder::match_all` so the
 // boundary arithmetic and lookup predicates can be unit-tested.
 
 /// Compute the effective priority for a rule firing within a segment.
