@@ -83,6 +83,40 @@ fn confidence_high_with_anchors() {
 }
 
 #[test]
+fn confidence_is_about_the_title_and_the_type() {
+    use Confidence::{High, Low, Medium};
+    for (name, confidence) in [
+        // What the name is stands in it.
+        ("Night Ferry (2017).mkv", High),
+        ("Dark Harbor - S01E05 - Low Tide.mkv", High),
+        (
+            "Night Ferry aka Nachtfähre (2017) {imdb-tt0133093}.mkv",
+            High,
+        ),
+        ("Bến Phà Đêm (2017).mkv", High),
+        // Tags only say where the title ends.
+        ("Night.Ferry.1080p.BluRay.x264.mkv", Medium),
+        ("Dark Harbor E05.mkv", Medium),
+        ("Dark.Harbor.S01.1080p.BluRay.x264.mkv", Medium),
+        ("Late Desk 2024-03-15 720p.mkv", Medium),
+        ("Night Ferry 13 1080p BluRay x264.mkv", Medium),
+        ("Night Ferry (Nachtfähre) (2017).mkv", Medium),
+        ("Night Ferry Ω (2017).mkv", High),
+        ("Night Ferry.mkv", Low),
+        ("X (2017).mkv", Low),
+        // Photos and recordings have a date, too.
+        ("IMG_20240315_101112.mp4", Low),
+        // Two titles in one, whatever else is known
+        ("Night.Ferry.AKA.Nachtfahre.2017.1080p.BluRay.x264.mkv", Low),
+        ("Night Ferry a.k.a. Nachtfähre (2017).mkv", Low),
+        ("暗い港 Dark Harbor S01E05 1080p.mkv", Low),
+        ("Night Ferry - The Return (2017).mkv", Low),
+    ] {
+        assert_eq!(hunch::hunch(name).confidence(), confidence, "{name}");
+    }
+}
+
+#[test]
 fn confidence_high_with_cross_file() {
     let target = "Show.S01E03.720p.mkv";
     let siblings = &["Show.S01E01.720p.mkv", "Show.S01E02.720p.mkv"];

@@ -20,8 +20,8 @@ use crate::matcher::span::{MatchSpan, Property};
 
 /// How confident hunch is in the extracted result.
 ///
-/// Computed from structural signals like the number of tech anchors found,
-/// whether a title was extracted, and whether cross-file context was used.
+/// It is about the title and the type, not about how many tags the name has. A title
+/// that can be two titles in one is `Low`, because a film database won't find it as it is.
 ///
 /// `#[non_exhaustive]` so future variants (e.g. a `VeryHigh` for context-
 /// resolved cross-file matches) can be added in minor releases without a
@@ -30,11 +30,14 @@ use crate::matcher::span::{MatchSpan, Property};
 #[serde(rename_all = "lowercase")]
 #[non_exhaustive]
 pub enum Confidence {
-    /// Few or no properties extracted; title may be wrong.
+    /// Nothing sets the title off, there is none, or it can be two titles in one:
+    /// `Night Ferry aka Nachtfähre`.
     Low,
-    /// Reasonable extraction but some ambiguity remains.
+    /// Tags set the title off, but neither a year nor a season and episode does; or the
+    /// episode is a guess from a bare number, or the name has another title, too.
     Medium,
-    /// Strong anchors found; high certainty in title and properties.
+    /// The name has the film's year, a season and an episode, or a database id, or the
+    /// files beside it agree on the title.
     High,
 }
 
@@ -173,10 +176,7 @@ impl HunchResult {
 
     // ── Typed accessors (return first value) ──
 
-    /// How confident hunch is in this result.
-    ///
-    /// Based on structural signals: number of tech anchors, title quality,
-    /// and whether cross-file context was used.
+    /// How sure hunch is of the title and the type: see [`Confidence`].
     #[must_use]
     pub fn confidence(&self) -> Confidence {
         self.confidence
