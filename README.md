@@ -83,7 +83,7 @@ To call hunch from Python or another language, start with
 | **Movies, TV episodes, anime** | What hunch is made for: [how accurate it is](https://lijunzh.github.io/hunch/user-guide/known-limitations.html) |
 | **Trailers and other extras** | Have the type `extra`, also with the names that [videos on YouTube](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#titles-of-videos) have |
 | **Songs in folders** | Good if they are sorted as `Artist/Album/03 - Song.flac`: [Music](https://lijunzh.github.io/hunch/user-guide/user-manual.html#music) |
-| **Albums by name, songs from YouTube** | Weaker, so add `--type music`. After version 2.14.0, an album's name that says `FLAC` or `MP3` doesn't need it |
+| **Albums by name, songs from YouTube** | Weaker. Add `--type music` if the name has no sound file's ending. After version 2.14.0, `FLAC` or `MP3` in an album's name is enough |
 | **Music videos, audiobooks, podcasts, sport** | First versions, and only with `--type`, because they look like other types |
 
 ### Limits
