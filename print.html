@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-4bf3c21a.js";
+            window.path_to_searchindex_js = "searchindex-06477570.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-a419962a.js"></script>
@@ -222,6 +222,9 @@ per line and read one line of JSON for each. Start with the
 <a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#from-python-or-another-language">example in Python</a>.</p>
 <p><strong>Songs in folders</strong> (from version 2.12 on): <code>Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac</code> has the type <code>music</code>, with artist, album, year and track. See
 <a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#music">Music</a>.</p>
+<p><strong>Audiobooks, podcasts, music videos and sport</strong> (from version 2.13 on) look like
+other types, so say what they are: <code>hunch --type audiobook "The Night Ferry by Mara Quill.m4b"</code>. See <a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#if-you-know-the-type">If you know the
+type</a>.</p>
 <p><strong>Videos from YouTube:</strong> <code>Official Trailer</code>, <code>Full Movie</code> and the like are no part
 of the title, and trailers have the type <code>extra</code>. See
 <a href="https://lijunzh.github.io/hunch/user-guide/known-limitations.html#titles-of-videos">Titles of videos</a>.</p>
@@ -291,12 +294,49 @@ the parser sees the folder it belongs to.</p>
 <tr><td><code>--context &lt;DIR&gt;</code></td><td>Use sibling files for better title detection</td></tr>
 <tr><td><code>--batch &lt;DIR&gt;</code></td><td>Parse all media files in a directory</td></tr>
 <tr><td><code>-r</code>, <code>--recursive</code></td><td>Recurse into subdirectories (with <code>--batch</code>). Symlinks are skipped (loop-safe, sandbox-safe), and traversal stops at 32 levels deep.</td></tr>
+<tr><td><code>--type &lt;TYPE&gt;</code></td><td>What you know the names to be (<a href="#if-you-know-the-type">more</a>). Not needed for films, shows and songs</td></tr>
 <tr><td><code>-j</code>, <code>--json</code></td><td>Compact JSON output, one object per line (default is pretty-printed)</td></tr>
 <tr><td><code>-j -</code></td><td>Read the names from standard input, one per line (<a href="#from-python-or-another-language">example</a>)</td></tr>
 <tr><td><code>-v</code>, <code>--verbose</code></td><td>Enable debug logging</td></tr>
 </tbody>
 </table>
 </div>
+<h3 id="if-you-know-the-type"><a class="header" href="#if-you-know-the-type">If you know the type</a></h3>
+<p>hunch tells films, episodes and songs apart by itself. Some other types look like
+one of these, so it can only read them if you say what they are:</p>
+<pre><code class="language-bash">hunch --type audiobook "The Night Ferry by Mara Quill.m4b"
+hunch --type sport -j - &lt; matches.txt
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Type</th><th>What hunch takes it for without <code>--type</code></th><th>What it gives</th></tr>
+</thead>
+<tbody>
+<tr><td><code>music_video</code></td><td>A film, or an episode if it has a number in front</td><td><code>artist</code>, <code>title</code></td></tr>
+<tr><td><code>audiobook</code></td><td>A song, or a film if the name has no sound file’s ending</td><td><code>author</code>, <code>title</code>; for the parts of a book <code>track</code> and <code>disc</code>, too</td></tr>
+<tr><td><code>podcast</code></td><td>A song, an episode, or a film</td><td><code>title</code> (the podcast’s), <code>episode</code> or <code>date</code>, <code>episode_title</code></td></tr>
+<tr><td><code>sport</code></td><td>A film, an episode, or an extra (<code>Final</code>)</td><td><code>title</code> (the league or event), <code>date</code> or <code>episode</code> (the round), <code>episode_title</code> (the game)</td></tr>
+<tr><td><code>music</code></td><td>A film, if the name has no sound file’s ending</td><td><code>artist</code> and <code>title</code>, or <code>album</code> if the name says what its sound is, such as <code>[FLAC]</code></td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>These are first versions.</strong> On small sets of real names, 70 to 80 of 100 are
+read right. <code>_confidence</code> is <code>medium</code> at most, except for sound files read as
+<code>music</code>.</li>
+<li><strong>An audiobook’s name rarely says which side is the author.</strong> hunch takes the one
+that looks more like a person’s name. If both do, it takes the first:
+<code>Low Tide - Mara Quill</code> has the author “Low Tide”.</li>
+<li><strong>A league and its game need something between them,</strong> such as a year, a day, a
+number or a dash. <code>Harbor League All-Star Game 2017</code> has the title “Harbor League All-Star Game”.</li>
+<li><strong>With <code>music</code>, every name is read as a song or an album,</strong> also one that looks
+like an episode.</li>
+<li><strong>Folders help:</strong> <code>Mara Quill/The Night Ferry/03.mp3</code>, <code>Harbor Talk/Season 2/12 - Low Tide.mp3</code>. Other folders between a show and its episodes, such as
+<code>Week 12/</code>, are taken for the show.</li>
+<li><strong>It reads each name by itself,</strong> so it doesn’t work with <code>--batch</code> and
+<code>--context</code> yet.</li>
+</ul>
 <h3 id="scripts-and-ai-agents"><a class="header" href="#scripts-and-ai-agents">Scripts and AI agents</a></h3>
 <p>With <code>-j</code>, each result is one JSON object per line. Besides the parsed
 properties, it carries fields that start with an underscore:</p>
@@ -408,6 +448,17 @@ fn main() {
     );
     assert_eq!(result.title(), Some("十二国記"));
 }</code></pre>
+<h3 id="if-you-know-the-type-added-in-v2130"><a class="header" href="#if-you-know-the-type-added-in-v2130">If you know the type (added in v2.13.0)</a></h3>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use hunch::{MediaType, hunch_as};
+
+let book = hunch_as("The Night Ferry by Mara Quill.m4b", MediaType::Audiobook);
+assert_eq!(book.author(), Some("Mara Quill"));
+assert_eq!(book.title(), Some("The Night Ferry"));
+<span class="boring">}</span></code></pre>
+<p><code>Pipeline::run_as</code> does the same. Films, episodes and extras are read as without a
+type (<a href="#if-you-know-the-type">which types there are</a>).</p>
 <h3 id="pipeline-reuse"><a class="header" href="#pipeline-reuse">Pipeline reuse</a></h3>
 <p>A <code>Pipeline</code> of your own does the same as <code>hunch()</code>. The rules are compiled
 once per program, on the first call (about 20 ms), and every later call uses
@@ -532,7 +583,7 @@ changelog under “CLI output”.</p>
 <tr><td><code>date</code></td><td>2024-03-15</td><td><code>Show.2024.03.15</code></td></tr>
 <tr><td><code>container</code></td><td>mkv</td><td><code>movie.mkv</code></td></tr>
 <tr><td><code>mimetype</code></td><td>video/x-matroska</td><td>(from the container)</td></tr>
-<tr><td><code>type</code></td><td>movie / episode / extra / music</td><td>(inferred)</td></tr>
+<tr><td><code>type</code></td><td>movie / episode / extra / music</td><td>(inferred). With <a href="#if-you-know-the-type"><code>--type</code></a> also music_video / audiobook / podcast / sport</td></tr>
 </tbody>
 </table>
 </div>
@@ -686,6 +737,7 @@ its folders say whose song it is:</p>
 <tr><td><code>album</code></td><td>Night Ferry</td><td>the same</td></tr>
 <tr><td><code>album_artist</code></td><td>Various Artists</td><td><code>Various Artists/Harbor Hits/06 - Mara Quill - Low Tide.mp3</code></td></tr>
 <tr><td><code>track</code></td><td>3</td><td><code>03 - Low Tide.flac</code></td></tr>
+<tr><td><code>author</code></td><td>Mara Quill</td><td><code>The Night Ferry by Mara Quill.m4b</code> with <a href="#if-you-know-the-type"><code>--type audiobook</code></a></td></tr>
 <tr><td><code>disc</code></td><td>2</td><td><code>CD2/03 - Low Tide.flac</code>, <code>203 - Low Tide.flac</code></td></tr>
 </tbody>
 </table>
@@ -717,7 +769,8 @@ dots for spaces and end with their codec: <code>Night.Ferry.2017.x264.AAC</code>
 <li><strong><code>--batch</code> reads sound files, too,</strong> each by itself. It leaves out those
 called <code>theme</code>, such as <code>theme.mp3</code>, which media servers play behind the menu
 of a film or show.</li>
-<li><strong>Videos of songs</strong> are read as films.</li>
+<li><strong>Videos of songs</strong> are read as films, unless you <a href="#if-you-know-the-type">say what they
+are</a>. So are albums whose name has no file’s ending.</li>
 </ul>
 <hr>
 <h2 id="faq"><a class="header" href="#faq">FAQ</a></h2>
@@ -868,8 +921,9 @@ they have an episode’s number or <code>Full Episode</code>.</li>
 an episode, a codec, a source, a release group or a database id
 (<code>Night Ferry - S01E05 - The Short Film.mkv</code>).</li>
 <li><strong>The first part counts as the title.</strong> <code>Mara Quill ｜ Night Ferry ｜ Full Movie</code> gives “Mara Quill”.</li>
-<li><strong>Videos of songs aren’t covered.</strong> They are read as films. Sound files are
-read as <a href="#music">music</a>.</li>
+<li><strong>Videos of songs</strong> are read as films, unless you <a href="#if-you-know-the-type">say what they
+are</a>. Sound files are read as
+<a href="#music">music</a>.</li>
 </ul>
 <h3 id="ambiguous-special--episode-cross-references"><a class="header" href="#ambiguous-special--episode-cross-references">Ambiguous special / episode cross-references</a></h3>
 <p>Some filenames contain both special markers (<code>SP</code>) and episode markers
