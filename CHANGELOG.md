@@ -30,6 +30,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 - `--type` no longer crashes on film numbers followed by a non-ASCII title,
   such as `Harbor Talk-f12-Été.mp4`.
+- **Film titles that end in "E"** keep the letter and the release year, as in
+  `Quiet E 2008 1080p.mkv` and `La Porte Fermée 2019 1080p.mkv`. Joined episode
+  markers, `Ep`, ranges, versions and season context still identify episodes.
 
 ## [2.13.0] - 2026-12-25
 
