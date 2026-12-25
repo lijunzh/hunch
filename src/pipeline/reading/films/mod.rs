@@ -16,11 +16,13 @@
 //!
 //! Users don't get this yet: [`Reader`](crate::pipeline::videos::Reader) chooses.
 
+mod given;
 mod numbers;
 mod tag_rules;
 mod title;
 mod words;
 
+pub(crate) use given::Given;
 pub(crate) use numbers::count_episodes;
 pub(crate) use title::{drop_year_of_title, title};
 
@@ -59,6 +61,8 @@ pub(crate) struct Division {
     /// Whether something in the name can't be title: a clear tag, or a year behind
     /// a few letters, unlike the one in `3D.2019`.
     pub(crate) has_tags: bool,
+    /// What the caller says it is, unless the name clearly says otherwise.
+    pub(crate) given: Option<Given>,
 }
 
 impl Division {
@@ -127,6 +131,7 @@ fn log(input: &str, text: Range<usize>, read_as: &str, why: &str) {
 pub(crate) fn pass1<'a>(
     finder: &Finder,
     input: &'a str,
+    given: Option<Given>,
 ) -> (Vec<MatchSpan>, TokenStream<'a>, Division) {
     let tokens = tokenizer::tokenize(input);
     let (mut matches, of_folders) = finder.find_all(input, &tokens);
@@ -151,7 +156,9 @@ pub(crate) fn pass1<'a>(
         m.property != Property::Website || extension.is_none_or(|start| m.end <= start)
     });
     tag_rules::drop_places(input, &mut matches);
-    let division = divide(input, &tokens, &mut matches, of_folders);
+    let given = given.and_then(|given| given.check(input, &mut matches));
+    let mut division = divide(input, &tokens, &mut matches, of_folders);
+    division.given = given;
     take_article(input, &mut matches);
     tag_rules::apply(input, &tokens, &mut matches);
     (matches, tokens, division)

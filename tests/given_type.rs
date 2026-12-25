@@ -3,8 +3,10 @@
 use assert_cmd::Command;
 use hunch::{Confidence, MediaType, Pipeline, hunch, hunch_as};
 
-/// The types that the command line takes. Films, episodes and extras are found without one.
-const TYPES: [(&str, MediaType); 5] = [
+/// The types that the command line takes.
+const TYPES: [(&str, MediaType); 7] = [
+    ("movie", MediaType::Movie),
+    ("episode", MediaType::Episode),
     ("music", MediaType::Music),
     ("music_video", MediaType::MusicVideo),
     ("audiobook", MediaType::Audiobook),
@@ -13,17 +15,90 @@ const TYPES: [(&str, MediaType); 5] = [
 ];
 
 #[test]
-fn films_episodes_and_extras_are_read_as_without_a_type() {
-    for media_type in [MediaType::Movie, MediaType::Episode, MediaType::Extra] {
-        for name in [
-            "Night Ferry (2017).mkv",
-            "Dark.Harbor.S01E05.1080p.mkv",
-            "Night Ferry (2017)/Night Ferry Official Trailer.mp4",
-        ] {
-            let named = hunch_as(name, media_type);
-            assert_eq!(named.to_flat_map(), hunch(name).to_flat_map());
+fn a_type_changes_nothing_that_the_name_says_clearly() {
+    let extra = "Night Ferry (2017)/Night Ferry Official Trailer.mp4";
+    let episode = "Dark.Harbor.S01E05.1080p.mkv";
+    for (media_type, name) in [
+        (MediaType::Movie, "Night Ferry (2017).mkv"),
+        (MediaType::Movie, episode),
+        (MediaType::Movie, "Dark Harbor - 05.mkv"),
+        (MediaType::Movie, "Dark Harbor/Season 1/05 - Low Tide.mkv"),
+        (MediaType::Movie, "Dark.Harbor.S02.1080p.WEB.x264-GRP"),
+        (MediaType::Movie, extra),
+        (MediaType::Episode, episode),
+        (MediaType::Episode, extra),
+        (MediaType::Extra, "Night Ferry (2017).mkv"),
+        (MediaType::Extra, episode),
+        (MediaType::Extra, extra),
+    ] {
+        let given = hunch_as(name, media_type).to_flat_map();
+        assert_eq!(given, hunch(name).to_flat_map(), "{name}");
+    }
+}
+
+/// What a name leaves open is what the caller says: the title, and the season and episode.
+#[test]
+fn a_film_or_an_episode_settles_what_a_number_is() {
+    type Answer = (&'static str, Option<i32>, Option<i32>);
+    let film = |title| (title, None, None);
+    let names: &[(&str, Answer, Answer)] = &[
+        (
+            "Night Ferry 13.mkv",
+            film("Night Ferry 13"),
+            ("Night Ferry", None, Some(13)),
+        ),
+        (
+            "Night Ferry 5.mkv",
+            film("Night Ferry 5"),
+            ("Night Ferry", None, Some(5)),
+        ),
+        (
+            "Night.Ferry.205.1080p.WEB.mkv",
+            film("Night Ferry 205"),
+            ("Night Ferry", Some(2), Some(5)),
+        ),
+        (
+            "Night Ferry 2 13.mkv",
+            film("Night Ferry 2 13"),
+            ("Night Ferry 2", None, Some(13)),
+        ),
+        (
+            "Night Ferry Season 2 (2017).mkv",
+            film("Night Ferry Season 2"),
+            ("Night Ferry", Some(2), None),
+        ),
+        (
+            "Night Ferry (2017) Part 2.mkv",
+            film("Night Ferry"),
+            ("Night Ferry", None, Some(2)),
+        ),
+        // The number of a collection, and a sound's channels
+        (
+            "Harbor Collection/01 - Night Ferry.mkv",
+            film("Night Ferry"),
+            ("Harbor Collection", None, Some(1)),
+        ),
+        (
+            "Night Ferry (2017) - x264 - 5.1.mkv",
+            film("Night Ferry"),
+            ("Night Ferry", None, Some(5)),
+        ),
+    ];
+    for (name, film, episode) in names {
+        for (media_type, answer) in [(MediaType::Movie, film), (MediaType::Episode, episode)] {
+            let r = hunch_as(name, media_type);
+            let found = (r.title().unwrap_or_default(), r.season(), r.episode());
+            assert_eq!(
+                (found, r.media_type()),
+                (*answer, Some(media_type)),
+                "{name}"
+            );
         }
     }
+    // A film can be called like a special.
+    let film = hunch_as("Harbor Final 2 (2013).mkv", MediaType::Movie);
+    assert_eq!(film.title(), Some("Harbor Final 2"));
+    assert!(film.is_movie());
 }
 
 #[test]

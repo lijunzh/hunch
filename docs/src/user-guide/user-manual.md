@@ -54,15 +54,32 @@ hunch --batch /path/to/movies/ -r -j
 | `--context <DIR>` | Use sibling files for better title detection |
 | `--batch <DIR>` | Parse all media files in a directory |
 | `-r`, `--recursive` | Recurse into subdirectories (with `--batch`). Symlinks are skipped (loop-safe, sandbox-safe), and traversal stops at 32 levels deep. |
-| `--type <TYPE>` | What you know the names to be ([more](#if-you-know-the-type)). Not needed for films, shows and songs |
+| `--type <TYPE>` | What you know the names to be ([more](#if-you-know-the-type)). Films, shows and songs can do without it |
 | `-j`, `--json` | Compact JSON output, one object per line (default is pretty-printed) |
 | `-j -` | Read the names from standard input, one per line ([example](#from-python-or-another-language)) |
 | `-v`, `--verbose` | Enable debug logging |
 
 ### If you know the type
 
-hunch tells films, episodes and songs apart by itself. Some other types look like
-one of these, so it can only read them if you say what they are:
+hunch tells films, episodes and songs apart by itself. If you know which one a name
+is, say so, because some names leave it open:
+
+```bash
+hunch --type movie "Night Ferry 13.mkv"    # the film "Night Ferry 13"
+hunch --type episode "Night Ferry 13.mkv"  # episode 13 of "Night Ferry"
+```
+
+- **What the name says clearly counts more:** `S01E05`, `Episode 5`, ` - 05` or a
+  season's folder make it an episode also with `--type movie`, unless the name
+  has a year and only a bare number like the 05. Trailers and other extras stay
+  extras.
+- **With `movie`, no other number counts an episode:** `Harbor Collection/01 - Night
+  Ferry.mkv` is the film "Night Ferry".
+- **With `episode`, a number counts even if it could belong to a film,** and so does
+  a part: `Night Ferry Part 2.mkv` is episode 2.
+
+Some other types look like one of these, so hunch can only read them if you say what
+they are:
 
 ```bash
 hunch --type audiobook "The Night Ferry by Mara Quill.m4b"
@@ -226,8 +243,8 @@ assert_eq!(book.author(), Some("Mara Quill"));
 assert_eq!(book.title(), Some("The Night Ferry"));
 ```
 
-`Pipeline::run_as` does the same. Films, episodes and extras are read as without a
-type ([which types there are](#if-you-know-the-type)).
+`Pipeline::run_as` does the same ([which types there are](#if-you-know-the-type)).
+`MediaType::Extra` changes nothing.
 
 ### Pipeline reuse
 

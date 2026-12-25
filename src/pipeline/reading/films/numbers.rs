@@ -25,7 +25,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::{Division, log};
+use super::{Division, Given, log};
 use crate::matcher::span::{MatchSpan, Property, Source as Origin};
 use crate::properties::episodes::{is_measure, letters, part_of_series, specials_folder};
 use crate::properties::title::{is_dvd_file, path_hints_movie, says_film};
@@ -109,6 +109,9 @@ pub(crate) fn count_episodes(input: &str, division: &Division, matches: &mut Vec
     if matches.iter().any(is_marker) || is_dvd_file(&input[fn_start..]) {
         return;
     }
+    if division.given == Some(Given::Film) {
+        return;
+    }
     let is_season = |m: &MatchSpan| m.property == Property::Season;
     let numbers = Numbers {
         input,
@@ -134,6 +137,15 @@ pub(crate) fn count_episodes(input: &str, division: &Division, matches: &mut Vec
     if found.is_empty() {
         found.extend(part_of_series(input).filter(|part| part.start >= fn_start));
     }
+    if found.is_empty() && division.given == Some(Given::Episode) {
+        // `Night Ferry Part 2`
+        let is_part = |m: &&MatchSpan| m.property == Property::Part && m.start >= fn_start;
+        let part = matches.iter().find(is_part);
+        found.extend(part.map(|part| MatchSpan {
+            property: Property::Episode,
+            ..part.clone()
+        }));
+    }
     // `Dark Harbor/Specials/Dark.Harbor.05.mkv`
     if !found.iter().chain(matches.iter()).any(is_season)
         && !found.is_empty()
@@ -157,13 +169,15 @@ impl Numbers<'_> {
             numbers.extend(self.number(text.range(), found.name("last").map(|m| m.range())));
         }
         numbers.sort_by_key(|n| {
-            Reverse(match n.place {
+            let rank = match n.place {
                 Place::BehindSeason => 4,
                 _ if n.is_padded => 3,
                 _ if n.is_long => 2,
                 Place::BehindYear => 1,
                 _ => 0,
-            })
+            };
+            // Not the 7 in `Samurai 7 16`
+            Reverse((rank, n.digits > 1))
         });
         numbers
     }
@@ -332,6 +346,7 @@ impl Numbers<'_> {
             true => year.is_some_and(|year| number.text.end <= year.start),
             false => year.is_some(),
         };
+        let is_given = self.division.given == Some(Given::Episode);
         let is_film = match number.is_long {
             true => path_hints_movie(self.input),
             false => says_film(self.input),
@@ -340,13 +355,14 @@ impl Numbers<'_> {
             _ if is_measure(text, behind) => (false, "it measures something"),
             Place::BehindSeason => (true, "a season is right in front of it"),
             _ if self.in_season_folder && has_two => (true, "its folder is a season's"),
-            _ if is_film => (false, "its name or a folder says that it is a film"),
+            _ if is_film && !is_given => (false, "its name or a folder says that it is a film"),
             Place::BehindYear if is_date(behind) => (false, "another number is right behind it"),
             // `Night Ferry (2017)_05_Spain`, as some subtitles are named
             Place::BehindYear if behind.strip_prefix('_').is_some_and(is_word) => {
                 (false, "it counts the languages of a film")
             }
             Place::BehindYear => (true, "a year or a part is right in front of it"),
+            _ if is_given && !number.is_long => (true, "the caller says that it is an episode"),
             _ if has_year => (false, "the year says that it is a film"),
             _ if number.is_long && self.counts_through() => {
                 (true, "a fansub name counts its episodes through")

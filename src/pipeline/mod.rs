@@ -13,7 +13,7 @@ mod videos;
 use crate::hunch_result::{HunchResult, MediaType};
 use crate::matcher::span::MatchSpan;
 use clues::Finder;
-use reading::{music, named};
+use reading::{films::Given, music, named};
 use videos::Reader;
 
 /// The two-pass parsing pipeline.
@@ -53,7 +53,7 @@ impl Pipeline {
     /// Read films and shows with the core that is not finished yet, to compare the two.
     #[doc(hidden)]
     pub fn with_new_core(self) -> Self {
-        let reader = Reader::New;
+        let reader = Reader::New(None);
         Self { reader, ..self }
     }
 
@@ -77,10 +77,15 @@ impl Pipeline {
     ///
     /// Music videos, audiobooks, podcasts and sport need it, because their names look like films,
     /// episodes or songs. For [`MediaType::Music`] it helps names without a sound file's ending.
-    /// Films, episodes and extras are read as by [`run`](Self::run).
+    ///
+    /// [`MediaType::Movie`] and [`MediaType::Episode`] settle what a name leaves open: `Night Ferry
+    /// 13.mkv` is a film called that, or episode 13. A clear mark such as `S01E05` still makes it
+    /// an episode, and a trailer stays an extra. [`MediaType::Extra`] changes nothing.
     pub fn run_as(&self, input: &str, media_type: MediaType) -> HunchResult {
+        let given = Given::of(media_type);
+        let reader = given.map_or(self.reader, |_| Reader::New(given));
         self.read_new(input, Some(media_type))
-            .unwrap_or_else(|| videos::read(&self.finder, self.reader, input))
+            .unwrap_or_else(|| videos::read(&self.finder, reader, input))
     }
 
     /// Parse a filename using sibling filenames for cross-file title detection.
@@ -251,6 +256,9 @@ impl Pipeline {
     fn pick(&self, path: &str, given: Option<MediaType>) -> Core {
         let has_sound = music::ending(path).is_some();
         let is_music = given == Some(MediaType::Music);
+        if given.and_then(Given::of).is_some() {
+            return Core::Videos;
+        }
         match given.and_then(named::kind_of) {
             Some(kind) if !(is_music && has_sound) => return Core::Named(kind),
             _ if !has_sound => return Core::Videos,

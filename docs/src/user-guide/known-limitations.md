@@ -37,7 +37,7 @@ On the 226 names above:
 | Made for | Rust, command line | Python, command line | JavaScript, WASM, command line |
 | Reads the files of a folder together | yes | no | no |
 | Says how sure it is | yes | no | no |
-| Can be told whether a name is a film or an episode | no | yes | yes |
+| Can be told whether a name is a film or an episode | yes | yes | yes |
 | License | MIT | LGPL-3.0 | LGPL-3.0 |
 
 hunch alone is right on 21 of these names, guessit alone on 10. Both miss 13.
@@ -163,7 +163,8 @@ such as `205-206.mkv`, follow the same rules; a longer run needs a marker like
 
 `Harbor Collection/01 - Night Ferry (2017).mkv` is a film, because episodes
 rarely have a year in brackets. Without it, `Harbor Collection/01 - Night Ferry.mkv`
-looks just like an episode of a show, and is read as one.
+looks just like an episode of a show, and is read as one, unless you say
+`--type movie`.
 
 ### Malformed filenames
 

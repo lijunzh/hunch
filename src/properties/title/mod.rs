@@ -31,8 +31,9 @@ use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
 use clean::{clean_dashed_title, is_likely_extension};
 pub(crate) use clean::{
-    clean_title, clean_title_before_year, clean_title_with_part, is_abbreviated, is_generic_dir,
-    is_numbered, is_season_name, pick_better_casing, strip_marker_before_number,
+    clean_title, clean_title_before_year, clean_title_preserve_dashes, clean_title_with_part,
+    is_abbreviated, is_generic_dir, is_numbered, is_season_name, pick_better_casing,
+    strip_marker_before_number,
 };
 use strategies::{StrategyContext, TitleStrategy};
 

@@ -93,9 +93,9 @@ struct Cli {
     #[arg(short = 'r', long = "recursive", requires = "batch_dir")]
     recursive: bool,
 
-    /// What you know the names to be, for types that look like others.
+    /// What you know the names to be.
     #[arg(long = "type", value_name = "TYPE", conflicts_with_all = ["batch_dir", "context_dir"],
-        value_parser = ["music", "music_video", "audiobook", "podcast", "sport"])]
+        value_parser = ["movie", "episode", "music", "music_video", "audiobook", "podcast", "sport"])]
     media_type: Option<String>,
 
     /// Read films and shows with the core that is not finished yet. For hunch's own tests.
@@ -144,6 +144,8 @@ fn main() {
     }
 
     let media_type = cli.media_type.as_deref().map(|name| match name {
+        "movie" => MediaType::Movie,
+        "episode" => MediaType::Episode,
         "music" => MediaType::Music,
         "music_video" => MediaType::MusicVideo,
         "audiobook" => MediaType::Audiobook,
