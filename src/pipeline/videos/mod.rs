@@ -384,6 +384,14 @@ fn pass2(
     report: Option<&invariance::InvarianceReport>,
 ) -> HunchResult {
     let zone_map = &layout.zones;
+    // The new core counts episodes first, once the files beside it had their say.
+    if let Some(division) = &layout.division {
+        if let Some(report) = report {
+            pass2_helpers::apply_invariance_signals(input, all_matches, report);
+        }
+        films::count_episodes(input, division, all_matches);
+    }
+
     // Step 5: Trailers, featurettes and other extras.
     bonus::end_title_at_tags(input, all_matches);
     let extra = extras::mark(input, zone_map, all_matches);
@@ -420,7 +428,7 @@ fn pass2(
     // When an InvarianceReport is available, use its signals to:
     //   - Suppress Year matches for invariant year-like numbers (they're title content)
     //   - Inject episode matches for sequential variant numbers
-    if let Some(report) = report {
+    if let Some(report) = report.filter(|_| layout.division.is_none()) {
         pass2_helpers::apply_invariance_signals(input, all_matches, report);
     }
 

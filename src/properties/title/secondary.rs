@@ -666,6 +666,11 @@ fn split_on_separators<'a>(s: &'a str, separators: &[&str]) -> Vec<(usize, &'a s
     result
 }
 
+/// Whether a folder or a word of the name says that it is a film.
+pub(crate) fn says_film(input: &str) -> bool {
+    path_hints_movie(input) || has_movie_signal(input)
+}
+
 /// Infer media type from the set of matched properties.
 pub fn infer_media_type(input: &str, matches: &[MatchSpan]) -> &'static str {
     // 1. Structural signals from matched properties.
@@ -675,7 +680,7 @@ pub fn infer_media_type(input: &str, matches: &[MatchSpan]) -> &'static str {
         .iter()
         .any(|m| m.property == Property::EpisodeDetails);
     let has_edition = matches.iter().any(|m| m.property == Property::Edition);
-    let has_strong_movie_signal = path_hints_movie(input) || has_movie_signal(input);
+    let has_strong_movie_signal = says_film(input);
     // Bonus without Film or Year = TV series bonus (episode), not movie extra.
     // Movie extras typically have years: Moon_(2009)-x02-Making_Of
     let has_bonus_no_film = matches.iter().any(|m| m.property == Property::Bonus)
@@ -749,7 +754,7 @@ pub fn infer_media_type(input: &str, matches: &[MatchSpan]) -> &'static str {
 /// - `movie/`, `movies/`, `film/`, `films/`
 ///
 /// Conservative: only unambiguous movie indicators.
-fn path_hints_movie(input: &str) -> bool {
+pub(crate) fn path_hints_movie(input: &str) -> bool {
     let dir_part = match input.rfind(['/', '\\']) {
         Some(i) => &input[..i],
         None => return false,

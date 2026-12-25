@@ -1551,6 +1551,34 @@ fn parent_folder(input: &str) -> Option<(usize, usize)> {
     Some((crate::filename_start(&input[..end]), end))
 }
 
+/// Whether a number measures something: `90 min`, `25 fps`, `23.976`.
+pub(crate) fn is_measure(number: &str, behind: &str) -> bool {
+    const UNITS: &[&str] = &[
+        "cd", "cds", "fps", "gb", "kbps", "mb", "min", "mins", "minutes", "mm",
+    ];
+    let rest = behind.trim_start_matches([' ', '.', '_', '-']);
+    let word = rest.split(|c: char| !c.is_alphanumeric()).next();
+    let is_unit = word.is_some_and(|word| UNITS.contains(&word.to_lowercase().as_str()));
+    is_unit || (matches!(number, "23" | "29" | "59") && rest.starts_with('9'))
+}
+
+/// `Part 3 of 7`: a film comes in two parts, a series in more. Only if no other number
+/// counts.
+pub(crate) fn part_of_series(input: &str) -> Option<MatchSpan> {
+    let number = |m: regex::Match| m.as_str().parse::<u32>().unwrap_or(0);
+    let cap = EPISODE_OF.captures(input)?;
+    let (word, part, count) = (cap.name("word")?, cap.name("episode")?, cap.name("count")?);
+    let is_part = ["part", "pt"]
+        .iter()
+        .any(|p| word.as_str().eq_ignore_ascii_case(p));
+    let counts = number(count) > 2 && (1..=number(count)).contains(&number(part));
+    (is_part && counts).then(|| {
+        let part_of = number(part).to_string();
+        MatchSpan::new(part.start(), count.end(), Property::Episode, part_of)
+            .with_priority(crate::priority::KEYWORD)
+    })
+}
+
 /// The words of a name in lowercase.
 pub(crate) fn words(name: &str) -> Vec<String> {
     name.split(|c: char| !c.is_alphanumeric())
@@ -1584,7 +1612,7 @@ fn is_in_folder_title(input: &str, end: usize) -> bool {
 }
 
 /// The file's folder, if it is called `Specials` or `Special`.
-fn specials_folder(input: &str) -> Option<(usize, usize)> {
+pub(crate) fn specials_folder(input: &str) -> Option<(usize, usize)> {
     parent_folder(input).filter(|&(start, end)| {
         let name = &input[start..end];
         name.eq_ignore_ascii_case("specials") || name.eq_ignore_ascii_case("special")
