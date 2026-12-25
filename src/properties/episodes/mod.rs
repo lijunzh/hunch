@@ -922,6 +922,22 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
                 break;
             }
 
+            // A lone E separated from a year-like number can end a movie
+            // title (e.g. `Quiet E 2008`). Joined E2012, Ep 2012, explicit
+            // versions, ranges and season context remain episode markers.
+            let number = cap.name("ep_start").expect("episode group always present");
+            let marker = &input[full.start..number.start()];
+            if number.as_str().len() == 4
+                && (1920..=2039).contains(&ep_start)
+                && marker.trim_end().eq_ignore_ascii_case("e")
+                && marker.len() > 1
+                && full.end == number.end()
+                && extra_eps.is_empty()
+                && !has_property(matches, Property::Season)
+            {
+                continue;
+            }
+
             if ep_rest.is_empty() && extra_eps.is_empty() {
                 matches.push(
                     MatchSpan::new(
