@@ -23,7 +23,7 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 - **Film titles that end in "Episode"** keep their year: `The Quiet Episode
   2012 1080p.mkv` was episode 2012 of "The Quiet". A number from 1920 to 2039
-  behind "Episode" is a year.
+  behind "Episode" is a year, unless a season or an episode range is given.
 
 ## [2.12.0] - 2026-12-25
 
