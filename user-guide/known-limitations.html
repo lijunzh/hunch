@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-c41d52ac.js";
+            window.path_to_searchindex_js = "../searchindex-dcdffb4b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-a419962a.js"></script>
@@ -311,6 +311,27 @@ than the file itself.</p>
 <p><strong>Why this remains difficult:</strong> distinguishing “this file is episode
 1080” from “this file references episode 1080” requires semantic
 understanding beyond hunch’s current deterministic filename heuristics.</p>
+<h3 id="numbers-without-a-marker"><a class="header" href="#numbers-without-a-marker">Numbers without a marker</a></h3>
+<p><code>Night Ferry 13.mkv</code> can be episode 13 of a show or the 13th film of a series.
+Read alone, hunch goes by what such names mostly are:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Name</th><th>Read as</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Night Ferry 05.mkv</code>, <code>Night Ferry 13.mkv</code></td><td>Episode 5, episode 13</td></tr>
+<tr><td><code>Night Ferry 5.mkv</code></td><td>The film “Night Ferry 5”</td></tr>
+<tr><td><code>Night Ferry 13 (2017).mkv</code></td><td>The film “Night Ferry 13”</td></tr>
+<tr><td><code>Movies/Night Ferry 13.mkv</code>, <code>Night Ferry 13/Night Ferry 13.mkv</code></td><td>The film “Night Ferry 13”</td></tr>
+<tr><td><code>Night Ferry 205.mkv</code></td><td>Season 2, episode 5</td></tr>
+</tbody>
+</table>
+</div>
+<p>With <code>--batch</code>, files that are numbered one after another are episodes.</p>
+<p>So a film like <code>Terminal 12.mkv</code> is read as an episode, unless its year, its
+folder or <a href="user-manual.html#if-you-know-the-type"><code>--type movie</code></a> says that it is a
+film.</p>
 <h3 id="numbers-such-as-101-in-season-folders"><a class="header" href="#numbers-such-as-101-in-season-folders">Numbers such as 101 in season folders</a></h3>
 <p><code>Season 2/205.mkv</code> can be episode 5 of season 2 or episode 205 of a show that
 counts its episodes through. hunch reads it as episode 5, except in season 1:
