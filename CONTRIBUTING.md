@@ -6,6 +6,9 @@ Thanks for helping improve hunch! 🔍
 
 The best start is a name that hunch gets wrong for you: report it, or fix it.
 
+Have a question or an idea? [Open an issue](https://github.com/lijunzh/hunch/issues/new/choose),
+too. Questions are welcome there.
+
 Looking for something to work on? Issues marked
 [`good first issue`](https://github.com/lijunzh/hunch/labels/good%20first%20issue)
 or [`help wanted`](https://github.com/lijunzh/hunch/labels/help%20wanted) are
