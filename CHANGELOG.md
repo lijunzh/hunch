@@ -66,6 +66,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- `episode_details` has the same letters however the name writes it: `op1` and `ncop4` give
+  "OP" and "NCOP", no longer "op" and "NCop".
 - **Two titles joined by "aka" are split,** also as `AKA` and `a.k.a.`:
   `Night.Ferry.AKA.Nachtfähre.2017.1080p.mkv` has the title "Night Ferry" and the
   `alternative_title` "Nachtfähre". Before, all of it was the title. In
