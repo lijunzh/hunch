@@ -70,6 +70,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- `.JPSC.ass` and `.JPTC.ass` now give Simplified and Traditional Chinese, respectively,
+  just like `.SCJP.ass` and `.TCJP.ass`. The marker no longer becomes the episode title
+  in names such as `Dark Harbor S01E01.JPSC.ass`.
 - Episode ids and compact locale tags at the end of streaming subtitle names,
   such as `[GPWUK4XQ9].en-US` and `[645493].deDE`, no longer count as release groups.
 - **`CR` is recognized as Crunchyroll** when it appears as a streaming-service tag (case-sensitive, so titles such as `The CR Story` and `CR (2017)` stay unchanged).

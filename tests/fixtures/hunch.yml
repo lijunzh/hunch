@@ -2270,6 +2270,37 @@
   episode: 5
   subtitle_language: Traditional Chinese
 
+# Japanese and Chinese subtitles, with the languages in either order.
+? [ABC] Dark Harbor [01][1080p].JPSC.ass
+? [ABC] Dark Harbor [01][1080p].SCJP.ass
+? [ABC] Dark Harbor [01][1080p].SC.ass
+? [ABC] Dark Harbor [01][1080p].chs.ass
+: title: Dark Harbor
+  episode: 1
+  release_group: ABC
+  subtitle_language: Simplified Chinese
+
+? [ABC] Dark Harbor [01][1080p].JPTC.ass
+? [ABC] Dark Harbor [01][1080p].TCJP.ass
+? [ABC] Dark Harbor [01][1080p].TC.ass
+: title: Dark Harbor
+  episode: 1
+  release_group: ABC
+  subtitle_language: Traditional Chinese
+
+? Dark Harbor S01E01.JPSC.ass
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  subtitle_language: Simplified Chinese
+
+? Dark Harbor S01E01.Pilot.jptc.ass
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  episode_title: Pilot
+  subtitle_language: Traditional Chinese
+
 # The group stands before the language and flags.
 ? Night.Ferry.2017.1080p.WEB-DL.x265-GRP.eng.forced.srt
 ? Night.Ferry.2017.1080p.WEB-DL.x265-GRP.en.sdh.srt
