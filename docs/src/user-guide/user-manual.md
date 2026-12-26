@@ -406,6 +406,8 @@ changelog under "CLI output".
 
 A property that a name gives more than once comes back as a JSON array:
 `Show.S01E02E03.mkv` has `"episode": [2, 3]`.
+Which values `source`, `other` and the like can have is in [Fixed
+values](#fixed-values).
 
 ### Structural (always unambiguous)
 
@@ -574,6 +576,42 @@ Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
 - **Videos of songs** are read as films, unless you [say what they
   are](#if-you-know-the-type). So are albums whose name has neither a sound file's
   ending nor a word such as `[FLAC]`.
+
+### Fixed values
+
+These properties only give values from this list, always written like this, so a
+program can compare them as text.
+
+| Property | Values |
+|---|---|
+| `type` | movie, episode, extra, music, music_video, audiobook, podcast, sport |
+| `_confidence` | high, medium, low |
+| `source` | Analog HDTV, Blu-ray, Camera, Digital Master, Digital TV, DVD, HD, HD Camera, HD Telecine, HD Telesync, HD-DVD, HDTV, Pay-per-view, Satellite, Screener, Telecine, Telesync, TV, Ultra HD Blu-ray, Ultra HDTV, VHS, Video on Demand, Web, Workprint |
+| `streaming_service` | A&E, Amazon Prime, Apple TV+, Crave, DC Universe, Disney+, DramaFever, HBO Max, Hulu, iTunes, MBC, Netflix, Paramount+, Peacock, Viki, Vudu |
+| `edition` | Alternative Cut, Anniversary Edition, Assembly Cut, Collector, Criterion, Deluxe, Director's Cut, Director's Definitive Cut, Extended, Fan, Festival, Final Cut, IMAX, Limited, Redux, Remastered, Restored, Rogue Cut, Special, Theatrical, Ultimate, Uncensored, Uncut, Unrated |
+| `other` | 2in1, 3D, Audio Fixed, Behind the Scenes, BT.2020, Clip, Colorized, Complete, Converted, Deleted Scene, Documentary, Dolby Vision, Dual Audio, Dubbed, East Coast Feed, Extras, Fan Subtitled, Fast Subtitled, Featurette, Fix, Full HD, Half Over Under, Half Side By Side, Hardcoded Subtitles, HD, HDR10, HDR10+, High Quality, High Resolution, HLG, Hybrid, Internal, Interview, Line Audio, Line Dubbed, Low Definition, Mic Dubbed, Micro HD, Multi Audio, Mux, NTSC, Obfuscated, Open Matte, Original Animation DVD, Original Aspect Ratio, Original Video, Over Under, PAL, Preair, Proof, Proper, Read NFO, Reencoded, Region 0, Region 1, Region 2, Region 3, Region 4, Region 5, Region 6, Region C, Remux, Repost, Revised, Rip, Sample, Scene, Screener, SECAM, Short, Side By Side, Standard Dynamic Range, Straight to Video, Sync Fixed, Trailer, Ultra HD, Upscaled, Virtual Reality, West Coast Feed, Widescreen, XXX |
+| `video_codec` | AV1, DivX, H.263, H.264, H.265, MPEG-2, RealVideo, VC-1, VP7, VP8, VP9, Xvid |
+| `video_profile` | Advanced Video Codec High Definition, High, High 10, High 4:2:2, High 4:4:4 Predictive, High Efficiency Video Coding, Scalable Video Coding |
+| `color_depth` | 8-bit, 10-bit, 12-bit |
+| `video_api` | DXVA |
+| `audio_codec` | AAC, Dolby Atmos, Dolby Digital, Dolby Digital Plus, Dolby TrueHD, DTS, DTS-HD, DTS:X, FLAC, LPCM, MP2, MP3, Opus, PCM, Vorbis |
+| `audio_profile` | Atmos, Dolby Digital Plus, DTS:X, EX, Extended Surround, High Efficiency, High Quality, High Resolution Audio, Low Complexity, Master Audio, TrueHD |
+| `audio_channels` | 1.0, 2.0, 5.1, 7.1 |
+| `episode_details` | CM, ED, Final, Menu, NCED, NCOP, OAD, ONA, OP, OVA, Pilot, Premiere, PV, Special, Tokuten, Unaired |
+| `episode_format` | Minisode |
+| `language` | Arabic, Bulgarian, Catalan, Chinese, Croatian, Czech, Danish, Dutch, English, Finnish, French, German, Greek, Hebrew, Hindi, Hungarian, Italian, Japanese, Korean, Norwegian, Polish, Portuguese, Romanian, Russian, Serbian, Spanish, Swedish, Thai, Turkish, Ukrainian, Vietnamese, id, mul, nl-be, und |
+| `subtitle_language` | Arabic, Basque, Bulgarian, Catalan, Chinese, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, Galician, German, Greek, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Korean, Latvian, Lithuanian, Malay, Norwegian, Polish, Portuguese, Portuguese (Brazil), Romanian, Russian, Serbian, Simplified Chinese, Slovak, Slovenian, Spanish, Swedish, Thai, Traditional Chinese, Turkish, Ukrainian, Vietnamese, mul, und |
+| `country` | AU, CA, GB, NZ, US |
+
+- **`mul` means several languages** that the name doesn't list (`MULTi`), **`und`**
+  that the name doesn't say which (`SUBBED`, `Dual.Audio`). `nl-be` is Flemish and
+  `id` Indonesian.
+- **`edition` of an album** is what its folder says, not a value from this list.
+- **Not a list, but always one form:** `screen_size` is a height with `p` or `i`
+  (`1080p`, `576i`), `frame_rate` a number with `fps`, and `container` a file's
+  ending in small letters.
+- **An update can add values.** One that is renamed is in the changelog under "CLI
+  output". A program should have an answer for a value it doesn't know.
 
 ---
 
