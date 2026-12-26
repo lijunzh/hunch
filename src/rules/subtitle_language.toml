@@ -10,8 +10,7 @@
 #     - Legendado/Subtitulado (regional conventions)
 #   No overlap between TOML and legacy.
 
-# Values are English names. `HunchResult::from_matches` turns a code from
-# `{1}` into one.
+# Values are English names. `match_all` turns a code from `{1}` into one.
 
 property = "subtitle_language"
 
