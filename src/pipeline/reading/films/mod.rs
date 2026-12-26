@@ -39,7 +39,9 @@ use crate::priority;
 use crate::properties::episodes::{letters, numbered_film};
 use crate::properties::screen_size;
 use crate::properties::subtitle_language::language_ending;
-use crate::properties::title::{DASHES, clean_title, is_abbreviated, is_numbered, is_season_name};
+use crate::properties::title::{
+    DASHES, clean_title, is_abbreviated, is_numbered, is_season_name, is_theatrical_film_tag,
+};
 use crate::tokenizer::{self, TokenStream};
 use crate::zone_map::{YearInfo, ZoneMap};
 use tag_rules::dash_behind;
@@ -566,6 +568,7 @@ impl<'a> Name<'a> {
         let words = words.map(|m| group_end + m.start()..group_end + m.end());
         // The title in `[Dark Harbor S2][05]` ends in front of the season.
         let words = words.filter(|bracket| bracket.start < until);
+        let words = words.filter(|bracket| !is_theatrical_film_tag(&self.input[bracket.clone()]));
         let words: Vec<_> = words
             .map(|b| b.start..b.end.min(until))
             .filter(has_letters)

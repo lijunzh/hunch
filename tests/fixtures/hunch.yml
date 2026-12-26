@@ -5370,3 +5370,18 @@
   season: 4
   episode: 5
   type: episode
+
+# A bracket with only "theatrical film" is neither the title nor part of the group.
+? "[晨星&小北制作][剧场版][纸船旅人][BDrip][HEVC Main10P FLAC MKV].mkv"
+? "[晨星&小北制作][劇場版][纸船旅人][BDrip][HEVC Main10P FLAC MKV].mkv"
+? "[晨星&小北制作][剧场版][纸船旅人][月光下的约定][BDrip][HEVC Main10P FLAC MKV].mkv"
+? "[晨星&小北制作][纸船旅人][BDrip][HEVC Main10P FLAC MKV].mkv"
+: title: 纸船旅人
+  release_group: 晨星&小北制作
+  type: movie
+
+? "[MoonSubs][剧场版][Paper Boat][BDrip][1080p].mkv"
+? "[MoonSubs][Paper Boat][剧场版][BDrip][1080p].mkv"
+: title: Paper Boat
+  release_group: MoonSubs
+  type: movie

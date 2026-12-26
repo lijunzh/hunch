@@ -34,6 +34,7 @@ use crate::matcher::span::{MatchSpan, Property};
 use crate::pipeline::clues::zone_rules::{is_in_capitals, words_after_year, year_that_ends_title};
 use crate::properties::extras::ending_after_tags;
 use crate::properties::subtitle_language::{language_ending, language_name};
+use crate::properties::title::is_theatrical_film_tag;
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
 use std::sync::LazyLock;
@@ -617,6 +618,7 @@ pub fn find_matches(
                     || bracket_content.contains(' ')
                     || is_rejected_group(bracket_content, bg.open + 1, bg.close, resolved)
                     || is_hex_crc(bracket_content)
+                    || is_theatrical_film_tag(bracket_content)
                 {
                     continue;
                 }

@@ -70,6 +70,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- A bracket with only `剧场版` or `劇場版` ("theatrical film") is no longer the title or part
+  of the release group: `[MoonSubs][剧场版][Paper Boat][BDrip][1080p].mkv` has the group
+  "MoonSubs".
 - `Ma10p`, the 10-bit profile of H.265 in some anime releases, gives the `color_depth`
   "10-bit", as `Hi10p` does.
 - `.JPSC.ass` and `.JPTC.ass` now give Simplified and Traditional Chinese, respectively,
