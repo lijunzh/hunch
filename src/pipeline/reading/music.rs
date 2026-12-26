@@ -1086,6 +1086,17 @@ fn read_number(
     let Some(number) = number.filter(|number| word > 0 || is_track(number, is_on_album)) else {
         return false;
     };
+    // In `22 (Live) [Lyrics]` the number is the title. Leave the brackets for
+    // read_song to decide which ones belong to it.
+    if word == 0 && number.has_name && !number.is_set_off() {
+        let mut bare = name.clone();
+        while let Some((end, _)) = last_bracket(path, &bare) {
+            bare.end = end;
+        }
+        if &path[bare] == number.digits {
+            return false;
+        }
+    }
     let text = name.start..start + number.text.end;
     let (disc, track) = disc_and_track(&number, reading);
     if let Some(disc) = disc.filter(|_| reading.get(Property::Disc).is_none()) {
@@ -1919,6 +1930,41 @@ mod tests {
             ),
         ] {
             assert_eq!(song(path), wanted, "{path}");
+        }
+    }
+
+    #[test]
+    fn a_number_before_only_brackets_is_the_title() {
+        for (path, track, title) in [
+            ("Harbor Lights/22 (Official Video).mp3", "-", "22"),
+            ("Harbor Lights/22 (Live).mp3", "-", "22 (Live)"),
+            ("Harbor Lights/22 (Live) [Lyrics].mp3", "-", "22 (Live)"),
+            (
+                "Harbor Lights/Harbor Lights - 22 (Official Video).mp3",
+                "-",
+                "22",
+            ),
+            ("Harbor Lights - 22 (Official Video).mp3", "-", "22"),
+            (
+                "Harbor Lights/Night Ferry (2017)/03 - 22 (Lyrics).mp3",
+                "3",
+                "22",
+            ),
+            ("Harbor Lights/03 - Low Tide.mp3", "3", "Low Tide"),
+            ("Harbor Lights/03 - (Intro).mp3", "3", "(Intro)"),
+            (
+                "Harbor Lights/03 (Live) Low Tide.mp3",
+                "3",
+                "(Live) Low Tide",
+            ),
+        ] {
+            let reading = read(path, &tags_of(path));
+            let value = |property| reading.get(property).map_or("-", |found| &*found.value);
+            assert_eq!(
+                (value(Property::Track), value(Property::Title)),
+                (track, title),
+                "{path}"
+            );
         }
     }
 

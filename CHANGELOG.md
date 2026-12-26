@@ -56,6 +56,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- In `Harbor Lights/22 (Official Video).mp3`, "22" stays the title instead of
+  becoming the track number. `22 (Live).mp3` keeps "(Live)" in the title (#449).
 - **Two titles joined by "aka" are split,** also as `AKA` and `a.k.a.`:
   `Night.Ferry.AKA.Nachtfähre.2017.1080p.mkv` has the title "Night Ferry" and the
   `alternative_title` "Nachtfähre". Before, all of it was the title. In
