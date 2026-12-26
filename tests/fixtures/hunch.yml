@@ -2685,12 +2685,28 @@
 : type: episode
   title: Dark Harbor
   episode: 2012
-  year: 2012
 
 ? Dark Harbor/Season 40/E 2012.mkv
 : type: episode
   title: Dark Harbor
   season: 40
+  episode: 2012
+
+? Dark Harbor Ep 2012-2014.mkv
+: type: episode
+  title: Dark Harbor
+  episode: [2012, 2013, 2014]
+
+? Dark Harbor (2010)/Season 40/E 2012.mkv
+: type: episode
+  title: Dark Harbor
+  season: 40
+  episode: 2012
+  year: 2010
+
+? Dark Harbor (2012) Ep 2012.mkv
+: type: episode
+  title: Dark Harbor
   episode: 2012
   year: 2012
 

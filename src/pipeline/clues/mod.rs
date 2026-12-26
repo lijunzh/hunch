@@ -33,6 +33,25 @@ pub(super) const SOUND_ENDINGS: &[&str] = &[
 /// What Pass 1 finds in a name: the matches, its tokens and its zones.
 pub(super) type Clues<'a> = (Vec<MatchSpan>, TokenStream<'a>, ZoneMap);
 
+/// A number claimed by an episode is no year: `Season 20/2005` or `Ep 2012`.
+/// A separate occurrence of the same year still counts.
+pub(super) fn drop_episode_years(matches: &mut Vec<MatchSpan>) {
+    let claimed: Vec<_> = matches
+        .iter()
+        .filter(|year| year.property == Property::Year)
+        .filter(|year| {
+            matches.iter().any(|ep| {
+                ep.property == Property::Episode
+                    && ep.start <= year.start
+                    && year.end <= ep.end
+                    && (ep.value == year.value || (ep.start == year.start && ep.end == year.end))
+            })
+        })
+        .map(|year| year.start)
+        .collect();
+    matches.retain(|m| m.property != Property::Year || !claimed.contains(&m.start));
+}
+
 /// Returns true if a `[start, end)` byte range overlaps any of the
 /// `title_years` ranges.
 ///
@@ -137,12 +156,7 @@ impl Finder {
                 !match_overlaps_any_title_year(m.start, m.end, &yi.title_years)
             });
         }
-        // `Season 20/2005.mkv`: the number that names the episode isn't a year.
-        let episode = all_matches
-            .iter()
-            .find(|m| m.property == Property::Episode)
-            .map(|m| (m.start, m.end));
-        all_matches.retain(|m| m.property != Property::Year || Some((m.start, m.end)) != episode);
+        drop_episode_years(&mut all_matches);
         folder_years::drop_years_in_folder_titles(input, &mut all_matches);
 
         // Step 3: Resolve overlapping conflicts.
