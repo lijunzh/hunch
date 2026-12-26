@@ -2547,6 +2547,34 @@
   release_group: GRP
   streaming_service: Amazon Prime
 
+? Dark.Harbor.S01E05.1080p.CR.WEB-DL.AAC2.0.H.264-GRP.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  release_group: GRP
+  streaming_service: Crunchyroll
+
+? Dark Harbor S01E05 1080p Crunchyroll WEB-DL.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  streaming_service: Crunchyroll
+
+? The.CR.Story.2017.1080p.BluRay.x264-GRP.mkv
+: title: The CR Story
+  year: 2017
+  release_group: GRP
+  streaming_service: !!null
+
+? CR (2017).mkv
+: title: CR
+  year: 2017
+  streaming_service: !!null
+
+? C.R.A.Z.Y.2005.1080p.mkv
+: title: C.R.A.Z.Y.
+  year: 2005
+
 ? Night Ferry Cam.mkv
 : title: Night Ferry
   source: Camera
