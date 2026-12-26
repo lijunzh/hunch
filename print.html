@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-9b142c55.js";
+            window.path_to_searchindex_js = "searchindex-b8b124e6.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-a419962a.js"></script>
@@ -266,7 +266,7 @@ know better, say so: <code>--type movie</code> makes it the film “Night Ferry 
 <a href="https://lijunzh.github.io/hunch/user-guide/known-limitations.html#what-hunch-cant-read">what hunch can’t read</a>.</li>
 </ul>
 <h2 id="rust-library"><a class="header" href="#rust-library">Rust library</a></h2>
-<pre><code class="language-bash">cargo add hunch
+<pre><code class="language-bash">cargo add hunch --no-default-features   # leaves out what only the command line needs
 </code></pre>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -302,8 +302,8 @@ hunch "Movie.2024.1080p.mkv" "Show.S01E01.mkv"
 <pre><code class="language-bash"># Single file with context from its directory
 hunch --context ./Season1/ "(BD)十二国記 第13話「月の影 影の海　終章」(1440x1080 x264-10bpp flac).mkv"
 
-# Batch mode: parse all files in a directory (mutual context)
-hunch --batch ./Season1/ --json
+# Batch mode: parse a show with all its seasons (mutual context)
+hunch --batch "Dark Harbor/" --recursive --json
 
 # Recursive batch: parse an entire media library (RECOMMENDED)
 hunch --batch /path/to/tv/ --recursive --json
@@ -320,6 +320,8 @@ for accurate type detection and title extraction.</p>
 For example, <code>Extras/On the Set.mkv</code> would be classified as a movie,
 but <code>tv/Anime/Show/Extras/On the Set.mkv</code> is an extra of “Show”, because
 the parser sees the folder it belongs to.</p>
+<p>Start at the show’s folder or above it. From <code>--batch "Dark Harbor/Season 2/"</code>,
+hunch can’t see the show’s name, so files such as <code>05.mkv</code> get no title.</p>
 </blockquote>
 <h3 id="options"><a class="header" href="#options">Options</a></h3>
 <div class="table-wrapper">
@@ -332,7 +334,7 @@ the parser sees the folder it belongs to.</p>
 <tr><td><code>--batch &lt;DIR&gt;</code></td><td>Parse all media files in a directory</td></tr>
 <tr><td><code>-r</code>, <code>--recursive</code></td><td>Recurse into subdirectories (with <code>--batch</code>). Symlinks are skipped (loop-safe, sandbox-safe), and traversal stops at 32 levels deep.</td></tr>
 <tr><td><code>--type &lt;TYPE&gt;</code></td><td>What you know the names to be (<a href="#if-you-know-the-type">more</a>). Films, shows and songs can do without it</td></tr>
-<tr><td><code>-j</code>, <code>--json</code></td><td>Compact JSON output, one object per line (default is pretty-printed)</td></tr>
+<tr><td><code>-j</code>, <code>--json</code></td><td>How results are printed: one line of JSON each, with <a href="#scripts-and-ai-agents"><code>_filename</code> and <code>_confidence</code></a>. Without it, each is JSON over several lines. (<code>--batch</code> is about which files are read, not how they are printed.)</td></tr>
 <tr><td><code>--json -</code></td><td>Read the names from standard input, one per line (<a href="#from-python-or-another-language">example</a>)</td></tr>
 <tr><td><code>-v</code>, <code>--verbose</code></td><td>Enable debug logging</td></tr>
 </tbody>
@@ -397,13 +399,15 @@ properties, it carries fields that start with an underscore:</p>
 </thead>
 <tbody>
 <tr><td><code>_filename</code></td><td>The input exactly as given. With <code>--batch</code>, the file’s name; with <code>--batch --recursive</code>, its path from the folder</td></tr>
-<tr><td><code>_confidence</code></td><td><code>high</code>, <code>medium</code> or <code>low</code>: how sure hunch is of the title and the type (<a href="#confidence">what they mean</a>). On <code>low</code>, retry with <code>--context &lt;dir&gt;</code> or <code>--batch</code> (they don’t change how a song is read), or check the result before acting on it</td></tr>
+<tr><td><code>_confidence</code></td><td><code>high</code>, <code>medium</code> or <code>low</code>: how sure hunch is of the title and the type (<a href="#confidence">what they mean</a>). On <code>low</code>, give the path from the show’s or film’s folder (<code>Dark Harbor/Season 2/05.mkv</code>) or use <code>--batch --recursive</code> from there, or check the result before acting on it</td></tr>
 <tr><td><code>_error</code></td><td>Only with <code>hunch --json -</code>: why this line has no result. There is no other field then</td></tr>
 </tbody>
 </table>
 </div>
 <p>With <code>--batch</code>, files whose names are not valid UTF-8 are skipped, with a
 warning on stderr.</p>
+<p>The exit code is 0 if the names were read, also when the confidence is <code>low</code>; 1 if no
+name was given, or a folder is missing or has no media files; and 2 for a wrong option.</p>
 <pre><code class="language-bash">$ hunch --json "The Matrix (1999) {imdb-tt0133093}.mkv"
 {"_confidence":"high","_filename":"The Matrix (1999) {imdb-tt0133093}.mkv","container":"mkv","imdb_id":"tt0133093","mimetype":"video/x-matroska","title":"The Matrix","type":"movie","year":1999}
 </code></pre>
@@ -561,7 +565,7 @@ fn main() {
     match result.confidence() {
         Confidence::High   =&gt; println!("Confident parse"),
         Confidence::Medium =&gt; println!("Reasonable parse"),
-        Confidence::Low    =&gt; println!("Consider using --context"),
+        Confidence::Low    =&gt; println!("Check it, or give the path from the show's folder"),
         // `Confidence` is `#[non_exhaustive]` so future variants land
         // without forcing a major-version bump. Add a wildcard arm to
         // your `match`es:
@@ -851,11 +855,16 @@ ending nor a word such as <code>[FLAC]</code>.</li>
 <hr>
 <h2 id="faq"><a class="header" href="#faq">FAQ</a></h2>
 <h3 id="why-is-the-title-wrong"><a class="header" href="#why-is-the-title-wrong">Why is the title wrong?</a></h3>
-<p>Title extraction is the hardest problem. The engine finds the gap before
-the first tech anchor — if it can’t find anchors, the title boundary is
-a guess. Use <code>--context</code> to provide sibling files for structural evidence.</p>
-<p>For batch processing, use <code>--batch --recursive</code> from the library root to give
-the parser full path context. See <a href="#cross-file-context">Cross-file context</a>.</p>
+<p>The title ends where the first year, episode or tag such as <code>1080p</code> begins. In a
+name without any of them, its end is a guess. Give hunch more to go by:</p>
+<ul>
+<li><strong>The path from the show’s or film’s folder,</strong> <code>Dark Harbor/Season 2/05.mkv</code>
+instead of <code>05.mkv</code>.</li>
+<li><strong>The whole library,</strong> with <code>--batch --recursive</code>. See
+<a href="#cross-file-context">Cross-file context</a>.</li>
+<li><strong>The type,</strong> if you know it: <a href="#if-you-know-the-type"><code>--type</code></a>.</li>
+</ul>
+<p>If it is still wrong, please <a href="https://github.com/lijunzh/hunch/issues/new?template=failed_parse.yml">report the name</a>.</p>
 <h3 id="why-is-the-year-detected-as-title-content"><a class="header" href="#why-is-the-year-detected-as-title-content">Why is the year detected as title content?</a></h3>
 <p>Year-like numbers (e.g., “2001” in “2001.A.Space.Odyssey.1968”) are
 ambiguous. With <code>--context</code> or <code>--batch</code>, a year that opens the name and is
@@ -878,7 +887,9 @@ one name costs tens of milliseconds at worst. See
 # or for maximum detail:
 RUST_LOG=hunch=trace hunch "problematic.filename.mkv"
 </code></pre>
-<p>The trace output shows every match, eviction, and decision.</p>
+<p>The trace output shows every match, eviction, and decision. You don’t need it to
+<a href="https://github.com/lijunzh/hunch/issues/new?template=failed_parse.yml">report a wrong name</a>: the
+name and what you expected are enough.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="accuracy-and-limitations"><a class="header" href="#accuracy-and-limitations">Accuracy and Limitations</a></h1>
 <h2 id="how-accurate-hunch-is"><a class="header" href="#how-accurate-hunch-is">How accurate hunch is</a></h2>
@@ -980,7 +991,8 @@ calls extras.</p>
 <h2 id="what-hunch-cant-read"><a class="header" href="#what-hunch-cant-read">What hunch can’t read</a></h2>
 <p>Some names can’t be read reliably by a deterministic, offline parser that sees
 only the name. The rest of this page shows the main kinds; it is not a complete
-list.</p>
+list. If hunch gets a name wrong that isn’t of these kinds, please
+<a href="https://github.com/lijunzh/hunch/issues/new?template=failed_parse.yml">report it</a>.</p>
 <h3 id="extras-in-folders-with-other-names"><a class="header" href="#extras-in-folders-with-other-names">Extras in folders with other names</a></h3>
 <p>Trailers, featurettes and other extras have the type <code>extra</code> when they are
 in a folder that media servers use for them (<code>Trailers/</code>, <code>Featurettes/</code>,
