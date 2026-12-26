@@ -3193,6 +3193,70 @@
   season: 1
   episode: 5
 
+# Streaming subtitles can end in an episode id, a language, or both.
+? "[NF] Dark Harbor S01E21 - Fog [GPWUK4XQ9].en-US"
+: title: Dark Harbor
+  season: 1
+  episode: 21
+  episode_title: Fog
+  streaming_service: Netflix
+
+? "[Netflix] Dark Harbor S01E04 - Low Tide [645493].deDE"
+: title: Dark Harbor
+  season: 1
+  episode: 4
+  episode_title: Low Tide
+  streaming_service: Netflix
+
+? "[CR] Dark Harbor S01E21 - Fog [GPWUK4XQ9]"
+: title: Dark Harbor
+  season: 1
+  episode: 21
+  episode_title: Fog
+  streaming_service: Crunchyroll
+
+? "[NF] Dark Harbor S01E21 - Fog [Z9M6R2K8P].fr-FR.srt"
+: title: Dark Harbor
+  season: 1
+  episode: 21
+  episode_title: Fog
+  streaming_service: Netflix
+  subtitle_language: French
+
+# Keep real release groups beside a service tag, resolution, CRC or language.
+? "[Netflix] Dark Harbor S01E04 1080p x264 [ABC].mkv"
+: title: Dark Harbor
+  season: 1
+  episode: 4
+  streaming_service: Netflix
+  release_group: ABC
+
+? "[CR] Dark Harbor S01E21 1080p x264 [A2BC3D4E5].mkv"
+: title: Dark Harbor
+  season: 1
+  episode: 21
+  streaming_service: Crunchyroll
+  release_group: A2BC3D4E5
+
+? Dark Harbor S01E05 - Fog [1080p] [N1C].mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Fog
+  release_group: N1C
+
+? "[ABC] Dark Harbor - 05 [1080p][ABCD1234].mkv"
+: title: Dark Harbor
+  episode: 5
+  release_group: ABC
+
+? Dark.Harbor.S01E05.1080p.NF.WEB.x264-GRP.en-US
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  streaming_service: Netflix
+  release_group: GRP
+
 ? Night.Ferry.2017.1080p.x264.YTS.LT
 : title: Night Ferry
   year: 2017
