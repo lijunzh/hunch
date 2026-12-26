@@ -66,6 +66,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- `episode_details` has the same letters however the name writes it: `op1` and `ncop4` give
+  "OP" and "NCOP", no longer "op" and "NCop".
 - An episode inside a multi-season pack takes the season in its filename or nearest
   season folder: `Dark Harbor Seasons 1-3/Season 2/05.mkv` is season 2, episode 5.
   Numbered `Specials/` under a pack with no single season keep season 0.

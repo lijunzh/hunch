@@ -76,11 +76,17 @@ match = '(?i)^OVA(\d{1,2})$'
 value = "OVA"
 
 [[patterns]]
-# NCOP/NCED with higher numbers
-match = '(?i)^NC(OP|ED)(\d{1,2})$'
-value = "NC{1}"
+match = '(?i)^NCOP(\d{1,2})$'
+value = "NCOP"
 
 [[patterns]]
-# OP/ED with higher numbers
-match = '(?i)^(OP|ED)(\d{1,2})$'
-value = "{1}"
+match = '(?i)^NCED(\d{1,2})$'
+value = "NCED"
+
+[[patterns]]
+match = '(?i)^OP(\d{1,2})$'
+value = "OP"
+
+[[patterns]]
+match = '(?i)^ED(\d{1,2})$'
+value = "ED"
