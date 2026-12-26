@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- **`CR` is recognized as Crunchyroll** when it appears as a streaming-service tag (case-sensitive, so titles such as `The CR Story` and `CR (2017)` stay unchanged).
+
 ### Changed
 
 - **CLI output: `subtitle_language` is always an English name,** as in `language`.

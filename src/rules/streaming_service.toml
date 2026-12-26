@@ -1,5 +1,10 @@
 # Streaming service patterns.
 property = "streaming_service"
+zone_scope = "tech_only"
+
+# Case-sensitive: CR is Crunchyroll (uppercase only).
+[exact_sensitive]
+CR = "Crunchyroll"
 
 [exact]
 amzn      = "Amazon Prime"
@@ -26,6 +31,7 @@ df        = "DramaFever"
 viki      = "Viki"
 mbcvod    = "MBC"
 mbc       = "MBC"
+crunchyroll = "Crunchyroll"
 
 [[patterns]]
 # AmazonHD → Amazon Prime + Other:HD
