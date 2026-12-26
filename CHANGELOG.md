@@ -19,10 +19,6 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
-### Fixed
-
-- **`CR` is recognized as Crunchyroll** when it appears as a streaming-service tag (case-sensitive, so titles such as `The CR Story` and `CR (2017)` stay unchanged).
-
 ### Changed
 
 - **CLI output: `subtitle_language` is always an English name,** as in `language`.
@@ -74,6 +70,7 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- **`CR` is recognized as Crunchyroll** when it appears as a streaming-service tag (case-sensitive, so titles such as `The CR Story` and `CR (2017)` stay unchanged).
 - A release group in square brackets at the end keeps its dot: `AAC-[YTS.MX].mkv` and `[1080p] [YTS.MX].mkv` give "YTS.MX", no longer nothing.
 - A four-digit episode number in `Ep 2012` or `Season 40/E 2012` no longer doubles as the release year.
 - `episode_details` has the same letters however the name writes it: `op1` and `ncop4` give
