@@ -513,7 +513,7 @@ HDR10. A name without one gives none, which doesn't mean that the video is SDR.
 | Property | Example value | Example input |
 |---|---|---|
 | `language` | English | `English` |
-| `subtitle_language` | fr | `VOSTFR`, `sub.French` |
+| `subtitle_language` | French | `VOSTFR`, `sub.French` |
 | `country` | US | `US` |
 
 ### Music

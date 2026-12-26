@@ -10,12 +10,15 @@
 #     - Legendado/Subtitulado (regional conventions)
 #   No overlap between TOML and legacy.
 
+# Values are English names. `HunchResult::from_matches` turns a code from
+# `{1}` into one.
+
 property = "subtitle_language"
 
 # ── VOST family (French anime/TV conventions) ──────────────────────────
 [exact]
-vostfr   = "fr"
-fastsub  = "fr"
+vostfr   = "French"
+fastsub  = "French"
 vost     = "und"       # original version, language unspecified
 
 # ── Compound lang+sub markers ──────────────────────────────────────────
@@ -76,8 +79,8 @@ slksub    = "Slovak"
 slksubs   = "Slovak"
 ptsub     = "Portuguese"
 ptsubs    = "Portuguese"
-brsub     = "Portuguese"
-brsubs    = "Portuguese"
+brsub     = "Portuguese (Brazil)"
+brsubs    = "Portuguese (Brazil)"
 
 # ── CJK encoding / subtitle markers ──────────────────────────────────────
 big5      = "Traditional Chinese"

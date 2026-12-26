@@ -17,6 +17,7 @@ use std::collections::BTreeMap;
 use serde::Serialize;
 
 use crate::matcher::span::{MatchSpan, Property};
+use crate::properties::subtitle_language::language_name;
 
 /// How confident hunch is in the extracted result.
 ///
@@ -123,21 +124,24 @@ pub struct HunchResult {
 
 impl HunchResult {
     /// Build a `HunchResult` from resolved match spans, deduplicating values.
-    /// Language/SubtitleLanguage values use case-insensitive dedup to prevent
-    /// duplicates from TOML captures ("NL") and legacy normalizers ("nl").
+    /// Subtitle languages are named here, because some rules only give the code
+    /// in the name ("NL"), next to others that give "Dutch".
     pub(crate) fn from_matches(matches: &[MatchSpan]) -> Self {
         let mut props: BTreeMap<Property, Vec<String>> = BTreeMap::new();
         for m in matches {
             let values = props.entry(m.property).or_default();
-            let is_lang = matches!(m.property, Property::Language | Property::SubtitleLanguage);
-            let already_present = if is_lang {
+            let value = match m.property {
+                Property::SubtitleLanguage => language_name(&m.value).unwrap_or(&m.value),
+                _ => &m.value,
+            };
+            let already_present = if m.property == Property::Language {
                 // Case-insensitive dedup for language values.
-                values.iter().any(|v| v.eq_ignore_ascii_case(&m.value))
+                values.iter().any(|v| v.eq_ignore_ascii_case(value))
             } else {
-                values.contains(&m.value)
+                values.iter().any(|v| v == value)
             };
             if !already_present {
-                values.push(m.value.clone());
+                values.push(value.to_string());
             }
         }
 
