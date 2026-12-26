@@ -2692,6 +2692,38 @@
   season: 40
   episode: 2012
 
+? Dark Harbor EP04-2012 1080p.mkv
+: type: episode
+  title: Dark Harbor
+  episode: 4
+  year: 2012
+  screen_size: 1080p
+
+? Dark Harbor EP04-E2012 1080p.mkv
+: type: episode
+  title: Dark Harbor
+  episode: [4, 2012]
+  screen_size: 1080p
+
+? Dark Harbor EP04-2012+E05 1080p.mkv
+: type: episode
+  title: Dark Harbor
+  episode: [4, 2012, 5]
+  screen_size: 1080p
+
+? Dark Harbor S01E04-2012-E05 1080p.mkv
+: type: episode
+  title: Dark Harbor
+  season: 1
+  episode: [4, 2012, 5]
+  screen_size: 1080p
+
+? Dark Harbor EP04-2030 1080p.mkv
+: type: episode
+  title: Dark Harbor
+  episode: [4, 2030]
+  screen_size: 1080p
+
 ? Dark Harbor Ep 2012-2014.mkv
 : type: episode
   title: Dark Harbor

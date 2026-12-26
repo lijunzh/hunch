@@ -236,12 +236,17 @@ fn parse_multi_episodes(first_ep: u32, rest: &str, used: usize) -> Vec<u32> {
     let mut episodes = vec![first_ep];
     let mut last_ep = first_ep;
     let mut pending_range = false;
+    let mut after_dash = false;
 
     // Each piece is one number, or the characters between two numbers.
     for piece in rest.split_inclusive(|c: char| !c.is_ascii_digit()) {
         let number = piece.trim_end_matches(|c: char| !c.is_ascii_digit());
         if !number.is_empty() {
             let n: u32 = number.parse().unwrap_or(0);
+            // A bare year at the end is not a range endpoint.
+            if after_dash && piece == number && last_ep < 1000 && (1920..=2029).contains(&n) {
+                break;
+            }
             if pending_range && n > last_ep {
                 // The run's first episode is already in the list.
                 let run = expand_run(last_ep, n, used + episodes.len());
@@ -252,7 +257,8 @@ fn parse_multi_episodes(first_ep: u32, rest: &str, used: usize) -> Vec<u32> {
             last_ep = n;
             pending_range = false;
         }
-        if piece.ends_with('-') {
+        after_dash = piece.ends_with('-');
+        if after_dash {
             pending_range = true;
         }
     }
