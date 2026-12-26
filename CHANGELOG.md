@@ -31,6 +31,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   were. The same goes for `subtitle_language()` and `subtitle_languages()` in Rust. In a
   few names with a tag such as `FR.SUB` right behind the release group, the group reads
   differently.
+- **CLI output: Flemish and Indonesian audio are names in `language`,** as all other
+  languages: `Flemish` gave "nl-be" and `[ENG+IND]` "id". Now they give "Flemish" and
+  "Indonesian". `mul` and `und` stay as they were. The same goes for `language()` and
+  `languages()` in Rust.
 - **The hint for a low confidence says what helps:** a path that starts at the show's
   or film's folder, or the whole library. Before, it proposed `--context .`, which
   often gives `205.mkv` in `Dark Harbor/Season 2/` no title. It now comes once, behind all
