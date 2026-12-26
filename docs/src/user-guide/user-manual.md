@@ -599,13 +599,12 @@ program can compare them as text.
 | `audio_channels` | 1.0, 2.0, 5.1, 7.1 |
 | `episode_details` | CM, ED, Final, Menu, NCED, NCOP, OAD, ONA, OP, OVA, Pilot, Premiere, PV, Special, Tokuten, Unaired |
 | `episode_format` | Minisode |
-| `language` | Arabic, Bulgarian, Catalan, Chinese, Croatian, Czech, Danish, Dutch, English, Finnish, French, German, Greek, Hebrew, Hindi, Hungarian, Italian, Japanese, Korean, Norwegian, Polish, Portuguese, Romanian, Russian, Serbian, Spanish, Swedish, Thai, Turkish, Ukrainian, Vietnamese, id, mul, nl-be, und |
+| `language` | Arabic, Bulgarian, Catalan, Chinese, Croatian, Czech, Danish, Dutch, English, Finnish, Flemish, French, German, Greek, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Korean, Norwegian, Polish, Portuguese, Romanian, Russian, Serbian, Spanish, Swedish, Thai, Turkish, Ukrainian, Vietnamese, mul, und |
 | `subtitle_language` | Arabic, Basque, Bulgarian, Catalan, Chinese, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, Galician, German, Greek, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Korean, Latvian, Lithuanian, Malay, Norwegian, Polish, Portuguese, Portuguese (Brazil), Romanian, Russian, Serbian, Simplified Chinese, Slovak, Slovenian, Spanish, Swedish, Thai, Traditional Chinese, Turkish, Ukrainian, Vietnamese, mul, und |
 | `country` | AU, CA, GB, NZ, US |
 
 - **`mul` means several languages** that the name doesn't list (`MULTi`), **`und`**
-  that the name doesn't say which (`SUBBED`, `Dual.Audio`). `nl-be` is Flemish and
-  `id` Indonesian.
+  that the name doesn't say which (`SUBBED`, `Dual.Audio`).
 - **`edition` of an album** is what its folder says, not a value from this list.
 - **Not a list, but always one form:** `screen_size` is a height with `p` or `i`
   (`1080p`, `576i`), `frame_rate` a number with `fps`, and `container` a file's

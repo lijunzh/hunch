@@ -66,7 +66,7 @@ fn lang_code_to_name(code: &str) -> Option<&'static str> {
         "SR" | "SRP" => Some("Serbian"),
         "BG" | "BUL" => Some("Bulgarian"),
         "CA" | "CAT" => Some("Catalan"),
-        "IND" => Some("id"),
+        "IND" => Some("Indonesian"),
         "ST" => None, // "St" is subtitle marker, not a language
         _ => None,
     }

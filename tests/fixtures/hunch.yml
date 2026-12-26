@@ -2125,6 +2125,18 @@
   release_group: GRP
   language: French
 
+# Every language is a name, also those that came as codes.
+? Night.Ferry.2017.Flemish.1080p.BluRay.x264-GRP.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+  language: Flemish
+
+? Night Ferry (2017) [ENG+IND].mkv
+: title: Night Ferry
+  year: 2017
+  language: [English, Indonesian]
+
 ? Night.Ferry.2017.1080p.WEB-DL.x264-GRP.mkv
 : title: Night Ferry
   year: 2017
