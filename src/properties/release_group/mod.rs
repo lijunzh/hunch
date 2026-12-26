@@ -211,7 +211,7 @@ fn streaming_subtitle_suffix(
     if let Some((before, id)) = name
         .strip_suffix(']')
         .and_then(|stem| stem.rsplit_once('['))
-        && id.len() >= 8
+        && id.len() >= 9
         && id
             .bytes()
             .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())

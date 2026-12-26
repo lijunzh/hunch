@@ -3345,6 +3345,22 @@
   subtitle_language: French
 
 # Keep real release groups beside a service tag, resolution, CRC or language.
+? "[NF] Dark Harbor S01E21 - Fog [SUBS4ALL].srt"
+? "[NF] Dark Harbor S01E21 - Fog [SUBS4ALL].en-US"
+: title: Dark Harbor
+  season: 1
+  episode: 21
+  episode_title: Fog
+  streaming_service: Netflix
+  release_group: SUBS4ALL
+
+? "[NF] Dark Harbor S01E21 1080p x264 [SUBS4ALL].mkv"
+: title: Dark Harbor
+  season: 1
+  episode: 21
+  streaming_service: Netflix
+  release_group: SUBS4ALL
+
 ? "[Netflix] Dark Harbor S01E04 1080p x264 [ABC].mkv"
 : title: Dark Harbor
   season: 1

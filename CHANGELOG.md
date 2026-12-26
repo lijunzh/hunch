@@ -77,6 +77,7 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   in names such as `Dark Harbor S01E01.JPSC.ass`.
 - Episode ids and compact locale tags at the end of streaming subtitle names,
   such as `[GPWUK4XQ9].en-US` and `[645493].deDE`, no longer count as release groups.
+  Eight-character groups such as `[SUBS4ALL]` still count.
 - **Numbered extras of anime discs are extras, not films:** `[Menu01]`, `[Menu01_1]`,
   `[PV01]` and `[CM01]` give the same `episode_details` as without the number, and
   `[IV01]` gives the new value "Interview". `IV01` counts only in brackets, so `Dark Harbor IV`
