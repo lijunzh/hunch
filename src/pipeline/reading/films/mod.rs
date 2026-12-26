@@ -32,9 +32,9 @@ use regex::Regex;
 
 use crate::matcher::engine;
 use crate::matcher::span::{MatchSpan, Property, Source};
-use crate::pipeline::clues::Finder;
 use crate::pipeline::clues::folder_years::drop_years_in_folder_titles;
 use crate::pipeline::clues::zone_rules::{after_groups, before_article};
+use crate::pipeline::clues::{Finder, drop_episode_years};
 use crate::priority;
 use crate::properties::episodes::{letters, numbered_film};
 use crate::properties::screen_size;
@@ -155,10 +155,7 @@ pub(crate) fn pass1<'a>(
     });
     // Name cropped pictures by their class, before the rules that look for 2160p.
     screen_size::classify_dimensions(input, &mut matches);
-    // `Season 20/2005.mkv`: the number that names the episode isn't a year.
-    let mut episodes = matches.iter().filter(|m| m.property == Property::Episode);
-    let episode = episodes.next().map(|m| (m.start, m.end));
-    matches.retain(|m| m.property != Property::Year || Some((m.start, m.end)) != episode);
+    drop_episode_years(&mut matches);
     drop_years_in_folder_titles(input, &mut matches);
     engine::resolve_conflicts(&mut matches);
     // A name can't run into the extension: `Away From Home.mkv`.

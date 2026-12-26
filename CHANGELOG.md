@@ -70,6 +70,7 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- A four-digit episode number in `Ep 2012` or `Season 40/E 2012` no longer doubles as the release year.
 - `episode_details` has the same letters however the name writes it: `op1` and `ncop4` give
   "OP" and "NCOP", no longer "op" and "NCop".
 - An episode inside a multi-season pack takes the season in its filename or nearest
