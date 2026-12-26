@@ -113,6 +113,9 @@ pub(crate) fn match_tokens_in_segment(ctx: &MatchContext, matches: &mut Vec<Matc
                         continue;
                     }
                 }
+                if token_match.requires_brackets && !ctx.tokens[i].in_brackets {
+                    continue;
+                }
                 // requires_context: only match when tech anchors exist
                 // OR when requires_before matches (fallback for context words).
                 if token_match.requires_context && !ctx.zone_map.has_anchors {

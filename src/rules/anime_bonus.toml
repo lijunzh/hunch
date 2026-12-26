@@ -90,3 +90,28 @@ value = "OP"
 [[patterns]]
 match = '(?i)^ED(\d{1,2})$'
 value = "ED"
+
+# Extras of a disc: [Menu01], [PV01], [CM01], [IV01].
+[[patterns]]
+# Menu01_1 on discs with several menus is read, too: the tokenizer splits off "_1".
+match = '(?i)^Menu(\d{1,2})$'
+value = "Menu"
+requires_brackets = true
+
+# Two capital letters: case-sensitive, as without the number.
+[[patterns]]
+match = '^PV(\d{2})$'
+value = "PV"
+
+[[patterns]]
+# With two digits, because CM8 is a release group.
+match = '^CM(\d{2})$'
+value = "CM"
+requires_brackets = true
+
+[[patterns]]
+# Interview. "IV" is also the number of a film or season (Dark Harbor IV), so it
+# only counts in brackets and with two digits.
+match = '^IV(\d{2})$'
+value = "Interview"
+requires_brackets = true
