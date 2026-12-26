@@ -94,6 +94,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   as `FLAC` or `320kbps` is there: `Harbor Lights - Night Ferry (2017) MP3 320kbps [Mara]/03 -
   Low Tide.mp3` is on "Night Ferry", no longer on "Night Ferry (2017) MP3 320kbps
   [Mara]".
+- In `Harbor Lights/22 (Official Video).mp3`, "22" stays the title instead of
+  becoming the track number. `22 (Live).mp3` keeps "(Live)" in the title (#449).
 
 ## [2.14.0] - 2026-12-25
 
