@@ -84,12 +84,18 @@ pub(crate) fn language_name(code: &str) -> Option<&'static str> {
         "ja" | "jpn" | "japanese" => Some("Japanese"),
         "ko" | "kor" | "korean" => Some("Korean"),
         "zh" | "chi" | "zho" | "chinese" => Some("Chinese"),
-        "sc" | "scjp" | "chs" | "simplified chinese" | "zh-hans" | "zh-cn" | "zh-sg" => {
+        "sc" | "scjp" | "jpsc" | "chs" | "simplified chinese" | "zh-hans" | "zh-cn" | "zh-sg" => {
             Some("Simplified Chinese")
         }
-        "tc" | "tcjp" | "cht" | "traditional chinese" | "big5" | "zh-hant" | "zh-tw" | "zh-hk" => {
-            Some("Traditional Chinese")
-        }
+        "tc"
+        | "tcjp"
+        | "jptc"
+        | "cht"
+        | "traditional chinese"
+        | "big5"
+        | "zh-hant"
+        | "zh-tw"
+        | "zh-hk" => Some("Traditional Chinese"),
         "ru" | "rus" | "russian" => Some("Russian"),
         "ar" | "ara" | "arabic" => Some("Arabic"),
         "hi" | "hin" | "hindi" => Some("Hindi"),

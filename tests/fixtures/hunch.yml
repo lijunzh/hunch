@@ -1192,6 +1192,15 @@
   subtitle_language: French
   release_group: GRP
 
+? [ABC] Dark Harbor [01][Ma10p_1080p][x265].mkv
+: title: Dark Harbor
+  episode: 1
+  release_group: ABC
+  screen_size: 1080p
+  video_codec: H.265
+  color_depth: 10-bit
+  type: episode
+
 ? [ABC] Dark Harbor - 01 [1080P][CHS&CHT].mkv
 ? [ABC] Dark Harbor - 01 [1080P][CHS+CHT].mkv
 ? [ABC] Dark Harbor - 01 [1080P][CHS_CHT].mkv
@@ -2270,6 +2279,37 @@
   episode: 5
   subtitle_language: Traditional Chinese
 
+# Japanese and Chinese subtitles, with the languages in either order.
+? [ABC] Dark Harbor [01][1080p].JPSC.ass
+? [ABC] Dark Harbor [01][1080p].SCJP.ass
+? [ABC] Dark Harbor [01][1080p].SC.ass
+? [ABC] Dark Harbor [01][1080p].chs.ass
+: title: Dark Harbor
+  episode: 1
+  release_group: ABC
+  subtitle_language: Simplified Chinese
+
+? [ABC] Dark Harbor [01][1080p].JPTC.ass
+? [ABC] Dark Harbor [01][1080p].TCJP.ass
+? [ABC] Dark Harbor [01][1080p].TC.ass
+: title: Dark Harbor
+  episode: 1
+  release_group: ABC
+  subtitle_language: Traditional Chinese
+
+? Dark Harbor S01E01.JPSC.ass
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  subtitle_language: Simplified Chinese
+
+? Dark Harbor S01E01.Pilot.jptc.ass
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  episode_title: Pilot
+  subtitle_language: Traditional Chinese
+
 # The group stands before the language and flags.
 ? Night.Ferry.2017.1080p.WEB-DL.x265-GRP.eng.forced.srt
 ? Night.Ferry.2017.1080p.WEB-DL.x265-GRP.en.sdh.srt
@@ -2603,6 +2643,87 @@
 ? Dark Harbor - Menu.mkv
 : title: Dark Harbor
   episode_details: Menu
+
+# A disc's extras with a number (#470).
+? "[ABC] Dark Harbor [Menu][1080p].mkv"
+? "[ABC] Dark Harbor [Menu01][1080p].mkv"
+? "[ABC] Dark Harbor [Menu01_1][1080p].mkv"
+: title: Dark Harbor
+  episode_details: Menu
+  release_group: ABC
+  type: extra
+
+? "[ABC] Dark Harbor [PV][1080p].mkv"
+? "[ABC] Dark Harbor [PV01][1080p].mkv"
+: title: Dark Harbor
+  episode_details: PV
+  release_group: ABC
+  type: extra
+
+? "[ABC] Dark Harbor [CM01][1080p].mkv"
+: title: Dark Harbor
+  episode_details: CM
+  release_group: ABC
+  type: extra
+
+? "[ABC] Dark Harbor [NCED01][1080p].mkv"
+: title: Dark Harbor
+  episode_details: NCED
+  release_group: ABC
+  type: extra
+
+? "[ABC] Dark Harbor [SP01][1080p].mkv"
+: title: Dark Harbor
+  episode_details: Special
+  release_group: ABC
+  type: extra
+
+# IV is an interview only in brackets and with a number. Elsewhere it is a 4.
+? "[ABC] Dark Harbor [IV01][1080p].mkv"
+: title: Dark Harbor
+  episode_details: Interview
+  release_group: ABC
+  type: extra
+
+? "[ABC] Dark Harbor IV [1080p].mkv"
+: title: Dark Harbor IV
+  release_group: ABC
+  type: movie
+
+? "[ABC] Dark Harbor IV01 [1080p].mkv"
+: title: Dark Harbor IV01
+  release_group: ABC
+  type: movie
+
+? "[ABC] Dark Harbor IV [01][1080p].mkv"
+: title: Dark Harbor IV
+  episode: 1
+  release_group: ABC
+  type: episode
+
+? "[ABC][Dark Harbor IV2][1080p].mkv"
+: title: Dark Harbor IV2
+  release_group: ABC
+  type: movie
+
+? The Menu (2022) [1080p].mkv
+: title: The Menu
+  year: 2022
+  type: movie
+
+? Dark Harbor Menu2 (2019).mkv
+: title: Dark Harbor Menu2
+  year: 2019
+  type: movie
+
+# CM8 is a release group, not the eighth commercial.
+? Dark.Harbor.2010.1080p.BluRay.x264-[CM8].mkv
+? "[CM8] Dark Harbor (2010) [1080p].mkv"
+? Dark Harbor (2010) [CM8] [1080p].mkv
+: title: Dark Harbor
+  year: 2010
+  release_group: CM8
+  type: movie
 
 ? Night Ferry - Extra (2017).mkv
 : title: Night Ferry
