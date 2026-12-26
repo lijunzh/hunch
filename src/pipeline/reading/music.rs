@@ -1040,7 +1040,13 @@ fn read_song(path: &str, file: Range<usize>, album: &Album, reading: &mut Readin
         } else if !FORMAT.is_match(text) && !UPLOAD.is_match(text) {
             break;
         }
+        // In `S.O.S. (1999)` the space separates the year. In `Low.Tide.(1999)` the dot does.
         title.end = start;
+        if let Some(rest) = path[start..].strip_prefix('.')
+            && rest.starts_with(|c: char| c.is_whitespace() || c == '_')
+        {
+            title.end += 1;
+        }
     }
     let text = value(&path[title.clone()]);
     reading.add(Property::Title, title, text, "it is what is left");
@@ -1900,6 +1906,27 @@ mod tests {
             song("03 - Low Tide [dQw4w9WgXcQ].m4a"),
             "- | - | - | - | 3 | Low Tide"
         );
+    }
+
+    #[test]
+    fn a_dot_in_the_title_survives_a_trailing_tag() {
+        for (name, title, year) in [
+            ("S.O.S.", "S.O.S.", "-"),
+            ("S.O.S. (1999)", "S.O.S.", "1999"),
+            ("S.O.S. [320]", "S.O.S.", "-"),
+            ("S.O.S. (Official Video)", "S.O.S.", "-"),
+            ("Low Tide Jr. (1999)", "Low Tide Jr.", "1999"),
+            ("Low Tide Jr. (1999) [320]", "Low Tide Jr.", "1999"),
+            ("Low Tide (1999)", "Low Tide", "1999"),
+            ("Low_Tide_(1999)", "Low Tide", "1999"),
+            ("Low_Tide_Jr._(1999)", "Low Tide Jr.", "1999"),
+            ("Low Tide.(1999)", "Low Tide", "1999"),
+            ("Low.Tide.(1999)", "Low Tide", "1999"),
+        ] {
+            let path = format!("Harbor Lights - {name}.mp3");
+            let wanted = format!("Harbor Lights | - | {year} | - | - | {title}");
+            assert_eq!(song(&path), wanted, "{path}");
+        }
     }
 
     #[test]

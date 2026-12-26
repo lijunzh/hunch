@@ -86,6 +86,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 - A sample with only a group in brackets, such as `Night Ferry (2017)/sample[ABC].mkv`,
   gets the title of its folder and no longer the group.
 - `S01E04B`, `SE01E04`, the German `S1F4`, `Episodul 4` and `EPS 4` are episodes.
+- A song keeps the last dot in `S.O.S.` and `Low Tide Jr.` before a space or underscore
+  followed by a year, format or upload label (#448).
 - A song's album no longer takes in what stands behind its folder's year, if a tag such
   as `FLAC` or `320kbps` is there: `Harbor Lights - Night Ferry (2017) MP3 320kbps [Mara]/03 -
   Low Tide.mp3` is on "Night Ferry", no longer on "Night Ferry (2017) MP3 320kbps
