@@ -17,6 +17,7 @@ use crate::matcher::span::{MatchSpan, Property};
 use crate::priority;
 use crate::properties::part;
 use crate::properties::screen_size;
+use crate::properties::subtitle_language::language_name;
 use crate::tokenizer::{self, TokenStream};
 use crate::zone_map::{self, TitleYear, ZoneMap};
 use matching::MatchContext;
@@ -280,6 +281,14 @@ impl Finder {
             );
         }
 
+        // `FR-SUB` gives the code in the name, next to rules that give "French".
+        for m in &mut matches {
+            if m.property == Property::SubtitleLanguage
+                && let Some(name) = language_name(&m.value)
+            {
+                m.value = name.into();
+            }
+        }
         matches
     }
 }

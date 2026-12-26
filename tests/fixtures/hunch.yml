@@ -31,7 +31,7 @@
 
 ? 05.en.srt
 : episode: 5
-  subtitle_language: en
+  subtitle_language: English
   type: episode
 
 ? 05 Low Tide.srt
@@ -1189,7 +1189,7 @@
 : title: Dark Harbor
   season: 1
   episode: 5
-  subtitle_language: fr
+  subtitle_language: French
   release_group: GRP
 
 ? [ABC] Dark Harbor - 01 [1080P][CHS&CHT].mkv
@@ -1217,7 +1217,30 @@
 : title: Dark Harbor
   season: 1
   episode: 1
-  subtitle_language: fr
+  subtitle_language: French
+  screen_size: 1080p
+  type: episode
+
+# A language has one name, however the file name writes it.
+? Dark.Harbor.S01E01.DESUB.1080p.mkv
+? Dark.Harbor.S01E01.DE-SUB.1080p.mkv
+? Dark.Harbor.S01E01.Sub.DE.1080p.mkv
+? Dark.Harbor.S01E01.German.Subbed.1080p.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  subtitle_language: German
+  screen_size: 1080p
+  type: episode
+
+? Dark.Harbor.S01E01.BRSUB.1080p.mkv
+? Dark.Harbor.S01E01.BR-SUB.1080p.mkv
+? Dark.Harbor.S01E01.subs.br.1080p.mkv
+? Dark.Harbor.S01E01.Legendas.PT-BR.1080p.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  subtitle_language: Portuguese (Brazil)
   screen_size: 1080p
   type: episode
 
@@ -1226,7 +1249,7 @@
 : title: Dark Harbor
   season: 1
   episode: 1
-  subtitle_language: nl
+  subtitle_language: Dutch
   screen_size: 1080p
   type: episode
 
@@ -2216,7 +2239,7 @@
 ? Night Ferry (2017).hi.srt
 : title: Night Ferry
   year: 2017
-  subtitle_language: hi
+  subtitle_language: Hindi
 
 # Both kinds of Chinese, with a script or a region.
 ? Dark Harbor - S01E05.zh-Hans.ass
@@ -2253,7 +2276,7 @@
 ? Night Ferry (2017).pt-BR.forced.srt
 : title: Night Ferry
   year: 2017
-  subtitle_language: pt-BR
+  subtitle_language: Portuguese (Brazil)
 
 # --- Titles that contain a word that is also a tag ---
 
@@ -3458,12 +3481,14 @@
 ? Night Ferry ｜ Full Movie HD 1080p ｜ English Subtitles [dQw4w9WgXcQ].mp4
 : title: Night Ferry
   screen_size: 1080p
-  subtitle_language: en
+  subtitle_language: English
   type: movie
 
+? Night Ferry ｜ Full Movie ｜ en-sub [dQw4w9WgXcQ].mp4
+? Night Ferry ｜ Full Movie ｜ ENSUB [dQw4w9WgXcQ].mp4
 ? Night Ferry [dQw4w9WgXcQ].en.vtt
 : title: Night Ferry
-  subtitle_language: en
+  subtitle_language: English
   type: movie
 
 # A title can go on behind a dash or a full stop.
@@ -4015,7 +4040,7 @@
   episode: 5
   episode_title: Low Tide
   edition: Uncut
-  subtitle_language: en
+  subtitle_language: English
   type: episode
 
 # In front of the year in a name with tags, a language is one, too.
@@ -4041,7 +4066,7 @@
 ? EngSub.Night.Ferry.2017.mkv
 : title: Night Ferry
   year: 2017
-  subtitle_language: en
+  subtitle_language: English
   type: movie
 
 ? Dark.Harbor.COMPLETE.mkv
@@ -4366,7 +4391,7 @@
 ? Night.Ferry.VOSTFR.2017.1080p.WEB.x264-GRP/Night.Ferry.VOSTFR.2017.1080p.WEB.x264-GRP.mkv
 : title: Night Ferry
   year: 2017
-  subtitle_language: fr
+  subtitle_language: French
   screen_size: 1080p
   source: Web
   video_codec: H.264
@@ -4415,7 +4440,7 @@
   season: 1
   episode: 5
   episode_title: Away From Home
-  subtitle_language: en
+  subtitle_language: English
   release_group: GRP
   type: episode
 

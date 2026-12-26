@@ -26,6 +26,7 @@ fn normalize_language(s: &str) -> String {
         "de" | "ger" | "deu" | "german" => "de".into(),
         "it" | "ita" | "italian" => "it".into(),
         "pt" | "por" | "portuguese" => "pt".into(),
+        "pt-br" | "portuguese (brazil)" => "pt-br".into(),
         "ja" | "jpn" | "japanese" => "ja".into(),
         "ko" | "kor" | "korean" => "ko".into(),
         "zh" | "chi" | "zho" | "chinese" => "zh".into(),

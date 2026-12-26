@@ -49,7 +49,7 @@ const KINDS: &[&[Tag]] = &[
         ("German.DL", &[(Language, "German"), (Language, "mul")]),
         ("iTA.ENG", &[(Language, "Italian"), (Language, "English")]),
         ("Dual.Audio", &[(Language, "und"), (Other, "Dual Audio")]),
-        ("VOSTFR", &[(SubtitleLanguage, "fr")]),
+        ("VOSTFR", &[(SubtitleLanguage, "French")]),
         ("SUBBED", &[(SubtitleLanguage, "und")]),
         ("NORDiC", &[(SubtitleLanguage, "und")]),
         ("NORDIC", &[(SubtitleLanguage, "und")]),
