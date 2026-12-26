@@ -3170,6 +3170,44 @@
   year: 2017
   release_group: YTS.LT
 
+? Night Ferry (2017) [1080p] [YTS.MX].mkv
+: title: Night Ferry
+  year: 2017
+  release_group: YTS.MX
+
+? Night.Ferry.2017.1080p.BluRay.x264.AAC-[YTS.MX].mkv
+: title: Night Ferry
+  year: 2017
+  release_group: YTS.MX
+
+# Brackets that are not release groups stay as they were.
+? Movie.2010.1080p.[H.264].mkv
+: title: Movie
+  year: 2010
+  video_codec: H.264
+  screen_size: 1080p
+  container: mkv
+
+? Movie.2010.720p.[DD.5.1].mkv
+: title: Movie
+  year: 2010
+  audio_codec: Dolby Digital
+  audio_channels: 5.1
+  screen_size: 720p
+  container: mkv
+
+? Movie (2010) [www.example.com].mkv
+: title: Movie
+  year: 2010
+  website: www.example.com
+  container: mkv
+
+? Movie (2010) [ABC].mkv
+: title: Movie
+  year: 2010
+  release_group: ABC
+  container: mkv
+
 # The year isn't part of the size.
 ? Night.Ferry.2024.700MB.mkv
 : title: Night Ferry
