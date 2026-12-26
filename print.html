@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-b3727d4d.js";
+            window.path_to_searchindex_js = "searchindex-161efd15.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-a419962a.js"></script>
@@ -637,7 +637,9 @@ changelog under “CLI output”.</p>
 <hr>
 <h2 id="all-properties"><a class="header" href="#all-properties">All properties</a></h2>
 <p>A property that a name gives more than once comes back as a JSON array:
-<code>Show.S01E02E03.mkv</code> has <code>"episode": [2, 3]</code>.</p>
+<code>Show.S01E02E03.mkv</code> has <code>"episode": [2, 3]</code>.
+Which values <code>source</code>, <code>other</code> and the like can have is in <a href="#fixed-values">Fixed
+values</a>.</p>
 <h3 id="structural-always-unambiguous"><a class="header" href="#structural-always-unambiguous">Structural (always unambiguous)</a></h3>
 <div class="table-wrapper">
 <table>
@@ -851,6 +853,47 @@ of a film or show.</li>
 <li><strong>Videos of songs</strong> are read as films, unless you <a href="#if-you-know-the-type">say what they
 are</a>. So are albums whose name has neither a sound file’s
 ending nor a word such as <code>[FLAC]</code>.</li>
+</ul>
+<h3 id="fixed-values"><a class="header" href="#fixed-values">Fixed values</a></h3>
+<p>These properties only give values from this list, always written like this, so a
+program can compare them as text.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Property</th><th>Values</th></tr>
+</thead>
+<tbody>
+<tr><td><code>type</code></td><td>movie, episode, extra, music, music_video, audiobook, podcast, sport</td></tr>
+<tr><td><code>_confidence</code></td><td>high, medium, low</td></tr>
+<tr><td><code>source</code></td><td>Analog HDTV, Blu-ray, Camera, Digital Master, Digital TV, DVD, HD, HD Camera, HD Telecine, HD Telesync, HD-DVD, HDTV, Pay-per-view, Satellite, Screener, Telecine, Telesync, TV, Ultra HD Blu-ray, Ultra HDTV, VHS, Video on Demand, Web, Workprint</td></tr>
+<tr><td><code>streaming_service</code></td><td>A&amp;E, Amazon Prime, Apple TV+, Crave, DC Universe, Disney+, DramaFever, HBO Max, Hulu, iTunes, MBC, Netflix, Paramount+, Peacock, Viki, Vudu</td></tr>
+<tr><td><code>edition</code></td><td>Alternative Cut, Anniversary Edition, Assembly Cut, Collector, Criterion, Deluxe, Director’s Cut, Director’s Definitive Cut, Extended, Fan, Festival, Final Cut, IMAX, Limited, Redux, Remastered, Restored, Rogue Cut, Special, Theatrical, Ultimate, Uncensored, Uncut, Unrated</td></tr>
+<tr><td><code>other</code></td><td>2in1, 3D, Audio Fixed, Behind the Scenes, BT.2020, Clip, Colorized, Complete, Converted, Deleted Scene, Documentary, Dolby Vision, Dual Audio, Dubbed, East Coast Feed, Extras, Fan Subtitled, Fast Subtitled, Featurette, Fix, Full HD, Half Over Under, Half Side By Side, Hardcoded Subtitles, HD, HDR10, HDR10+, High Quality, High Resolution, HLG, Hybrid, Internal, Interview, Line Audio, Line Dubbed, Low Definition, Mic Dubbed, Micro HD, Multi Audio, Mux, NTSC, Obfuscated, Open Matte, Original Animation DVD, Original Aspect Ratio, Original Video, Over Under, PAL, Preair, Proof, Proper, Read NFO, Reencoded, Region 0, Region 1, Region 2, Region 3, Region 4, Region 5, Region 6, Region C, Remux, Repost, Revised, Rip, Sample, Scene, Screener, SECAM, Short, Side By Side, Standard Dynamic Range, Straight to Video, Sync Fixed, Trailer, Ultra HD, Upscaled, Virtual Reality, West Coast Feed, Widescreen, XXX</td></tr>
+<tr><td><code>video_codec</code></td><td>AV1, DivX, H.263, H.264, H.265, MPEG-2, RealVideo, VC-1, VP7, VP8, VP9, Xvid</td></tr>
+<tr><td><code>video_profile</code></td><td>Advanced Video Codec High Definition, High, High 10, High 4:2:2, High 4:4:4 Predictive, High Efficiency Video Coding, Scalable Video Coding</td></tr>
+<tr><td><code>color_depth</code></td><td>8-bit, 10-bit, 12-bit</td></tr>
+<tr><td><code>video_api</code></td><td>DXVA</td></tr>
+<tr><td><code>audio_codec</code></td><td>AAC, Dolby Atmos, Dolby Digital, Dolby Digital Plus, Dolby TrueHD, DTS, DTS-HD, DTS:X, FLAC, LPCM, MP2, MP3, Opus, PCM, Vorbis</td></tr>
+<tr><td><code>audio_profile</code></td><td>Atmos, Dolby Digital Plus, DTS:X, EX, Extended Surround, High Efficiency, High Quality, High Resolution Audio, Low Complexity, Master Audio, TrueHD</td></tr>
+<tr><td><code>audio_channels</code></td><td>1.0, 2.0, 5.1, 7.1</td></tr>
+<tr><td><code>episode_details</code></td><td>CM, ED, Final, Menu, NCED, NCOP, OAD, ONA, OP, OVA, Pilot, Premiere, PV, Special, Tokuten, Unaired</td></tr>
+<tr><td><code>episode_format</code></td><td>Minisode</td></tr>
+<tr><td><code>language</code></td><td>Arabic, Bulgarian, Catalan, Chinese, Croatian, Czech, Danish, Dutch, English, Finnish, French, German, Greek, Hebrew, Hindi, Hungarian, Italian, Japanese, Korean, Norwegian, Polish, Portuguese, Romanian, Russian, Serbian, Spanish, Swedish, Thai, Turkish, Ukrainian, Vietnamese, id, mul, nl-be, und</td></tr>
+<tr><td><code>subtitle_language</code></td><td>Arabic, Basque, Bulgarian, Catalan, Chinese, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, Galician, German, Greek, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Korean, Latvian, Lithuanian, Malay, Norwegian, Polish, Portuguese, Portuguese (Brazil), Romanian, Russian, Serbian, Simplified Chinese, Slovak, Slovenian, Spanish, Swedish, Thai, Traditional Chinese, Turkish, Ukrainian, Vietnamese, mul, und</td></tr>
+<tr><td><code>country</code></td><td>AU, CA, GB, NZ, US</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong><code>mul</code> means several languages</strong> that the name doesn’t list (<code>MULTi</code>), <strong><code>und</code></strong>
+that the name doesn’t say which (<code>SUBBED</code>, <code>Dual.Audio</code>). <code>nl-be</code> is Flemish and
+<code>id</code> Indonesian.</li>
+<li><strong><code>edition</code> of an album</strong> is what its folder says, not a value from this list.</li>
+<li><strong>Not a list, but always one form:</strong> <code>screen_size</code> is a height with <code>p</code> or <code>i</code>
+(<code>1080p</code>, <code>576i</code>), <code>frame_rate</code> a number with <code>fps</code>, and <code>container</code> a file’s
+ending in small letters.</li>
+<li><strong>An update can add values.</strong> One that is renamed is in the changelog under “CLI
+output”. A program should have an answer for a value it doesn’t know.</li>
 </ul>
 <hr>
 <h2 id="faq"><a class="header" href="#faq">FAQ</a></h2>
