@@ -74,6 +74,7 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- A release group in square brackets at the end keeps its dot: `AAC-[YTS.MX].mkv` and `[1080p] [YTS.MX].mkv` give "YTS.MX", no longer nothing.
 - A four-digit episode number in `Ep 2012` or `Season 40/E 2012` no longer doubles as the release year.
 - `episode_details` has the same letters however the name writes it: `op1` and `ncop4` give
   "OP" and "NCOP", no longer "op" and "NCop".

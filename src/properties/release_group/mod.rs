@@ -68,7 +68,7 @@ static RELEASE_GROUP_DOT_BEFORE_BRACKET: LazyLock<Regex> =
 
 /// Matches `-[GROUP]` at end: `x264-[2Maverick].mp4`.
 static RELEASE_GROUP_DASH_BRACKET: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"-\[(?P<group>[A-Za-z0-9][A-Za-z0-9 _!&-]{0,30})\](?:\.(?P<ext>[a-z0-9]{2,5}))?$")
+    Regex::new(r"-\[(?P<group>[A-Za-z0-9][A-Za-z0-9 _.!&-]{0,30})\](?:\.(?P<ext>[a-z0-9]{2,5}))?$")
         .unwrap()
 });
 
@@ -78,7 +78,7 @@ static RELEASE_GROUP_START_BRACKET: LazyLock<Regex> =
 
 /// Release group in brackets at the end: `Title [GROUP].ext`.
 static RELEASE_GROUP_END_BRACKET: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\[(?P<group>[A-Za-z][A-Za-z0-9 _!&-]{0,30})\](?:\.(?P<ext>[a-z0-9]{2,5}))?$")
+    Regex::new(r"\[(?P<group>[A-Za-z][A-Za-z0-9 _.!&-]{0,30})\](?:\.(?P<ext>[a-z0-9]{2,5}))?$")
         .unwrap()
 });
 
