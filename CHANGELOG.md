@@ -70,6 +70,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- `Ma10p`, the 10-bit profile of H.265 in some anime releases, gives the `color_depth`
+  "10-bit", as `Hi10p` does.
 - `.JPSC.ass` and `.JPTC.ass` now give Simplified and Traditional Chinese, respectively,
   just like `.SCJP.ass` and `.TCJP.ass`. The marker no longer becomes the episode title
   in names such as `Dark Harbor S01E01.JPSC.ass`.
