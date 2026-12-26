@@ -27,6 +27,9 @@ body:
       options:
         - movie
         - episode
+        - extra (trailer, sample, ...)
+        - music
+        - other
         - not sure
     validations:
       required: true
@@ -71,7 +74,7 @@ body:
     attributes:
       label: Hunch version
       description: "Output of `hunch --version`"
-      placeholder: "hunch 2.8.3"
+      placeholder: "hunch X.Y.Z"
     validations:
       required: false
 

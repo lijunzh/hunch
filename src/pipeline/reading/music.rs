@@ -8,6 +8,7 @@ use std::sync::LazyLock;
 
 use regex::{Captures, Regex};
 
+use super::named::end_behind_year;
 use super::numbers::{InFront, in_front};
 use super::{Reading, names, year_of};
 use crate::hunch_result::{Confidence, HunchResult};
@@ -226,6 +227,14 @@ static ONLY_EDITION: LazyLock<Regex> = LazyLock::new(|| {
 static FORMAT: LazyLock<Regex> = LazyLock::new(|| {
     regex(
         r"(?i)^(?:[\s,._/-]|flac|mp3|m4a|aac|alac|ape|wav|dsd\d*|lossless|hi-?res|cbr|vbr|v0|320|web|vinyl|sacd|\d+cd|[57]\.1(?:\s?ch)?|\d+(?:\.\d)?\s?(?:kbps|bits?|khz)|\d{2}-\d{2,3}(?:\.\d)?)+$",
+    )
+});
+
+/// What an upload is and nothing about the song: `(Official Video)`, `[Lyrics]`, `(HD)`. Not
+/// `(Official Remix)` and `(Live Video)`, which say which recording it is.
+static UPLOAD: LazyLock<Regex> = LazyLock::new(|| {
+    regex(
+        r"(?i)^[\W_]*(?:(?:official|oficial|officiel|ufficiale|offizielles|(?:music[\s_]|musik)?v[ií]d[eé]o|(?:v[ií]d[eé]o)?clipe?|m[/⧸]?v|audio(?:[\s_]only)?|(?:with[\s_])?lyrics?|letra|visuali[sz]er|hd|hq|4k)(?:[\W_]+|$))+$",
     )
 });
 
@@ -660,6 +669,17 @@ impl AlbumName {
             has_format: false,
         };
         name.drop_tags(path);
+        // `Night Ferry (2017) MP3 320kbps [Mara]`, but `(2017) FLAC (2019 Remaster) [Mara]` and
+        // `(2017) [FLAC] (Live)` have an edition there, which `find_year` takes.
+        if let Some(end) = end_behind_year(path, &name.title, tags)
+            && let behind = &path[end..name.title.end]
+            && !EDITION.is_match(behind)
+            && !RECORDING.is_match(behind)
+        {
+            name.title.end = end;
+            name.has_format = true;
+            name.drop_tags(path);
+        }
         name.find_year(path, tags);
         name.drop_tags(path);
         name
@@ -1010,14 +1030,14 @@ fn read_song(path: &str, file: Range<usize>, album: &Album, reading: &mut Readin
             read_number(path, &mut title, false, reading);
         }
     }
-    // `Low Tide (1963) [320]`
+    // `Low Tide (1963) [320]`, `Low Tide (Official Video)`
     while let Some((start, inner)) = last_bracket(path, &title) {
         let text = &path[inner.clone()];
         if text.len() == 4 && !year::find_matches(text).is_empty() {
             if reading.get(Property::Year).is_none() {
                 reading.add(Property::Year, inner, text, "it is behind the song");
             }
-        } else if !FORMAT.is_match(text) {
+        } else if !FORMAT.is_match(text) && !UPLOAD.is_match(text) {
             break;
         }
         title.end = start;
@@ -1900,6 +1920,44 @@ mod tests {
         ] {
             assert_eq!(song(path), wanted, "{path}");
         }
+    }
+
+    #[test]
+    fn what_an_upload_is_belongs_to_no_song() {
+        for (name, wanted) in [
+            ("Low Tide (Official Video)", "Low Tide"),
+            ("Low Tide [Official Music Video] [HD]", "Low Tide"),
+            ("Low Tide (Official Lyric Video)", "Low Tide"),
+            ("Low Tide (Official Audio) [dQw4w9WgXcQ]", "Low Tide"),
+            ("Low Tide (Clip Officiel)", "Low Tide"),
+            ("Low Tide (Vídeo Oficial)", "Low Tide"),
+            ("Low_Tide_(Official_Video)", "Low Tide"),
+            ("Low Tide (With Lyrics)", "Low Tide"),
+            ("1973 (Official Video)", "1973"),
+            ("22 (Official Video)", "22"),
+            // which recording it is, and who sings
+            ("Low Tide (Live) (Official Video)", "Low Tide (Live)"),
+            (
+                "Low Tide (feat. Mara Quill) [Lyrics]",
+                "Low Tide (feat. Mara Quill)",
+            ),
+            ("Low Tide (Official Remix)", "Low Tide (Official Remix)"),
+            ("Low Tide (Live Video)", "Low Tide (Live Video)"),
+            ("Low Tide (HD Remaster)", "Low Tide (HD Remaster)"),
+            ("Low Tide (Video Mix)", "Low Tide (Video Mix)"),
+            ("Low Tide (Alternate Lyrics)", "Low Tide (Alternate Lyrics)"),
+            // a title of its own
+            ("Low Tide Video", "Low Tide Video"),
+            ("(Lyrics)", "(Lyrics)"),
+        ] {
+            let path = format!("Harbor Lights - {name}.m4a");
+            let wanted = format!("Harbor Lights | - | - | - | - | {wanted}");
+            assert_eq!(song(&path), wanted, "{path}");
+        }
+        assert_eq!(
+            song("Harbor Lights/Night Ferry (2017)/03 - Low Tide (1963) (Official Audio).mp3"),
+            "Harbor Lights | Night Ferry | 2017 | - | 3 | Low Tide"
+        );
     }
 
     #[test]

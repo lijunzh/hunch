@@ -67,56 +67,60 @@ static SUBTITULADO: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)Subtitulado(?:\s+(?P<lang>Espa[\u{f1}n]ol|Spanish|PT|EN|FR))?").unwrap()
 });
 
-/// Maps ISO 639 codes & full names to guessit-style language output.
-fn normalize_language(code: &str) -> Option<&'static str> {
+/// The English name of a language, as in `language`, from its ISO 639 code or
+/// a word for it. `mul` (several) and `und` (not said which) are no languages
+/// and stay codes there, too.
+pub(crate) fn language_name(code: &str) -> Option<&'static str> {
     match code.to_lowercase().as_str() {
-        "en" | "eng" | "english" => Some("en"),
+        "en" | "eng" | "english" => Some("English"),
         "fr" | "fre" | "fra" | "french" | "vff" | "vf" | "vfq" | "vostfr" | "truefrench" => {
-            Some("fr")
+            Some("French")
         }
-        "es" | "spa" | "spanish" | "espanol" | "esp" | "espa\u{f1}ol" => Some("es"),
-        "de" | "ger" | "deu" | "german" | "deutsch" => Some("deu"),
-        "it" | "ita" | "italian" | "italiano" => Some("it"),
-        "pt" | "por" | "portuguese" | "portugues" => Some("pt"),
-        "pt-br" | "br" => Some("pt-BR"),
-        "ja" | "jpn" | "japanese" => Some("ja"),
-        "ko" | "kor" | "korean" => Some("ko"),
-        "zh" | "chi" | "zho" | "chinese" => Some("zh"),
-        "sc" | "chs" | "zh-hans" | "zh-cn" | "zh-sg" => Some("Simplified Chinese"),
-        "tc" | "cht" | "big5" | "zh-hant" | "zh-tw" | "zh-hk" => Some("Traditional Chinese"),
-        "scjp" => Some("Simplified Chinese"),
-        "tcjp" => Some("Traditional Chinese"),
-        "ru" | "rus" | "russian" => Some("ru"),
-        "ar" | "ara" | "arabic" => Some("ar"),
-        "hi" | "hin" | "hindi" => Some("hi"),
-        "nl" | "dut" | "nld" | "dutch" => Some("nl"),
-        "pl" | "pol" | "polish" => Some("pl"),
-        "sv" | "swe" | "swedish" => Some("sv"),
-        "no" | "nor" | "norwegian" => Some("no"),
-        "da" | "dan" | "danish" => Some("da"),
-        "fi" | "fin" | "finnish" => Some("fi"),
-        "hu" | "hun" | "hungarian" => Some("hu"),
-        "cs" | "cze" | "ces" | "czech" => Some("cs"),
-        "ro" | "rum" | "ron" | "romanian" => Some("ro"),
-        "el" | "gre" | "ell" | "greek" => Some("el"),
-        "tr" | "tur" | "turkish" => Some("tr"),
-        "th" | "tha" | "thai" => Some("th"),
-        "vi" | "vie" | "vietnamese" => Some("vi"),
-        "he" | "heb" | "hebrew" => Some("he"),
-        "id" | "ind" | "indonesian" => Some("id"),
-        "ms" | "may" | "msa" | "malay" => Some("ms"),
-        "uk" | "ukr" | "ukrainian" => Some("uk"),
-        "bg" | "bul" | "bulgarian" => Some("bg"),
-        "hr" | "hrv" | "croatian" => Some("hr"),
-        "sr" | "srp" | "serbian" => Some("sr"),
-        "sk" | "slo" | "slk" | "slovak" => Some("sk"),
-        "sl" | "slv" | "slovenian" => Some("sl"),
-        "et" | "est" | "estonian" => Some("et"),
-        "lv" | "lav" | "latvian" => Some("lv"),
-        "lt" | "lit" | "lithuanian" => Some("lt"),
-        "ca" | "cat" | "catalan" => Some("ca"),
-        "eu" | "baq" | "eus" | "basque" => Some("eu"),
-        "gl" | "glg" | "galician" => Some("gl"),
+        "es" | "spa" | "spanish" | "espanol" | "esp" | "espa\u{f1}ol" => Some("Spanish"),
+        "de" | "ger" | "deu" | "german" | "deutsch" => Some("German"),
+        "it" | "ita" | "italian" | "italiano" => Some("Italian"),
+        "pt" | "por" | "portuguese" | "portugues" => Some("Portuguese"),
+        "pt-br" | "br" | "portuguese (brazil)" => Some("Portuguese (Brazil)"),
+        "ja" | "jpn" | "japanese" => Some("Japanese"),
+        "ko" | "kor" | "korean" => Some("Korean"),
+        "zh" | "chi" | "zho" | "chinese" => Some("Chinese"),
+        "sc" | "scjp" | "chs" | "simplified chinese" | "zh-hans" | "zh-cn" | "zh-sg" => {
+            Some("Simplified Chinese")
+        }
+        "tc" | "tcjp" | "cht" | "traditional chinese" | "big5" | "zh-hant" | "zh-tw" | "zh-hk" => {
+            Some("Traditional Chinese")
+        }
+        "ru" | "rus" | "russian" => Some("Russian"),
+        "ar" | "ara" | "arabic" => Some("Arabic"),
+        "hi" | "hin" | "hindi" => Some("Hindi"),
+        "nl" | "dut" | "nld" | "dutch" => Some("Dutch"),
+        "pl" | "pol" | "polish" => Some("Polish"),
+        "sv" | "swe" | "swedish" => Some("Swedish"),
+        "no" | "nor" | "norwegian" => Some("Norwegian"),
+        "da" | "dan" | "danish" => Some("Danish"),
+        "fi" | "fin" | "finnish" => Some("Finnish"),
+        "hu" | "hun" | "hungarian" => Some("Hungarian"),
+        "cs" | "cze" | "ces" | "czech" => Some("Czech"),
+        "ro" | "rum" | "ron" | "romanian" => Some("Romanian"),
+        "el" | "gre" | "ell" | "greek" => Some("Greek"),
+        "tr" | "tur" | "turkish" => Some("Turkish"),
+        "th" | "tha" | "thai" => Some("Thai"),
+        "vi" | "vie" | "vietnamese" => Some("Vietnamese"),
+        "he" | "heb" | "hebrew" => Some("Hebrew"),
+        "id" | "ind" | "indonesian" => Some("Indonesian"),
+        "ms" | "may" | "msa" | "malay" => Some("Malay"),
+        "uk" | "ukr" | "ukrainian" => Some("Ukrainian"),
+        "bg" | "bul" | "bulgarian" => Some("Bulgarian"),
+        "hr" | "hrv" | "croatian" => Some("Croatian"),
+        "sr" | "srp" | "serbian" => Some("Serbian"),
+        "sk" | "slo" | "slk" | "slovak" => Some("Slovak"),
+        "sl" | "slv" | "slovenian" => Some("Slovenian"),
+        "et" | "est" | "estonian" => Some("Estonian"),
+        "lv" | "lav" | "latvian" => Some("Latvian"),
+        "lt" | "lit" | "lithuanian" => Some("Lithuanian"),
+        "ca" | "cat" | "catalan" => Some("Catalan"),
+        "eu" | "baq" | "eus" | "basque" => Some("Basque"),
+        "gl" | "glg" | "galician" => Some("Galician"),
         "multi" | "mul" | "multiple" => Some("mul"),
         "und" | "undetermined" => Some("und"),
         _ => None,
@@ -153,7 +157,7 @@ pub(crate) fn without_flags(input: &str) -> Cow<'_, str> {
     let is_flag = |tag: &str| FLAGS.contains(&tag.to_lowercase().as_str());
     let is_language = |tag: &str| {
         let code = tag.split('-').next().unwrap_or(tag);
-        (2..=3).contains(&code.len()) && normalize_language(code).is_some()
+        (2..=3).contains(&code.len()) && language_name(code).is_some()
     };
 
     let mut rest = stem;
@@ -199,7 +203,7 @@ pub(crate) fn language_ending(name: &str) -> Option<usize> {
         let is_language = is_region
             && (2..=3).contains(&code.len())
             && code.bytes().all(|b| b.is_ascii_lowercase())
-            && normalize_language(code).is_some();
+            && language_name(code).is_some();
         return is_language.then_some(before.len());
     }
     None
@@ -216,8 +220,8 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
         && let (Some(lang), Some(all)) = (cap.name("lang"), cap.name("all"))
         && let Some(normalized) = cap
             .name("region")
-            .and_then(|region| normalize_language(&input[lang.start()..region.end()]))
-            .or_else(|| normalize_language(lang.as_str()))
+            .and_then(|region| language_name(&input[lang.start()..region.end()]))
+            .or_else(|| language_name(lang.as_str()))
     {
         matches.push(
             MatchSpan::new(
@@ -234,9 +238,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
     if let Some(cap) = SUB_FORCED.captures(input) {
         let full = cap.get(0).unwrap();
         if check_boundary(bytes, full.start(), full.end(), b)
-            && let Some(lang) = cap
-                .name("lang")
-                .and_then(|l| normalize_language(l.as_str()))
+            && let Some(lang) = cap.name("lang").and_then(|l| language_name(l.as_str()))
         {
             matches.push(
                 MatchSpan::new(full.start(), full.end(), Property::SubtitleLanguage, lang)
@@ -247,9 +249,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
     if let Some(cap) = LANG_SUBFORCED.captures(input) {
         let full = cap.get(0).unwrap();
         if check_boundary(bytes, full.start(), full.end(), b)
-            && let Some(lang) = cap
-                .name("lang")
-                .and_then(|l| normalize_language(l.as_str()))
+            && let Some(lang) = cap.name("lang").and_then(|l| language_name(l.as_str()))
             && !matches.iter().any(|m| {
                 m.overlaps(&MatchSpan::new(
                     full.start(),
@@ -268,9 +268,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
 
     // 3. LANG SUBS: English Subs, German.Subbed, SPANISH SUBBED
     if let Some(cap) = LANG_SUBS.captures(input)
-        && let Some(lang) = cap
-            .name("lang")
-            .and_then(|l| normalize_language(l.as_str()))
+        && let Some(lang) = cap.name("lang").and_then(|l| language_name(l.as_str()))
     {
         let full = cap.get(0).unwrap();
         if check_boundary(bytes, full.start(), full.end(), b) {
@@ -299,7 +297,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
             // The languages follow at once: not the "Hi" in `SUBBED.BluRay.Hi10P`.
             for normalized in split_languages(langs.as_str())
                 .into_iter()
-                .map_while(normalize_language)
+                .map_while(language_name)
             {
                 matches.push(
                     MatchSpan::new(
@@ -322,7 +320,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
         if check_boundary(bytes, full.start(), full.end(), b) {
             let lang = cap
                 .name("lang")
-                .and_then(|l| normalize_language(l.as_str()))
+                .and_then(|l| language_name(l.as_str()))
                 .unwrap_or("und");
             matches.push(
                 MatchSpan::new(full.start(), full.end(), Property::SubtitleLanguage, lang)
@@ -339,7 +337,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
         if check_boundary(bytes, full.start(), full.end(), b) {
             let lang = cap
                 .name("lang")
-                .and_then(|l| normalize_language(l.as_str()))
+                .and_then(|l| language_name(l.as_str()))
                 .unwrap_or("und");
             matches.push(
                 MatchSpan::new(full.start(), full.end(), Property::SubtitleLanguage, lang)
@@ -351,7 +349,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
     let base = crate::filename_start(input);
     for pair in PAIRED_SUBS.captures_iter(&input[base..]) {
         for code in pair.iter().skip(1).flatten() {
-            if let Some(lang) = normalize_language(code.as_str()) {
+            if let Some(lang) = language_name(code.as_str()) {
                 matches.push(
                     MatchSpan::new(
                         base + code.start(),
@@ -372,11 +370,26 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
 mod tests {
     use super::*;
 
+    /// One language has one name, whichever rule finds it.
+    #[test]
+    fn every_value_is_a_name() {
+        let rules: toml::Table =
+            toml::from_str(include_str!("../rules/subtitle_language.toml")).unwrap();
+        let exact = rules["exact"].as_table().unwrap().values();
+        let patterns = rules["patterns"].as_array().unwrap().iter();
+        for value in exact.chain(patterns.map(|p| &p["value"])) {
+            let value = value.as_str().unwrap();
+            if value != "{1}" {
+                assert_eq!(language_name(value), Some(value));
+            }
+        }
+    }
+
     #[test]
     fn test_srt_extension() {
         let m = find_matches("movie.eng.srt");
         assert_eq!(m.len(), 1);
-        assert_eq!(m[0].value, "en");
+        assert_eq!(m[0].value, "English");
     }
 
     #[test]
@@ -384,13 +397,17 @@ mod tests {
         // VOSTFR handled by TOML now; test through pipeline
         use crate::hunch;
         let r = hunch("One.Piece.E576.VOSTFR.720p.mkv");
-        assert!(r.all(Property::SubtitleLanguage).iter().any(|v| v == &"fr"));
+        assert!(
+            r.all(Property::SubtitleLanguage)
+                .iter()
+                .any(|v| v == &"French")
+        );
     }
 
     #[test]
     fn test_eng_subs() {
         let m = find_matches("Movie [ENG SUBS].mkv");
-        assert!(m.iter().any(|x| x.value == "en"));
+        assert!(m.iter().any(|x| x.value == "English"));
     }
 
     #[test]

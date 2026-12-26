@@ -136,6 +136,25 @@ pub(super) fn title_part(
     trim(path, part)
 }
 
+/// Where an album's name ends, if a tag stands behind its year. So it is read the same way alone
+/// and as a song's folder: `Harbor Lights - Night Ferry (2017) MP3 320kbps [Mara]`.
+///
+/// Without a year in front of it, the tag can be a word of the title, or have the year or the
+/// title behind it: `The MP3 Album (2017)`, `Night Ferry [FLAC] (2017)`.
+pub(in crate::pipeline::reading) fn end_behind_year(
+    path: &str,
+    name: &Range<usize>,
+    tags: &[MatchSpan],
+) -> Option<usize> {
+    // `Night Ferry (2017)`, but not `Harbor Lights - (2017)`, which has its title behind the year
+    static YEAR: LazyLock<Regex> = LazyLock::new(|| regex(r"[^\s\-–—][\s._]*[(\[]\d{4}[)\]]$"));
+    let is_own = |tag: &&MatchSpan| name.start <= tag.start && tag.end <= name.end;
+    let own: Vec<_> = tags.iter().filter(is_own).cloned().collect();
+    let end = title_part(path, name.clone(), &own, Sides::ArtistFirst).end;
+    let title = path.get(name.start..end)?;
+    (end < name.end && YEAR.is_match(title)).then_some(end)
+}
+
 /// What the tags say about the file, besides what was `read`: those outside the titles, and the
 /// container.
 pub(super) fn tags_of(

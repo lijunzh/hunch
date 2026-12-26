@@ -27,25 +27,28 @@ For CJK, anime, or ambiguous filenames, sibling files improve accuracy:
 # Single file with context from its directory
 hunch --context ./Season1/ "(BD)十二国記 第13話「月の影 影の海　終章」(1440x1080 x264-10bpp flac).mkv"
 
-# Batch mode: parse all files in a directory (mutual context)
-hunch --batch ./Season1/ --json
+# Batch mode: parse a show with all its seasons (mutual context)
+hunch --batch "Dark Harbor/" --recursive --json
 
 # Recursive batch: parse an entire media library (RECOMMENDED)
-hunch --batch /path/to/tv/ -r -j
-hunch --batch /path/to/movies/ -r -j
+hunch --batch /path/to/tv/ --recursive --json
+hunch --batch /path/to/movies/ --recursive --json
 ```
 
-> **💡 Important:** For media libraries, always use `--batch -r` from the
+> **💡 Important:** For media libraries, always use `--batch --recursive` from the
 > library root (e.g., `tv/`, `movies/`) rather than running `--batch` on
-> each subdirectory individually. The `-r` flag preserves full relative
+> each subdirectory individually. The `--recursive` flag preserves full relative
 > paths like `tv/Anime/Show/Extra/Menu.mkv`, which gives the parser
 > critical context from directory names (`tv/`, `Anime/`, `Season 1/`)
 > for accurate type detection and title extraction.
 >
-> Without `-r`, files in deep subdirectories lose their path context.
+> Without `--recursive`, files in deep subdirectories lose their path context.
 > For example, `Extras/On the Set.mkv` would be classified as a movie,
 > but `tv/Anime/Show/Extras/On the Set.mkv` is an extra of "Show", because
 > the parser sees the folder it belongs to.
+>
+> Start at the show's folder or above it. From `--batch "Dark Harbor/Season 2/"`,
+> hunch can't see the show's name, so files such as `05.mkv` get no title.
 
 ### Options
 
@@ -55,8 +58,8 @@ hunch --batch /path/to/movies/ -r -j
 | `--batch <DIR>` | Parse all media files in a directory |
 | `-r`, `--recursive` | Recurse into subdirectories (with `--batch`). Symlinks are skipped (loop-safe, sandbox-safe), and traversal stops at 32 levels deep. |
 | `--type <TYPE>` | What you know the names to be ([more](#if-you-know-the-type)). Films, shows and songs can do without it |
-| `-j`, `--json` | Compact JSON output, one object per line (default is pretty-printed) |
-| `-j -` | Read the names from standard input, one per line ([example](#from-python-or-another-language)) |
+| `-j`, `--json` | How results are printed: one line of JSON each, with [`_filename` and `_confidence`](#scripts-and-ai-agents). Without it, each is JSON over several lines. (`--batch` is about which files are read, not how they are printed.) |
+| `--json -` | Read the names from standard input, one per line ([example](#from-python-or-another-language)) |
 | `-v`, `--verbose` | Enable debug logging |
 
 ### If you know the type
@@ -82,7 +85,7 @@ they are:
 
 ```bash
 hunch --type audiobook "The Night Ferry by Mara Quill.m4b"
-hunch --type sport -j - < matches.txt
+hunch --type sport --json - < matches.txt
 ```
 
 | Type | What hunch takes it for without `--type` | What it gives |
@@ -91,7 +94,7 @@ hunch --type sport -j - < matches.txt
 | `audiobook` | A song, or a film if the name has no sound file's ending | `author`, `title`; for the parts of a book `track` and `disc`, too |
 | `podcast` | A song, an episode, or a film | `title` (the podcast's), `episode` or `date`, `episode_title` |
 | `sport` | A film, an episode, or an extra (`Final`) | `title` (the league or event), `date` or `episode` (the round), `episode_title` (the game) |
-| `music` | A film, if the name has no sound file's ending | `artist` and `title`, or `album` if the name says what its sound is, such as `[FLAC]` |
+| `music` | A film, if the name has no sound file's ending and doesn't [say how it is stored](#music) | `artist` and `title`, or `album` if the name says what its sound is, such as `[FLAC]` |
 
 - **These are first versions.** On small sets of real names, 70 to 80 of 100 are
   read right. `_confidence` is `medium` at most, except for sound files read as
@@ -111,20 +114,23 @@ hunch --type sport -j - < matches.txt
 
 ### Scripts and AI agents
 
-With `-j`, each result is one JSON object per line. Besides the parsed
+With `--json`, each result is one JSON object per line. Besides the parsed
 properties, it carries fields that start with an underscore:
 
 | Field | Meaning |
 |---|---|
-| `_filename` | The input exactly as given. With `--batch`, the file's name; with `--batch -r`, its path from the folder |
-| `_confidence` | `high`, `medium` or `low`: how sure hunch is of the title and the type ([what they mean](#confidence)). On `low`, retry with `--context <dir>` or `--batch` (they don't change how a song is read), or check the result before acting on it |
-| `_error` | Only with `hunch -j -`: why this line has no result. There is no other field then |
+| `_filename` | The input exactly as given. With `--batch`, the file's name; with `--batch --recursive`, its path from the folder |
+| `_confidence` | `high`, `medium` or `low`: how sure hunch is of the title and the type ([what they mean](#confidence)). On `low`, give the path from the show's or film's folder (`Dark Harbor/Season 2/05.mkv`) or use `--batch --recursive` from there, or check the result before acting on it |
+| `_error` | Only with `hunch --json -`: why this line has no result. There is no other field then |
 
 With `--batch`, files whose names are not valid UTF-8 are skipped, with a
 warning on stderr.
 
+The exit code is 0 if the names were read, also when the confidence is `low`; 1 if no
+name was given, or a folder is missing or has no media files; and 2 for a wrong option.
+
 ```bash
-$ hunch -j "The Matrix (1999) {imdb-tt0133093}.mkv"
+$ hunch --json "The Matrix (1999) {imdb-tt0133093}.mkv"
 {"_confidence":"high","_filename":"The Matrix (1999) {imdb-tt0133093}.mkv","container":"mkv","imdb_id":"tt0133093","mimetype":"video/x-matroska","title":"The Matrix","type":"movie","year":1999}
 ```
 
@@ -134,7 +140,7 @@ renamed library can be matched to its database entries without a lookup.
 
 #### From Python or another language
 
-Keep one `hunch -j -` open for all names (hunch 2.11 or later). It reads them
+Keep one `hunch --json -` open for all names (hunch 2.11 or later). It reads them
 from standard input, one name or path per line, and answers each at once with
 one line of JSON. The rules are loaded only once that way, not for every name.
 In Python:
@@ -144,7 +150,7 @@ import json
 import subprocess
 
 hunch = subprocess.Popen(
-    ["hunch", "-j", "-"],
+    ["hunch", "--json", "-"],
     stdin=subprocess.PIPE,
     stdout=subprocess.PIPE,
     encoding="utf-8",
@@ -161,10 +167,10 @@ print(parse("Dark Harbor/Season 2/205.mkv")["title"])  # Dark Harbor
 hunch.communicate()  # closes its input, which ends it
 ```
 
-For names in a file, the shell is enough: `hunch -j - < names.txt`.
+For names in a file, the shell is enough: `hunch --json - < names.txt`.
 
 - **Every line gets exactly one answer,** in the same order. An empty line is
-  answered like `hunch -j ""`, and a line that is not valid UTF-8 with
+  answered like `hunch --json ""`, and a line that is not valid UTF-8 with
   `{"_error":"not valid UTF-8"}`.
 - **Each name is read by itself,** without the other lines as context. For the
   files of a folder, `--batch` is more accurate.
@@ -173,7 +179,7 @@ For names in a file, the shell is enough: `hunch -j - < names.txt`.
   wait for each other.
 - **A line break in a name** would make two names of it, so replace it, as the
   example does.
-- **`-` only works as `hunch -j -`,** without other names, `--context` or
+- **`-` only works as `hunch --json -`,** without other names, `--context` or
   `--batch`. A file that is really called `-` is `./-`.
 
 ### Logging
@@ -183,7 +189,7 @@ This is invaluable for debugging misparses.
 
 ```bash
 # Debug level via --verbose
-hunch -v "Movie.2024.1080p.BluRay.x264-GROUP.mkv"
+hunch --verbose "Movie.2024.1080p.BluRay.x264-GROUP.mkv"
 
 # Fine-grained control via RUST_LOG
 RUST_LOG=hunch=trace hunch "Movie.2024.1080p.mkv"
@@ -289,13 +295,13 @@ fn main() {
 | | When | Of real names, right |
 |---|---|---:|
 | `high` | A film's year, a season and an episode, or a database id is in the name, or the files beside it agree on the title | 95% |
-| `medium` | Only a season or tags such as `1080p` set the title off, the episode is a guess from a bare number, or the name has a second title | 76% |
-| `low` | Nothing but a date sets the title off, or it can be two titles in one: `Night Ferry aka Nachtfähre`, `暗い港 Dark Harbor`, `Night Ferry - The Return` | 62% |
+| `medium` | Only a season or tags such as `1080p` set the title off, the episode is a guess from a bare number, or the name has a second title, as in `Night Ferry aka Nachtfähre` | 73% |
+| `low` | Nothing but a date sets the title off, or it can be two titles in one: `暗い港 Dark Harbor`, `Night Ferry - The Return` | 65% |
 
 A `low` title often isn't misread, but a film database may not find it as it is:
 search for its parts, too. This is about films and shows; for songs see
 [Music](#music). Up to version 2.14.0 the confidence counted tags, so `Dark Harbor -
-S01E05.mkv` was `medium` and a title with "aka" could be `high`.
+S01E05.mkv` was `medium` and `Night.Ferry.1080p.BluRay.x264.mkv` was `high`.
 
 ```rust
 use hunch::{hunch, Confidence};
@@ -305,7 +311,7 @@ fn main() {
     match result.confidence() {
         Confidence::High   => println!("Confident parse"),
         Confidence::Medium => println!("Reasonable parse"),
-        Confidence::Low    => println!("Consider using --context"),
+        Confidence::Low    => println!("Check it, or give the path from the show's folder"),
         // `Confidence` is `#[non_exhaustive]` so future variants land
         // without forcing a major-version bump. Add a wildcard arm to
         // your `match`es:
@@ -391,7 +397,7 @@ that users notice:
   new JSON fields, which programs should ignore if they don't know them.
 - **The wording and layout** of what the program prints for people.
 
-JSON fields of `hunch -j` are not renamed or removed without a note in the
+JSON fields of `hunch --json` are not renamed or removed without a note in the
 changelog under "CLI output".
 
 ---
@@ -487,7 +493,7 @@ HDR10. A name without one gives none, which doesn't mean that the video is SDR.
 |---|---|---|
 | `episode_title` | Low Tide | `Show.S01E02.Low.Tide.720p` |
 | `film_title` | James Bond | `James_Bond-f17-Goldeneye` |
-| `alternative_title` | Nachtfähre | `Night Ferry (Nachtfähre) (2017)` |
+| `alternative_title` | Nachtfähre | `Night Ferry (Nachtfähre) (2017)`, `Night Ferry aka Nachtfähre (2017)` |
 | `bonus` | 1 | `x01` |
 | `bonus_title` | On the Set | `Night Ferry (2017)/Featurettes/On the Set.mkv` |
 | `episode_details` | Special | `Special` |
@@ -507,7 +513,7 @@ HDR10. A name without one gives none, which doesn't mean that the video is SDR.
 | Property | Example value | Example input |
 |---|---|---|
 | `language` | English | `English` |
-| `subtitle_language` | fr | `VOSTFR`, `sub.French` |
+| `subtitle_language` | French | `VOSTFR`, `sub.French` |
 | `country` | US | `US` |
 
 ### Music
@@ -543,7 +549,17 @@ Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
   `Downloads` are known, and a year between the two, `[FLAC]` or the song's own
   name can tell. Otherwise the folder above counts as the artist, and the
   confidence is `medium` at most.
+- **What only says what an upload is, is left out of the title** (from the version
+  after 2.14.0 on), if it stands in brackets at the end: `(Official Video)`,
+  `[Lyrics]`, `(HD)`. `(Remix)`, `(Live)` and `(feat. Mara Quill)` stay.
 - **`edition` is what the album's folder says,** such as "2011 Remaster".
+- **An album's name is enough if it says how the music is stored** (from the version
+  after 2.14.0 on): `FLAC`, `MP3`, a bit rate such as `320 kbps`, `24Bit` or `96kHz`.
+  `Harbor Lights - Night Ferry (2017) [FLAC]` has the type `music`, an `artist` and
+  an `album`, but no `title`. It stays a film, an episode or an extra if hunch
+  finds a sign of one, such as `1080p`, `x264`, `HDR`, `BluRay`, `WEB-DL`, a season,
+  an episode's number, `Trailer`, a database id or a video's ending. A folder's name
+  with a slash behind it is read as before.
 - **Sound files are** `.aac`, `.aif`, `.aiff`, `.ape`, `.dff`, `.dsf`, `.flac`,
   `.m4a`, `.m4b`, `.mp3`, `.oga`, `.ogg`, `.opus`, `.wav`, `.wma` and `.wv`.
   Audiobooks are read as music, too.
@@ -556,7 +572,8 @@ Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
   called `theme`, such as `theme.mp3`, which media servers play behind the menu
   of a film or show.
 - **Videos of songs** are read as films, unless you [say what they
-  are](#if-you-know-the-type). So are albums whose name has no file's ending.
+  are](#if-you-know-the-type). So are albums whose name has neither a sound file's
+  ending nor a word such as `[FLAC]`.
 
 ---
 
@@ -564,12 +581,16 @@ Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
 
 ### Why is the title wrong?
 
-Title extraction is the hardest problem. The engine finds the gap before
-the first tech anchor — if it can't find anchors, the title boundary is
-a guess. Use `--context` to provide sibling files for structural evidence.
+The title ends where the first year, episode or tag such as `1080p` begins. In a
+name without any of them, its end is a guess. Give hunch more to go by:
 
-For batch processing, use `--batch -r` from the library root to give
-the parser full path context. See [Cross-file context](#cross-file-context).
+- **The path from the show's or film's folder,** `Dark Harbor/Season 2/05.mkv`
+  instead of `05.mkv`.
+- **The whole library,** with `--batch --recursive`. See
+  [Cross-file context](#cross-file-context).
+- **The type,** if you know it: [`--type`](#if-you-know-the-type).
+
+If it is still wrong, please [report the name](https://github.com/lijunzh/hunch/issues/new?template=failed_parse.yml).
 
 ### Why is the year detected as title content?
 
@@ -598,9 +619,11 @@ Yes. CJK, Cyrillic, Arabic filenames all work. Cross-file context
 ### How do I debug a misparse?
 
 ```bash
-hunch -v "problematic.filename.mkv"
+hunch --verbose "problematic.filename.mkv"
 # or for maximum detail:
 RUST_LOG=hunch=trace hunch "problematic.filename.mkv"
 ```
 
-The trace output shows every match, eviction, and decision.
+The trace output shows every match, eviction, and decision. You don't need it to
+[report a wrong name](https://github.com/lijunzh/hunch/issues/new?template=failed_parse.yml): the
+name and what you expected are enough.

@@ -37,40 +37,43 @@ const SOUND_EXTENSIONS: &[&str] = &[
 #[derive(Parser)]
 #[command(
     name = "hunch",
-    about = "Reads the file name of a movie, TV episode or anime and returns what it says as data: title, year, season, episode, codec and more than 50 properties in all",
+    about = "Reads the file name of a movie, TV episode, anime or song and returns what it says as data: title, year, season, episode, artist, codec and more than 50 properties in all",
     after_help = "EXAMPLES:
   Parse a single file:
     hunch 'Show.S01E03.720p.BluRay.x264-GROUP.mkv'
 
   Parse with sibling context (improves title detection):
-    hunch 'S01E03.mkv' --context /path/to/show/
+    hunch 'Show - 03.mkv' --context /path/to/show/
 
   Parse many names, one per line, from a file or another program:
-    hunch -j - < names.txt
+    hunch --json - < names.txt
 
   Parse a playlist from YouTube, one folder for each show:
-    hunch --batch /path/to/playlist/ -j
+    hunch --batch /path/to/playlist/ --json
 
-  Batch-parse a single directory:
-    hunch --batch /path/to/show/ -j
+  Batch-parse one show, from its own folder so that hunch sees its name:
+    hunch --batch /path/to/show/ --recursive --json
 
   Batch-parse an entire media library (RECOMMENDED):
-    hunch --batch /path/to/tv/ -r -j
+    hunch --batch /path/to/tv/ --recursive --json
 
-    The -r flag recurses into subdirectories and preserves the full
+    The --recursive flag recurses into subdirectories and preserves the full
     relative path (e.g. tv/Anime/Show/Extra/file.mkv). This gives
     the parser critical context from directory names like 'tv/',
     'Anime/', 'Season 1/' for accurate type detection.
 
-    Without -r, files in deep subdirectories lose their path context
+    Without --recursive, files in deep subdirectories lose their path context
     and bonus content may be misclassified as movies.
 
   Read songs by their folders (Artist/Album/03 - Song.flac):
-    hunch --batch /path/to/music/ -r -j"
+    hunch --batch /path/to/music/ --recursive --json
+
+Manual:              https://lijunzh.github.io/hunch/user-guide/user-manual.html
+Report a wrong name: https://github.com/lijunzh/hunch/issues/new?template=failed_parse.yml"
 )]
 #[command(version)]
 struct Cli {
-    /// Filename or release name to parse; with -j, `-` reads them from
+    /// Filename or release name to parse; with --json, `-` reads them from
     /// standard input, one per line.
     #[arg(conflicts_with = "batch_dir")]
     filename: Vec<String>,
@@ -81,8 +84,8 @@ struct Cli {
 
     /// Parse all media files in a directory (siblings used as mutual context).
     ///
-    /// For media libraries, use with -r to preserve full path context:
-    ///   hunch --batch /path/to/tv/ -r -j
+    /// For media libraries, use with --recursive to preserve full path context:
+    ///   hunch --batch /path/to/tv/ --recursive --json
     #[arg(long = "batch", value_name = "DIR", conflicts_with_all = ["context_dir", "filename"])]
     batch_dir: Option<PathBuf>,
 
@@ -102,7 +105,9 @@ struct Cli {
     #[arg(long = "old-core", hide = true)]
     old_core: bool,
 
-    /// Output raw JSON (default is pretty-printed).
+    /// Print each result as one line of JSON, with `_filename` and `_confidence`.
+    ///
+    /// Without it, each result is JSON over several lines, for people to read.
     #[arg(short = 'j', long = "json")]
     json: bool,
 
@@ -116,7 +121,7 @@ fn main() {
 
     let names_from_stdin = cli.filename.iter().any(|name| name == "-");
     if names_from_stdin && (cli.filename.len() > 1 || cli.context_dir.is_some() || !cli.json) {
-        let message = "'-' reads names from standard input and only works as 'hunch -j -'. \
+        let message = "'-' reads names from standard input and only works as 'hunch --json -'. \
                        For a file called '-', write './-'";
         Cli::command()
             .error(ErrorKind::ArgumentConflict, message)
@@ -161,7 +166,7 @@ fn main() {
     if cli.filename.is_empty() {
         eprintln!("Usage: hunch <filename>");
         eprintln!("       hunch --batch <dir>");
-        eprintln!("       hunch -j -   (reads names from standard input)");
+        eprintln!("       hunch --json -   (reads names from standard input)");
         std::process::exit(1);
     }
 
@@ -176,6 +181,7 @@ fn main() {
         Vec::new()
     };
 
+    let mut low = 0;
     for filename in &cli.filename {
         // Siblings are bare names, but the target may be given as a path.
         let own_name = filename.rsplit(['/', '\\']).next().unwrap_or(filename);
@@ -193,20 +199,31 @@ fn main() {
 
         print_result(filename, &result, cli.json, false);
 
-        // Low-confidence hint (only in non-JSON mode). Songs are read without
-        // the files beside them.
-        if !cli.json
-            && !result.is_music()
-            && media_type.is_none()
-            && result.confidence() == Confidence::Low
-            && cli.context_dir.is_none()
-            && cli.batch_dir.is_none()
-        {
-            let file = shell_arg(filename, "<filename>");
-            eprintln!("\u{26a0} Low confidence result. Try: hunch --context . {file}");
-            eprintln!("  (sibling files can improve title detection)");
-        }
+        low += usize::from(is_doubtful(&result) && media_type.is_none());
     }
+    if !cli.json {
+        warn_if_doubtful(low, cli.filename.len());
+    }
+}
+
+/// Whether the hint of [`warn_if_doubtful`] is about this result. Songs are read without the
+/// files beside them.
+fn is_doubtful(result: &HunchResult) -> bool {
+    result.confidence() == Confidence::Low && !result.is_music()
+}
+
+/// Say once, behind all results, how many have low confidence and what can help. With `--json`,
+/// each result says so itself.
+fn warn_if_doubtful(low: usize, all: usize) {
+    match (low, all) {
+        (0, _) => return,
+        (_, 1) => eprintln!("\u{26a0} Low confidence result."),
+        _ => eprintln!("\u{26a0} Low confidence in {low} of {all} results (--json shows which)."),
+    }
+    eprintln!("  A path that starts at the show's or film's folder can help, such as");
+    eprintln!(
+        "  'Dark Harbor/Season 2/05.mkv'. For many files: hunch --batch <library> --recursive"
+    );
 }
 
 // ── Names from standard input ───────────────────────────────────────────
@@ -289,6 +306,7 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
         false => BTreeMap::new(),
     };
 
+    let mut low = 0;
     for (parent_key, indices) in &groups {
         let is_sound = |i: &usize| has_extension(Path::new(&files[*i].input), SOUND_EXTENSIONS);
         let videos: Vec<usize> = indices.iter().copied().filter(|i| !is_sound(i)).collect();
@@ -316,7 +334,11 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
                 result
             };
             print_result(&file.name, &result, json, true);
+            low += usize::from(is_doubtful(&result));
         }
+    }
+    if !json {
+        warn_if_doubtful(low, files.len());
     }
 }
 
@@ -591,7 +613,7 @@ fn print_result(filename: &str, result: &hunch::HunchResult, json: bool, named: 
     let text = if json {
         // Machine-readable form of the low-confidence hint that pretty
         // mode prints to stderr, so scripts and agents can decide when to
-        // retry with --context or check the result.
+        // give more of the path or check the result.
         let confidence = match result.confidence() {
             Confidence::High => "high",
             Confidence::Medium => "medium",
@@ -800,9 +822,9 @@ fn warn_if_subdirs_have_media(batch_dir: &Path) {
     let dir_display = shell_arg(&batch_dir.to_string_lossy(), "<dir>");
     eprintln!(
         "hint: found media files in {n} subdirector{} being skipped. \
-         Use -r to include them\n      \
+         Use --recursive to include them\n      \
          with full path context (improves type detection and title extraction).\n      \
-         Example: hunch --batch {dir_display} -r -j",
+         Example: hunch --batch {dir_display} --recursive --json",
         if n == 1 { "y" } else { "ies" },
     );
 }

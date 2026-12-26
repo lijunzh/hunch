@@ -122,6 +122,7 @@ subtitle_language	episodes.yml	[Erai-raws] Granblue Fantasy The Animation Season
 episode,other,subtitle_language	episodes.yml	[HR] Boku no Hero Academia 87 (S4-24) [1080p HEVC Multi-Subs] HR-GZ
 release_group	episodes.yml	[0x539] Somali and the Forest Spirit - S01E01 (WEB 1080p test)
 episode,title	episodes.yml	Show 12 - 24
+title	episodes.yml	Kampen Om Tungtvannet aka The Heavy Water War COMPLETE 720p x265 HEVC-Lund
 episode	episodes.yml	Show.Name.S01.720p.HDTV.DD5.1.x264-Group/show.name.0106.720p-group.mkv
 release_group	episodes.yml	Show Name S01e10[Mux - 1080p - H264 - Ita Eng Ac3 - Sub Ita Eng]DLMux By GiuseppeTnT Littlelinx
 other,source	episodes.yml	Show Name S04e07-08 [H264 - Ita Aac] HDTVMux by Group
@@ -244,6 +245,7 @@ episode_title,release_group,source,video_codec	various.yml	Pawn.Stars.S12E31.Dea
 episode_title,release_group,source,video_codec	various.yml	Duck.Dynasty.S09E09.Van.He-llsing.HDTVx264-JIVE
 alternative_title,title	various.yml	French Maid Services - Lola At Your Service WEB-DL SPLIT SCENES MP4-RARBG
 alternative_title,audio_channels,audio_codec,title	various.yml	Katy Perry - Pepsi & Billboard Summer Beats Concert Series 2012 1080i HDTV 20 Mbps DD2.0 MPEG2-TrollHD.ts
+title,type	various.yml	Chuck Berry The Very Best Of Chuck Berry(2010)[320 Kbps]
 audio_channels,release_group	various.yml	Mr Robot - S03E01 - eps3 0 power-saver-mode h (1080p AMZN WEB-DL x265 HEVC 10bit EAC3 6.0 RCVR).mkv
 subtitle_language	various.yml	Panorama.15-05-2018.Web-DL.540p.H264.AAC.Subs.mp4
 other,streaming_service	various.yml	Show.Name.SBS.HDTV.x264-GRP.mkv

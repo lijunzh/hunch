@@ -8,7 +8,7 @@ description = "hunch, a fast, offline media filename parser: user manual, accura
 [output.html]
 default-theme       = "navy"
 git-repository-url  = "https://github.com/lijunzh/hunch"
-edit-url-template   = "https://github.com/lijunzh/hunch/edit/main/docs/src/{path}"
+edit-url-template   = "https://github.com/lijunzh/hunch/edit/main/docs/{path}"
 additional-css      = []
 no-section-label    = false
 

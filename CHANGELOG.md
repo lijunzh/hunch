@@ -21,6 +21,34 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Changed
 
+- **CLI output: `subtitle_language` is always an English name,** as in `language`.
+  Before, the same language came as a name or as a code, depending on how the file name
+  wrote it: `DESUB` gave "German", `.de.srt` "deu", `VOSTFR` "fr". Now they give
+  "German", "German" and "French". **An app that compares this value with codes such as
+  `en`, `fr`, `deu` or `pt-BR` has to compare it with names.** Brazilian Portuguese is
+  "Portuguese (Brazil)", also for `BRSUB`, which gave "Portuguese". "Simplified Chinese",
+  "Traditional Chinese", `mul` (several languages) and `und` (not said which) stay as they
+  were. The same goes for `subtitle_language()` and `subtitle_languages()` in Rust. In a
+  few names with a tag such as `FR.SUB` right behind the release group, the group reads
+  differently.
+- **The hint for a low confidence says what helps:** a path that starts at the show's
+  or film's folder, or the whole library. Before, it proposed `--context .`, which
+  often gives `205.mkv` in `Dark Harbor/Season 2/` no title. It now comes once, behind all
+  results, and also with `--batch` and `--context`. `hunch --help` links to the manual
+  and to the form for a wrong name.
+- **An album's name that says how it is stored is music,** also without `--type music`
+  and a sound file's ending: `Harbor Lights - Night Ferry (2017) [FLAC]` has the type
+  `music`, the artist "Harbor Lights" and the album "Night Ferry". Before, it was a film
+  called "Harbor Lights - Night Ferry". `FLAC`, `MP3`, `320 kbps`, `24Bit` and `96kHz`
+  count, unless hunch also finds a sign of a film, an episode or an extra (`1080p`,
+  `BluRay`, `S01`, `Trailer`).
+  **Such a result has no `title`.** Files with a video's ending and `--batch` don't
+  change. To read such a name as a film, use `--type movie`.
+- **A song's title ends before a bracket that only says what the upload is:**
+  `Harbor Lights - Low Tide (Official Video).m4a` is called "Low Tide". So with
+  `Official Audio`, `Music Video`, `Lyrics`, `Visualizer`, `HD` and the like. `Remix`,
+  `Live` and `feat.` stay, because they say which recording it is. Of 6,000 real titles
+  of songs on YouTube, 56% instead of 40% are read right.
 - **A number from 1900 to 1919 behind a title is a film's year,** also without round
   brackets: `Dark.Harbor.1910.mkv` is a film from 1910 and no longer season 19,
   episode 10. In a folder `Season 19/` it stays an episode.
@@ -32,18 +60,30 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   - **`medium` is rarer** (10% instead of 31%): a film without a year
     (`Night.Ferry.1080p.BluRay.x264.mkv` was `high`), an episode without a season, a
     season without an episode, or a name with a second title.
-  - **`low` also means that a title can be two in one:** `Night Ferry aka Nachtfähre
-    (2017).mkv`, `Night Ferry - The Return (2017).mkv`, `暗い港 Dark Harbor
-    S01E05.mkv`. Search for its parts, too. 12% instead of 21%; 62% are right.
+  - **`low` also means that a title can be two in one:** `Night Ferry - The Return
+    (2017).mkv`, `暗い港 Dark Harbor S01E05.mkv`. Search for its parts, too. 11%
+    instead of 21%; 65% are right.
 
 ### Fixed
 
 - An episode inside a multi-season pack takes the season in its filename or nearest
   season folder: `Dark Harbor Seasons 1-3/Season 2/05.mkv` is season 2, episode 5.
   Numbered `Specials/` under a pack with no single season keep season 0.
+- **Two titles joined by "aka" are split,** also as `AKA` and `a.k.a.`:
+  `Night.Ferry.AKA.Nachtfähre.2017.1080p.mkv` has the title "Night Ferry" and the
+  `alternative_title` "Nachtfähre". Before, all of it was the title. In
+  `Night Ferry (aka Nachtfähre) (2017).mkv` the "aka" no longer stays in the
+  `alternative_title`. "Aka" with one capital stays, because it is also a word:
+  `Yoru no Aka Fune`.
 - A size, a frame rate or `5.1` behind a dash is no episode:
   `Night Ferry (2017) 720p - HDRip - x264 - 1.4GB.mkv` is a film.
+- A sample with only a group in brackets, such as `Night Ferry (2017)/sample[ABC].mkv`,
+  gets the title of its folder and no longer the group.
 - `S01E04B`, `SE01E04`, the German `S1F4`, `Episodul 4` and `EPS 4` are episodes.
+- A song's album no longer takes in what stands behind its folder's year, if a tag such
+  as `FLAC` or `320kbps` is there: `Harbor Lights - Night Ferry (2017) MP3 320kbps [Mara]/03 -
+  Low Tide.mp3` is on "Night Ferry", no longer on "Night Ferry (2017) MP3 320kbps
+  [Mara]".
 
 ## [2.14.0] - 2026-12-25
 
