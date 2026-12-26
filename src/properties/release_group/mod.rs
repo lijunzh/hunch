@@ -33,7 +33,7 @@ use regex::{Captures, Regex};
 use crate::matcher::span::{MatchSpan, Property};
 use crate::pipeline::clues::zone_rules::{is_in_capitals, words_after_year, year_that_ends_title};
 use crate::properties::extras::ending_after_tags;
-use crate::properties::subtitle_language::language_ending;
+use crate::properties::subtitle_language::{language_ending, language_name};
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
 use std::sync::LazyLock;
@@ -160,6 +160,69 @@ fn group_before_tags<'a>(
         is_tag && filename_start <= m.start && m.end <= group_start
     });
     (has_tag && name.len() < filename.len()).then_some(name)
+}
+
+/// Where a streaming subtitle's episode id or compact locale begins. Only
+/// consider names with a service in the opening bracket, an episode and no
+/// video release tags, so a group that looks like an id can still be a group.
+fn streaming_subtitle_suffix(
+    filename: &str,
+    filename_start: usize,
+    extension: Option<&str>,
+    resolved: &[MatchSpan],
+) -> Option<usize> {
+    let prefix_end = filename.strip_prefix('[')?.find(']')? + 1;
+    if !matches!(
+        extension,
+        None | Some("srt" | "sub" | "ass" | "ssa" | "idx" | "smi" | "vtt" | "sup")
+    ) || !resolved.iter().any(|m| {
+        m.property == Property::StreamingService
+            && filename_start < m.start
+            && m.end <= filename_start + prefix_end
+    }) || !resolved
+        .iter()
+        .any(|m| m.property == Property::Episode && filename_start <= m.start)
+        || resolved.iter().any(|m| {
+            filename_start <= m.start
+                && matches!(
+                    m.property,
+                    Property::ScreenSize
+                        | Property::Source
+                        | Property::VideoCodec
+                        | Property::AudioCodec
+                )
+        })
+    {
+        return None;
+    }
+
+    // `language_ending` already handles `en-US`. Also recognize a compact
+    // locale (`deDE`) right behind brackets, with a known lowercase language.
+    let compact = filename.rsplit_once('.').filter(|(before, tag)| {
+        before.ends_with(']')
+            && matches!(tag.as_bytes(), [a, b, c, d]
+                if a.is_ascii_lowercase() && b.is_ascii_lowercase()
+                    && c.is_ascii_uppercase() && d.is_ascii_uppercase())
+            && language_name(&tag[..2]).is_some()
+    });
+    let name = compact.map_or(filename, |(before, _)| before);
+    // A long, interleaved id like [GPWUK4XQ9], rather than a short group
+    // or an uppercase group name with a year following it.
+    if let Some((before, id)) = name
+        .strip_suffix(']')
+        .and_then(|stem| stem.rsplit_once('['))
+        && id.len() >= 8
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
+        && id
+            .bytes()
+            .zip(id.bytes().skip(1))
+            .any(|(a, b)| a.is_ascii_digit() && b.is_ascii_uppercase())
+    {
+        return Some(filename_start + before.len());
+    }
+    compact.map(|(before, _)| filename_start + before.len())
 }
 
 /// Find release group matches using resolved tech match positions.
@@ -579,6 +642,18 @@ pub fn find_matches(
         }
     }
 
+    // A group consisting only of the subtitle's id/language isn't a group.
+    // If it includes an earlier candidate, leave the ambiguous group alone.
+    if !matches.is_empty()
+        && let Some(start) = streaming_subtitle_suffix(
+            filename,
+            filename_start,
+            token_stream.extension.as_deref(),
+            resolved,
+        )
+    {
+        matches.retain(|m| m.start < start);
+    }
     matches
 }
 
