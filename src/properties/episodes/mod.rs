@@ -336,7 +336,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
     }
 
     // Season patterns: word-based, ranges, roman, paths
-    try_season_patterns(input, &mut matches);
+    try_season_patterns(input, &mut matches, input.len());
 
     // Other languages and CJK: `Staffel 2`, `Folge 5`, `5-й сезон`,
     // `第二季`, `第3集`. Structural markers, so they run before the
@@ -602,6 +602,13 @@ pub(crate) fn closest_season_start(input: &str, matches: &[MatchSpan]) -> Option
 
 /// A pack's range can win the pattern search before a closer season is read.
 fn add_closer_season(input: &str, matches: &mut Vec<MatchSpan>) {
+    let mut seasons = matches.iter().filter(|m| m.property == Property::Season);
+    let Some(first) = seasons.next() else {
+        return;
+    };
+    if seasons.all(|m| m.value == first.value) {
+        return;
+    }
     let Some(closest) = closest_season_start(input, matches) else {
         return;
     };
@@ -618,7 +625,13 @@ fn add_closer_season(input: &str, matches: &mut Vec<MatchSpan>) {
             break;
         }
         let mut seasons = Vec::new();
-        try_season_patterns(&input[offset..end], &mut seasons);
+        let part = &input[offset..end];
+        let lone_s_before = if end == input.len() && S_ONLY.captures(part).is_some() {
+            filename_episode_start(input, matches).map_or(part.len(), |start| start - offset)
+        } else {
+            part.len()
+        };
+        try_season_patterns(part, &mut seasons, lone_s_before);
         if !seasons.is_empty() {
             for mut season in seasons {
                 season.start += offset;
@@ -631,8 +644,34 @@ fn add_closer_season(input: &str, matches: &mut Vec<MatchSpan>) {
     }
 }
 
+/// A lone S7 behind an episode's number can belong to its title, not the season.
+fn filename_episode_start(input: &str, matches: &[MatchSpan]) -> Option<usize> {
+    let fn_start = crate::filename_start(input);
+    let mut marked = matches.to_vec();
+    try_episode_standalone(input, &mut marked);
+    let explicit = marked
+        .iter()
+        .filter(|m| m.property == Property::Episode && m.start >= fn_start)
+        .map(|m| m.start)
+        .min();
+    let numbered = episode_number(input).map(|number| number.start);
+    // In a season folder, a two-digit number behind a name can count its episodes.
+    let bare = NUMBER_AFTER_NAME
+        .captures_iter(&input[fn_start..])
+        .filter_map(|cap| cap.name("number"))
+        .find(|number| {
+            let range = fn_start + number.start()..fn_start + number.end();
+            number.as_str().len() == 2
+                && !in_date(input, &range)
+                && !NO_EPISODE_NUMBER.is_match(&input[range.end..])
+                && !is_measure(number.as_str(), &input[range.end..])
+        })
+        .map(|number| fn_start + number.start());
+    explicit.into_iter().chain(numbered).chain(bare).min()
+}
+
 /// Season ranges, concatenated, word-based, roman, path-based.
-fn try_season_patterns(input: &str, matches: &mut Vec<MatchSpan>) {
+fn try_season_patterns(input: &str, matches: &mut Vec<MatchSpan>, lone_s_before: usize) {
     // Multi-season S-prefixed patterns (must come before single season).
     if !has_property(matches, Property::Season) {
         try_s_prefix_ranges(input, matches);
@@ -677,6 +716,9 @@ fn try_season_patterns(input: &str, matches: &mut Vec<MatchSpan>) {
     if !has_property(matches, Property::Season) {
         for cap in S_ONLY.captures_iter(input) {
             let full = cap.get(0).expect("group 0 always present");
+            if full.start() >= lone_s_before {
+                break;
+            }
             let rest = &input[full.end()..];
             let next_char = rest.as_bytes().first().copied();
             if matches!(next_char, Some(b'0'..=b'9')) {

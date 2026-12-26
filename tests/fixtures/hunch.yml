@@ -4944,6 +4944,34 @@
   episode_title: eps1 4 low tide
   type: episode
 
+? Dark Harbor/Season 2/05 - Galaxy S7.mkv
+? Dark Harbor Seasons 1-3/Season 2/05 - Galaxy S7.mkv
+? Dark Harbor Seasons 1-3/Season 2/E05 - Galaxy S7.mkv
+? Dark Harbor Seasons 1-3/Season 2/Dark Harbor 05 - Galaxy S7.mkv
+? Dark Harbor Seasons 1-3/Season 2/E05 Galaxy S7.mkv
+? Dark Harbor Seasons 1-3/Season 2/E05.Galaxy.S7.mkv
+? Dark Harbor Seasons 1-3/Season 2/Episode 5 Galaxy S7.mkv
+? Dark Harbor Seasons 1-3/Season 2/Dark.Harbor.05.Galaxy.S7.mkv
+? Dark Harbor Seasons 1-3/Season 2/Dark.Harbor.05.-.Galaxy.S7.mkv
+? Dark Harbor Seasons 1-3/Season 2/Dark_Harbor_05_-_Galaxy_S7.mkv
+? Dark Harbor Seasons 1-3/Season 2/Dark Harbor 05 Galaxy S7.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 5
+  episode_title: Galaxy S7
+  type: episode
+
+? Dark Harbor/Season 2/05 - Fog (1080p x265 q22 S90 Joy).mkv
+? Dark Harbor Seasons 1-3/Season 2/05 - Fog (1080p x265 q22 S90 Joy).mkv
+? Dark Harbor Seasons 1-3/Season 2/Dark Harbor 05 - Fog (1080p x265 q22 S90 Joy).mkv
+: title: Dark Harbor
+  season: 2
+  episode: 5
+  episode_title: Fog
+  screen_size: 1080p
+  video_codec: H.265
+  type: episode
+
 # An episode takes the season of its own folder, not the whole pack.
 ? Dark Harbor S01-S02/Dark Harbor S01/01 - Fog.mkv
 : title: Dark Harbor
