@@ -7,6 +7,7 @@ property = "color_depth"
 12bit = "12-bit"
 hi10  = "10-bit"
 hi10p = "10-bit"
+ma10p = "10-bit"
 
 [[patterns]]
 match = '(?i)^12[- ]?bits?$'

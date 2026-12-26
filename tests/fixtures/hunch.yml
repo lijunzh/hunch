@@ -1192,6 +1192,15 @@
   subtitle_language: French
   release_group: GRP
 
+? [ABC] Dark Harbor [01][Ma10p_1080p][x265].mkv
+: title: Dark Harbor
+  episode: 1
+  release_group: ABC
+  screen_size: 1080p
+  video_codec: H.265
+  color_depth: 10-bit
+  type: episode
+
 ? [ABC] Dark Harbor - 01 [1080P][CHS&CHT].mkv
 ? [ABC] Dark Harbor - 01 [1080P][CHS+CHT].mkv
 ? [ABC] Dark Harbor - 01 [1080P][CHS_CHT].mkv
