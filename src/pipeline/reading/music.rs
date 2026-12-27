@@ -1088,7 +1088,7 @@ fn read_number(
     };
     // In `22 (Live) [Lyrics]` the number is the title. Leave the brackets for
     // read_song to decide which ones belong to it.
-    if word == 0 && number.has_name && !number.is_set_off() {
+    if word == 0 && number.has_name && !number.is_set_off() && !number.digits.starts_with('0') {
         let mut bare = name.clone();
         while let Some((end, _)) = last_bracket(path, &bare) {
             bare.end = end;
