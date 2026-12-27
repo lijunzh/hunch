@@ -568,6 +568,12 @@ HDR10. A name without one gives none, which doesn't mean that the video is SDR.
 | `subtitle_language` | French | `VOSTFR`, `sub.French` |
 | `country` | US | `US` |
 
+The flags in a subtitle file's dotted suffixes are reported in `other`:
+`forced` and `foreign` give **Forced Subtitles**; `sdh` and `cc` give **Hearing Impaired**,
+as does `hi` beside another language. `Film.en.sdh.forced.srt` gives both.
+Alone, `hi` still means Hindi. `default` is not reported. This applies to
+subtitle files with a recognized extension, not to names without one.
+
 ### Music
 
 hunch reads songs from version 2.12 on. A sound file has the type `music`, and
@@ -639,7 +645,7 @@ program can compare them as text.
 | `source` | Analog HDTV, Blu-ray, Camera, Digital Master, Digital TV, DVD, HD, HD Camera, HD Telecine, HD Telesync, HD-DVD, HDTV, Pay-per-view, Satellite, Screener, Telecine, Telesync, TV, Ultra HD Blu-ray, Ultra HDTV, VHS, Video on Demand, Web, Workprint |
 | `streaming_service` | A&E, Amazon Prime, Apple TV+, Crave, Crunchyroll, DC Universe, Disney+, DramaFever, HBO Max, Hulu, iTunes, MBC, Netflix, Paramount+, Peacock, Viki, Vudu |
 | `edition` | Alternative Cut, Anniversary Edition, Assembly Cut, Collector, Criterion, Deluxe, Director's Cut, Director's Definitive Cut, Extended, Fan, Festival, Final Cut, IMAX, Limited, Redux, Remastered, Restored, Rogue Cut, Special, Theatrical, Ultimate, Uncensored, Uncut, Unrated |
-| `other` | 2in1, 3D, Audio Fixed, Behind the Scenes, BT.2020, Clip, Colorized, Complete, Converted, Deleted Scene, Documentary, Dolby Vision, Dual Audio, Dubbed, East Coast Feed, Extras, Fan Subtitled, Fast Subtitled, Featurette, Fix, Full HD, Half Over Under, Half Side By Side, Hardcoded Subtitles, HD, HDR10, HDR10+, High Quality, High Resolution, HLG, Hybrid, Internal, Interview, Line Audio, Line Dubbed, Low Definition, Mic Dubbed, Micro HD, Multi Audio, Mux, NTSC, Obfuscated, Open Matte, Original Animation DVD, Original Aspect Ratio, Original Video, Over Under, PAL, Preair, Proof, Proper, Read NFO, Reencoded, Region 0, Region 1, Region 2, Region 3, Region 4, Region 5, Region 6, Region C, Remux, Repost, Revised, Rip, Sample, Scene, Screener, SECAM, Short, Side By Side, Standard Dynamic Range, Straight to Video, Sync Fixed, Trailer, Ultra HD, Upscaled, Virtual Reality, West Coast Feed, Widescreen, XXX |
+| `other` | 2in1, 3D, Audio Fixed, Behind the Scenes, BT.2020, Clip, Colorized, Complete, Converted, Deleted Scene, Documentary, Dolby Vision, Dual Audio, Dubbed, East Coast Feed, Extras, Fan Subtitled, Fast Subtitled, Featurette, Fix, Forced Subtitles, Full HD, Half Over Under, Half Side By Side, Hardcoded Subtitles, HD, HDR10, HDR10+, Hearing Impaired, High Quality, High Resolution, HLG, Hybrid, Internal, Interview, Line Audio, Line Dubbed, Low Definition, Mic Dubbed, Micro HD, Multi Audio, Mux, NTSC, Obfuscated, Open Matte, Original Animation DVD, Original Aspect Ratio, Original Video, Over Under, PAL, Preair, Proof, Proper, Read NFO, Reencoded, Region 0, Region 1, Region 2, Region 3, Region 4, Region 5, Region 6, Region C, Remux, Repost, Revised, Rip, Sample, Scene, Screener, SECAM, Short, Side By Side, Standard Dynamic Range, Straight to Video, Sync Fixed, Trailer, Ultra HD, Upscaled, Virtual Reality, West Coast Feed, Widescreen, XXX |
 | `video_codec` | AV1, DivX, H.263, H.264, H.265, MPEG-2, RealVideo, VC-1, VP7, VP8, VP9, Xvid |
 | `video_profile` | Advanced Video Codec High Definition, High, High 10, High 4:2:2, High 4:4:4 Predictive, High Efficiency Video Coding, Scalable Video Coding |
 | `color_depth` | 8-bit, 10-bit, 12-bit |

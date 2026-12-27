@@ -2302,18 +2302,34 @@
   year: 2017
 
 ? Dark Harbor - S01E05.en.srt
-? Dark Harbor - S01E05.en.forced.srt
-? Dark Harbor - S01E05.en.sdh.srt
 ? Dark Harbor - S01E05.en-US.srt
-? Dark Harbor - S01E05.forced.en.srt
-? Dark Harbor - S01E05.forced.srt
-? Dark Harbor - S01E05.sdh.srt
-? Dark Harbor - S01E05.en.hi.srt
-? Dark Harbor - S01E05.en.sdh.forced.srt
 ? Dark.Harbor.S01E05.1080p.WEB.eng.srt
 : title: Dark Harbor
   season: 1
   episode: 5
+
+? Dark Harbor - S01E05.en.forced.srt
+? Dark Harbor - S01E05.forced.en.srt
+? Dark Harbor - S01E05.forced.srt
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  other: Forced Subtitles
+
+? Dark Harbor - S01E05.en.sdh.srt
+? Dark Harbor - S01E05.sdh.srt
+? Dark Harbor - S01E05.en.hi.srt
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  other: Hearing Impaired
+
+? Dark Harbor - S01E05.en.sdh.forced.srt
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  subtitle_language: English
+  other: [Hearing Impaired, Forced Subtitles]
 
 # A release group after the language, not a region.
 ? Night.Ferry.2017.en-GRP.srt
@@ -2323,18 +2339,100 @@
 
 ? Night Ferry (2017).en.srt
 ? Night Ferry (2017).pt-BR.srt
-? Night Ferry (2017).es-419.forced.srt
 : title: Night Ferry
   year: 2017
 
+? Night Ferry (2017).es-419.forced.srt
+: title: Night Ferry
+  year: 2017
+  other: Forced Subtitles
+
+? Night Ferry (2017)/Night Ferry (2017).en.forced.srt
+? Night Ferry (2017).en.foreign.srt
+? Night Ferry (2017).en.forced.forced.srt
+: title: Night Ferry
+  year: 2017
+  subtitle_language: English
+  other: Forced Subtitles
+
 # Closed captions, not the Criterion edition.
 ? Night Ferry (2017).cc.srt
-? Night Ferry (2017).en.cc.srt
-? Night Ferry (2017).forced.srt
 ? Night Ferry (2017).sdh.srt
 : title: Night Ferry
   year: 2017
   edition: !!null
+  other: Hearing Impaired
+
+? Night Ferry (2017).en.cc.srt
+? Night Ferry (2017).en.sdh.srt
+? Night Ferry (2017).en.hi.srt
+: title: Night Ferry
+  year: 2017
+  edition: !!null
+  subtitle_language: English
+  other: Hearing Impaired
+
+? Night Ferry (2017).forced.srt
+: title: Night Ferry
+  year: 2017
+  edition: !!null
+  other: Forced Subtitles
+
+? Night Ferry (2017).en.SDH.FORCED.cc.foreign.default.srt
+: title: Night Ferry
+  year: 2017
+  subtitle_language: English
+  other: [Hearing Impaired, Forced Subtitles]
+
+? Night Ferry (2017).en.default.srt
+: title: Night Ferry
+  year: 2017
+  subtitle_language: English
+  other: !!null
+
+? Forced Harbor (2017).en.srt
+: title: Forced Harbor
+  year: 2017
+  subtitle_language: English
+  other: !!null
+
+? Night.Ferry.1954.CC.1080p.BluRay.x264-GRP.mkv
+: title: Night Ferry
+  year: 1954
+  release_group: GRP
+  edition: Criterion
+  other: !!null
+
+# A flag in a folder's name belongs to that folder, not the subtitle file.
+? Night Ferry (2017).sdh.en-release/Film.srt
+? Night Ferry (2017).en-release/Film.hi.srt
+? Night Ferry (2017).sdh.en-release\Film.srt
+? Night Ferry (2017).en-release\Film.hi.srt
+: title: Film
+  year: 2017
+  release_group: release
+  other: !!null
+
+? Night Ferry (2017).forced.en-release/Film.fr.srt
+: title: Film
+  year: 2017
+  release_group: release
+  subtitle_language: French
+  other: !!null
+
+? Night Ferry (2017).sdh.en-release/Film.en.forced.srt
+: title: Film
+  year: 2017
+  release_group: release
+  subtitle_language: English
+  other: Forced Subtitles
+
+? Night Ferry (2017).forced.en-release/Film.en.hi.srt
+: title: Film
+  year: 2017
+  release_group: release
+  subtitle_language: English
+  other: Hearing Impaired
 
 ? Dark.Harbor.S01E05.1080p.WEB.h264-GRP.cc.en
 : title: Dark Harbor
@@ -2371,9 +2469,11 @@
 
 # Alone, `hi` is Hindi and not "hearing impaired".
 ? Night Ferry (2017).hi.srt
+? Night Ferry (2017).hi.default.srt
 : title: Night Ferry
   year: 2017
   subtitle_language: Hindi
+  other: !!null
 
 # Both kinds of Chinese, with a script or a region.
 ? Dark Harbor - S01E05.zh-Hans.ass
@@ -2442,6 +2542,7 @@
 : title: Night Ferry
   year: 2017
   subtitle_language: Portuguese (Brazil)
+  other: Forced Subtitles
 
 # --- Titles that contain a word that is also a tag ---
 
