@@ -118,6 +118,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   [Mara]".
 - In `Harbor Lights/22 (Official Video).mp3`, "22" stays the title instead of
   becoming the track number. `22 (Live).mp3` keeps "(Live)" in the title (#449).
+  In front of another bracket the number is still the track: `12 (Intro).mp3` is
+  track 12, "(Intro)".
 
 ## [2.14.0] - 2026-12-25
 

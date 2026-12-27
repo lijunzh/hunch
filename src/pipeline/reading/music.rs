@@ -1093,13 +1093,18 @@ fn read_number(
         return false;
     };
     // In `22 (Live) [Lyrics]` the number is the title. Leave the brackets for
-    // read_song to decide which ones belong to it.
+    // read_song to decide which ones belong to it. In `12 (Intro)` it is the track,
+    // because a song can be called "Intro", or "Long Live".
     if word == 0 && number.has_name && !number.is_set_off() && !number.digits.starts_with('0') {
         let mut bare = name.clone();
-        while let Some((end, _)) = last_bracket(path, &bare) {
+        let mut first = "";
+        while let Some((end, inner)) = last_bracket(path, &bare) {
             bare.end = end;
+            first = &path[inner];
         }
-        if &path[bare] == number.digits {
+        let is_version = VERSION.is_match(first) && ONLY_VERSION.is_match(first);
+        let is_label = is_version || UPLOAD.is_match(first);
+        if is_label && &path[bare] == number.digits {
             return false;
         }
     }
@@ -1961,7 +1966,7 @@ mod tests {
     }
 
     #[test]
-    fn a_number_before_only_brackets_is_the_title() {
+    fn a_number_before_only_labels_is_the_title() {
         for (path, track, title) in [
             ("Harbor Lights/22 (Official Video).mp3", "-", "22"),
             ("Harbor Lights/22 (Live).mp3", "-", "22 (Live)"),
@@ -1979,6 +1984,13 @@ mod tests {
             ),
             ("Harbor Lights/03 - Low Tide.mp3", "3", "Low Tide"),
             ("Harbor Lights/03 - (Intro).mp3", "3", "(Intro)"),
+            ("Harbor Lights/12 (Intro).mp3", "12", "(Intro)"),
+            ("Harbor Lights/12 (Long Live).mp3", "12", "(Long Live)"),
+            (
+                "Harbor Lights/Night Ferry (2017)/12 [Intro] [Live].mp3",
+                "12",
+                "[Intro] [Live]",
+            ),
             (
                 "Harbor Lights/03 (Live) Low Tide.mp3",
                 "3",
