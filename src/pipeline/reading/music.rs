@@ -230,7 +230,7 @@ static ONLY_EDITION: LazyLock<Regex> = LazyLock::new(|| {
 /// `[5.1]`.
 static FORMAT: LazyLock<Regex> = LazyLock::new(|| {
     regex(
-        r"(?i)^(?:[\s,._@/-]|flac|mp3|m4a|aac|alac|ape|wav|dsd\d*|lossless|hi-?res|cbr|vbr|v0|320|web|vinyl|sacd|\d+cd|[57]\.1(?:\s?ch)?|\d+(?:\.\d)?\s?(?:kbps|bits?|khz)|\d{2}-\d{2,3}(?:\.\d)?)+$",
+        r"(?i)^(?:[\s,._/@-]|flac|mp3|m4a|aac|alac|ape|wav|dsd\d*|lossless|hi-?res|upsampled|cbr|vbr|v0|320|web|vinyl|sacd|\d+cd|[57]\.1(?:\s?ch)?|\d+(?:\.\d)?\s?(?:kbps|bits?|khz)|\d{2,4}\s?k\b|\d{2}[-_]\d{2,3}(?:\.\d)?)+$",
     )
 });
 
@@ -245,14 +245,14 @@ static UPLOAD: LazyLock<Regex> = LazyLock::new(|| {
 /// Which recording of a song it is: `Low Tide - Live`, `Low Tide - Radio Edit`.
 static VERSION: LazyLock<Regex> = LazyLock::new(|| {
     regex(
-        r"(?i)^(?:live|acoustic|demo|instrumental|remaster(?:ed)?|reprise|unplugged|bonus)\b|\b(?:live|mix|remix|remaster(?:ed)?|version|ver|edit|part \w+|pt\.? ?\d+)\.?$",
+        r"(?i)^(?:live|acoustic|demo|instrumental|remaster(?:ed)?|reprise|unplugged|bonus|slowed|sped\s+up)\b|\b(?:live|mix|remix|remaster(?:ed)?|version|ver|edit|part \w+|pt\.? ?\d+)\.?$",
     )
 });
 
 /// A version and nothing else, so that no song is called this: `Radio Edit`, `2011 Remaster`
 static ONLY_VERSION: LazyLock<Regex> = LazyLock::new(|| {
     regex(
-        r"(?i)^(?:live\s(?:at|from)\s.+|(?:(?:\d{4}|acoustic|album|bonus|club|demo|edit|extended|instrumental|live|mix|mono|original|radio|remaster(?:ed)?|remix|reprise|single|stereo|track|unplugged|ver|version|part \w+|pt\.? ?\d+)(?:[\s.]+|$))+)$",
+        r"(?i)^(?:live\s(?:at|from)\s.+|(?:(?:\d{4}|acoustic|album|bonus|club|demo|edit|extended|instrumental|live|mix|mono|original|radio|remaster(?:ed)?|remix|reprise|single|slowed(?:\s*(?:\+|&|and)\s*reverb)?|sped\s+up|stereo|tiktok|track|unplugged|ver|version|part \w+|pt\.? ?\d+)(?:[\s.]+|$))+)$",
     )
 });
 
@@ -497,7 +497,16 @@ impl Album {
             let mut name = AlbumName::new(path, last, tags);
             let by_year = name.artist.take();
             let has_year_between = by_year.is_some();
-            if let Some((first, second)) = by_year.or_else(|| divide(path, &name.title)) {
+            // The dash in `Best 1991 - 2004` belongs to the title, not between artist and album.
+            let by_dash = || {
+                divide(path, &name.title).filter(|(first, second)| {
+                    !name
+                        .year_range
+                        .as_ref()
+                        .is_some_and(|years| years.start < first.end && second.start < years.end)
+                })
+            };
+            if let Some((first, second)) = by_year.or_else(by_dash) {
                 let own = artist_in(path, &first);
                 let above = artist.as_ref().map(|(folder, _)| artist_in(path, folder));
                 let is_same = above.as_ref().is_some_and(|above| same(&own, above));
@@ -654,6 +663,8 @@ struct AlbumName {
     /// `Harbor Lights - 2016 - Night Ferry`
     artist: Option<(Range<usize>, Range<usize>)>,
     year: Option<(Range<usize>, &'static str)>,
+    /// A range of years that is part of the title but still marks an album.
+    year_range: Option<Range<usize>>,
     /// The day of a concert: `1999-05-12 - Night Ferry`
     date: Option<MatchSpan>,
     editions: Vec<Range<usize>>,
@@ -668,6 +679,7 @@ impl AlbumName {
             title: folder,
             artist: None,
             year: None,
+            year_range: None,
             date: None,
             editions: Vec::new(),
             disc: None,
@@ -691,13 +703,18 @@ impl AlbumName {
     }
 
     fn has_year_behind(&self) -> bool {
-        let year = self.year.as_ref();
-        year.is_some_and(|(year, _)| year.start >= self.title.end)
+        self.year.as_ref().map_or_else(
+            || self.year_range.is_some(),
+            |(year, _)| year.start >= self.title.end,
+        )
     }
 
     /// Whether something in the name says that it is an album's.
     fn is_marked(&self) -> bool {
-        self.year.is_some() || self.disc.is_some() || !self.editions.is_empty()
+        self.year.is_some()
+            || self.year_range.is_some()
+            || self.disc.is_some()
+            || !self.editions.is_empty()
     }
 
     /// Take the edition, the disc and what the sound is from the end of the name.
@@ -751,10 +768,38 @@ impl AlbumName {
             |m: &&MatchSpan| m.property == Property::Date && start <= m.start && m.end <= end;
         let dates: Vec<_> = tags.iter().filter(is_own).collect();
         let days: Vec<_> = dates.iter().map(|date| date.start..date.end).collect();
-        let years: Vec<_> = year::find_matches(path)
+        let mut years: Vec<_> = year::find_matches(path)
             .iter()
             .map(|m| m.start..m.end)
+            .filter(|year| start <= year.start && year.end <= end)
             .collect();
+        // `Best 1991 - 2004` is the title, like `Best 1991-2004`. A third
+        // year after a range (`Best 1991 - 2004 - 2017`) can be the album's.
+        let between = |first: &Range<usize>, last: &Range<usize>| &path[first.end..last.start];
+        let ends_in_range = if let [earlier @ .., first, last] = years.as_slice() {
+            let dash = between(first, last);
+            let follows_range = earlier
+                .last()
+                .is_some_and(|other| matches!(between(other, first).trim(), "-" | "–" | "—"));
+            let before = path[start..first.start].trim_end();
+            !follows_range
+                && path[first.clone()] < path[last.clone()]
+                && !before.is_empty()
+                && !before.ends_with(is_dash)
+                && path[last.end..end].trim().is_empty()
+                && dash.starts_with(char::is_whitespace)
+                && dash.ends_with(char::is_whitespace)
+                && matches!(dash.trim(), "-" | "–" | "—")
+        } else {
+            false
+        };
+        if ends_in_range
+            && let Some(last) = years.pop()
+            && let Some(first) = years.last_mut()
+        {
+            first.end = last.end;
+            self.year_range = Some(first.clone());
+        }
         let in_front = FRONT
             .captures(&path[start..end])
             .and_then(|found| found.name("year"));
