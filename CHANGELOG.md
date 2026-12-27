@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.15.0] - 2026-12-27
+
+Reads albums by name as music, and titles of songs from YouTube, extras of anime discs and packs of seasons better. The confidence says how sure hunch is of a title. Apps that compare `subtitle_language` with codes such as `en` have to compare it with names. `--old-core` is gone.
+
 ### Changed
 
 - **CLI output: `subtitle_language` is always an English name,** as in `language`.
@@ -2087,6 +2091,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.15.0]: https://github.com/lijunzh/hunch/releases/tag/v2.15.0
 [2.14.0]: https://github.com/lijunzh/hunch/releases/tag/v2.14.0
 [2.13.0]: https://github.com/lijunzh/hunch/releases/tag/v2.13.0
 [2.12.0]: https://github.com/lijunzh/hunch/releases/tag/v2.12.0
