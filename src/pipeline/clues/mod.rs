@@ -12,7 +12,6 @@ use crate::matcher::span::{MatchSpan, Property};
 use crate::priority;
 use crate::properties::subtitle_language::language_name;
 use crate::tokenizer::{self, TokenStream};
-use crate::zone_map::ZoneMap;
 use matching::MatchContext;
 use rule_registry::{LegacyMatcherFn, SegmentScope, TomlRule};
 
@@ -65,13 +64,7 @@ impl Finder {
         input: &str,
         tokens: &TokenStream,
     ) -> (Vec<MatchSpan>, Vec<MatchSpan>) {
-        // Without a zone for the title, nothing is left out.
-        let zone_map = &ZoneMap {
-            title_zone: 0..0,
-            has_anchors: true,
-            year: None,
-        };
-        let matches = self.match_all(input, tokens, zone_map);
+        let matches = self.match_all(input, tokens);
         let mut of_folders = Vec::new();
         let is_folder = |s: &&tokenizer::PathSegment| s.kind == tokenizer::SegmentKind::Directory;
         let of_files = |rule: &&TomlRule| rule.scope == SegmentScope::FilenameOnly;
@@ -83,7 +76,6 @@ impl Finder {
                     rule_set: rule.rules,
                     property: rule.property,
                     priority: matching::effective_priority_for_segment(rule.priority, true),
-                    zone_map,
                 };
                 matching::match_tokens_in_segment(&context, &mut of_folders);
             }
@@ -92,12 +84,7 @@ impl Finder {
     }
 
     /// Run all matchers: TOML token rules + legacy raw-string matchers.
-    fn match_all(
-        &self,
-        input: &str,
-        token_stream: &TokenStream,
-        zone_map: &ZoneMap,
-    ) -> Vec<MatchSpan> {
+    fn match_all(&self, input: &str, token_stream: &TokenStream) -> Vec<MatchSpan> {
         let mut matches = Vec::new();
 
         // TOML rules: segment-aware matching.
@@ -125,7 +112,6 @@ impl Finder {
                         rule_set: rule.rules,
                         property: rule.property,
                         priority: effective_priority,
-                        zone_map,
                     },
                     &mut matches,
                 );

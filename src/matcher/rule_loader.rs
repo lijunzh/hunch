@@ -40,18 +40,8 @@ pub struct TokenMatch<'a> {
     pub requires_after: Option<Vec<String>>,
     /// If set, the match should be rejected UNLESS the PREVIOUS token (lowercased) is in this list.
     pub requires_before: Option<Vec<String>>,
-    /// If true, the match is only valid when the filename has recognized tech context
-    /// (Tier 1/2 anchors). Prevents false positives on standalone inputs.
-    pub requires_context: bool,
     /// If true, the match is only valid inside brackets: `[IV01]`.
     pub requires_brackets: bool,
-    /// If true, the title extractor may absorb this match when it
-    /// appears to be title content rather than metadata.
-    pub reclaimable: bool,
-    /// If set, the match is only confident when at least one of these
-    /// tokens appears nearby. When no nearby token is found, the match
-    /// is still emitted but marked reclaimable.
-    pub requires_nearby: Option<Vec<String>>,
 }
 
 /// An additional property:value pair emitted as a side effect of a pattern match.
@@ -81,36 +71,8 @@ struct PatternRule {
     requires_after: Option<Vec<String>>,
     /// Reject unless previous token (lowercased) is in this list.
     requires_before: Option<Vec<String>>,
-    /// Reject unless filename has tech context (Tier 1/2 anchors).
-    requires_context: bool,
     /// Reject unless the token is inside brackets.
     requires_brackets: bool,
-    /// Match can be reclaimed as title content.
-    reclaimable: bool,
-    /// Match is only confident near these tokens; otherwise auto-reclaimable.
-    requires_nearby: Option<Vec<String>>,
-}
-
-/// How a TOML rule set interacts with the ZoneMap.
-///
-/// Controls whether matches are suppressed based on their position
-/// relative to the title zone boundary.
-///
-/// `#[non_exhaustive]` so future scope policies can be added in minor
-/// releases without a SemVer break.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-#[non_exhaustive]
-pub enum ZoneScope {
-    /// Match in all zones (default, backwards-compatible).
-    /// Use for unambiguous tech tokens: codecs, suffixed resolutions.
-    #[default]
-    Unrestricted,
-    /// Suppress matches in the title zone.
-    /// Use for ambiguous tokens that could be title words: Other, Edition.
-    TechOnly,
-    /// Match only after the first anchor (year, S/E, tech token).
-    /// Use for Language, SubtitleLanguage, Country.
-    AfterAnchor,
 }
 
 /// A parsed rule file loaded from TOML.
@@ -122,8 +84,6 @@ pub struct RuleSet {
     /// Kept because every loaded RuleSet stores it for diagnostics.
     #[allow(dead_code)]
     pub property: String,
-    /// Zone scope for this rule set.
-    pub zone_scope: ZoneScope,
     /// Case-insensitive exact token lookups: lowercase keys with their
     /// canonical values, sorted by key for binary search.
     exact: Vec<(String, String)>,
@@ -139,8 +99,6 @@ pub struct RuleSet {
 #[derive(Deserialize)]
 struct RawRuleFile {
     property: String,
-    #[serde(default)]
-    zone_scope: Option<String>,
     #[serde(default)]
     exact: HashMap<String, String>,
     #[serde(default)]
@@ -165,13 +123,7 @@ struct RawPattern {
     #[serde(default)]
     requires_before: Option<Vec<String>>,
     #[serde(default)]
-    requires_context: bool,
-    #[serde(default)]
     requires_brackets: bool,
-    #[serde(default)]
-    reclaimable: bool,
-    #[serde(default)]
-    requires_nearby: Option<Vec<String>>,
 }
 
 #[derive(Deserialize)]
@@ -189,17 +141,6 @@ impl RuleSet {
     pub fn from_toml(toml_str: &str) -> Self {
         let raw: RawRuleFile =
             toml::from_str(toml_str).unwrap_or_else(|e| panic!("Bad TOML rule file: {e}"));
-
-        // Parse zone scope.
-        let zone_scope = match raw.zone_scope.as_deref() {
-            None | Some("unrestricted") => ZoneScope::Unrestricted,
-            Some("tech_only") => ZoneScope::TechOnly,
-            Some("after_anchor") => ZoneScope::AfterAnchor,
-            Some(other) => panic!(
-                "Unknown zone_scope '{}' in {} rules. Valid: unrestricted, tech_only, after_anchor",
-                other, raw.property
-            ),
-        };
 
         // Build case-insensitive exact lookup. Keys are lowercased and sorted
         // once at startup, so a lookup during parsing never allocates.
@@ -236,10 +177,7 @@ impl RuleSet {
                     not_after: p.not_after,
                     requires_after: p.requires_after,
                     requires_before: p.requires_before,
-                    requires_context: p.requires_context,
                     requires_brackets: p.requires_brackets,
-                    reclaimable: p.reclaimable,
-                    requires_nearby: p.requires_nearby,
                 }
             })
             .collect();
@@ -249,7 +187,6 @@ impl RuleSet {
 
         Self {
             property: raw.property,
-            zone_scope,
             exact,
             exact_sensitive: raw.exact_sensitive,
             patterns,
@@ -329,10 +266,7 @@ impl<'a> TokenMatch<'a> {
             not_after: None,
             requires_after: None,
             requires_before: None,
-            requires_context: false,
             requires_brackets: false,
-            reclaimable: false,
-            requires_nearby: None,
         }
     }
 
@@ -345,10 +279,7 @@ impl<'a> TokenMatch<'a> {
             not_after: rule.not_after.clone(),
             requires_after: rule.requires_after.clone(),
             requires_before: rule.requires_before.clone(),
-            requires_context: rule.requires_context,
             requires_brackets: rule.requires_brackets,
-            reclaimable: rule.reclaimable,
-            requires_nearby: rule.requires_nearby.clone(),
         }
     }
 }

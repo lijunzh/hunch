@@ -4,10 +4,8 @@
 # This is the sole source of truth for Other patterns (v0.2.1+).
 # The legacy other.rs matcher has been retired.
 #
-# Zone: unrestricted — these tokens are almost never title words.
-# Truly ambiguous tokens (HD, DV, Proof) live in other_positional.toml
-# with zone_scope = "tech_only". 3D uses requires_nearby (below) for
-# context-aware disambiguation.
+# These tokens are almost never title words. Truly ambiguous tokens
+# (HD, DV, Proof) live in other_positional.toml.
 property = "other"
 
 # Single-token exact matches (case-insensitive).
@@ -49,8 +47,7 @@ repost      = "Repost"
 obfuscated  = "Obfuscated"
 obfuscation = "Obfuscated"
 scrambled   = "Obfuscated"
-# NOTE: "complete"/"complet" removed from exact — handled by pattern
-# with requires_before to avoid false positives on standalone "Complete".
+# NOTE: "complete"/"complet" removed from exact — handled by pattern below.
 stv         = "Straight to Video"
 dirfix      = "Fix"
 nfofix      = "Fix"
@@ -246,12 +243,9 @@ match = '(?i)^dok[cu](?:mentary)?$'
 value = "Documentary"
 
 [[patterns]]
-# Complete / Complet — match when tech context exists (anchors),
-# OR when preceded by season/series keywords (fallback for anchor-less cases).
+# Complete / Complet
 match = '(?i)^complet(?:e|s)?$'
 value = "Complete"
-requires_context = true
-requires_before = ["season", "saison", "temporada", "staffel", "serie", "series"]
 
 [[patterns]]
 # Dubbed — only when NOT immediately after a language name.
@@ -262,8 +256,5 @@ not_after = ["english", "french", "spanish", "german", "italian", "portuguese", 
 
 [[patterns]]
 # 3D — ambiguous: "Pacific Rim 3D" (metadata) vs "Harold & Kumar 3D Christmas" (title).
-# Confident when tech tokens (BluRay, 1080p, etc.) appear nearby;
-# reclaimable (title may absorb) when no tech context exists.
 match = '(?i)^3d$'
 value = "3D"
-requires_nearby = ["bluray", "bdrip", "brrip", "remux", "1080p", "720p", "2160p", "4k", "uhd", "hdr", "hdr10", "web", "webrip", "webdl", "dvdrip", "hdtv", "x264", "x265", "h264", "h265", "hevc", "avc", "dts", "atmos", "truehd"]
