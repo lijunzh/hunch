@@ -499,12 +499,13 @@ impl Album {
             let has_year_between = by_year.is_some();
             // The dash in `Best 1991 - 2004` belongs to the title, not between artist and album.
             let by_dash = || {
-                divide(path, &name.title).filter(|(first, second)| {
-                    !name
-                        .year_range
-                        .as_ref()
-                        .is_some_and(|years| years.start < first.end && second.start < years.end)
-                })
+                divide(path, &name.title)
+                    .or_else(|| symbol_album(path, &name.title))
+                    .filter(|(first, second)| {
+                        !name.year_range.as_ref().is_some_and(|years| {
+                            years.start < first.end && second.start < years.end
+                        })
+                    })
             };
             if let Some((first, second)) = by_year.or_else(by_dash) {
                 let own = artist_in(path, &first);
@@ -940,6 +941,41 @@ fn last_format(path: &str, name: &Range<usize>) -> Option<(usize, usize)> {
         .filter(|(start, _)| !path[name.start..*start].trim().is_empty())
         .filter(|(_, end)| dashes(path, &(*end..name.end)).is_empty())
         .last()
+}
+
+/// Read a standalone `Artist - + (2017) [FLAC]` as we would a folder of songs.
+pub(super) fn read_symbol_album(
+    path: &str,
+    file: Range<usize>,
+    tags: &[MatchSpan],
+) -> Option<Reading> {
+    if !path[file.clone()].contains(['-', '–', '—']) {
+        return None;
+    }
+    let mut name = AlbumName::new(path, file, tags);
+    let (artist, title) = symbol_album(path, &name.title)?;
+    let mut reading = Reading::default();
+    let who = artist_in(path, &artist);
+    reading.add(
+        Property::Artist,
+        artist,
+        who,
+        "it is in front of the album's title",
+    );
+    name.title = title;
+    name.add_to(path, &mut reading);
+    Some(reading)
+}
+
+/// An album can be called just `÷` or `+`. Keep requiring letters on the artist's side
+/// and leave the rule for a dash in a song's name alone.
+fn symbol_album(path: &str, name: &Range<usize>) -> Option<(Range<usize>, Range<usize>)> {
+    static SYMBOLS: LazyLock<Regex> = LazyLock::new(|| regex(r"^\p{S}+$"));
+    let (artist, mut title) = dashes(path, name).into_iter().next()?;
+    let text = path[title.clone()].trim_end();
+    title.end = title.start + text.len();
+    (SYMBOLS.is_match(text) && !letters(&path[artist.clone()]).is_empty())
+        .then_some((artist, title))
 }
 
 /// The two sides of the first dash in a name.

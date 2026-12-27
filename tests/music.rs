@@ -74,6 +74,33 @@ fn an_album_is_called_the_same_alone_and_as_a_folder() {
 }
 
 #[test]
+fn an_albums_title_can_be_just_a_symbol() {
+    for sign in ["÷", "+", "×", "="] {
+        let name = format!("Harbor Lights - {sign} (2017)");
+        for path in [
+            format!("{name}/03 - Low Tide.flac"),
+            format!("{name} [FLAC]"),
+        ] {
+            let found = hunch(&path);
+            assert_eq!(found.artist(), Some("Harbor Lights"), "{path}");
+            assert_eq!(found.album(), Some(sign), "{path}");
+            assert_eq!(found.year(), Some(2017), "{path}");
+        }
+    }
+
+    let alone = hunch("Harbor Lights - + [FLAC]");
+    assert_eq!(alone.artist(), Some("Harbor Lights"));
+    assert_eq!(alone.album(), Some("+"));
+    assert_eq!(alone.year(), None);
+    let song = hunch("Harbor Lights/÷ (2017)/03 - Low Tide.flac");
+    assert_eq!(song.artist(), Some("Harbor Lights"));
+    assert_eq!(song.album(), Some("÷"));
+    let empty = hunch("Harbor Lights - (2017)/03 - Low Tide.flac");
+    assert_eq!(empty.artist(), None);
+    assert_eq!(empty.album(), Some("Harbor Lights"));
+}
+
+#[test]
 fn a_range_of_years_belongs_to_the_album_title() {
     for (name, album) in [
         (

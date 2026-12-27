@@ -19,10 +19,15 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Added
+
+- Subtitle files with suffixes such as `.en.forced.srt`, `.en.sdh.srt` or `.cc.srt` now say
+  `Forced Subtitles` or `Hearing Impaired` in `other`. The title and language are read as before.
+
 ### Fixed
 
-- Album folders called `24K`, `100k` or `12_22` now keep their names and artist,
-  while folders such as `320k` and `24_96` are still read as audio formats.
+- Album folders called `24K`, `100k` or `12_22` keep their names and artist, while folders
+  such as `320k` and `24_96` are still read as audio formats.
 - What stands behind an album's format is no longer part of its name:
   `Harbor Lights - Night Ferry [FLAC] [Marlow]` is the album "Night Ferry".
 - More ways to say how a song is stored are left out of titles and albums: `(MP3_160K)`,
@@ -30,6 +35,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 - `Slowed`, `Sped Up`, `slowed + reverb` and `TikTok Version` behind a dash say which
   version of a song it is, as `Acoustic` does: `Low Tide - Slowed.flac` is called "Low Tide -
   Slowed", no longer "Slowed" by "Low Tide".
+- An album called `÷` or `+` keeps its artist in names such as `Harbor Lights - ÷ (2017)`,
+  both as a song's folder and on its own with a format like `[FLAC]`.
 - A range of years at the end of an album's folder name stays in its title:
   `Best 1991 - 2004` now gives that album, without a release year, as `Best 1991-2004` did.
 - A tag that begins with a number doesn't end a range of episodes: `Episode 4 - 720p` and

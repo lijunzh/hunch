@@ -647,3 +647,30 @@ fn films_of_one_channel_keep_their_titles() {
         [Some("Night Ferry"), Some("Low Tide"), Some("Reef")]
     );
 }
+
+#[test]
+fn subtitle_flags_belong_to_each_file() {
+    let files = [
+        "Night Ferry (2017)/Night Ferry (2017).en.forced.srt",
+        "Night Ferry (2017)/Night Ferry (2017).de.sdh.srt",
+        "Night Ferry (2017)/Night Ferry (2017).en.cc.forced.srt",
+        "Night Ferry (2017)/Night Ferry (2017).hi.srt",
+        "Night Ferry (2017)/Night Ferry (2017).en.default.srt",
+    ];
+    let flags: [&[&str]; 5] = [
+        &["Forced Subtitles"],
+        &["Hearing Impaired"],
+        &["Hearing Impaired", "Forced Subtitles"],
+        &[],
+        &[],
+    ];
+    let pipeline = Pipeline::new();
+    for (i, result) in pipeline.run_batch(&files, None).iter().enumerate() {
+        assert_eq!(result.other(), flags[i], "{}", files[i]);
+        let siblings: Vec<_> = files[..i].iter().chain(&files[i + 1..]).copied().collect();
+        let context = pipeline.run_with_context(files[i], &siblings);
+        assert_eq!(context.other(), flags[i], "{}", files[i]);
+    }
+    let single = pipeline.run_batch(&[files[0]], Some("Night Ferry"));
+    assert_eq!(single[0].other(), flags[0]);
+}
