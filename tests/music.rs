@@ -107,6 +107,8 @@ fn a_year_of_its_own_still_counts() {
         ("Best 1991 - 2004 (2017)", "Best 1991 - 2004", Some(2017)),
         ("Best 1991 - 2004 - 2017", "Best 1991 - 2004", Some(2017)),
         ("Best 1991 — 2004", "Best 1991 — 2004", None),
+        ("Live 2013 - 2013", "Live 2013", Some(2013)),
+        ("Tokyo 2020 - 1998", "Tokyo 2020", Some(1998)),
         ("Night Ferry - 2004", "Night Ferry", Some(2004)),
         ("1991 - Night Ferry", "Night Ferry", Some(1991)),
     ] {

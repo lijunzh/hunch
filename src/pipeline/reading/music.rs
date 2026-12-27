@@ -765,6 +765,7 @@ impl AlbumName {
                 .is_some_and(|other| matches!(between(other, first).trim(), "-" | "–" | "—"));
             let before = path[start..first.start].trim_end();
             !follows_range
+                && path[first.clone()] < path[last.clone()]
                 && !before.is_empty()
                 && !before.ends_with(is_dash)
                 && path[last.end..end].trim().is_empty()
