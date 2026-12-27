@@ -21,6 +21,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- An extra in a multi-season pack now takes the season from its own name or
+  the nearest season folder. Without either, it still belongs to the whole pack.
 - The sample of a whole season, such as `Dark.Harbor.S03.Sample.mkv`, is an extra, no
   longer an episode.
 
