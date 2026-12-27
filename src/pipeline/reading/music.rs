@@ -222,11 +222,11 @@ static ONLY_EDITION: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
-/// What the sound is, which is never part of a title: `[FLAC]`, `[16Bit-44.1kHz]`, `(320)`,
+/// What the sound is, which is never part of a title: `[FLAC]`, `[16Bit-44.1kHz]`, `(320)`, `(MP3_160K)`, `[MP3@320kbps]`,
 /// `[5.1]`.
 static FORMAT: LazyLock<Regex> = LazyLock::new(|| {
     regex(
-        r"(?i)^(?:[\s,._/-]|flac|mp3|m4a|aac|alac|ape|wav|dsd\d*|lossless|hi-?res|cbr|vbr|v0|320|web|vinyl|sacd|\d+cd|[57]\.1(?:\s?ch)?|\d+(?:\.\d)?\s?(?:kbps|bits?|khz)|\d{2}-\d{2,3}(?:\.\d)?)+$",
+        r"(?i)^(?:[\s,._/@-]|flac|mp3|m4a|aac|alac|ape|wav|dsd\d*|lossless|hi-?res|upsampled|cbr|vbr|v0|320|web|vinyl|sacd|\d+cd|[57]\.1(?:\s?ch)?|\d+(?:\.\d)?\s?(?:kbps|bits?|khz)|(?:64|96|128|160|192|224|256|320)k|\d{2}[-_]\d{2,3}(?:\.\d)?)+$",
     )
 });
 
