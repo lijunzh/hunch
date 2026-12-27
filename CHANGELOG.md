@@ -70,6 +70,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- A bracket with only `剧场版` or `劇場版` ("theatrical film") is no longer the title or part
+  of the release group: `[MoonSubs][剧场版][Paper Boat][BDrip][1080p].mkv` has the group
+  "MoonSubs".
 - A picture size written with spaces or `×` gives its `screen_size`: `1920 x 1080`
   and `1920×800` (cropped, so 1080p) now give 1080p, as `1920x1080` does. A year and
   a codec, as in `2017 x 264`, are still not a size.

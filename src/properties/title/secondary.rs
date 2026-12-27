@@ -805,6 +805,12 @@ fn has_movie_signal(input: &str) -> bool {
     is_movie_signal_component(filename) || is_movie_signal_component(parent)
 }
 
+/// Whether a bracket holds only the word for "theatrical film". It says what
+/// kind of video it is, so it is neither the title nor part of the group.
+pub(crate) fn is_theatrical_film_tag(content: &str) -> bool {
+    matches!(content.trim(), "剧场版" | "劇場版")
+}
+
 fn is_movie_signal_component(component: &str) -> bool {
     let normalized = component
         .replace(['.', '_', '-'], " ")
