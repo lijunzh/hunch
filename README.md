@@ -19,6 +19,11 @@ The same input always gives the same result, without a network or a database.
 hunch is inspired by [guessit](https://github.com/guessit-io/guessit) and
 measured against it, with rules of its own.
 
+**Used by** [remux](https://github.com/lostb1t/remux), a media server with a
+Jellyfin-compatible API, and by [mediarr](https://github.com/matthewnessworthy/mediarr),
+[media-browser](https://github.com/liubsp/media-browser) and
+[yokoku](https://github.com/MrEhbr/yokoku), which rename, browse and manage a media library.
+
 ## Quick Start
 
 ```bash
@@ -117,5 +122,6 @@ assert_eq!(result.episode(), Some(3));
 ## More
 
 - [User Manual](https://lijunzh.github.io/hunch/user-guide/user-manual.html): every option and property, and what stays stable
+- [Upgrading](https://lijunzh.github.io/hunch/user-guide/user-manual.html#upgrading) from an older version: what an app may have to change
 - [Rust API](https://docs.rs/hunch) · [Changelog](https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md) · [Security](https://github.com/lijunzh/hunch/blob/main/SECURITY.md)
 - [Contributing](https://github.com/lijunzh/hunch/blob/main/CONTRIBUTING.md): report a name that hunch gets wrong, or fix it
