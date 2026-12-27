@@ -28,7 +28,7 @@ use crate::matcher::span::{MatchSpan, Property};
 use crate::priority;
 use crate::properties::{
     aspect_ratio, bit_rate, bonus, crc32, date, episode_count, episodes, language, media_ids, part,
-    size, subtitle_language, uuid, version, website, year,
+    screen_size, size, subtitle_language, uuid, version, website, year,
 };
 
 // ── TOML rule sets (embedded at compile time) ──────────────────────────────
@@ -192,6 +192,7 @@ pub(super) fn build_toml_rules() -> Vec<TomlRule> {
 pub(super) fn build_legacy_matchers() -> Vec<LegacyMatcherFn> {
     vec![
         aspect_ratio::find_matches,
+        screen_size::find_matches,
         year::find_matches,
         date::find_matches,
         episodes::find_matches,
