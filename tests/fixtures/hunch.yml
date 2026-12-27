@@ -5481,3 +5481,11 @@
 : title: Paper Boat
   release_group: MoonSubs
   type: movie
+
+# No show is as old as 1917, so in front of a season the number is part of its title.
+? Dark.Harbor.1917.S01.1080p.WEB.x264-GRP
+? Dark Harbor 1917 Season 1 1080p WEB x264-GRP
+: title: Dark Harbor 1917
+  season: 1
+  release_group: GRP
+  type: episode

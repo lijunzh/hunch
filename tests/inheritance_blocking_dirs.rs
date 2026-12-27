@@ -175,3 +175,33 @@ fn issue_479_decorated_names_block_inheritance() {
         );
     }
 }
+
+/// Only a folder for extras is known by a decorated name. The files in any other one, such as
+/// `_Sample/`, still get the title of their film, and not the folder's name.
+#[test]
+fn other_decorated_folders_keep_the_title() {
+    for name in ["_Sample", "...Specials", "!Extras", "_Subs"] {
+        let tmp = TempDir::new().expect("temp dir");
+        let film = tmp.path().join("Night Ferry (2017) 1080p");
+        fs::create_dir_all(film.join(name)).unwrap();
+        fs::write(film.join("Night.Ferry.2017.1080p.mkv"), b"").unwrap();
+        fs::write(film.join(name).join("Sample.mkv"), b"").unwrap();
+
+        let output = Command::cargo_bin("hunch")
+            .expect("hunch binary")
+            .args(["--batch", tmp.path().to_str().unwrap(), "-r", "-j"])
+            .output()
+            .expect("hunch ran");
+        assert!(output.status.success());
+
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let line = stdout
+            .lines()
+            .find(|l| l.contains("Sample.mkv"))
+            .unwrap_or_else(|| panic!("[{name}] Sample.mkv missing from:\n{stdout}"));
+        assert!(
+            line.contains("\"title\":\"Night Ferry\""),
+            "[{name}] {line}"
+        );
+    }
+}

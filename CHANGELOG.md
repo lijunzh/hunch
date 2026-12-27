@@ -55,7 +55,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   of songs on YouTube, 56% instead of 40% are read right.
 - **A number from 1900 to 1919 behind a title is a film's year,** also without round
   brackets: `Dark.Harbor.1910.mkv` is a film from 1910 and no longer season 19,
-  episode 10. In a folder `Season 19/` it stays an episode.
+  episode 10. In a folder `Season 19/` it stays an episode, and in front of a season
+  (`Dark.Harbor.1917.S01`) a part of the title.
 - **`_confidence` and `confidence()` say how sure hunch is of the title and the type,**
   instead of counting tags. No other field changes. An app that acts on it sees:
   - **More `high`** (78% instead of 47% of 276,633 real names, 95.5% of them right):
