@@ -17,9 +17,11 @@ use crate::matcher::span::{MatchSpan, Property};
 use crate::priority;
 
 /// A width and height with a space around the `x`, or with the sign `×`:
-/// `1920 x 1080`, `1920×800`. The TOML rules only see one word at a time.
+/// `1920 x 1080`, `1920×800`, also with the scan behind it: `1920 x 1080i`. The
+/// TOML rules only see one word at a time.
 static SPACED_DIMENSIONS: LazyLock<regex::Regex> = LazyLock::new(|| {
-    regex::Regex::new(r"[0-9]{3,4}\s*[xX×*]\s*[0-9]{3,4}").expect("SPACED_DIMENSIONS is valid")
+    regex::Regex::new(r"[0-9]{3,4}\s*[xX×*]\s*[0-9]{3,4}(?:[iIpP]\b)?")
+        .expect("SPACED_DIMENSIONS is valid")
 });
 
 /// Find the pictures sized with spaces or `×`, and name them by their class,
@@ -38,9 +40,10 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
             continue;
         };
         if is_spaced && is_whole && !matches!(height, 264..=266) {
+            let scan = scan_of(text);
             let value = match class_of(width.max(height), width.min(height)) {
-                Some(class) => format!("{class}p"),
-                None if STANDARD_HEIGHTS.contains(&height) => format!("{height}p"),
+                Some(class) => format!("{class}{scan}"),
+                None if STANDARD_HEIGHTS.contains(&height) => format!("{height}{scan}"),
                 None => continue,
             };
             matches.push(
@@ -71,9 +74,15 @@ const CLASSES: &[(u32, u32)] = &[
     (8192, 4320),
 ];
 
-/// The width and height in `1920x804`.
+/// The scan behind a size: `i` in `1920x1080i`, and `p` if it isn't said.
+fn scan_of(text: &str) -> char {
+    if text.ends_with(['i', 'I']) { 'i' } else { 'p' }
+}
+
+/// The width and height in `1920x804` or `1920x1080i`.
 fn dimensions(text: &str) -> Option<(u32, u32)> {
     let (width, height) = text.split_once(['x', 'X', '*', '×'])?;
+    let height = height.strip_suffix(['i', 'I', 'p', 'P']).unwrap_or(height);
     Some((width.trim().parse().ok()?, height.trim().parse().ok()?))
 }
 
@@ -95,14 +104,16 @@ fn class_of(width: u32, height: u32) -> Option<u32> {
 pub(crate) fn classify_dimensions(input: &str, matches: &mut [MatchSpan]) {
     for m in matches {
         if m.property == Property::ScreenSize
-            && let Some((width, height)) = input.get(m.start..m.end).and_then(dimensions)
+            && let Some(text) = input.get(m.start..m.end)
+            && let Some((width, height)) = dimensions(text)
         {
+            let scan = scan_of(text);
             // A phone's upright video is named by its short side.
             let (long, short) = (width.max(height), width.min(height));
             if let Some(class) = class_of(long, short) {
-                m.value = format!("{class}p");
+                m.value = format!("{class}{scan}");
             } else if height > width {
-                m.value = format!("{width}p");
+                m.value = format!("{width}{scan}");
             }
         }
     }
