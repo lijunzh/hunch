@@ -21,6 +21,13 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- More ways to say how a song is stored are left out of titles and albums: `(MP3_160K)`,
+  `[MP3@320kbps]` and `(Upsampled FLAC 24_96)`.
+- `Slowed`, `Sped Up`, `slowed + reverb` and `TikTok Version` behind a dash say which
+  version of a song it is, as `Acoustic` does: `Low Tide - Slowed.flac` is called "Low Tide -
+  Slowed", no longer "Slowed" by "Low Tide".
+- A range of years at the end of an album's folder name stays in its title:
+  `Best 1991 - 2004` now gives that album, without a release year, as `Best 1991-2004` did.
 - A tag that begins with a number doesn't end a range of episodes: `Episode 4 - 720p` and
   `Episode 4 - 5.1` are episode 4, no longer a film and episodes 4 and 5. A size behind
   the episode, as in `S01E04 - 1.4GB`, is no longer its title.

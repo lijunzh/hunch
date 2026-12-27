@@ -387,7 +387,7 @@ public item is removed or renamed, and no signature changes. No breaking release
 is planned.
 
 These can change in any minor or patch release. The changelog names the changes
-that users notice:
+that users notice, and [Upgrading](#upgrading) the ones that apps have to look at:
 
 - **The result for a name.** Better rules give a different title, episode or
   type for some names. That is the point of an update.
@@ -399,6 +399,56 @@ that users notice:
 
 JSON fields of `hunch --json` are not renamed or removed without a note in the
 changelog under "CLI output".
+
+---
+
+## Upgrading
+
+From 2.0 or 2.1, your code stays as it is: none of their functions was removed or
+renamed. `cargo update --package hunch` is enough, with Rust 1.88 or later, unless your
+`Cargo.toml` pins a version. What changes is how some names are read.
+
+### Compare your own names
+
+Before you switch, run both versions over your library and look at what differs. Put the
+version you have in place of 2.1.0. This needs [`jq`](https://jqlang.org), which takes
+out the confidence, because that differs for many names:
+
+```bash
+cargo install hunch --version 2.1.0 --root old
+cargo install hunch --root new
+
+for version in old new; do
+  $version/bin/hunch --batch /path/to/library/ --recursive --json |
+    jq --compact-output 'del(._confidence)' | sort > $version.jsonl
+done
+diff old.jsonl new.jsonl
+```
+
+If your app stores results, read the names again after the update.
+
+### What an app may have to change
+
+| Since | What is different | What to do |
+|---|---|---|
+| 2.3.0 | **A film's part belongs to its title, if a year follows.** `Night Ferry Part Two (2017).mkv` was "Night Ferry" with `part` 2. Now it is "Night Ferry Part Two", without `part` | Don't add `part` to a film's title, and don't rely on it to sort films |
+| 2.3.0 | **A title keeps its dash.** `Night Ferry - The Return (2017).mkv` was "Night Ferry", with "The Return" as `alternative_title` | Don't put the two together yourself |
+| 2.6.0 | **A cropped picture has the `screen_size` of its class:** `1920x804` is `1080p`, no longer `804p` | Check your own rounding. Sizes that aren't cropped keep their height: `1920x1200` is `1200p` |
+| 2.8.0, 2.12.0 | **Most trailers, samples and videos in folders such as `Extras/` have the type `extra`,** no longer `movie` or `episode`. Their `title` is the film's or show's, if the path names it | Check the type before you add a film or an episode |
+| 2.9.0 | **In a season's folder, 205 is episode 5:** `Dark Harbor/Season 2/205.mkv` was episode 205 | Drop your own correction, if you have one |
+| 2.10.0 | **Only the film's or show's own folder gives the year:** `Added 2024/Night Ferry.mkv` has none, no longer 2024 | Nothing, unless you relied on it |
+| 2.12.0 | **Songs have the type `music`,** and `--batch` lists them, too. Since 2.15.0 so do albums such as `Harbor Lights - Night Ferry (2017) [FLAC]`, which have no `title` | Leave out `music` if you only want videos |
+| 2.14.0 | **A number of two digits behind the title is an episode:** `Night Ferry 13.mkv`. It stays a film if a year follows, as in `Night Ferry 13 (2017).mkv`, or in a folder such as `Movies/` | If you know what the library holds, [say so](#if-you-know-the-type) |
+| 2.14.0 | **`year` is a list more often:** `Dark Harbor (2011-2017) S01E05.mkv` gives `[2011, 2017]`. In Rust, `year()` gives the first, 2011, where it gave 2017 | Accept a list in JSON |
+| 2.15.0 | **`subtitle_language` is a name, no longer a code:** "German" instead of `deu`, "English" instead of `en`. Only `mul` and `und` stay | Compare it with [the names](#fixed-values) |
+| 2.15.0 | **The confidence says how sure hunch is of the title and the type,** no longer how many tags it found. `Night Ferry (2017).mkv` went from `low` to `high`, `Night.Ferry.1080p.BluRay.x264.mkv` from `high` to `medium` | Look again at what your app does [at each level](#confidence) |
+
+The [changelog](https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md) has every
+change. No option brings the old readings back: `--old-core` and `with_old_core()` were
+only in 2.14.0. To stay on a version for now, pin it: `hunch = "=2.1.0"`.
+
+From 1.x, a few names in the Rust API changed, too: see
+[2.0.0 in the changelog](https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md#200---2026-04-20).
 
 ---
 
