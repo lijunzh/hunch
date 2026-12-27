@@ -880,6 +880,8 @@ fn dir_contains_media_inner(dir: &Path, depth: usize) -> bool {
 ///   from the batch-root cache. (#208)
 /// - **Films** (`movies`, `films`) — a show's films have titles of their own.
 fn is_inheritance_blocking_dir(name: &str) -> bool {
+    // Packs put dots, underscores or brackets around a name to have it listed first.
+    let name = name.trim_matches(|c: char| !c.is_alphanumeric());
     matches!(
         name.to_ascii_lowercase().as_str(),
         "sample"
