@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-1cc33de7.js";
+            window.path_to_searchindex_js = "searchindex-4cac1434.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-a419962a.js"></script>
@@ -193,6 +193,10 @@ hunch should say so instead of guessing silently.</p>
 <p>The same input always gives the same result, without a network or a database.
 hunch is inspired by <a href="https://github.com/guessit-io/guessit">guessit</a> and
 measured against it, with rules of its own.</p>
+<p><strong>Used by</strong> <a href="https://github.com/lostb1t/remux">remux</a>, a media server with a
+Jellyfin-compatible API, and by <a href="https://github.com/matthewnessworthy/mediarr">mediarr</a>,
+<a href="https://github.com/liubsp/media-browser">media-browser</a> and
+<a href="https://github.com/MrEhbr/yokoku">yokoku</a>, which rename, browse and manage a media library.</p>
 <h2 id="quick-start"><a class="header" href="#quick-start">Quick Start</a></h2>
 <pre><code class="language-bash">brew install lijunzh/hunch/hunch   # macOS/Linux
 cargo install hunch                 # from source
@@ -279,6 +283,7 @@ assert_eq!(result.episode(), Some(3));
 <h2 id="more"><a class="header" href="#more">More</a></h2>
 <ul>
 <li><a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html">User Manual</a>: every option and property, and what stays stable</li>
+<li><a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#upgrading">Upgrading</a> from an older version: what an app may have to change</li>
 <li><a href="https://docs.rs/hunch">Rust API</a> · <a href="https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/lijunzh/hunch/blob/main/SECURITY.md">Security</a></li>
 <li><a href="https://github.com/lijunzh/hunch/blob/main/CONTRIBUTING.md">Contributing</a>: report a name that hunch gets wrong, or fix it</li>
 </ul>
@@ -622,7 +627,7 @@ which is everything that <code>src/lib.rs</code> exports. Within <code>2.x</code
 public item is removed or renamed, and no signature changes. No breaking release
 is planned.</p>
 <p>These can change in any minor or patch release. The changelog names the changes
-that users notice:</p>
+that users notice, and <a href="#upgrading">Upgrading</a> the ones that apps have to look at:</p>
 <ul>
 <li><strong>The result for a name.</strong> Better rules give a different title, episode or
 type for some names. That is the point of an update.</li>
@@ -634,6 +639,51 @@ new JSON fields, which programs should ignore if they don’t know them.</li>
 </ul>
 <p>JSON fields of <code>hunch --json</code> are not renamed or removed without a note in the
 changelog under “CLI output”.</p>
+<hr>
+<h2 id="upgrading"><a class="header" href="#upgrading">Upgrading</a></h2>
+<p>From 2.0 or 2.1, your code stays as it is: none of their functions was removed or
+renamed. <code>cargo update --package hunch</code> is enough, with Rust 1.88 or later, unless your
+<code>Cargo.toml</code> pins a version. What changes is how some names are read.</p>
+<h3 id="compare-your-own-names"><a class="header" href="#compare-your-own-names">Compare your own names</a></h3>
+<p>Before you switch, run both versions over your library and look at what differs. Put the
+version you have in place of 2.1.0. This needs <a href="https://jqlang.org"><code>jq</code></a>, which takes
+out the confidence, because that differs for many names:</p>
+<pre><code class="language-bash">cargo install hunch --version 2.1.0 --root old
+cargo install hunch --root new
+
+for version in old new; do
+  $version/bin/hunch --batch /path/to/library/ --recursive --json |
+    jq --compact-output 'del(._confidence)' | sort &gt; $version.jsonl
+done
+diff old.jsonl new.jsonl
+</code></pre>
+<p>If your app stores results, read the names again after the update.</p>
+<h3 id="what-an-app-may-have-to-change"><a class="header" href="#what-an-app-may-have-to-change">What an app may have to change</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Since</th><th>What is different</th><th>What to do</th></tr>
+</thead>
+<tbody>
+<tr><td>2.3.0</td><td><strong>A film’s part belongs to its title, if a year follows.</strong> <code>Night Ferry Part Two (2017).mkv</code> was “Night Ferry” with <code>part</code> 2. Now it is “Night Ferry Part Two”, without <code>part</code></td><td>Don’t add <code>part</code> to a film’s title, and don’t rely on it to sort films</td></tr>
+<tr><td>2.3.0</td><td><strong>A title keeps its dash.</strong> <code>Night Ferry - The Return (2017).mkv</code> was “Night Ferry”, with “The Return” as <code>alternative_title</code></td><td>Don’t put the two together yourself</td></tr>
+<tr><td>2.6.0</td><td><strong>A cropped picture has the <code>screen_size</code> of its class:</strong> <code>1920x804</code> is <code>1080p</code>, no longer <code>804p</code></td><td>Check your own rounding. Sizes that aren’t cropped keep their height: <code>1920x1200</code> is <code>1200p</code></td></tr>
+<tr><td>2.8.0, 2.12.0</td><td><strong>Most trailers, samples and videos in folders such as <code>Extras/</code> have the type <code>extra</code>,</strong> no longer <code>movie</code> or <code>episode</code>. Their <code>title</code> is the film’s or show’s, if the path names it</td><td>Check the type before you add a film or an episode</td></tr>
+<tr><td>2.9.0</td><td><strong>In a season’s folder, 205 is episode 5:</strong> <code>Dark Harbor/Season 2/205.mkv</code> was episode 205</td><td>Drop your own correction, if you have one</td></tr>
+<tr><td>2.10.0</td><td><strong>Only the film’s or show’s own folder gives the year:</strong> <code>Added 2024/Night Ferry.mkv</code> has none, no longer 2024</td><td>Nothing, unless you relied on it</td></tr>
+<tr><td>2.12.0</td><td><strong>Songs have the type <code>music</code>,</strong> and <code>--batch</code> lists them, too. Since 2.15.0 so do albums such as <code>Harbor Lights - Night Ferry (2017) [FLAC]</code>, which have no <code>title</code></td><td>Leave out <code>music</code> if you only want videos</td></tr>
+<tr><td>2.14.0</td><td><strong>A number of two digits behind the title is an episode:</strong> <code>Night Ferry 13.mkv</code>. It stays a film if a year follows, as in <code>Night Ferry 13 (2017).mkv</code>, or in a folder such as <code>Movies/</code></td><td>If you know what the library holds, <a href="#if-you-know-the-type">say so</a></td></tr>
+<tr><td>2.14.0</td><td><strong><code>year</code> is a list more often:</strong> <code>Dark Harbor (2011-2017) S01E05.mkv</code> gives <code>[2011, 2017]</code>. In Rust, <code>year()</code> gives the first, 2011, where it gave 2017</td><td>Accept a list in JSON</td></tr>
+<tr><td>2.15.0</td><td><strong><code>subtitle_language</code> is a name, no longer a code:</strong> “German” instead of <code>deu</code>, “English” instead of <code>en</code>. Only <code>mul</code> and <code>und</code> stay</td><td>Compare it with <a href="#fixed-values">the names</a></td></tr>
+<tr><td>2.15.0</td><td><strong>The confidence says how sure hunch is of the title and the type,</strong> no longer how many tags it found. <code>Night Ferry (2017).mkv</code> went from <code>low</code> to <code>high</code>, <code>Night.Ferry.1080p.BluRay.x264.mkv</code> from <code>high</code> to <code>medium</code></td><td>Look again at what your app does <a href="#confidence">at each level</a></td></tr>
+</tbody>
+</table>
+</div>
+<p>The <a href="https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md">changelog</a> has every
+change. No option brings the old readings back: <code>--old-core</code> and <code>with_old_core()</code> were
+only in 2.14.0. To stay on a version for now, pin it: <code>hunch = "=2.1.0"</code>.</p>
+<p>From 1.x, a few names in the Rust API changed, too: see
+<a href="https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md#200---2026-04-20">2.0.0 in the changelog</a>.</p>
 <hr>
 <h2 id="all-properties"><a class="header" href="#all-properties">All properties</a></h2>
 <p>A property that a name gives more than once comes back as a JSON array:

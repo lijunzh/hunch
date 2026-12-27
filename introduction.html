@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-1cc33de7.js";
+            window.path_to_searchindex_js = "searchindex-4cac1434.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-a419962a.js"></script>
@@ -195,6 +195,10 @@ hunch should say so instead of guessing silently.</p>
 <p>The same input always gives the same result, without a network or a database.
 hunch is inspired by <a href="https://github.com/guessit-io/guessit">guessit</a> and
 measured against it, with rules of its own.</p>
+<p><strong>Used by</strong> <a href="https://github.com/lostb1t/remux">remux</a>, a media server with a
+Jellyfin-compatible API, and by <a href="https://github.com/matthewnessworthy/mediarr">mediarr</a>,
+<a href="https://github.com/liubsp/media-browser">media-browser</a> and
+<a href="https://github.com/MrEhbr/yokoku">yokoku</a>, which rename, browse and manage a media library.</p>
 <h2 id="quick-start"><a class="header" href="#quick-start">Quick Start</a></h2>
 <pre><code class="language-bash">brew install lijunzh/hunch/hunch   # macOS/Linux
 cargo install hunch                 # from source
@@ -281,6 +285,7 @@ assert_eq!(result.episode(), Some(3));
 <h2 id="more"><a class="header" href="#more">More</a></h2>
 <ul>
 <li><a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html">User Manual</a>: every option and property, and what stays stable</li>
+<li><a href="https://lijunzh.github.io/hunch/user-guide/user-manual.html#upgrading">Upgrading</a> from an older version: what an app may have to change</li>
 <li><a href="https://docs.rs/hunch">Rust API</a> · <a href="https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/lijunzh/hunch/blob/main/SECURITY.md">Security</a></li>
 <li><a href="https://github.com/lijunzh/hunch/blob/main/CONTRIBUTING.md">Contributing</a>: report a name that hunch gets wrong, or fix it</li>
 </ul>
