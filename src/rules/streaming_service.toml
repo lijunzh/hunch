@@ -1,6 +1,5 @@
 # Streaming service patterns.
 property = "streaming_service"
-zone_scope = "tech_only"
 
 # Case-sensitive: CR is Crunchyroll (uppercase only).
 [exact_sensitive]
