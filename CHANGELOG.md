@@ -26,6 +26,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- Lowercase `cc` behind a dot and subtitle language/flags (such as `.cc.en` or `.HI.cc.en`) or
+  alone in trailing brackets (`[cc].mkv`) is no longer read as the "Criterion" edition; uppercase
+  `CC` and `Criterion` still match Criterion.
 - Album folders called `24K`, `100k` or `12_22` keep their names and artist, while folders
   such as `320k` and `24_96` are still read as audio formats.
 - What stands behind an album's format is no longer part of its name:

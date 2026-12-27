@@ -20,7 +20,7 @@ use crate::properties::bonus;
 use crate::properties::episodes::{closest_season_start, is_title_of_folder};
 use crate::properties::extras;
 use crate::properties::release_group;
-use crate::properties::subtitle_language::{language_ending, without_flags};
+use crate::properties::subtitle_language::{is_closed_captions, language_ending, without_flags};
 use crate::properties::title;
 use crate::properties::title::{TitleConfidence, TitleExtraction};
 use crate::tokenizer::TokenStream;
@@ -534,6 +534,14 @@ fn pass2(
 
     // Step 5g: `UHD.BluRay.1080p` is a 1080p file from a UHD disc.
     pass2_helpers::drop_resolution_words(input, all_matches);
+
+    // Step 5h: Lowercase `cc` behind a dot/language ending or alone in trailing
+    // brackets means closed captions, not the Criterion edition.
+    all_matches.retain(|m| {
+        !(m.property == Property::Edition
+            && m.value == "Criterion"
+            && is_closed_captions(input, m.start, m.end))
+    });
 
     // Step 6: Build result.
     debug!(
