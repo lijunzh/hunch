@@ -241,7 +241,9 @@ impl Pipeline {
     /// A song's folders and its own name say all there is, so it needs no other file. Nor does
     /// it say anything about the videos beside it.
     fn pick(&self, path: &str, given: Option<MediaType>) -> Reader {
-        let has_sound = music::ending(path).is_some();
+        // A `.strm` file is a song only when told music, as its name looks like an episode's.
+        let is_told_music = given == Some(MediaType::Music) && music::stream_ending(path).is_some();
+        let has_sound = music::ending(path).is_some() || is_told_music;
         let is_open = given.is_none_or(|given| given == MediaType::Extra);
         // `Harbor Lights - Night Ferry (2017) [FLAC]` is as good as told.
         let film = || videos::read(&self.finder, None, path);
