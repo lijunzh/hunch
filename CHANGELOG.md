@@ -21,6 +21,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- More ways to say how a song is stored are left out of titles and albums: `(MP3_160K)`,
+  `[MP3@320kbps]` and `(Upsampled FLAC 24_96)`.
 - `Slowed`, `Sped Up`, `slowed + reverb` and `TikTok Version` behind a dash say which
   version of a song it is, as `Acoustic` does: `Low Tide - Slowed.flac` is called "Low Tide -
   Slowed", no longer "Slowed" by "Low Tide".
