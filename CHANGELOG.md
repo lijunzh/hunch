@@ -19,6 +19,15 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- The sample of a whole season, such as `Dark.Harbor.S03.Sample.mkv`, is an extra, no
+  longer an episode.
+
+## [2.15.0] - 2026-12-27
+
+Reads albums by name as music, and titles of songs from YouTube, extras of anime discs and packs of seasons better. The confidence says how sure hunch is of a title. Apps that compare `subtitle_language` with codes such as `en` have to compare it with names. `--old-core` is gone.
+
 ### Changed
 
 - **CLI output: `subtitle_language` is always an English name,** as in `language`.
@@ -56,7 +65,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 - **A number from 1900 to 1919 behind a title is a film's year,** also without round
   brackets: `Dark.Harbor.1910.mkv` is a film from 1910 and no longer season 19,
   episode 10. In a folder `Season 19/` it stays an episode, and in front of a season
-  (`Dark.Harbor.1917.S01`) a part of the title.
+  (`Dark.Harbor.1917.S01`) a part of the title. **What reads worse:** an album called
+  like such a year, with a bracket behind it, loses its artist, as those called `1984`
+  already did: songs in `Harbor Lights - 1917 (Original Motion Picture Soundtrack)/` are
+  on the album "Harbor Lights" from 1917. That is rare, 4 of about 244,000 real albums.
 - **`_confidence` and `confidence()` say how sure hunch is of the title and the type,**
   instead of counting tags. No other field changes. An app that acts on it sees:
   - **More `high`** (78% instead of 47% of 276,633 real names, 95.5% of them right):
@@ -124,6 +136,15 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   becoming the track number. `22 (Live).mp3` keeps "(Live)" in the title (#449).
   In front of another bracket the number is still the track: `12 (Intro).mp3` is
   track 12, "(Intro)".
+
+- `cd1.02.Low.Tide.mp3` is track 2 of disc 1, no longer a film called "02 Low Tide". Songs that
+  end in `.opus` have the `audio_codec` "Opus".
+
+### Removed
+
+- **`hunch --old-core` and `Pipeline::with_old_core()`,** the hidden way back to how 2.13.0
+  read films and shows. They were announced for 2.14.0 only. Nothing changes for films and
+  shows without them.
 
 ## [2.14.0] - 2026-12-25
 
@@ -2078,6 +2099,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.15.0]: https://github.com/lijunzh/hunch/releases/tag/v2.15.0
 [2.14.0]: https://github.com/lijunzh/hunch/releases/tag/v2.14.0
 [2.13.0]: https://github.com/lijunzh/hunch/releases/tag/v2.13.0
 [2.12.0]: https://github.com/lijunzh/hunch/releases/tag/v2.12.0

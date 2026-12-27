@@ -1,4 +1,4 @@
-//! Films and shows on the new core. It reads a name the way a person does: find the first thing
+//! Films and shows. A name is read the way a person does it: find the first thing
 //! that can't be part of the title, then judge the doubtful words in front of it, and last the
 //! numbers.
 //!
@@ -79,16 +79,12 @@ impl Division {
         division
     }
 
-    /// The same for the code that both cores share. It asks where the year is, and whether the
-    /// title ends there.
+    /// The same for the steps behind this one. They ask where the year is, and whether the title
+    /// ends there.
     pub(crate) fn zones(&self, input: &str) -> ZoneMap {
         let year = self.year.as_ref().map(|year| YearInfo {
-            value: input[year.start..year.end.min(year.start + 4)]
-                .parse()
-                .unwrap_or(0),
             start: year.start,
             end: year.end,
-            title_years: Vec::new(),
         });
         // The brackets of `(2017)` belong to it.
         let in_brackets = |year: &YearInfo| {
@@ -98,7 +94,6 @@ impl Division {
             true => YearInfo {
                 start: year.start - 1,
                 end: year.end + 1,
-                ..year
             },
             false => year,
         });
@@ -109,10 +104,8 @@ impl Division {
         let end = end + usize::from(is_other);
         ZoneMap {
             title_zone: self.title.start..end,
-            tech_zone: end..input.len(),
             has_anchors: self.has_tags,
             year,
-            dir_zones: Vec::new(),
         }
     }
 }
@@ -139,7 +132,7 @@ fn log(input: &str, text: Range<usize>, read_as: &str, why: &str) {
     debug!("'{}' is {read_as}: {why}", &input[text]);
 }
 
-/// Pass 1 on the new core: find everything that could be a clue, and drop what turns out to be
+/// Pass 1: find everything that could be a clue, and drop what turns out to be
 /// title.
 pub(crate) fn pass1<'a>(
     finder: &Finder,

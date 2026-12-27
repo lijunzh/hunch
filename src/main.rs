@@ -101,10 +101,6 @@ struct Cli {
         value_parser = ["movie", "episode", "music", "music_video", "audiobook", "podcast", "sport"])]
     media_type: Option<String>,
 
-    /// Read films and shows as hunch 2.13 did. It goes in the release after the next one.
-    #[arg(long = "old-core", hide = true)]
-    old_core: bool,
-
     /// Print each result as one line of JSON, with `_filename` and `_confidence`.
     ///
     /// Without it, each result is JSON over several lines, for people to read.
@@ -137,10 +133,7 @@ fn main() {
         env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("off")).init();
     }
 
-    let pipeline = match cli.old_core {
-        true => Pipeline::new().with_old_core(),
-        false => Pipeline::new(),
-    };
+    let pipeline = Pipeline::new();
 
     // ── Batch mode ──────────────────────────────────────────────────────
     if let Some(ref batch_dir) = cli.batch_dir {

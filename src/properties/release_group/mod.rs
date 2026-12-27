@@ -763,17 +763,19 @@ fn extract_last_non_tech_word(
 mod tests {
     use super::*;
     use crate::tokenizer;
-    use crate::zone_map;
 
     fn test_find(input: &str) -> Vec<MatchSpan> {
-        let ts = tokenizer::tokenize(input);
-        let zm = zone_map::build_zone_map(input, &ts);
-        find_matches(input, &[], &zm, &ts)
+        test_find_with_resolved(input, Vec::new())
     }
 
     fn test_find_with_resolved(input: &str, resolved: Vec<MatchSpan>) -> Vec<MatchSpan> {
         let ts = tokenizer::tokenize(input);
-        let zm = zone_map::build_zone_map(input, &ts);
+        // Every name in these tests has tags.
+        let zm = ZoneMap {
+            title_zone: 0..0,
+            has_anchors: true,
+            year: None,
+        };
         find_matches(input, &resolved, &zm, &ts)
     }
 

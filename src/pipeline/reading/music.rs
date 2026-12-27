@@ -14,7 +14,7 @@ use super::{Reading, names, year_of};
 use crate::hunch_result::{Confidence, HunchResult};
 use crate::matcher::span::{MatchSpan, Property};
 use crate::pipeline::clues::{SOUND_ENDINGS, clutter::video_id};
-use crate::properties::episodes::letters;
+use crate::properties::episodes::{self, letters};
 use crate::properties::{date, year};
 
 /// What the artist of an album by many is called.
@@ -365,8 +365,9 @@ fn is_in_shows_folder(path: &str, name: &str, tags: &[MatchSpan]) -> bool {
     let is_podcast = folders.any(|folder| folder.eq_ignore_ascii_case("podcasts"))
         && (in_front(name).is_some()
             || !date::find_matches(name).is_empty()
-            || tags.iter().any(|tag| {
-                tag.property == Property::Episode && tag.start >= crate::filename_start(path)
+            // Also a number without a marker, which is no tag yet: `Harbor Talk 112 - Low Tide`
+            || episodes::find_matches(path).iter().any(|found| {
+                found.property == Property::Episode && found.start >= crate::filename_start(path)
             }));
     is_podcast || is_season && !OF_MUSIC.is_match(&path[last.clone()])
 }

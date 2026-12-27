@@ -6,9 +6,8 @@
 #     - Bracketed multi-language codes: [ENG+RU+PT] — requires custom parsing
 #   The "DL" (Dual Language/mul) token was previously guarded by a
 #   fancy_regex lookbehind (?<!WEB[-. ]) to avoid matching inside WEB-DL.
-#   With token-based matching, the pipeline zone rule "drop language spans
-#   contained within a source span" replaces that lookbehind (see pipeline.rs
-#   apply_zone_rules Rule 6).
+#   With token-based matching, a match inside a longer one is dropped instead
+#   (see pipeline/reading/films/tag_rules.rs).
 
 property = "language"
 
@@ -101,8 +100,8 @@ und = "und"     # undetermined
 
 # Dual Language / Multilingual
 # NOTE: "DL" on its own means Dual Language (mul), but ONLY as a standalone
-# token. When part of "WEB-DL" the source rule claims the compound span first,
-# and zone Rule 6 drops this language match if contained within that span.
+# token. In "WEB-DL" the source rule claims the whole, and this match inside it
+# is dropped.
 dl    = "mul"
 multi = "mul"
 

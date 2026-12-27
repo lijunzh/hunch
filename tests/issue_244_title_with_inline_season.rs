@@ -8,18 +8,8 @@
 //!
 //! Root cause: the `S2` token inside the title bracket created a
 //! `Property::Season` match that overlapped the bracket. Bracket-based
-//! title strategies (`CjkBracket`, `UnclaimedBracket`) treated that
-//! overlap as a competing "claim" on the bracket and skipped it as a
-//! title candidate.
-//!
-//! Fix:
-//!   1. Exclude `Property::Season` and `Property::Episode` from the
-//!      `is_claimed` check in both bracket strategies — they're inline
-//!      metadata, not competing claims.
-//!   2. Extend `RE_TRAILING_SEASON` (used by `clean_title`) to match the
-//!      `S\d{1,3}` short form so the trailing `S2` is stripped.
-//!   3. Have `CjkBracket` actually run its output through `clean_title`
-//!      (it previously bypassed the cleaning pipeline).
+//! title steps treated that overlap as a competing "claim" on the bracket
+//! and skipped it as a title candidate. Those steps are gone; the names stay.
 
 use hunch::hunch;
 
@@ -36,7 +26,7 @@ fn issue_244_headline_case() {
     assert_eq!(r.release_group(), Some("DBD-Raws"));
 }
 
-// ── 2. CjkBracket strategy (has Episode match → fires) ────────────────
+// ── 2. With an episode in its own bracket ─────────────────────────────
 
 #[test]
 fn cjk_bracket_strips_short_season() {
@@ -66,12 +56,10 @@ fn cjk_bracket_lowercase_s2() {
     assert_eq!(r.season(), Some(2));
 }
 
-// ── 3. UnclaimedBracket strategy (no Episode → falls through to here) ─
+// ── 3. Without an episode ─────────────────────────────────────────────
 
 #[test]
 fn unclaimed_bracket_strips_trailing_season() {
-    // No `[01]` episode bracket → CjkBracket bails, UnclaimedBracket fires.
-    // Pre-fix this returned title=null; post-fix it returns the cleaned title.
     let r = hunch("[Group][My Show S2][1080p][BDRip][HEVC-10bit][FLAC].mkv");
     assert_eq!(r.title(), Some("My Show"));
     assert_eq!(r.season(), Some(2));

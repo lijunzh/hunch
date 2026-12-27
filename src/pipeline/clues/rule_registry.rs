@@ -162,7 +162,6 @@ pub(super) fn build_toml_rules() -> Vec<TomlRule> {
         r(&EDITION_RULES,           Edition,          DEFAULT,    AllSegments),
 
         // Other: AllSegments with dir priority penalty.
-        // Per-directory zone maps filter false positives in title zones.
         r(&OTHER_RULES,             Other,            DEFAULT,    AllSegments),
         r(&OTHER_POSITIONAL_RULES,  Other,            POSITIONAL, FilenameOnly),
 
@@ -176,8 +175,6 @@ pub(super) fn build_toml_rules() -> Vec<TomlRule> {
         // false-match language patterns (e.g. "Por" → Portuguese, "Fr" → French).
         // Directory-level language/season/year extraction is handled by the
         // legacy algorithmic matchers (language.rs, episodes.rs, year.rs).
-        // When those legacy matchers are retired, segment-aware zone rules
-        // will need to filter directory title words from language matches.
         r(&COUNTRY_RULES,           Country,          POSITIONAL, FilenameOnly),
         r(&LANGUAGE_RULES,          Language,         HEURISTIC,  AllSegments),
         r(&SUBTITLE_LANGUAGE_RULES, SubtitleLanguage, HEURISTIC,  FilenameOnly),

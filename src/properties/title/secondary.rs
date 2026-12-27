@@ -2,7 +2,7 @@
 
 use super::clean::{clean_episode_title, clean_title};
 use super::find_first_structural_separator;
-use super::strategies::{self, StrategyContext, TitleStrategy};
+use super::parent_dir::title_of_parent;
 use crate::matcher::span::{MatchSpan, Property};
 use crate::pipeline::clues::zone_rules::{before_article, words_after_year};
 use crate::tokenizer::TokenStream;
@@ -502,11 +502,7 @@ pub fn split_at_show_folder(input: &str, matches: &mut Vec<MatchSpan>) {
     if !in_season_folder || has_own_name {
         return;
     }
-    let show = strategies::ParentDir.try_extract(&StrategyContext {
-        input,
-        matches,
-        filename_start: fn_start,
-    });
+    let show = title_of_parent(input, matches);
     let Some(show) = show.map(|show| show.value.to_lowercase()) else {
         return;
     };

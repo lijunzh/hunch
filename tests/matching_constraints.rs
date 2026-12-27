@@ -1,4 +1,4 @@
-//! Tests for token-matching constraints (not_before, not_after, requires_context, etc.)
+//! Tests for token-matching constraints (not_before, not_after, etc.)
 //!
 //! These exercise the branching logic in `pipeline/clues/matching.rs` through
 //! the full pipeline, using known TOML rules that have these constraints.
@@ -22,41 +22,11 @@ fn not_after_blocks_match() {
     assert_eq!(r.source(), Some("Web"));
 }
 
-// ── requires_context ──────────────────────────────────────────────────
-
-#[test]
-fn requires_context_with_anchors() {
-    // "Remux" requires tech context to match. With anchors (1080p, BluRay),
-    // it should match.
-    let r = hunch("Movie.2024.1080p.BluRay.Remux.mkv");
-    let other = r.other();
-    assert!(
-        other.contains(&"Remux"),
-        "Remux should match with tech context: {other:?}"
-    );
-}
-
-#[test]
-fn requires_context_without_anchors_skips() {
-    // Without any tech anchors, context-requiring rules should be more
-    // conservative. Even so, "Remux" is a strong enough tech signal
-    // that it creates its own anchor.
-    let r = hunch("The.Remux.mkv");
-    // Remux is recognized as tech even without surrounding anchors.
-    let other = r.other();
-    assert!(
-        other.contains(&"Remux"),
-        "Remux should be detected: {other:?}"
-    );
-    assert_eq!(r.title(), Some("The"));
-}
-
-// ── requires_nearby ──────────────────────────────────────────────────
+// ── Audio profile ────────────────────────────────────────────────────
 
 #[test]
 fn requires_nearby_satisfied() {
-    // "MA" in audio profiles requires nearby DTS/Atmos.
-    // "DTS-HD.MA" should produce audio_profile: "Master Audio".
+    // "DTS-HD.MA" is a compound that gives audio_profile: "Master Audio".
     let r = hunch("Movie.DTS-HD.MA.1080p.BluRay.mkv");
     assert_eq!(r.audio_codec(), Some("DTS-HD"));
     let ap = r.first(hunch::Property::AudioProfile);
@@ -94,23 +64,21 @@ fn compound_three_token_match() {
     assert_eq!(ap, Some("Master Audio"));
 }
 
-// ── Zone scope filtering ─────────────────────────────────────────────
+// ── Streaming service ────────────────────────────────────────────────
 
 #[test]
 fn tech_only_rule_skips_title_zone() {
-    // Streaming service rules have zone_scope = "tech_only".
-    // "AMZN" in the tech zone should match, not be absorbed as title.
+    // "AMZN" in the tech part of a name is a streaming service, not title.
     let r = hunch("Show.S01E01.AMZN.WEB-DL.1080p.mkv");
     assert_eq!(r.streaming_service(), Some("Amazon Prime"));
     assert_eq!(r.title(), Some("Show"));
 }
 
-// ── Reclaimable matches ──────────────────────────────────────────────
+// ── Title ────────────────────────────────────────────────────────────
 
 #[test]
 fn reclaimable_match_yields_to_title() {
-    // Some weak matches (reclaimable) should be reclaimed as title text
-    // if they're in the title zone.
+    // "The Flash" stays the title when the name has tags after it.
     let r = hunch("The.Flash.S01E01.720p.mkv");
     assert_eq!(r.title(), Some("The Flash"));
 }
