@@ -143,13 +143,13 @@ fn split_languages(s: &str) -> Vec<&str> {
 /// What media servers read next to the language of a subtitle file.
 const FLAGS: &[&str] = &["forced", "foreign", "default", "sdh", "cc"];
 
-/// The name of a subtitle file without its flags: `Film.en.forced.srt` →
-/// `Film.en.srt`, `Film.cc.srt` → `Film.srt`.
+/// The name of a subtitle file without its flags, and what those flags say:
+/// `Film.en.forced.srt` → `Film.en.srt`, `Forced Subtitles`.
 ///
 /// They describe the subtitles and would only be mistaken for something else:
 /// a release group, an episode's title, or for `cc` the Criterion edition.
 /// `hi` is a flag next to a language (hearing impaired), else it is Hindi.
-pub(crate) fn without_flags(input: &str) -> Cow<'_, str> {
+pub(crate) fn without_flags(input: &str) -> (Cow<'_, str>, Vec<&'static str>) {
     let is_subtitle = |ext: &str| {
         let ext = ext.to_lowercase();
         matches!(
@@ -158,7 +158,7 @@ pub(crate) fn without_flags(input: &str) -> Cow<'_, str> {
         )
     };
     let Some((stem, ext)) = input.rsplit_once('.').filter(|(_, ext)| is_subtitle(ext)) else {
-        return Cow::Borrowed(input);
+        return (Cow::Borrowed(input), Vec::new());
     };
     let is_flag = |tag: &str| FLAGS.contains(&tag.to_lowercase().as_str());
     let is_language = |tag: &str| {
@@ -166,6 +166,7 @@ pub(crate) fn without_flags(input: &str) -> Cow<'_, str> {
         (2..=3).contains(&code.len()) && language_name(code).is_some()
     };
 
+    let filename_start = crate::filename_start(stem);
     let mut rest = stem;
     let mut tags = Vec::new();
     while let Some((before, tag)) = rest.rsplit_once('.')
@@ -173,25 +174,43 @@ pub(crate) fn without_flags(input: &str) -> Cow<'_, str> {
         && !before.ends_with(['/', '\\'])
         && (is_flag(tag) || is_language(tag))
     {
-        tags.push(tag);
+        tags.push((tag, before.len() + 1 >= filename_start));
         rest = before;
     }
     let is_hearing_impaired = |tag: &str| {
-        tag.eq_ignore_ascii_case("hi") && tags.iter().any(|t| *t != tag && is_language(t))
+        tag.eq_ignore_ascii_case("hi") && tags.iter().any(|(t, _)| *t != tag && is_language(t))
     };
+    let mut flags = Vec::new();
     let kept: Vec<&str> = tags
         .iter()
         .rev()
-        .copied()
-        .filter(|tag| !is_flag(tag) && !is_hearing_impaired(tag))
+        .filter_map(|&(tag, in_filename)| {
+            let removed = is_flag(tag) || is_hearing_impaired(tag);
+            // A language-like tag can reach into a folder's name. Keep the existing
+            // stripping, but only report flags that belong to the subtitle file.
+            if removed && in_filename {
+                match tag.to_ascii_lowercase().as_str() {
+                    "forced" | "foreign" => flags.push("Forced Subtitles"),
+                    "sdh" | "cc" => flags.push("Hearing Impaired"),
+                    "hi" if tags
+                        .iter()
+                        .any(|(t, in_filename)| *in_filename && *t != tag && is_language(t)) =>
+                    {
+                        flags.push("Hearing Impaired")
+                    }
+                    _ => {} // `default` is not reported.
+                }
+            }
+            (!removed).then_some(tag)
+        })
         .collect();
     if kept.len() == tags.len() {
-        return Cow::Borrowed(input);
+        return (Cow::Borrowed(input), flags);
     }
     let parts = std::iter::once(rest)
         .chain(kept)
         .chain(std::iter::once(ext));
-    Cow::Owned(parts.collect::<Vec<_>>().join("."))
+    (Cow::Owned(parts.collect::<Vec<_>>().join(".")), flags)
 }
 
 /// Where a name ends in a language and flags, as a subtitle does without its
