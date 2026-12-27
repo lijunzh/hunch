@@ -76,6 +76,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 - A picture size written with spaces or `×` gives its `screen_size`: `1920 x 1080`
   and `1920×800` (cropped, so 1080p) now give 1080p, as `1920x1080` does. A year and
   a codec, as in `2017 x 264`, are still not a size.
+- A picture size with an `i` or a `p` behind it gives its `screen_size`:
+  `1920x1080i` and `1920 x 1080i` give 1080i, `1920x1080p` 1080p. Without spaces they
+  gave none.
 - `Ma10p`, the 10-bit profile of H.265 in some anime releases, gives the `color_depth`
   "10-bit", as `Hi10p` does.
 - `.JPSC.ass` and `.JPTC.ass` now give Simplified and Traditional Chinese, respectively,

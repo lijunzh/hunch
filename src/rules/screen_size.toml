@@ -72,9 +72,14 @@ match = '(?i)^(\d{3,4})[pi](\d{2,3})$'
 value = "{1}p"
 
 [[patterns]]
-# WxH dimensions: 1920x1080, 1280*720 → use the height + "p".
-match = '(?i)^\d{3,4}[x*](\d{3,4})$'
+# WxH dimensions: 1920x1080, 1280*720, 1920x1080p → use the height + "p".
+match = '(?i)^\d{3,4}[x*](\d{3,4})p?$'
 value = "{1}p"
+
+[[patterns]]
+# Interlaced WxH dimensions: 1920x1080i → the height + "i".
+match = '(?i)^\d{3,4}[x*](\d{3,4})i$'
+value = "{1}i"
 
 [[patterns]]
 # Bare resolution before Hi10p profile: [720.Hi10p] → 720p
