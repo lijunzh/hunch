@@ -2336,6 +2336,31 @@
   year: 2017
   edition: !!null
 
+? Dark.Harbor.S01E05.1080p.WEB.h264-GRP.cc.en
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  edition: !!null
+
+? Night.Ferry.2017.1080p.WEBRip.x264-GRP.HI.cc.en
+: title: Night Ferry
+  year: 2017
+  release_group: GRP
+  edition: !!null
+
+? Dark Harbor S01E05 [cc].mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  edition: !!null
+
+? Night.Ferry.1954.CC.1080p.BluRay.x264-GRP.mkv
+? Night.Ferry.1954.Criterion.1080p.BluRay.x264-GRP.mkv
+: title: Night Ferry
+  year: 1954
+  release_group: GRP
+  edition: Criterion
+
 # Some programs cut the extension off first.
 ? Night.Ferry.2017.1080p.WEB-DL.x264-GRP.forced
 ? Night.Ferry.2017.1080p.WEB-DL.x264-GRP.forced.tr

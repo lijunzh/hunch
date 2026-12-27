@@ -215,6 +215,49 @@ pub(crate) fn language_ending(name: &str) -> Option<usize> {
     None
 }
 
+/// Whether a lowercase `cc` span is closed captions rather than the Criterion
+/// Collection edition: behind a dot and followed only by subtitle flags or
+/// lowercase language codes (e.g. `.cc.en`, `.HI.cc.en`, `-GRP.cc`), or alone
+/// in brackets at the end of the stem (`[cc].mkv`).
+pub(crate) fn is_closed_captions(input: &str, start: usize, end: usize) -> bool {
+    if input.get(start..end) != Some("cc") {
+        return false;
+    }
+    let fn_start = crate::filename_start(input);
+    if start < fn_start {
+        return false;
+    }
+    let (stem, _) = crate::tokenizer::split_extension(&input[fn_start..]);
+    let rel_start = start - fn_start;
+    let rel_end = end - fn_start;
+    if rel_end > stem.len() {
+        return false;
+    }
+    let before = &stem[..rel_start];
+    let after = &stem[rel_end..];
+    if before.ends_with('[') && after == "]" {
+        return true;
+    }
+    if before.ends_with('.') {
+        let Some(rest) = after.strip_prefix('.') else {
+            return after.is_empty();
+        };
+        if rest.is_empty() {
+            return false;
+        }
+        return rest.split('.').all(|tag| {
+            FLAGS.contains(&tag) || {
+                let (code, region) = tag.split_once('-').unwrap_or((tag, "US"));
+                (region.len() == 2 || matches!(region, "Hans" | "Hant" | "419"))
+                    && (2..=3).contains(&code.len())
+                    && code.bytes().all(|b| b.is_ascii_lowercase())
+                    && language_name(code).is_some()
+            }
+        });
+    }
+    false
+}
+
 /// Scan for subtitle language markers (e.g., `SRT`, `VOSTFR`, `EngSub`) and return matches.
 pub fn find_matches(input: &str) -> Vec<MatchSpan> {
     let bytes = input.as_bytes();
