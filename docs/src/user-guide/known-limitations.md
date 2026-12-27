@@ -4,7 +4,7 @@
 
 On 226 names that it isn't tuned on, hunch gets **88.9%** completely right: the
 title, and the season, episode, date or year (December 2026, hunch
-v2.14.0). The names come from the parser tests of
+v2.15.0). The names come from the parser tests of
 [Sonarr](https://github.com/Sonarr/Sonarr) and
 [Radarr](https://github.com/Radarr/Radarr), so many are hard cases. They are only
 counted, never read to fix something.
@@ -15,12 +15,12 @@ A larger test has 278,580 names of releases and files from OpenSubtitles' list,
 which were only counted, too. Right means title, type and year for a film, and
 show, type, season and episode for an episode. The names aren't published.
 
-| Names completely right | Names | hunch 2.14.0 | hunch 2.13.0 | guessit 4.5.5 |
+| Names completely right | Names | hunch 2.15.0 | hunch 2.14.0 | guessit 4.5.5 |
 |---|---:|---:|---:|---:|
-| Films | 197,838 | **89.3%** | 88.2% | 88.2% |
-| Episodes | 80,742 | **89.4%** | 87.3% | 89.1% |
-| Films, with the [type](user-manual.md#if-you-know-the-type) given | 197,838 | **89.6%** | | 88.8% |
-| Episodes, with the type given | 80,742 | **90.5%** | | 89.4% |
+| Films | 197,838 | **89.9%** | 89.3% | 88.2% |
+| Episodes | 80,742 | **89.7%** | 89.4% | 89.1% |
+| Films, with the [type](user-manual.md#if-you-know-the-type) given | 197,838 | **90.0%** | 89.6% | 88.8% |
+| Episodes, with the type given | 80,742 | **90.9%** | 90.5% | 89.4% |
 
 ## How hunch is checked
 
@@ -58,17 +58,17 @@ program. `python3 .github/scripts/exam.py <hunch program> <guessit program>`
 repeats the first row.
 
 hunch passes **1,329 of the 1,629 cases (81.6%)** in the test suite of guessit
-v4.5.5 (December 2026, hunch v2.14.0). By property:
+v4.5.5 (December 2026, hunch v2.15.0). By property:
 
 | Property | Right |
 |---|---|
 | `video_codec` | 98.4% |
 | `source` | 97.0% |
-| `type` | 96.3% |
+| `type` | 96.4% |
 | `season` | 95.6% |
-| `episode` | 95.4% |
+| `episode` | 95.6% |
 | `release_group` | 91.3% |
-| `title` | 91.7% |
+| `title` | 91.6% |
 | `episode_title` | 81.5% |
 | `subtitle_language` | 76.9% |
 
