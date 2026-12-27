@@ -21,6 +21,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- Album folders called `24K`, `100k` or `12_22` now keep their names and artist,
+  while folders such as `320k` and `24_96` are still read as audio formats.
 - What stands behind an album's format is no longer part of its name:
   `Harbor Lights - Night Ferry [FLAC] [Marlow]` is the album "Night Ferry".
 - More ways to say how a song is stored are left out of titles and albums: `(MP3_160K)`,
