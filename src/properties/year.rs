@@ -24,10 +24,13 @@ static YEAR_RE: LazyLock<Regex> =
 static EPISODE_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)s\d+[ ._-]?e\d|\d+x\d").expect("EPISODE_RE regex is valid"));
 
-/// `1914-1918`, `1912-04-15`, and an episode's marker.
+/// `1914-1918`, `1912-04-15`, and the marker of an episode or a season.
 static BEHIND_NO_YEAR: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)^(?:-\d|[ ._]\d{1,2}[ ._]\d{1,2}\b|.*(?:s\d+[ ._-]?e\d|\b\d{1,2}x\d))")
-        .expect("BEHIND_NO_YEAR regex is valid")
+    Regex::new(concat!(
+        r"(?i)^(?:-\d|[ ._]\d{1,2}[ ._]\d{1,2}\b",
+        r"|.*(?:s\d+[ ._-]?e\d|\b\d{1,2}x\d|(?:\b|_)(?:s|season[ ._]?)\d{1,2}(?:\b|_)))",
+    ))
+    .expect("BEHIND_NO_YEAR regex is valid")
 });
 
 /// The folder of season 19: `Season 19/`, `S19/`.
@@ -166,6 +169,9 @@ mod tests {
             "The Harbor War 1914-1918.mkv",
             "Night Ferry 1912.04.15.mkv",
             "Night Ferry 1917 S01E05.mkv",
+            "Night.Ferry.1917.S01.1080p.WEB.x264-GRP",
+            "Night_Ferry_1917_S01_1080p",
+            "Night Ferry 1917 Season 1/05.mkv",
             "Night Ferry 1x05 1917.mkv",
             "Night Ferry 1917 1x05.mkv",
             "Night Ferry/season_19/Night Ferry 1910.mkv",

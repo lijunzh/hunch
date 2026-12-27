@@ -880,24 +880,23 @@ fn dir_contains_media_inner(dir: &Path, depth: usize) -> bool {
 ///   from the batch-root cache. (#208)
 /// - **Films** (`movies`, `films`) — a show's films have titles of their own.
 fn is_inheritance_blocking_dir(name: &str) -> bool {
-    // Packs put dots, underscores or brackets around a name to have it listed first.
-    let name = name.trim_matches(|c: char| !c.is_alphanumeric());
-    matches!(
-        name.to_ascii_lowercase().as_str(),
-        "sample"
-            | "samples"
-            | "subs"
-            | "subtitles"
-            | "featurettes"
-            | "extras"
-            | "extra"
-            | "specials"
-            | "bonus"
-            | "movie"
-            | "movies"
-            | "film"
-            | "films"
-    )
+    const FOR_EXTRAS: &[&str] = &["extras", "extra", "featurettes", "bonus"];
+    const OTHERS: &[&str] = &[
+        "sample",
+        "samples",
+        "subs",
+        "subtitles",
+        "specials",
+        "movie",
+        "movies",
+        "film",
+        "films",
+    ];
+    let is_in = |names: &[&str], name: &str| names.iter().any(|n| n.eq_ignore_ascii_case(name));
+    // Packs put dots, underscores or brackets around a name to have it listed first. The library
+    // knows only a folder for extras by such a name, so files in `_Sample/` need the title.
+    let is_decoration = |c: char| c.is_whitespace() || "._[](){}".contains(c);
+    is_in(OTHERS, name) || is_in(FOR_EXTRAS, name.trim_matches(is_decoration))
 }
 
 #[cfg(all(test, unix))]
