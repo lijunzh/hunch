@@ -21,6 +21,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- What stands behind an album's format is no longer part of its name:
+  `Harbor Lights - Night Ferry [FLAC] [Marlow]` is the album "Night Ferry".
 - More ways to say how a song is stored are left out of titles and albums: `(MP3_160K)`,
   `[MP3@320kbps]` and `(Upsampled FLAC 24_96)`.
 - `Slowed`, `Sped Up`, `slowed + reverb` and `TikTok Version` behind a dash say which

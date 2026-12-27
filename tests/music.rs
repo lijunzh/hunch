@@ -186,6 +186,68 @@ fn an_album_keeps_a_title_that_looks_like_a_tag() {
 }
 
 #[test]
+fn what_stands_behind_an_albums_format_is_not_in_its_name() {
+    for (path, year) in [
+        (
+            "Harbor Lights - Night Ferry [FLAC] [Marlow]/03 - Low Tide.flac",
+            None,
+        ),
+        (
+            "Harbor Lights - Night Ferry (FLAC) [Marlow]/03 - Low Tide.flac",
+            None,
+        ),
+        (
+            "Harbor Lights - Night Ferry [mp3@320] (Marlow)/03 - Low Tide.mp3",
+            None,
+        ),
+        (
+            "Harbor Lights - Night Ferry [MP3 320 kbps] Marlow/03 - Low Tide.mp3",
+            None,
+        ),
+        (
+            "(2017) Harbor Lights - Night Ferry [FLAC] [Marlow]/03 - Low Tide.flac",
+            Some(2017),
+        ),
+    ] {
+        let song = hunch(path);
+        assert_eq!(song.artist(), Some("Harbor Lights"), "{path}");
+        assert_eq!(song.album(), Some("Night Ferry"), "{path}");
+        assert_eq!(song.year(), year, "{path}");
+    }
+}
+
+#[test]
+fn an_album_keeps_what_is_not_behind_its_format() {
+    let song = |name: &str| hunch(&format!("{name}/03 - Low Tide.flac"));
+    let plain = song("Harbor Lights - Night Ferry [FLAC]");
+    assert_eq!(plain.album(), Some("Night Ferry"));
+
+    let year = song("Harbor Lights - Night Ferry (2017) [FLAC] [Marlow]");
+    assert_eq!(
+        (year.album(), year.year()),
+        (Some("Night Ferry"), Some(2017))
+    );
+
+    let alone = hunch("Harbor Lights - Night Ferry [FLAC] [Marlow]");
+    assert_eq!(
+        (alone.artist(), alone.album()),
+        (Some("Harbor Lights"), Some("Night Ferry"))
+    );
+
+    let edition = song("Harbor Lights - Night Ferry [FLAC] (Deluxe Edition)");
+    assert_eq!(
+        (edition.album(), edition.edition()),
+        (Some("Night Ferry"), Some("Deluxe Edition"))
+    );
+
+    let live = song("Harbor Lights - Night Ferry (Live) [FLAC]");
+    assert_eq!(live.album(), Some("Night Ferry (Live)"));
+
+    let no_format = song("Harbor Lights - Night Ferry [Marlow]");
+    assert_eq!(no_format.album(), Some("Night Ferry [Marlow]"));
+}
+
+#[test]
 fn a_film_or_show_can_name_its_sound() {
     for name in [
         "Night Ferry 2017 1080p BluRay FLAC x264",

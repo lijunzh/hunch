@@ -210,6 +210,10 @@ static LAST_BRACKET: LazyLock<Regex> = LazyLock::new(|| {
     regex(r"[\s._-]*(?:\((?P<round>[^()]*)\)|[\[{](?P<square>[^\[\]{}]*)[\]}])[\s._-]*$")
 });
 
+/// Something in brackets anywhere in a name.
+static BRACKET: LazyLock<Regex> =
+    LazyLock::new(|| regex(r"[\s._-]*(?:\((?P<round>[^()]*)\)|[\[{](?P<square>[^\[\]{}]*)[\]}])"));
+
 /// Which release of an album it is: `(Deluxe Edition)`, `(2011 Remaster)`.
 static EDITION: LazyLock<Regex> = LazyLock::new(|| {
     regex(r"(?i)\b(?:edition|deluxe|expanded|remaster(?:ed)?|reissue|anniversary)\b")
@@ -694,7 +698,7 @@ impl AlbumName {
             name.drop_tags(path);
         }
         name.find_year(path, tags);
-        name.drop_tags(path);
+        name.drop_after_format(path);
         name
     }
 
@@ -734,6 +738,20 @@ impl AlbumName {
             let start = self.title.start;
             self.disc = Some((start + disc.start()..start + disc.end(), number));
             self.title.end = start + all.start();
+        }
+    }
+
+    /// Drop what stands behind a format: `[FLAC] [Marlow]`, `[MP3 320 kbps] Marlow`.
+    fn drop_after_format(&mut self, path: &str) {
+        loop {
+            self.drop_tags(path);
+            let Some((start, end)) = last_format(path, &self.title) else {
+                break;
+            };
+            let old_end = self.title.end;
+            self.editions.extend(editions(path, end..old_end));
+            self.title.end = start;
+            self.has_format = true;
         }
     }
 
@@ -887,6 +905,24 @@ fn last_bracket(path: &str, name: &Range<usize>) -> Option<(usize, Range<usize>)
     let start = name.start + bracket.get(0)?.start();
     let inner = name.start + inner.start()..name.start + inner.end();
     (!path[name.start..start].trim().is_empty()).then_some((start, inner))
+}
+
+/// Where the last bracketed format in a name starts and ends: `[FLAC]`, `(FLAC)`.
+fn last_format(path: &str, name: &Range<usize>) -> Option<(usize, usize)> {
+    let text = &path[name.clone()];
+    BRACKET
+        .captures_iter(text)
+        .filter_map(|found| {
+            let inner = found.name("round").or_else(|| found.name("square"))?;
+            if !FORMAT.is_match(&text[inner.start()..inner.end()]) {
+                return None;
+            }
+            let all = found.get(0)?;
+            Some((name.start + all.start(), name.start + all.end()))
+        })
+        .filter(|(start, _)| !path[name.start..*start].trim().is_empty())
+        .filter(|(_, end)| dashes(path, &(*end..name.end)).is_empty())
+        .last()
 }
 
 /// The two sides of the first dash in a name.
