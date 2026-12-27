@@ -21,6 +21,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- A tag that begins with a number doesn't end a range of episodes: `Episode 4 - 720p` and
+  `Episode 4 - 5.1` are episode 4, no longer a film and episodes 4 and 5. A size behind
+  the episode, as in `S01E04 - 1.4GB`, is no longer its title.
 - An extra in a multi-season pack now takes the season from its own name or
   the nearest season folder. Without either, it still belongs to the whole pack.
 - The sample of a whole season, such as `Dark.Harbor.S03.Sample.mkv`, is an extra, no
