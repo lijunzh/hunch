@@ -19,6 +19,11 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- The sample of a whole season, such as `Dark.Harbor.S03.Sample.mkv`, is an extra, no
+  longer an episode.
+
 ## [2.15.0] - 2026-12-27
 
 Reads albums by name as music, and titles of songs from YouTube, extras of anime discs and packs of seasons better. The confidence says how sure hunch is of a title. Apps that compare `subtitle_language` with codes such as `en` have to compare it with names. `--old-core` is gone.
