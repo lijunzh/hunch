@@ -11,7 +11,46 @@
 //! [`classify_dimensions`] then turns the height of a cropped picture into
 //! its class: `1920x804` is 1080p.
 
+use std::sync::LazyLock;
+
 use crate::matcher::span::{MatchSpan, Property};
+use crate::priority;
+
+/// A width and height with a space around the `x`, or with the sign `×`:
+/// `1920 x 1080`, `1920×800`. The TOML rules only see one word at a time.
+static SPACED_DIMENSIONS: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(r"[0-9]{3,4}\s*[xX×*]\s*[0-9]{3,4}").expect("SPACED_DIMENSIONS is valid")
+});
+
+/// Find the pictures sized with spaces or `×`, and name them by their class,
+/// as [`classify_dimensions`] names the ones with no spaces.
+pub fn find_matches(input: &str) -> Vec<MatchSpan> {
+    let bytes = input.as_bytes();
+    let mut matches = Vec::new();
+    for found in SPACED_DIMENSIONS.find_iter(input) {
+        let (start, end) = (found.start(), found.end());
+        let text = found.as_str();
+        // A plain `1920x1080` is the TOML rules' job; a digit next to it is a longer number.
+        let is_spaced = text.contains(|c: char| c.is_whitespace() || c == '×');
+        let is_whole = (start == 0 || !bytes[start - 1].is_ascii_digit())
+            && (end >= bytes.len() || !bytes[end].is_ascii_digit());
+        let Some((width, height)) = dimensions(text) else {
+            continue;
+        };
+        if is_spaced && is_whole && !matches!(height, 264..=266) {
+            let value = match class_of(width.max(height), width.min(height)) {
+                Some(class) => format!("{class}p"),
+                None if STANDARD_HEIGHTS.contains(&height) => format!("{height}p"),
+                None => continue,
+            };
+            matches.push(
+                MatchSpan::new(start, end, Property::ScreenSize, value)
+                    .with_priority(priority::PATTERN),
+            );
+        }
+    }
+    matches
+}
 
 /// Heights that are resolutions of their own.
 const STANDARD_HEIGHTS: &[u32] = &[
@@ -34,8 +73,8 @@ const CLASSES: &[(u32, u32)] = &[
 
 /// The width and height in `1920x804`.
 fn dimensions(text: &str) -> Option<(u32, u32)> {
-    let (width, height) = text.split_once(['x', 'X', '*'])?;
-    Some((width.parse().ok()?, height.parse().ok()?))
+    let (width, height) = text.split_once(['x', 'X', '*', '×'])?;
+    Some((width.trim().parse().ok()?, height.trim().parse().ok()?))
 }
 
 /// The class of a picture that lost its black bars, at the top and bottom
