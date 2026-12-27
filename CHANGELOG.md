@@ -125,6 +125,15 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   In front of another bracket the number is still the track: `12 (Intro).mp3` is
   track 12, "(Intro)".
 
+- `cd1.02.Low.Tide.mp3` is track 2 of disc 1, no longer a film called "02 Low Tide". A song
+  that ends in `.opus` always has the `audio_codec` "Opus".
+
+### Removed
+
+- **`hunch --old-core` and `Pipeline::with_old_core()`,** the hidden way back to how 2.13.0
+  read films and shows. They were announced for 2.14.0 only. Nothing changes for films and
+  shows without them.
+
 ## [2.14.0] - 2026-12-25
 
 Tells titles from tags in a new way, which reads more real films and shows right. `--type` now takes `movie` and `episode`, too.

@@ -21,7 +21,7 @@ pub(crate) fn title(
 ) -> Option<TitleExtraction> {
     let place = &division.title;
     let fn_start = crate::filename_start(input);
-    let folder = folder_with_title(input, fn_start, matches);
+    let folder = folder_with_title(input, matches);
     let first = matches
         .iter()
         .filter(|m| m.start >= fn_start && !m.is_extension)

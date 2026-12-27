@@ -4246,6 +4246,20 @@
   track: 3
   type: music
 
+? cd1.02.Low.Tide.mp3
+: title: Low Tide
+  disc: 1
+  track: 2
+  type: music
+
+? Harbor Lights/Night Ferry (2017)/Low Tide.opus
+: title: Low Tide
+  artist: Harbor Lights
+  album: Night Ferry
+  year: 2017
+  audio_codec: Opus
+  type: music
+
 # Plex's form for the second disc, and a folder for it.
 ? Harbor Lights/Night Ferry (2017)/203 - Low Tide.flac
 ? Harbor Lights/Night Ferry (2017)/2-03 Low Tide.flac
