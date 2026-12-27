@@ -213,6 +213,43 @@ fn an_album_keeps_a_title_that_looks_like_a_tag() {
 }
 
 #[test]
+fn a_number_like_an_audio_format_can_be_an_album_name() {
+    for (folder, album) in [("24K", "24K"), ("100k", "100k"), ("12_22", "12 22")] {
+        let path = format!("Harbor Lights/{folder}/03 - Low Tide.flac");
+        let song = hunch(&path);
+        assert_eq!(song.artist(), Some("Harbor Lights"), "{path}");
+        assert_eq!(song.album(), Some(album), "{path}");
+        assert_eq!(song.title(), Some("Low Tide"), "{path}");
+    }
+
+    let song = hunch("Harbor Lights - 24K (2017)/03 - Low Tide.flac");
+    assert_eq!(song.album(), Some("24K"));
+    assert_eq!(song.year(), Some(2017));
+    let song = hunch("Harbor Lights - Low Tide (MP3_160K).mp3");
+    assert_eq!(song.title(), Some("Low Tide"));
+}
+
+#[test]
+fn audio_format_folders_are_not_album_names() {
+    for folder in [
+        "128k", "160K", "192k", "256K", "320k", "320", "FLAC", "16-44.1", "24_96", "24_192",
+    ] {
+        let path = format!("Harbor Lights/Night Ferry/{folder}/03 - Low Tide.flac");
+        let song = hunch(&path);
+        assert_eq!(song.artist(), Some("Harbor Lights"), "{path}");
+        assert_eq!(song.album(), Some("Night Ferry"), "{path}");
+    }
+    for folder in ["320k", "FLAC"] {
+        let path = format!("Harbor Lights/{folder}/03 - Low Tide.flac");
+        let song = hunch(&path);
+        assert_eq!(song.album(), Some("Harbor Lights"), "{path}");
+    }
+    let song = hunch("FLAC/Harbor Lights/Night Ferry/03 - Low Tide.flac");
+    assert_eq!(song.artist(), Some("Harbor Lights"));
+    assert_eq!(song.album(), Some("Night Ferry"));
+}
+
+#[test]
 fn what_stands_behind_an_albums_format_is_not_in_its_name() {
     for (path, year) in [
         (
