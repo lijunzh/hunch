@@ -28,6 +28,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 - `Slowed`, `Sped Up`, `slowed + reverb` and `TikTok Version` behind a dash say which
   version of a song it is, as `Acoustic` does: `Low Tide - Slowed.flac` is called "Low Tide -
   Slowed", no longer "Slowed" by "Low Tide".
+- An album called `÷` or `+` keeps its artist in names such as `Harbor Lights - ÷ (2017)`,
+  both as a song's folder and on its own with a format like `[FLAC]`.
 - A range of years at the end of an album's folder name stays in its title:
   `Best 1991 - 2004` now gives that album, without a release year, as `Best 1991-2004` did.
 - A tag that begins with a number doesn't end a range of episodes: `Episode 4 - 720p` and
