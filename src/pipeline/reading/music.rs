@@ -1094,7 +1094,7 @@ fn read_number(
     };
     // In `22 (Live) [Lyrics]` the number is the title. Leave the brackets for
     // read_song to decide which ones belong to it. In `12 (Intro)` it is the track,
-    // because a song can be called "Intro".
+    // because a song can be called "Intro", or "Long Live".
     if word == 0 && number.has_name && !number.is_set_off() && !number.digits.starts_with('0') {
         let mut bare = name.clone();
         let mut first = "";
@@ -1102,7 +1102,8 @@ fn read_number(
             bare.end = end;
             first = &path[inner];
         }
-        let is_label = UPLOAD.is_match(first) || VERSION.is_match(first);
+        let is_version = VERSION.is_match(first) && ONLY_VERSION.is_match(first);
+        let is_label = is_version || UPLOAD.is_match(first);
         if is_label && &path[bare] == number.digits {
             return false;
         }
@@ -1984,6 +1985,7 @@ mod tests {
             ("Harbor Lights/03 - Low Tide.mp3", "3", "Low Tide"),
             ("Harbor Lights/03 - (Intro).mp3", "3", "(Intro)"),
             ("Harbor Lights/12 (Intro).mp3", "12", "(Intro)"),
+            ("Harbor Lights/12 (Long Live).mp3", "12", "(Long Live)"),
             (
                 "Harbor Lights/Night Ferry (2017)/12 [Intro] [Live].mp3",
                 "12",
