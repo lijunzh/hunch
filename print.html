@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-dbf1bbdc.js";
+            window.path_to_searchindex_js = "searchindex-1cc33de7.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-a419962a.js"></script>
@@ -937,7 +937,7 @@ name and what you expected are enough.</p>
 <h2 id="how-accurate-hunch-is"><a class="header" href="#how-accurate-hunch-is">How accurate hunch is</a></h2>
 <p>On 226 names that it isn’t tuned on, hunch gets <strong>88.9%</strong> completely right: the
 title, and the season, episode, date or year (December 2026, hunch
-v2.14.0). The names come from the parser tests of
+v2.15.0). The names come from the parser tests of
 <a href="https://github.com/Sonarr/Sonarr">Sonarr</a> and
 <a href="https://github.com/Radarr/Radarr">Radarr</a>, so many are hard cases. They are only
 counted, never read to fix something.</p>
@@ -948,13 +948,13 @@ show, type, season and episode for an episode. The names aren’t published.</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Names completely right</th><th style="text-align: right">Names</th><th style="text-align: right">hunch 2.14.0</th><th style="text-align: right">hunch 2.13.0</th><th style="text-align: right">guessit 4.5.5</th></tr>
+<tr><th>Names completely right</th><th style="text-align: right">Names</th><th style="text-align: right">hunch 2.15.0</th><th style="text-align: right">hunch 2.14.0</th><th style="text-align: right">guessit 4.5.5</th></tr>
 </thead>
 <tbody>
-<tr><td>Films</td><td style="text-align: right">197,838</td><td style="text-align: right"><strong>89.3%</strong></td><td style="text-align: right">88.2%</td><td style="text-align: right">88.2%</td></tr>
-<tr><td>Episodes</td><td style="text-align: right">80,742</td><td style="text-align: right"><strong>89.4%</strong></td><td style="text-align: right">87.3%</td><td style="text-align: right">89.1%</td></tr>
-<tr><td>Films, with the <a href="#if-you-know-the-type">type</a> given</td><td style="text-align: right">197,838</td><td style="text-align: right"><strong>89.6%</strong></td><td style="text-align: right"></td><td style="text-align: right">88.8%</td></tr>
-<tr><td>Episodes, with the type given</td><td style="text-align: right">80,742</td><td style="text-align: right"><strong>90.5%</strong></td><td style="text-align: right"></td><td style="text-align: right">89.4%</td></tr>
+<tr><td>Films</td><td style="text-align: right">197,838</td><td style="text-align: right"><strong>89.9%</strong></td><td style="text-align: right">89.3%</td><td style="text-align: right">88.2%</td></tr>
+<tr><td>Episodes</td><td style="text-align: right">80,742</td><td style="text-align: right"><strong>89.7%</strong></td><td style="text-align: right">89.4%</td><td style="text-align: right">89.1%</td></tr>
+<tr><td>Films, with the <a href="#if-you-know-the-type">type</a> given</td><td style="text-align: right">197,838</td><td style="text-align: right"><strong>90.0%</strong></td><td style="text-align: right">89.6%</td><td style="text-align: right">88.8%</td></tr>
+<tr><td>Episodes, with the type given</td><td style="text-align: right">80,742</td><td style="text-align: right"><strong>90.9%</strong></td><td style="text-align: right">90.5%</td><td style="text-align: right">89.4%</td></tr>
 </tbody>
 </table>
 </div>
@@ -996,7 +996,7 @@ of guessit. The times are processor time on an M4 Max, without the start of the
 program. <code>python3 .github/scripts/exam.py &lt;hunch program&gt; &lt;guessit program&gt;</code>
 repeats the first row.</p>
 <p>hunch passes <strong>1,329 of the 1,629 cases (81.6%)</strong> in the test suite of guessit
-v4.5.5 (December 2026, hunch v2.14.0). By property:</p>
+v4.5.5 (December 2026, hunch v2.15.0). By property:</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -1005,11 +1005,11 @@ v4.5.5 (December 2026, hunch v2.14.0). By property:</p>
 <tbody>
 <tr><td><code>video_codec</code></td><td>98.4%</td></tr>
 <tr><td><code>source</code></td><td>97.0%</td></tr>
-<tr><td><code>type</code></td><td>96.3%</td></tr>
+<tr><td><code>type</code></td><td>96.4%</td></tr>
 <tr><td><code>season</code></td><td>95.6%</td></tr>
-<tr><td><code>episode</code></td><td>95.4%</td></tr>
+<tr><td><code>episode</code></td><td>95.6%</td></tr>
 <tr><td><code>release_group</code></td><td>91.3%</td></tr>
-<tr><td><code>title</code></td><td>91.7%</td></tr>
+<tr><td><code>title</code></td><td>91.6%</td></tr>
 <tr><td><code>episode_title</code></td><td>81.5%</td></tr>
 <tr><td><code>subtitle_language</code></td><td>76.9%</td></tr>
 </tbody>
