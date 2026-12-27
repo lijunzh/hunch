@@ -5510,3 +5510,32 @@
   season: 1
   release_group: GRP
   type: episode
+
+# A tag that begins with a number doesn't end a range of episodes.
+? Dark Harbor - Episode 4 - 720p.mkv
+? Dark Harbor Episode 4 - 480p x264.mkv
+? Dark Harbor Episode 4 - 5.1 x264.mkv
+? Dark Harbor - Episode 4 - 23.976fps.mkv
+? Dark Harbor - Episode 4 720p.mkv
+? Dark Harbor Ep 4 - 720p.mkv
+: title: Dark Harbor
+  episode: 4
+  type: episode
+
+? Dark Harbor - Episode 4 - 1.4GB.mkv
+: title: Dark Harbor
+  episode: 4
+  size: 1.4GB
+  type: episode
+
+? Dark Harbor - Episode 4-6.mkv
+? Dark Harbor - Episode 4 - 6.mkv
+: title: Dark Harbor
+  episode: [4, 5, 6]
+  type: episode
+
+? Dark Harbor - Episode 4 - Fog 720p.mkv
+: title: Dark Harbor
+  episode: 4
+  episode_title: Fog
+  type: episode

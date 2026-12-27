@@ -111,6 +111,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   `Yoru no Aka Fune`.
 - A size, a frame rate or `5.1` behind a dash is no episode:
   `Night Ferry (2017) 720p - HDRip - x264 - 1.4GB.mkv` is a film.
+- A tag that begins with a number doesn't end a range of episodes: `Episode 4 - 720p` and
+  `Episode 4 - 5.1` are episode 4, no longer a film and episodes 4 and 5. A size behind
+  the episode, as in `S01E04 - 1.4GB`, is no longer its title.
 - A sample with only a group in brackets, such as `Night Ferry (2017)/sample[ABC].mkv`,
   gets the title of its folder and no longer the group.
 - `S01E04B`, `SE01E04`, the German `S1F4`, `Episodul 4` and `EPS 4` are episodes.

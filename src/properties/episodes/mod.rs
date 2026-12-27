@@ -1071,13 +1071,18 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
     // "Episode 1" / "Episodes 1-12".
     if !has_property(matches, Property::Episode) {
         for cap in EPISODE_WORD.captures_iter(input) {
-            let full = cap.get(0).expect("group 0 always present");
+            // `Episode 4 - 5.1` is one episode and a tag.
+            let ep_end = cap
+                .name("ep_end")
+                .filter(|end| !SIZE_OR_RATE.is_match(&input[end.start()..]));
+            let last = ep_end.or(cap.name("episode"));
+            let full = cap.get(0).expect("group 0 always present").start()
+                ..last.expect("episode always present").end();
             let ep_start: u32 = parse_num(&cap, "episode").parse().unwrap_or(0);
             // `10 Eps 2015` and `All Eps 2015` count nothing, and `eps1.4_low.tide` is a title.
             let is_digit = |c: char| c.is_ascii_digit();
-            let (before, behind) = (&input[..full.start()], &input[full.end()..]);
-            if full
-                .as_str()
+            let (before, behind) = (&input[..full.start], &input[full.end..]);
+            if input[full.clone()]
                 .get(..3)
                 .is_some_and(|word| word.eq_ignore_ascii_case("eps"))
                 && (ep_start > 999
@@ -1093,31 +1098,21 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
             // `The Quiet Episode 2012` is a film from 2012. With a season or
             // a range the number is an episode.
             if (1920..=2039).contains(&ep_start)
-                && cap.name("ep_end").is_none()
+                && ep_end.is_none()
                 && !has_property(matches, Property::Season)
             {
                 continue;
             }
-            let ep_end = cap
-                .name("ep_end")
-                .and_then(|m| m.as_str().parse::<u32>().ok());
-            if let Some(end) = ep_end {
+            if let Some(end) = ep_end.and_then(|m| m.as_str().parse::<u32>().ok()) {
                 if end > ep_start {
                     let used = matches.len();
-                    matches.extend(episode_range(
-                        ep_start,
-                        end,
-                        full.start(),
-                        full.end(),
-                        2,
-                        used,
-                    ));
+                    matches.extend(episode_range(ep_start, end, full.start, full.end, 2, used));
                 }
             } else {
                 matches.push(
                     MatchSpan::new(
-                        full.start(),
-                        full.end(),
+                        full.start,
+                        full.end,
                         Property::Episode,
                         ep_start.to_string(),
                     )

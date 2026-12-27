@@ -139,6 +139,7 @@ fn extract_episode_title_in_segment(
         Property::FrameRate,
         Property::ColorDepth,
         Property::VideoProfile,
+        Property::Size,
     ];
 
     // Find first stopping tech property (including non-suspicious Other).

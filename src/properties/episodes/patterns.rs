@@ -69,7 +69,7 @@ pub(super) static EP_ONLY: LazyLock<Regex> = LazyLock::new(|| {
 /// Episode 1, Episode.01, and with any separator `Episodul 1`, `EPS 1`.
 pub(super) static EPISODE_WORD: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)(?<![a-z])(?:Episodes?\s*\.?\s*|(?:Episod(?:ul)?|EPS)[\s._-]*)(?P<episode>\d{1,4})(?:\s*[-~]\s*(?P<ep_end>\d{1,4}))?(?![a-z0-9])",
+        r"(?i)(?<![a-z])(?:Episodes?\s*\.?\s*|(?:Episod(?:ul)?|EPS)[\s._-]*)(?P<episode>\d{1,4})(?:\s*[-~]\s*(?P<ep_end>\d{1,4}))?(?P<end>[^a-z0-9]|$)",
     )
 });
 
