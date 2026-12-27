@@ -4252,6 +4252,13 @@
   track: 2
   type: music
 
+# A podcast's number needs no marker.
+? Podcasts/Harbor Talk/Harbor.Talk.12.mp3
+? Podcasts/Harbor Talk/Harbor.Talk.Ep.12.mp3
+: title: Harbor Talk
+  episode: 12
+  type: episode
+
 ? Harbor Lights/Night Ferry (2017)/Low Tide.opus
 : title: Low Tide
   artist: Harbor Lights

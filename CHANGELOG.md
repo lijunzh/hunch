@@ -125,8 +125,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   In front of another bracket the number is still the track: `12 (Intro).mp3` is
   track 12, "(Intro)".
 
-- `cd1.02.Low.Tide.mp3` is track 2 of disc 1, no longer a film called "02 Low Tide". A song
-  that ends in `.opus` always has the `audio_codec` "Opus".
+- `cd1.02.Low.Tide.mp3` is track 2 of disc 1, no longer a film called "02 Low Tide". Songs that
+  end in `.opus` have the `audio_codec` "Opus".
 
 ### Removed
 

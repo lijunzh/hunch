@@ -45,7 +45,7 @@ match = '(?i)^extended[- .]?(?:cut|edition)$'
 value = "Extended"
 
 [[patterns]]
-# Final Cut. A film can be called that too; the zone rules tell them apart.
+# Final Cut. A film can be called that too; pipeline/reading/films/words.rs tells them apart.
 match = '(?i)^final[- .]?cut$'
 value = "Final Cut"
 
