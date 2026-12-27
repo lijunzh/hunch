@@ -3,13 +3,12 @@
 # previews, commercials, specials) that should be classified as
 # type: "episode" rather than type: "movie".
 #
-# Matched unrestricted because they commonly appear inside CJK bracket
+# These commonly appear inside CJK bracket
 # filenames: [Group][Title][NCED1][1080P]...
 #
 # All entries are case-sensitive (exact_sensitive) to avoid false positives
 # with title words (e.g., "Op" as a name vs "OP" as Opening).
 property = "episode_details"
-zone_scope = "unrestricted"
 
 [exact_sensitive]
 # Non-Credit Opening/Ending (anime BD extras)
