@@ -60,7 +60,10 @@ Reads albums by name as music, and titles of songs from YouTube, extras of anime
 - **A number from 1900 to 1919 behind a title is a film's year,** also without round
   brackets: `Dark.Harbor.1910.mkv` is a film from 1910 and no longer season 19,
   episode 10. In a folder `Season 19/` it stays an episode, and in front of a season
-  (`Dark.Harbor.1917.S01`) a part of the title.
+  (`Dark.Harbor.1917.S01`) a part of the title. **What reads worse:** an album called
+  like such a year, with a bracket behind it, loses its artist, as those called `1984`
+  already did: songs in `Harbor Lights - 1917 (Original Motion Picture Soundtrack)/` are
+  on the album "Harbor Lights" from 1917. That is rare, 4 of about 244,000 real albums.
 - **`_confidence` and `confidence()` say how sure hunch is of the title and the type,**
   instead of counting tags. No other field changes. An app that acts on it sees:
   - **More `high`** (78% instead of 47% of 276,633 real names, 95.5% of them right):
