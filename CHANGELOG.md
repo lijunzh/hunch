@@ -19,6 +19,11 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Added
+
+- Subtitle files with suffixes such as `.en.forced.srt`, `.en.sdh.srt` or `.cc.srt` now say
+  `Forced Subtitles` or `Hearing Impaired` in `other`. The title and language are read as before.
+
 ### Fixed
 
 - What stands behind an album's format is no longer part of its name:

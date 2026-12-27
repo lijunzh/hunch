@@ -71,6 +71,8 @@ struct TitleHint {
 /// what people add to the title of a video.
 struct Prepared<'a> {
     path: Cow<'a, str>,
+    /// What the flags taken from a subtitle file say about it.
+    subtitle_flags: Vec<&'static str>,
     /// The path of a video with what was taken away.
     before: Option<String>,
 }
@@ -221,13 +223,18 @@ fn prepare<'a>(
     input: &'a str,
     beside: impl Iterator<Item = &'a str>,
 ) -> Prepared<'a> {
-    let path = without_flags(limit_input(input));
+    let (path, subtitle_flags) = without_flags(limit_input(input));
     match clutter::without_clutter(&path, beside, |name| pass1(finder, name, given).0) {
         Some(cleaned) => Prepared {
             path: Cow::Owned(cleaned.path),
+            subtitle_flags,
             before: Some(cleaned.before),
         },
-        None => Prepared { path, before: None },
+        None => Prepared {
+            path,
+            subtitle_flags,
+            before: None,
+        },
     }
 }
 
@@ -248,6 +255,9 @@ fn with_what_was_said(
     mut result: HunchResult,
     input: &Prepared<'_>,
 ) -> HunchResult {
+    for &flag in &input.subtitle_flags {
+        result.set(Property::Other, flag);
+    }
     let Some(before) = &input.before else {
         return result;
     };
