@@ -509,7 +509,7 @@ fn pass2(
     folder_years::keep_own_year(input, extra.is_some(), all_matches);
 
     // Outer season markers still end folder titles, but only the closest season counts.
-    if media_type == "episode"
+    if matches!(media_type, "episode" | "extra")
         && fn_start != 0
         && let Some(start) = closest_season_start(input, all_matches)
     {

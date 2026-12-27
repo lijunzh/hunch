@@ -71,6 +71,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- An extra in a multi-season pack now takes the season from its own name or
+  the nearest season folder. Without either, it still belongs to the whole pack.
 - Extras in a folder with dots, underscores or brackets around its name, such as
   `...Extras`, `_Extras` or `[Extras]`, are extras of the film or show above it, as in
   `Extras`. Before, they were films or episodes.
