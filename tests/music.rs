@@ -323,3 +323,24 @@ fn an_uncertain_song_has_no_hint() {
     assert!(stderr("Night Ferry.mkv").contains("Low confidence"));
     assert_eq!(stderr("Low Tide.mp3"), "");
 }
+
+/// A `.strm` file is read as the song it stands for when told music, with the album and the
+/// bracket of its title. Without that, its name is an episode's.
+#[test]
+fn a_strm_file_is_read_as_a_song_when_told_music() {
+    let song_of = |found: &hunch::HunchResult| {
+        let text = [found.artist(), found.album(), found.title()];
+        (text.map(|text| text.map(str::to_string)), found.track())
+    };
+    let flac = "Harbor Lights/Night Ferry/03 - Low Tide (Live).flac";
+    let strm = "Harbor Lights/Night Ferry/03 - Low Tide (Live).strm";
+    let told = hunch::hunch_as(strm, MediaType::Music);
+    assert_eq!(song_of(&told), song_of(&hunch::hunch_as(flac, MediaType::Music)));
+    assert_eq!(told.album(), Some("Night Ferry"));
+    assert_eq!(told.title(), Some("Low Tide (Live)"));
+    assert_eq!(told.track(), Some(3));
+    assert_eq!(told.media_type(), Some(MediaType::Music));
+
+    let episode = hunch("Night Ferry/Season 1/03 - Low Tide.strm");
+    assert!(episode.is_episode() && !episode.is_music());
+}

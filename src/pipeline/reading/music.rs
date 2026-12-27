@@ -385,6 +385,18 @@ pub(crate) fn ending(path: &str) -> Option<&str> {
     (is_sound && !is_word && stem != "theme").then_some(ending)
 }
 
+/// The ending of a `.strm` file: a small text file with an address in it, which a media server
+/// keeps beside songs. Its name looks like an episode's, so it is a song only when told music.
+pub(crate) fn stream_ending(path: &str) -> Option<&str> {
+    let (_, ending) = path[crate::filename_start(path)..].rsplit_once('.')?;
+    ending.eq_ignore_ascii_case("strm").then_some(ending)
+}
+
+/// The ending that a song's name is read without, sound file or `.strm`.
+fn song_ending(path: &str) -> Option<&str> {
+    ending(path).or_else(|| stream_ending(path))
+}
+
 /// What hunch says about a song. `tags` are the matches in its path; those about the sound
 /// count, unless they are in a title.
 pub(crate) fn result(path: &str, tags: Vec<MatchSpan>) -> HunchResult {
@@ -406,7 +418,7 @@ pub(crate) fn result(path: &str, tags: Vec<MatchSpan>) -> HunchResult {
     };
     let mut of_sound: Vec<_> = tags.into_iter().filter(is_of_sound).collect();
     found.append(&mut of_sound);
-    if let Some(ending) = ending(path) {
+    if let Some(ending) = song_ending(path) {
         let start = path.len() - ending.len();
         let container = ending.to_lowercase();
         found.push(
@@ -423,7 +435,7 @@ pub(crate) fn result(path: &str, tags: Vec<MatchSpan>) -> HunchResult {
 fn read(path: &str, tags: &[MatchSpan]) -> Reading {
     let mut reading = Reading::default();
     let (folders, mut file) = names(path);
-    if let Some(ending) = ending(path) {
+    if let Some(ending) = song_ending(path) {
         file.end -= ending.len() + 1;
     }
     // `Low Tide.mp4.mp3`, but not `Low Tide feat.RM.mp3`
