@@ -323,3 +323,48 @@ fn an_uncertain_song_has_no_hint() {
     assert!(stderr("Night Ferry.mkv").contains("Low confidence"));
     assert_eq!(stderr("Low Tide.mp3"), "");
 }
+
+#[test]
+fn slowed_sped_up_and_tiktok_version_stay_in_the_title() {
+    for (path, want_title) in [
+        ("Low Tide - Slowed.flac", "Low Tide - Slowed"),
+        ("Low Tide - Sped Up.flac", "Low Tide - Sped Up"),
+        (
+            "Low Tide - slowed + reverb.flac",
+            "Low Tide - slowed + reverb",
+        ),
+        (
+            "Low Tide - TikTok Version.flac",
+            "Low Tide - TikTok Version",
+        ),
+        ("Low Tide - Acoustic.flac", "Low Tide - Acoustic"),
+    ] {
+        let song = hunch(path);
+        assert_eq!(song.title(), Some(want_title), "title for {path}");
+        assert_eq!(song.artist(), None, "artist for {path}");
+    }
+
+    let in_album = hunch("Harbor Lights/Low Tide - Slowed/01 - Low Tide - Slowed.flac");
+    assert_eq!(in_album.artist(), Some("Harbor Lights"));
+    assert_eq!(in_album.album(), Some("Low Tide - Slowed"));
+    assert_eq!(in_album.title(), Some("Low Tide - Slowed"));
+
+    let live_album = hunch("Harbor Lights/Low Tide - Live/01 - Low Tide - Live.flac");
+    assert_eq!(live_album.artist(), Some("Harbor Lights"));
+    assert_eq!(live_album.album(), Some("Low Tide - Live"));
+    assert_eq!(live_album.title(), Some("Low Tide - Live"));
+
+    for (path, want_artist, want_title) in [
+        ("Slowed - Low Tide.mp3", "Slowed", "Low Tide"),
+        (
+            "Harbor Lights - Slowed Down.mp3",
+            "Harbor Lights",
+            "Slowed Down",
+        ),
+        ("Harbor Lights - Reverb.mp3", "Harbor Lights", "Reverb"),
+    ] {
+        let song = hunch(path);
+        assert_eq!(song.artist(), Some(want_artist), "artist for {path}");
+        assert_eq!(song.title(), Some(want_title), "title for {path}");
+    }
+}
