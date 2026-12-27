@@ -214,7 +214,12 @@ fn is_sample(input: &str, fn_start: usize, matches: &mut Vec<MatchSpan>) -> bool
     let bare = BARE_SAMPLE.captures(name).and_then(|cap| cap.get(1));
     let own = |m: &&MatchSpan| m.start >= fn_start;
     let is_tag = |m: &MatchSpan| TAGS.contains(&m.property);
-    let is_number = |m: &MatchSpan| matches!(m.property, Property::Year | Property::Episode);
+    let is_number = |m: &MatchSpan| {
+        matches!(
+            m.property,
+            Property::Year | Property::Season | Property::Episode
+        )
+    };
     let is_tag_at = |at: usize| {
         matches
             .iter()
