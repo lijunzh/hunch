@@ -143,3 +143,35 @@ fn issue_97_sample_synonyms_still_block_inheritance() {
         );
     }
 }
+
+/// Packs put dots or brackets around the folder's name to have it listed
+/// first or last (#479). It blocks inheritance like the plain name.
+#[test]
+fn issue_479_decorated_names_block_inheritance() {
+    for name in ["Extras", "...Extras", "_Featurettes", "[Bonus]"] {
+        let tmp = TempDir::new().expect("temp dir");
+        let root = tmp.path().join("tv");
+        let sub = root.join(name);
+        fs::create_dir_all(&sub).unwrap();
+        fs::write(root.join("Dark Harbor S01E01.mkv"), b"").unwrap();
+        fs::write(sub.join("On the Set.mkv"), b"").unwrap();
+
+        let output = Command::cargo_bin("hunch")
+            .expect("hunch binary")
+            .args(["--batch", root.to_str().unwrap(), "-r", "-j"])
+            .output()
+            .expect("hunch ran");
+        assert!(output.status.success());
+
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let line = stdout
+            .lines()
+            .find(|l| l.contains("On the Set.mkv"))
+            .unwrap_or_else(|| panic!("[{name}] On the Set.mkv missing from:\n{stdout}"));
+
+        assert!(
+            line.contains("\"title\":\"On the Set\""),
+            "[{name}] should block ancestor-title inheritance. Got: {line}",
+        );
+    }
+}

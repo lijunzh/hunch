@@ -70,6 +70,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- Extras in a folder with dots, underscores or brackets around its name, such as
+  `...Extras`, `_Extras` or `[Extras]`, are extras of the film or show above it, as in
+  `Extras`. Before, they were films or episodes.
 - A bracket with only `剧场版` or `劇場版` ("theatrical film") is no longer the title or part
   of the release group: `[MoonSubs][剧场版][Paper Boat][BDrip][1080p].mkv` has the group
   "MoonSubs".

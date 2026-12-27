@@ -21,6 +21,7 @@
 //! combination of them, not one more flag.
 
 use super::{BRACKETS, SEPS};
+use crate::properties::extras::only_holds_extras;
 
 use std::sync::LazyLock;
 
@@ -587,6 +588,10 @@ pub(crate) fn pick_better_casing<'a>(a: &'a str, b: &'a str) -> &'a str {
 /// directories for title fallback, these are skipped so the real title
 /// directory (e.g., "Transformers 1984") is found.
 pub(crate) fn is_generic_dir(name: &str) -> bool {
+    // Also with dots or brackets around the name: `...Featurettes`.
+    if only_holds_extras(name) {
+        return true;
+    }
     let lower = name.to_lowercase();
 
     // Exact matches (case-insensitive).
@@ -1001,6 +1006,9 @@ mod tests {
         assert!(is_generic_dir("Behind The Scenes"));
         assert!(is_generic_dir("Deleted Scenes"));
         assert!(is_generic_dir("Trailers"));
+        assert!(is_generic_dir("...Featurettes"));
+        assert!(is_generic_dir("[Deleted Scenes]"));
+        assert!(!is_generic_dir("...Interviews"));
         assert!(is_generic_dir("Sample"));
     }
 

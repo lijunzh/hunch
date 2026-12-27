@@ -46,13 +46,24 @@ const FOLDERS: &[(&str, &str, bool)] = &[
     ("other", "Extras", false),
 ];
 
+/// The folder for extras that `name` is. Packs decorate it to have it listed first or
+/// last: `...Extras`, `_Extras`, `[Extras]`.
+fn folder_for_extras(name: &str) -> Option<&'static (&'static str, &'static str, bool)> {
+    let is_decoration =
+        |c: char| c.is_whitespace() || matches!(c, '.' | '_' | '[' | ']' | '(' | ')' | '{' | '}');
+    let name = name.trim_matches(is_decoration).to_lowercase();
+    FOLDERS.iter().find(|(folder, ..)| *folder == name)
+}
+
 /// Whether the file is right in a folder that only holds extras.
 pub(crate) fn is_in_folder_of_extras(input: &str) -> bool {
-    let mut parts = input.rsplit(['/', '\\']).skip(1);
-    let folder = parts.next().unwrap_or_default().trim().to_lowercase();
-    FOLDERS
-        .iter()
-        .any(|(name, _, is_clear)| *is_clear && *name == folder)
+    let folder = input.rsplit(['/', '\\']).nth(1).unwrap_or_default();
+    only_holds_extras(folder)
+}
+
+/// Whether a folder with this name only holds extras, wherever it is.
+pub(crate) fn only_holds_extras(folder: &str) -> bool {
+    folder_for_extras(folder).is_some_and(|(_, _, is_clear)| *is_clear)
 }
 
 /// Endings such as `-featurette`. The words marked `false` can also end a title
@@ -300,8 +311,7 @@ fn find_folder(
         .map(|end| (crate::filename_start(&input[..end]), end));
     let folders = std::iter::once((start, end, true)).chain(parent.map(|(s, e)| (s, e, false)));
     for (start, end, is_direct) in folders {
-        let folder = input[start..end].trim().to_lowercase();
-        let Some((name, kind, is_clear)) = FOLDERS.iter().find(|(name, ..)| *name == folder) else {
+        let Some((name, kind, is_clear)) = folder_for_extras(&input[start..end]) else {
             continue;
         };
         // Bonus discs number their files, and that is all there is to go by.
