@@ -4333,6 +4333,44 @@
   artist: Harbor Lights
   type: music
 
+# A bracket behind a song that only says how it is stored.
+? Harbor Lights - Low Tide(MP3_160K).mp3
+? Harbor Lights - Low Tide (MP3 160K).mp3
+? Harbor Lights - Low Tide [MP3@320kbps].mp3
+? Harbor Lights - Low Tide (Upsampled FLAC 24_96).flac
+? Harbor Lights - Low Tide (Official Video)(MP3_160K).mp3
+: title: Low Tide
+  artist: Harbor Lights
+  type: music
+
+? Harbor Lights - Low Tide (Live)(MP3_160K).mp3
+: title: Low Tide (Live)
+  artist: Harbor Lights
+  type: music
+
+? Harbor Lights - Low Tide (4K).mp3
+: title: Low Tide
+  artist: Harbor Lights
+  type: music
+
+? Harbor Lights - 160K.mp3
+: title: 160K
+  artist: Harbor Lights
+  type: music
+
+? Harbor Lights - MP3.mp3
+: title: MP3
+  artist: Harbor Lights
+  type: music
+
+? Harbor Lights - Night Ferry (2017) [MP3@320]/03 - Low Tide.mp3
+: title: Low Tide
+  artist: Harbor Lights
+  album: Night Ferry
+  year: 2017
+  track: 3
+  type: music
+
 ? Low Tide.ogg
 : title: Low Tide
   type: music
