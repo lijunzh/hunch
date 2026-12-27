@@ -4,16 +4,14 @@
 //! patterns like "WEB-DL" or "HD-DVD". Emits primary matches and any
 //! side-effect spans declared in the TOML pattern.
 
-use crate::matcher::rule_loader::{RuleSet, ZoneScope};
+use crate::matcher::rule_loader::RuleSet;
 use crate::matcher::span::{MatchSpan, Property};
 use crate::tokenizer;
-use crate::zone_map::ZoneMap;
 
 /// Context for matching tokens in a single segment against a TOML rule set.
 ///
-/// Bundles the segment data, rule set, and zone context that
-/// `match_tokens_in_segment` needs, replacing 7 positional arguments
-/// with a single struct.
+/// Bundles the segment data and rule set that `match_tokens_in_segment`
+/// needs, replacing 7 positional arguments with a single struct.
 pub(crate) struct MatchContext<'a> {
     /// The full input string (for extracting compound token text).
     pub input: &'a str,
@@ -25,8 +23,6 @@ pub(crate) struct MatchContext<'a> {
     pub property: Property,
     /// Priority for emitted matches (directory segments get a penalty).
     pub priority: i32,
-    /// Where the title is, and whether the name has tags.
-    pub zone_map: &'a ZoneMap,
 }
 
 /// Match tokens within a single segment against a TOML rule set.
@@ -46,15 +42,6 @@ pub(crate) fn match_tokens_in_segment(ctx: &MatchContext, matches: &mut Vec<Matc
             let win_start = ctx.tokens[i].start;
             let win_end = ctx.tokens[i + window_size - 1].end;
 
-            // ── Zone scope filtering ─────────────────────────────
-            if ctx.zone_map.has_anchors {
-                let in_title_zone = ctx.zone_map.title_zone.contains(&win_start);
-                match ctx.rule_set.zone_scope {
-                    ZoneScope::TechOnly if in_title_zone => continue,
-                    ZoneScope::AfterAnchor if in_title_zone => continue,
-                    _ => {}
-                }
-            }
             if matched_ranges
                 .iter()
                 .any(|(s, e)| win_start < *e && win_end > *s)
@@ -107,23 +94,7 @@ pub(crate) fn match_tokens_in_segment(ctx: &MatchContext, matches: &mut Vec<Matc
                 if token_match.requires_brackets && !ctx.tokens[i].in_brackets {
                     continue;
                 }
-                // requires_context: only match when tech anchors exist
-                // OR when requires_before matches (fallback for context words).
-                if token_match.requires_context && !ctx.zone_map.has_anchors {
-                    if let Some(ref required) = token_match.requires_before {
-                        let ok = i > 0
-                            && required
-                                .iter()
-                                .any(|r| r.as_str().eq_ignore_ascii_case(ctx.tokens[i - 1].text));
-                        if !ok {
-                            continue;
-                        }
-                    } else {
-                        continue;
-                    }
-                } else if !token_match.requires_context
-                    && let Some(ref required) = token_match.requires_before
-                {
+                if let Some(ref required) = token_match.requires_before {
                     let ok = i > 0
                         && required
                             .iter()
@@ -134,26 +105,10 @@ pub(crate) fn match_tokens_in_segment(ctx: &MatchContext, matches: &mut Vec<Matc
                 }
 
                 // ── Primary match ─────────────────────────────
-                let mut reclaimable = token_match.reclaimable;
-                if let Some(ref nearby) = token_match.requires_nearby {
-                    let nearby_found = ctx.tokens.iter().any(|t| {
-                        nearby
-                            .iter()
-                            .any(|n| n.as_str().eq_ignore_ascii_case(t.text))
-                    });
-                    if !nearby_found {
-                        reclaimable = true;
-                    }
-                }
-
-                let span = MatchSpan::new(win_start, win_end, ctx.property, token_match.value)
-                    .with_priority(ctx.priority);
-                let span = if reclaimable {
-                    span.with_reclaimable()
-                } else {
-                    span
-                };
-                matches.push(span);
+                matches.push(
+                    MatchSpan::new(win_start, win_end, ctx.property, token_match.value)
+                        .with_priority(ctx.priority),
+                );
                 matched_ranges.push((win_start, win_end));
 
                 // ── Side effects ──────────────────────────────

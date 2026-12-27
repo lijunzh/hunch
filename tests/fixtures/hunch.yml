@@ -4026,6 +4026,27 @@
   other: Sample
   type: extra
 
+? Dark.Harbor.S03.Sample.mkv
+? Dark Harbor S03 Sample.mkv
+? sample-dark.harbor.s03.mkv
+: title: Dark Harbor
+  season: 3
+  other: Sample
+  type: extra
+
+? Dark.Harbor.S03E05.Sample.mkv
+: title: Dark Harbor
+  season: 3
+  episode: 5
+  other: Sample
+  type: extra
+
+? Night.Ferry.2017.Sample.mkv
+: title: Night Ferry
+  year: 2017
+  other: Sample
+  type: extra
+
 # A group in brackets behind the word is no title: the folder has it.
 ? Night Ferry (2017)/sample[ABC].mkv
 : title: Night Ferry
@@ -4069,6 +4090,17 @@
 : title: Free Sample
   year: 2012
   type: movie
+
+? Free Sample S01.mkv
+: title: Free Sample
+  season: 1
+  type: episode
+
+? The Sample S03E05.mkv
+: title: The Sample
+  season: 3
+  episode: 5
+  type: episode
 
 ? Night.Ferry.2017.1080p.With.Sample.mkv
 : title: Night Ferry
@@ -5445,6 +5477,30 @@
   episode_title: Fog
   type: episode
 
+? Dark Harbor S01-S06/Featurettes/Season 2 - Gag Reel.mkv
+: title: Dark Harbor
+  season: 2
+  episode_title: Gag Reel
+  other: Featurette
+  type: extra
+
+? Dark Harbor S01-S06/Season 2/Featurettes/Gag Reel.mkv
+? Dark Harbor S01-S06/Season 2/Gag Reel-featurette.mkv
+? Dark Harbor/Season 2/Featurettes/Gag Reel.mkv
+: title: Dark Harbor
+  season: 2
+  bonus_title: Gag Reel
+  other: Featurette
+  type: extra
+
+? Dark Harbor S01-S06/Featurettes/Gag Reel.mkv
+: title: Dark Harbor
+  season: [1, 2, 3, 4, 5, 6]
+  bonus_title: Gag Reel
+  other: Featurette
+  type: extra
+
+? Dark Harbor S01-S06/Season 2/05.mkv
 ? Dark Harbor S01-S03 1080p/Season 2/05.mkv
 ? Dark Harbor S01-S03 1080p/Season 2/205.mkv
 ? Dark Harbor S01-S03 1080p/Dark Harbor S02/Dark Harbor S02E05.mkv
