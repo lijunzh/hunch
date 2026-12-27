@@ -241,14 +241,14 @@ static UPLOAD: LazyLock<Regex> = LazyLock::new(|| {
 /// Which recording of a song it is: `Low Tide - Live`, `Low Tide - Radio Edit`.
 static VERSION: LazyLock<Regex> = LazyLock::new(|| {
     regex(
-        r"(?i)^(?:live|acoustic|demo|instrumental|remaster(?:ed)?|reprise|unplugged|bonus)\b|\b(?:live|mix|remix|remaster(?:ed)?|version|ver|edit|part \w+|pt\.? ?\d+)\.?$",
+        r"(?i)^(?:live|acoustic|demo|instrumental|remaster(?:ed)?|reprise|unplugged|bonus|slowed|sped\s+up)\b|\b(?:live|mix|remix|remaster(?:ed)?|version|ver|edit|part \w+|pt\.? ?\d+)\.?$",
     )
 });
 
 /// A version and nothing else, so that no song is called this: `Radio Edit`, `2011 Remaster`
 static ONLY_VERSION: LazyLock<Regex> = LazyLock::new(|| {
     regex(
-        r"(?i)^(?:live\s(?:at|from)\s.+|(?:(?:\d{4}|acoustic|album|bonus|club|demo|edit|extended|instrumental|live|mix|mono|original|radio|remaster(?:ed)?|remix|reprise|single|stereo|track|unplugged|ver|version|part \w+|pt\.? ?\d+)(?:[\s.]+|$))+)$",
+        r"(?i)^(?:live\s(?:at|from)\s.+|(?:(?:\d{4}|acoustic|album|bonus|club|demo|edit|extended|instrumental|live|mix|mono|original|radio|remaster(?:ed)?|remix|reprise|single|slowed(?:\s*(?:\+|&|and)\s*reverb)?|sped\s+up|stereo|tiktok|track|unplugged|ver|version|part \w+|pt\.? ?\d+)(?:[\s.]+|$))+)$",
     )
 });
 
