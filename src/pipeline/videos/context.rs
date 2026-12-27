@@ -50,7 +50,7 @@ pub(crate) struct UnclaimedGap {
 /// the brackets. The pipeline layer was previously patching this up with a
 /// post-hoc `is_path_dir_name` check; scoping to filename eliminates the
 /// problem at the source. Path-derived title hints are the responsibility
-/// of the explicit `ParentDir` strategy / ancestor-fallback API, which use
+/// of the title of a folder and the ancestor-fallback API, which use
 /// directory components deliberately rather than via accidental invariance.
 pub(crate) fn find_unclaimed_gaps(input: &str, matches: &[MatchSpan]) -> Vec<UnclaimedGap> {
     // Sort matches by start position.

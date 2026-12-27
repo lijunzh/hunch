@@ -7,7 +7,7 @@
 use crate::matcher::rule_loader::{RuleSet, ZoneScope};
 use crate::matcher::span::{MatchSpan, Property};
 use crate::tokenizer;
-use crate::zone_map::{self, ZoneMap};
+use crate::zone_map::ZoneMap;
 
 /// Context for matching tokens in a single segment against a TOML rule set.
 ///
@@ -25,10 +25,8 @@ pub(crate) struct MatchContext<'a> {
     pub property: Property,
     /// Priority for emitted matches (directory segments get a penalty).
     pub priority: i32,
-    /// Filename-level zone map (anchors, title zone, tech zone).
+    /// Where the title is, and whether the name has tags.
     pub zone_map: &'a ZoneMap,
-    /// Per-directory zone map, if this is a directory segment.
-    pub dir_zone: Option<&'a zone_map::SegmentZone>,
 }
 
 /// Match tokens within a single segment against a TOML rule set.
@@ -49,15 +47,8 @@ pub(crate) fn match_tokens_in_segment(ctx: &MatchContext, matches: &mut Vec<Matc
             let win_end = ctx.tokens[i + window_size - 1].end;
 
             // ── Zone scope filtering ─────────────────────────────
-            // Use per-directory zone when available, otherwise filename zone.
-            let (effective_has_anchors, effective_title_zone) = if let Some(dz) = ctx.dir_zone {
-                (dz.has_anchors, &dz.title_zone)
-            } else {
-                (ctx.zone_map.has_anchors, &ctx.zone_map.title_zone)
-            };
-
-            if effective_has_anchors {
-                let in_title_zone = effective_title_zone.contains(&win_start);
+            if ctx.zone_map.has_anchors {
+                let in_title_zone = ctx.zone_map.title_zone.contains(&win_start);
                 match ctx.rule_set.zone_scope {
                     ZoneScope::TechOnly if in_title_zone => continue,
                     ZoneScope::AfterAnchor if in_title_zone => continue,
@@ -181,8 +172,8 @@ pub(crate) fn match_tokens_in_segment(ctx: &MatchContext, matches: &mut Vec<Matc
 
 // ── Pass 1 match_all helpers (#146 mutant kills) ─────────────────────
 //
-// Two tiny pure helpers extracted from `Finder::match_all` so the
-// boundary arithmetic and lookup predicates can be unit-tested.
+// A tiny pure helper extracted from `Finder::match_all` so the
+// arithmetic can be unit-tested.
 
 /// Compute the effective priority for a rule firing within a segment.
 /// Directory segments get a [`crate::priority::DIR_PENALTY`] adjustment
@@ -200,25 +191,10 @@ pub(super) fn effective_priority_for_segment(rule_priority: i32, is_dir: bool) -
     }
 }
 
-/// Look up the per-directory zone map for a given segment index.
-/// Returns the first `SegmentZone` whose `segment_idx` matches.
-///
-/// Extracted from match_all to pin one surviving mutant on the inline
-/// `dz.segment_idx == seg_idx` predicate (#146):
-///   - `== -> !=` would return the first NON-matching zone, which has
-///     a different segment_idx by construction.
-pub(super) fn find_dir_zone_for_segment(
-    dir_zones: &[zone_map::SegmentZone],
-    seg_idx: usize,
-) -> Option<&zone_map::SegmentZone> {
-    dir_zones.iter().find(|dz| dz.segment_idx == seg_idx)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::priority;
-    use crate::zone_map::SegmentZone;
 
     // ── effective_priority_for_segment ───────────────────────────────
 
@@ -266,62 +242,5 @@ mod tests {
             effective_priority_for_segment(priority::HEURISTIC, true),
             -6
         );
-    }
-
-    // ── find_dir_zone_for_segment ────────────────────────────────────
-
-    fn make_zone(segment_idx: usize) -> SegmentZone {
-        SegmentZone {
-            segment_idx,
-            title_zone: 0..0,
-            tech_zone: 0..0,
-            has_anchors: false,
-        }
-    }
-
-    #[test]
-    fn find_dir_zone_empty_list_returns_none() {
-        assert!(find_dir_zone_for_segment(&[], 0).is_none());
-        assert!(find_dir_zone_for_segment(&[], 42).is_none());
-    }
-
-    #[test]
-    fn find_dir_zone_no_match_returns_none() {
-        let zones = vec![make_zone(1), make_zone(3)];
-        assert!(find_dir_zone_for_segment(&zones, 2).is_none());
-    }
-
-    #[test]
-    fn find_dir_zone_single_match_returns_it() {
-        let zones = vec![make_zone(2)];
-        let found = find_dir_zone_for_segment(&zones, 2).expect("should find");
-        assert_eq!(found.segment_idx, 2);
-    }
-
-    #[test]
-    fn find_dir_zone_picks_correct_zone_among_many() {
-        // CRITICAL: pins `== -> !=` mutant on `dz.segment_idx == seg_idx`.
-        //
-        // Three zones with distinct segment_idx values. Looking up idx=1
-        // must return the zone with segment_idx==1, not 0 or 2.
-        //   - With `==`: returns zone where segment_idx == 1 (correct)
-        //   - With `!=`: returns first zone where segment_idx != 1, which
-        //     would be the zone at idx=0 (wrong segment_idx).
-        // Asserting the returned zone has segment_idx==1 kills it.
-        let zones = vec![make_zone(0), make_zone(1), make_zone(2)];
-        let found = find_dir_zone_for_segment(&zones, 1).expect("should find");
-        assert_eq!(
-            found.segment_idx, 1,
-            "must return the zone whose idx matches the query"
-        );
-    }
-
-    #[test]
-    fn find_dir_zone_first_match_wins_on_duplicates() {
-        // Documents: with duplicate segment_idx values, the first one in
-        // iteration order is returned. Belt for any future Iterator change.
-        let zones = vec![make_zone(5), make_zone(5)];
-        let found = find_dir_zone_for_segment(&zones, 5).expect("should find");
-        assert_eq!(found.segment_idx, 5);
     }
 }
