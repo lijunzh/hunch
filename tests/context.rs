@@ -480,13 +480,14 @@ fn read_folder(files: &[&str]) -> Vec<(String, String, Option<i32>)> {
         .collect()
 }
 
-/// A trailer has no number. That doesn't make films of the episodes beside it.
+/// A trailer or a sample has no number. That doesn't make films of the episodes beside it.
 #[test]
 fn episodes_stay_episodes_beside_an_extra() {
     for extra in [
         "Dark Harbor-trailer.mkv",
         "Dark Harbor - Trailer.mkv",
         "trailer.mkv",
+        "sample.mkv",
         "On the Set-featurette.mkv",
     ] {
         for names in [
@@ -528,6 +529,27 @@ fn episodes_stay_episodes_beside_an_extra() {
     }
 }
 
+/// The episodes are read the same with and without a sample, and as surely.
+#[test]
+fn a_sample_changes_nothing_for_the_episodes_beside_it() {
+    let pipeline = hunch::Pipeline::new();
+    for name in ["Dark Harbor 0", "Dark Harbor E0"] {
+        let episodes = [5, 6, 7].map(|n| format!("Dark Harbor/{name}{n}.mkv"));
+        let alone = pipeline.run_batch(&episodes, None);
+        for sample in ["sample.mkv", "Dark Harbor sample.mkv"] {
+            let sample = format!("Dark Harbor/{sample}");
+            let files = [&episodes[..], &[sample]].concat();
+            let beside = pipeline.run_batch(&files, None);
+            for (alone, beside) in alone.iter().zip(&beside) {
+                assert_eq!(alone.title(), Some("Dark Harbor"), "{files:?}");
+                assert!(alone.is_episode(), "{files:?}");
+                assert_eq!(alone.to_flat_map(), beside.to_flat_map(), "{files:?}");
+                assert_eq!(alone.confidence(), beside.confidence(), "{files:?}");
+            }
+        }
+    }
+}
+
 #[test]
 fn films_stay_films_beside_an_extra() {
     for (folder, titles, files) in [
@@ -552,15 +574,18 @@ fn films_stay_films_beside_an_extra() {
             &["Night Ferry 01 (2010)", "Night Ferry 02 (2012)"],
         ),
     ] {
-        let mut paths: Vec<_> = files.iter().map(|f| format!("{folder}/{f}.mkv")).collect();
-        paths.push(match files {
-            [film] => format!("{folder}/{film}-trailer.mkv"),
-            _ => format!("{folder}/Low Tide-trailer.mkv"),
-        });
-        let read = read_folder(&paths.iter().map(String::as_str).collect::<Vec<_>>());
-        for (film, title) in read.iter().zip(titles) {
-            let expected = (title.to_string(), "movie".to_string(), None);
-            assert_eq!(*film, expected, "{paths:?}");
+        let trailer = match files {
+            [film] => format!("{film}-trailer"),
+            _ => "Low Tide-trailer".to_string(),
+        };
+        for extra in [trailer.as_str(), "sample"] {
+            let names = files.iter().chain([&extra]);
+            let paths: Vec<_> = names.map(|f| format!("{folder}/{f}.mkv")).collect();
+            let read = read_folder(&paths.iter().map(String::as_str).collect::<Vec<_>>());
+            for (film, title) in read.iter().zip(titles) {
+                let expected = (title.to_string(), "movie".to_string(), None);
+                assert_eq!(*film, expected, "{paths:?}");
+            }
         }
     }
 }
