@@ -127,6 +127,23 @@ fn a_range_of_years_belongs_to_the_album_title() {
 }
 
 #[test]
+fn a_standalone_album_keeps_a_range_of_years() {
+    for (album, title, year) in [
+        ("Best 1991 - 2004", "Best 1991 - 2004", None),
+        ("Best 1991 – 2004", "Best 1991 – 2004", None),
+        ("Best 1991 - 2004 (2017)", "Best 1991 - 2004", Some(2017)),
+        ("Live 2013 - 2013", "Live 2013", Some(2013)),
+        ("Tokyo 2020 - 1998", "Tokyo 2020", Some(1998)),
+    ] {
+        let name = format!("Harbor Lights - {album} [FLAC]");
+        let music = hunch(&name);
+        assert_eq!(music.artist(), Some("Harbor Lights"), "{name}");
+        assert_eq!(music.album(), Some(title), "{name}");
+        assert_eq!(music.year(), year, "{name}");
+    }
+}
+
+#[test]
 fn a_year_of_its_own_still_counts() {
     for (album, title, year) in [
         ("Best 1991-2004", "Best 1991-2004", None),
