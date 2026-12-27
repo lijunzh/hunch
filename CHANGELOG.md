@@ -40,7 +40,7 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   Slowed", no longer "Slowed" by "Low Tide".
 - An album called `÷` or `+` keeps its artist in names such as `Harbor Lights - ÷ (2017)`,
   both as a song's folder and on its own with a format like `[FLAC]`.
-- A range of years at the end of an album's folder name stays in its title:
+- A range of years at the end of an album's name stays in its title, both alone and as a folder:
   `Best 1991 - 2004` now gives that album, without a release year, as `Best 1991-2004` did.
 - A tag that begins with a number doesn't end a range of episodes: `Episode 4 - 720p` and
   `Episode 4 - 5.1` are episode 4, no longer a film and episodes 4 and 5. A size behind

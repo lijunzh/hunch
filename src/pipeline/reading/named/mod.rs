@@ -99,6 +99,17 @@ pub(crate) fn read(path: &str, kind: Kind, tags: &[MatchSpan]) -> Reading {
     let mut whole = file.clone();
     let mut name = title_part(path, file.clone(), tags, kind.sides);
     let mut parts = Parts::new(path, name.clone(), kind, !folders.names.is_empty());
+    // Keep both years of `Best 1991 - 2004` in the title, as in a folder of songs.
+    if is_album
+        && let Some(year) = &parts.marks.year
+        && year.end == name.end
+        && let Some(title) = parts.names.last_mut()
+        && path[title.text.clone()].ends_with(|c: char| c.is_ascii_digit())
+        && let Some(range) = music::album_year_range(path, title.text.start..name.end, tags)
+    {
+        title.text.end = range.end;
+        parts.marks.year = None;
+    }
     // The usual split drops a title made of signs, leaving just the artist.
     if is_album
         && parts.names.len() == 1

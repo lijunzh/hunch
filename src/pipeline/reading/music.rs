@@ -943,6 +943,15 @@ fn last_format(path: &str, name: &Range<usize>) -> Option<(usize, usize)> {
         .last()
 }
 
+/// The years at the end of an album title, as in `Best 1991 - 2004`.
+pub(super) fn album_year_range(
+    path: &str,
+    name: Range<usize>,
+    tags: &[MatchSpan],
+) -> Option<Range<usize>> {
+    AlbumName::new(path, name, tags).year_range
+}
+
 /// Read a standalone `Artist - + (2017) [FLAC]` as we would a folder of songs.
 pub(super) fn read_symbol_album(
     path: &str,
