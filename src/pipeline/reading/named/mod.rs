@@ -99,6 +99,13 @@ pub(crate) fn read(path: &str, kind: Kind, tags: &[MatchSpan]) -> Reading {
     let mut whole = file.clone();
     let mut name = title_part(path, file.clone(), tags, kind.sides);
     let mut parts = Parts::new(path, name.clone(), kind, !folders.names.is_empty());
+    // The usual split drops a title made of signs, leaving just the artist.
+    if is_album
+        && parts.names.len() == 1
+        && let Some(album) = music::read_symbol_album(path, file.clone(), tags)
+    {
+        return album;
+    }
     let stem = trim(path, name.clone());
     let text_of = |part: &Range<usize>| clean(path, part.clone(), kind, &stem);
     // `Mara Quill/Night Ferry/03 - Low Tide.mp3` is a part of the book "Night Ferry", and so are
