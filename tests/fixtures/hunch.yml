@@ -82,6 +82,35 @@
   screen_size: 1080p
   type: episode
 
+? Night Ferry (2017) 1920 x 1080.mkv
+: title: Night Ferry
+  year: 2017
+  screen_size: 1080p
+  type: movie
+
+? Night Ferry (2017) 1920 x 800 BluRay x265.mkv
+: title: Night Ferry
+  year: 2017
+  screen_size: 1080p
+  source: Blu-ray
+  video_codec: H.265
+  type: movie
+
+? Night Ferry (2017) 1920×800 BluRay x265.mkv
+: title: Night Ferry
+  year: 2017
+  screen_size: 1080p
+  source: Blu-ray
+  video_codec: H.265
+  type: movie
+
+? Dark Harbor 205 x 264.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 5
+  video_codec: H.264
+  type: episode
+
 # --- Shows: SxxEyy ---
 
 ? Dark.Harbor.S01E05.720p.BluRay.x264-GRP.mkv
