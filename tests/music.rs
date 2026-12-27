@@ -74,6 +74,87 @@ fn an_album_is_called_the_same_alone_and_as_a_folder() {
 }
 
 #[test]
+fn a_range_of_years_belongs_to_the_album_title() {
+    for (name, album) in [
+        (
+            "Harbor Lights/Best 1991 - 2004/03 - Low Tide.flac",
+            "Best 1991 - 2004",
+        ),
+        (
+            "Harbor Lights/Best 1991 – 2004/03 - Low Tide.flac",
+            "Best 1991 – 2004",
+        ),
+        (
+            "Harbor Lights - Best 1991 - 2004 [FLAC]/03 - Low Tide.flac",
+            "Best 1991 - 2004",
+        ),
+    ] {
+        let music = hunch(name);
+        assert_eq!(music.media_type(), Some(MediaType::Music), "{name}");
+        assert_eq!(music.artist(), Some("Harbor Lights"), "{name}");
+        assert_eq!(music.album(), Some(album), "{name}");
+        assert_eq!(music.year(), None, "{name}");
+        assert_eq!(music.title(), Some("Low Tide"), "{name}");
+        assert_eq!(music.track(), Some(3), "{name}");
+    }
+}
+
+#[test]
+fn a_year_of_its_own_still_counts() {
+    for (album, title, year) in [
+        ("Best 1991-2004", "Best 1991-2004", None),
+        ("Best (1991 - 2004)", "Best (1991 - 2004)", None),
+        ("Best 1991 - 2004 (2017)", "Best 1991 - 2004", Some(2017)),
+        ("Best 1991 - 2004 - 2017", "Best 1991 - 2004", Some(2017)),
+        ("Best 1991 — 2004", "Best 1991 — 2004", None),
+        ("Live 2013 - 2013", "Live 2013", Some(2013)),
+        ("Tokyo 2020 - 1998", "Tokyo 2020", Some(1998)),
+        ("Night Ferry - 2004", "Night Ferry", Some(2004)),
+        ("1991 - Night Ferry", "Night Ferry", Some(1991)),
+    ] {
+        let name = format!("Harbor Lights/{album}/03 - Low Tide.flac");
+        let music = hunch(&name);
+        assert_eq!(music.artist(), Some("Harbor Lights"), "{name}");
+        assert_eq!(music.album(), Some(title), "{name}");
+        assert_eq!(music.year(), year, "{name}");
+        assert_eq!(music.title(), Some("Low Tide"), "{name}");
+        assert_eq!(music.track(), Some(3), "{name}");
+    }
+}
+
+#[test]
+fn a_range_also_marks_an_album_in_a_parent_folder() {
+    for name in [
+        "Harbor Lights/Best 1991 - 2004/2017/03 - Low Tide.flac",
+        "Harbor Lights/Best 1991 - 2004/Live/03 - Low Tide.flac",
+        "Harbor Lights/Best 1991 - 2004/Deluxe Edition/03 - Low Tide.flac",
+        "Harbor Lights/Best 1991 - 2004/2017-12-01/03 - Low Tide.flac",
+        "Harbor Lights - Best 1991 - 2004 [FLAC]/2017/03 - Low Tide.flac",
+    ] {
+        let music = hunch(name);
+        assert_eq!(music.artist(), Some("Harbor Lights"), "{name}");
+        assert_eq!(music.album(), Some("Best 1991 - 2004"), "{name}");
+        assert_eq!(music.year(), None, "{name}");
+        assert_eq!(music.title(), Some("Low Tide"), "{name}");
+        assert_eq!(music.track(), Some(3), "{name}");
+    }
+}
+
+#[test]
+fn a_range_does_not_name_an_artist() {
+    for name in [
+        "Best 1991 - 2004/03 - Low Tide.flac",
+        "Music/Best 1991 - 2004/Low Tide.flac",
+    ] {
+        let music = hunch(name);
+        assert_eq!(music.artist(), None, "{name}");
+        assert_eq!(music.album(), Some("Best 1991 - 2004"), "{name}");
+        assert_eq!(music.year(), None, "{name}");
+        assert_eq!(music.title(), Some("Low Tide"), "{name}");
+    }
+}
+
+#[test]
 fn an_album_keeps_a_title_that_looks_like_a_tag() {
     let album_of = |name: &str| {
         let song = hunch(&format!("{name}/03 - Low Tide.flac"));
