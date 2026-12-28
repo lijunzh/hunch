@@ -6098,6 +6098,32 @@
   language: [Japanese, English]
   type: movie
 
+# A dot between the number of a frame rate and `fps`
+? Night.Ferry.25.fps.mkv
+? Night.Ferry.25fps.mkv
+? Night Ferry 25 fps.mkv
+: title: Night Ferry
+  frame_rate: 25fps
+  type: movie
+
+? Night.Ferry.2017.25.fps.mkv
+: title: Night Ferry
+  year: 2017
+  frame_rate: 25fps
+  type: movie
+
+? Night.Ferry.01.25.fps.mkv
+: title: Night Ferry
+  episode: 1
+  frame_rate: 25fps
+  type: episode
+
+? Night.Ferry.23.976.fps.mkv
+? Night Ferry 23.976 fps.mkv
+: title: Night Ferry
+  frame_rate: 23.976fps
+  type: movie
+
 # A dash in front of an episode without a season, in a name with dots
 ? Dark.Harbor-E01.Fog.mkv
 : title: Dark Harbor

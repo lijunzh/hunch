@@ -23,6 +23,15 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 - In a name with dots, such as `Dark.Harbor-E01.Fog.mkv`, the last word of the title no longer goes to
   the release group.
+- A frame rate with a dot in front of `fps`, such as `25.fps`, is now read. It stayed in the title,
+  or `fps` became the release group.
+
+## [2.16.1] - 2026-12-28
+
+More languages are read, such as Telugu and Tamil, `BDRemux` in one word is a remux, the size of a file is no longer taken for a country, and openings and endings of a season are extras. Also better at names of albums.
+
+### Fixed
+
 - Album folders with a genre behind the year in brackets, such as
   `Harbor Lights - Night Ferry (2017 Rock) [FLAC]/03 - Low Tide.flac`, keep the year and drop
   the trailing bracket from the album name (while keeping edition brackets like `(2017 Remaster)`
@@ -2156,6 +2165,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.16.1]: https://github.com/lijunzh/hunch/releases/tag/v2.16.1
 [2.16.0]: https://github.com/lijunzh/hunch/releases/tag/v2.16.0
 [2.15.0]: https://github.com/lijunzh/hunch/releases/tag/v2.15.0
 [2.14.0]: https://github.com/lijunzh/hunch/releases/tag/v2.14.0
