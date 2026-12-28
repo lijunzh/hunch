@@ -73,6 +73,7 @@ const KINDS: &[&[Tag]] = &[
         ("BluRay", &[(Source, "Blu-ray")]),
         ("UHD.BluRay", &[(Source, "Ultra HD Blu-ray")]),
         ("BluRay.REMUX", &[(Source, "Blu-ray"), (Other, "Remux")]),
+        ("BDRemux", &[(Source, "Blu-ray"), (Other, "Remux")]),
         ("BDRip", &[(Source, "Blu-ray"), (Other, "Rip")]),
         ("WEB-DL", &[(Source, "Web")]),
         ("WEB", &[(Source, "Web")]),
