@@ -5722,6 +5722,58 @@
   episode_title: Fog
   type: episode
 
+# Openings, endings, previews and menus are extras, whatever season they belong to.
+# The number in the brackets behind them is their own, not an episode's.
+? "[ABC][Dark Harbor S4][PV][01][1080p].mkv"
+: title: Dark Harbor
+  season: 4
+  episode_details: PV
+  release_group: ABC
+  type: extra
+
+? "[ABC][Dark Harbor S4][menu][01][1080p].mkv"
+: title: Dark Harbor
+  season: 4
+  episode_details: Menu
+  release_group: ABC
+  type: extra
+
+? "[ABC][Dark Harbor S4][NCOP][1080p].mkv"
+: title: Dark Harbor
+  season: 4
+  episode_details: NCOP
+  release_group: ABC
+  type: extra
+
+? "[ABC][Dark Harbor][PV][01][1080p].mkv"
+: title: Dark Harbor
+  episode_details: PV
+  release_group: ABC
+  type: extra
+
+? "[ABC][Dark Harbor S4][05][NCED][1080p].mkv"
+: title: Dark Harbor
+  season: 4
+  episode: 5
+  episode_details: NCED
+  release_group: ABC
+  type: episode
+
+? "[ABC][Dark Harbor S4][SP][01][1080p].mkv"
+: title: Dark Harbor
+  season: 4
+  episode: 1
+  episode_details: Special
+  release_group: ABC
+  type: episode
+
+? "[ABC][Dark Harbor S4][01][1080p].mkv"
+: title: Dark Harbor
+  season: 4
+  episode: 1
+  release_group: ABC
+  type: episode
+
 # Format tags using K bitrates, @ separators, upsampled, and underscore bit/rate pairs.
 ? Harbor Lights - Low Tide(MP3_160K).mp3
 ? Harbor Lights - Low Tide (MP3 160K).mp3
@@ -5755,3 +5807,251 @@
   year: 2017
   track: 3
   type: music
+
+# The ending of a site's address says no language (what isn't there is in tag_combinations.rs)
+? www.Harbor.fr - Night Ferry (2017) German WEB-DL - 1080p - AVC.mkv
+: title: Night Ferry
+  year: 2017
+  website: www.Harbor.fr
+  source: Web
+  screen_size: 1080p
+  video_codec: H.264
+  language: German
+  type: movie
+
+? www.Harbor.de - Night Ferry (2017) German 1080p.mkv
+: title: Night Ferry
+  year: 2017
+  website: www.Harbor.de
+  language: German
+  screen_size: 1080p
+  type: movie
+
+# A remux in one word: `BDRemux`, `BRRemux`, `UHDRemux`
+? Night.Ferry.2016.2160p.BDRemux.x265-GRP.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 2160p
+  source: Ultra HD Blu-ray
+  other: Remux
+  video_codec: H.265
+  release_group: GRP
+  type: movie
+
+? Night Ferry (2016) BDRemux 1080p.mkv
+: title: Night Ferry
+  year: 2016
+  source: Blu-ray
+  other: Remux
+  screen_size: 1080p
+  type: movie
+
+? Night.Ferry.2016.BRRemux.1080p.mkv
+: title: Night Ferry
+  year: 2016
+  source: Blu-ray
+  other: Remux
+  screen_size: 1080p
+  type: movie
+
+? Night.Ferry.2016.2160p.UHDRemux.HDR.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 2160p
+  source: Ultra HD Blu-ray
+  other: [Remux, HDR10]
+  type: movie
+
+? Harbor.Lights.S01E02.BDRemux.1080p.mkv
+: title: Harbor Lights
+  season: 1
+  episode: 2
+  source: Blu-ray
+  other: Remux
+  screen_size: 1080p
+  type: episode
+
+? Night.Ferry.2016.BD-Remux.1080p.mkv
+: title: Night Ferry
+  year: 2016
+  source: Blu-ray
+  other: Remux
+  screen_size: 1080p
+  type: movie
+
+? Night.Ferry.2016.2160p.UHD.BluRay.REMUX.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 2160p
+  source: Ultra HD Blu-ray
+  other: Remux
+  type: movie
+
+# A language with the number of its audio tracks
+? Night Ferry (2016) BDRip 1080p 2xUkr_Eng.mkv
+: title: Night Ferry
+  year: 2016
+  source: Blu-ray
+  screen_size: 1080p
+  language: [Ukrainian, English]
+  type: movie
+
+? Night Ferry (2016) BDRip 1080p [2xUkr, Eng].mkv
+: title: Night Ferry
+  year: 2016
+  source: Blu-ray
+  screen_size: 1080p
+  language: [Ukrainian, English]
+  type: movie
+
+? Night.Ferry.2016.1080p.BluRay.6xRus.Eng-GRP.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 1080p
+  source: Blu-ray
+  language: [Russian, English]
+  release_group: GRP
+  type: movie
+
+? Night Ferry (2016) BDRip 1080p Ukr Eng.mkv
+: title: Night Ferry
+  year: 2016
+  source: Blu-ray
+  screen_size: 1080p
+  language: [Ukrainian, English]
+  type: movie
+
+? Night Ferry 2x05 1080p.mkv
+: title: Night Ferry
+  season: 2
+  episode: 5
+  screen_size: 1080p
+  type: episode
+
+# The `GB` of a size is no country, and the `5.1` in front of it no channels
+? Night Ferry (2016) 1080p BluRay x265 6.9 GB.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 1080p
+  source: Blu-ray
+  video_codec: H.265
+  size: 6.9 GB
+  type: movie
+
+? Night Ferry (2016) 1080p BluRay x265 5.1 GB.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 1080p
+  source: Blu-ray
+  video_codec: H.265
+  size: 5.1 GB
+  type: movie
+
+? Night Ferry GB (2016) 1080p.mkv
+: title: Night Ferry
+  country: GB
+  year: 2016
+  screen_size: 1080p
+  type: movie
+
+? Night Ferry (2016) 1080p BluRay DDP 5.1 x265.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 1080p
+  source: Blu-ray
+  audio_channels: "5.1"
+  video_codec: H.265
+
+# Languages of India, and `JAP`
+? Night Ferry (2016) 1080p WEB-DL Telugu x264.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 1080p
+  source: Web
+  language: Telugu
+  video_codec: H.264
+  type: movie
+
+? Night Ferry (2016) 1080p BluRay [Telugu Tamil Hindi Eng] x264.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 1080p
+  source: Blu-ray
+  language: [Telugu, Tamil, Hindi, English]
+  video_codec: H.264
+  type: movie
+
+? Night Ferry (2016) 1080p WEB-DL Malayalam x264.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 1080p
+  source: Web
+  language: Malayalam
+  video_codec: H.264
+  type: movie
+
+? Night Ferry (2016) 1080p WEB-DL Kannada x264.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 1080p
+  source: Web
+  language: Kannada
+  video_codec: H.264
+  type: movie
+
+? Night Ferry (2016) 1080p WEB-DL Bengali x264.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 1080p
+  source: Web
+  language: Bengali
+  video_codec: H.264
+  type: movie
+
+? Night.Ferry.2016.1080p.JAP.BluRay.x264.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 1080p
+  language: Japanese
+  source: Blu-ray
+  video_codec: H.264
+  type: movie
+
+? Night Ferry 2016 1080p BluRay Telugu.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 1080p
+  source: Blu-ray
+  language: Telugu
+  type: movie
+
+? www.TamilHarbor.com - Night Ferry (2016) 1080p.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 1080p
+  website: www.TamilHarbor.com
+  type: movie
+
+? The Tamil Harbor (2016) 1080p.mkv
+: title: The Tamil Harbor
+  year: 2016
+  screen_size: 1080p
+  type: movie
+
+# Subtitle languages in brackets behind `Sub` and a space
+? Night Ferry (2016) BDRip 1080p Sub (Rus Eng)
+: title: Night Ferry
+  year: 2016
+  source: Blu-ray
+  screen_size: 1080p
+  subtitle_language: [Russian, English]
+  type: movie
+
+? Night Ferry [2016 BDRip 1080p] Dub + Original (Eng) + Sub (Rus Eng)
+: title: Night Ferry
+  year: 2016
+  source: Blu-ray
+  screen_size: 1080p
+  language: English
+  subtitle_language: [Russian, English]
+  type: movie

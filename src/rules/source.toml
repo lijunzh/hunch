@@ -11,8 +11,6 @@ property = "source"
 # Blu-ray (plain — no Rip/Screener)
 bluray    = "Blu-ray"
 bd        = "Blu-ray"
-bdremux   = "Blu-ray"
-brremux   = "Blu-ray"
 bd5       = "Blu-ray"
 bd9       = "Blu-ray"
 bd25      = "Blu-ray"
@@ -82,6 +80,17 @@ side_effects = [
     { property = "other", value = "Rip" },
     { property = "other", value = "Reencoded" },
 ]
+
+# Remux in one word. In `BD-Remux`, "Remux" is a token of its own (other.toml).
+[[patterns]]
+match = '(?i)^b[dr]remux$'
+value = "Blu-ray"
+side_effects = [{ property = "other", value = "Remux" }]
+
+[[patterns]]
+match = '(?i)^uhdremux$'
+value = "Ultra HD Blu-ray"
+side_effects = [{ property = "other", value = "Remux" }]
 
 # Mux variants (single token)
 [[patterns]]

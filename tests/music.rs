@@ -594,6 +594,42 @@ fn slowed_sped_up_and_tiktok_version_stay_in_the_title() {
 }
 
 #[test]
+fn a_title_that_is_a_row_of_numbers_is_not_a_track() {
+    for (path, title) in [
+        ("Paper Lanterns/Harbor Lights/1, 2, 3.flac", "1, 2, 3"),
+        ("Paper Lanterns/Harbor Lights/3, 2, 1.flac", "3, 2, 1"),
+        (
+            "Paper Lanterns/Harbor Lights/1, 2, 3 (Live).flac",
+            "1, 2, 3 (Live)",
+        ),
+        ("Paper Lanterns - 1, 2, 3.flac", "1, 2, 3"),
+        ("Paper Lanterns/Harbor Lights/1, 2, 3, 4.flac", "1, 2, 3, 4"),
+    ] {
+        let song = hunch(path);
+        assert_eq!(song.track(), None, "track for {path}");
+        assert_eq!(song.title(), Some(title), "title for {path}");
+    }
+
+    for (path, track, title) in [
+        (
+            "Paper Lanterns/Harbor Lights/04 - 1, 2, 3.flac",
+            4,
+            "1, 2, 3",
+        ),
+        (
+            "Paper Lanterns/Harbor Lights/01, Low Tide.flac",
+            1,
+            "Low Tide",
+        ),
+        ("Paper Lanterns/Harbor Lights/1. 2 Step.flac", 1, "2 Step"),
+    ] {
+        let song = hunch(path);
+        assert_eq!(song.track(), Some(track), "track for {path}");
+        assert_eq!(song.title(), Some(title), "title for {path}");
+    }
+}
+
+#[test]
 fn album_keeps_year_when_genre_follows_in_brackets() {
     for path in [
         "Harbor Lights - Night Ferry (2017 Rock) [FLAC]/03 - Low Tide.flac",

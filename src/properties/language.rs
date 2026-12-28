@@ -4,14 +4,26 @@
 //! This module handles ONLY the custom parsing cases that TOML cannot express:
 //! - Bracketed multi-language: `[ENG+RU+PT]`, `[ENG+DE+IT]`
 //! - Brace-delimited codes: `{Fr-Eng}`, `{Fr-Eng}`
+//! - A count of audio tracks: `2xUkr`
 
+use crate::matcher::regex_utils::{BoundarySpec, CharClass, check_boundary};
 use crate::matcher::span::{MatchSpan, Property};
+use crate::properties::subtitle_language::language_name;
 use regex::Regex;
 use std::sync::LazyLock;
 
 /// Matches bracketed multi-language codes: [ENG+RU+PT], [ENG+DE+IT].
 static BRACKET_LANGS: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[\[{]([A-Za-z]{2,4}(?:[+-][A-Za-z]{2,4})+)[\]}]").unwrap());
+
+/// Matches a language with the number of its audio tracks: 2xUkr, 6xRus.
+static COUNTED_LANG: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)[0-9]{1,2}x(?P<lang>[a-z]{3,})").unwrap());
+
+static COUNTED_BOUNDARY: BoundarySpec = BoundarySpec {
+    left: Some(CharClass::AlphaDigit),
+    right: Some(CharClass::AlphaDigit),
+};
 
 /// Scan for audio language markers (e.g., `English`, `FRENCH`, `MULTi`) and return matches.
 pub fn find_matches(input: &str) -> Vec<MatchSpan> {
@@ -29,6 +41,22 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
         }
     }
 
+    for cap in COUNTED_LANG.captures_iter(input) {
+        let full = cap.get(0).unwrap();
+        if check_boundary(
+            input.as_bytes(),
+            full.start(),
+            full.end(),
+            &COUNTED_BOUNDARY,
+        ) && let Some(lang) = language_name(&cap["lang"])
+        {
+            matches.push(
+                MatchSpan::new(full.start(), full.end(), Property::Language, lang)
+                    .with_priority(crate::priority::DEFAULT),
+            );
+        }
+    }
+
     matches
 }
 
@@ -42,7 +70,7 @@ fn lang_code_to_name(code: &str) -> Option<&'static str> {
         "IT" | "ITA" => Some("Italian"),
         "PT" | "POR" => Some("Portuguese"),
         "RU" | "RUS" => Some("Russian"),
-        "JA" | "JP" | "JPN" => Some("Japanese"),
+        "JA" | "JP" | "JPN" | "JAP" => Some("Japanese"),
         "ZH" | "CHI" => Some("Chinese"),
         "KO" | "KOR" => Some("Korean"),
         "AR" | "ARA" => Some("Arabic"),

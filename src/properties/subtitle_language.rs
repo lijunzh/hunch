@@ -37,17 +37,17 @@ static LANG_SUBFORCED: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)SUBFORCED\s+(?P<lang>FRENCH|ENGLISH|SPANISH|GERMAN|ITALIAN)").unwrap()
 });
 
-/// Explicit: Sub.French, sub FR, ST(Fr-Eng), Sub_ITA
+/// Explicit: Sub.French, sub FR, ST(Fr-Eng), Sub_ITA, Sub (Rus Eng)
 static SUB_LANG: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-    r"(?i)(?:(?:sub(?:s|bed|titled|titles)?|Soft[-. ]?sub)[-. _({\[]?|ST[-. _({\[])(?P<langs>[a-z]{2,}(?:[-. _+,]+[a-z]{2,})*)"
+    r"(?i)(?:(?:sub(?:s|bed|titled|titles)?|Soft[-. ]?sub)[-. _]?[({\[]?|ST[-. _({\[])(?P<langs>[a-z]{2,}(?:[-. _+,]+[a-z]{2,})*)"
     ).unwrap()
 });
 
 /// LANG SUBS: ENG SUBS, SPANISH SUBBED, German.Subbed, FR Sub
 static LANG_SUBS: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-    r"(?i)(?P<lang>English|French|Spanish|German|Italian|Portuguese|Dutch|Swedish|Norwegian|Danish|Finnish|Greek|Turkish|Arabic|Russian|Hindi|Chinese|Japanese|Korean|Hebrew|Romanian|Polish|Czech|Hungarian|Croatian|Serbian|Slovak|Slovenian|Estonian|Latvian|Lithuanian|Catalan|Eng|Fre|Spa|Ger|Ita|Por|Dut|Swe|Nor|Dan|Fin|Gre|Tur|Ara|Rus|Hin|Chi|Jpn|Kor|Heb|Ron|Pol|Cze|Hun|Hrv|Srp|Slk|Slv|Est|Lav|Lit|Cat|FR|EN|ES|DE|IT|PT|NL|SV|NO|DA|FI|PL|CS|HU|RO|HR|SR|BG|UK|HE|AR|RU|HI|ZH|JA|KO)[-. ]+(?:(?:Soft|Custom|Hard|Forced)[-. ])*(?:sub(?:s|bed|titled|titles)?)"
+    r"(?i)(?P<lang>English|French|Spanish|German|Italian|Portuguese|Dutch|Swedish|Norwegian|Danish|Finnish|Greek|Turkish|Arabic|Russian|Hindi|Bengali|Kannada|Malayalam|Tamil|Telugu|Chinese|Japanese|Korean|Hebrew|Romanian|Polish|Czech|Hungarian|Croatian|Serbian|Slovak|Slovenian|Estonian|Latvian|Lithuanian|Catalan|Eng|Fre|Spa|Ger|Ita|Por|Dut|Swe|Nor|Dan|Fin|Gre|Tur|Ara|Rus|Hin|Chi|Jpn|Kor|Heb|Ron|Pol|Cze|Hun|Hrv|Srp|Slk|Slv|Est|Lav|Lit|Cat|FR|EN|ES|DE|IT|PT|NL|SV|NO|DA|FI|PL|CS|HU|RO|HR|SR|BG|UK|HE|AR|RU|HI|ZH|JA|KO)[-. ]+(?:(?:Soft|Custom|Hard|Forced)[-. ])*(?:sub(?:s|bed|titled|titles)?)"
     ).unwrap()
 });
 
@@ -81,7 +81,7 @@ pub(crate) fn language_name(code: &str) -> Option<&'static str> {
         "it" | "ita" | "italian" | "italiano" => Some("Italian"),
         "pt" | "por" | "portuguese" | "portugues" => Some("Portuguese"),
         "pt-br" | "br" | "portuguese (brazil)" => Some("Portuguese (Brazil)"),
-        "ja" | "jpn" | "japanese" => Some("Japanese"),
+        "ja" | "jpn" | "jap" | "japanese" => Some("Japanese"),
         "ko" | "kor" | "korean" => Some("Korean"),
         "zh" | "chi" | "zho" | "chinese" => Some("Chinese"),
         "sc" | "scjp" | "jpsc" | "chs" | "simplified chinese" | "zh-hans" | "zh-cn" | "zh-sg" => {
@@ -99,6 +99,11 @@ pub(crate) fn language_name(code: &str) -> Option<&'static str> {
         "ru" | "rus" | "russian" => Some("Russian"),
         "ar" | "ara" | "arabic" => Some("Arabic"),
         "hi" | "hin" | "hindi" => Some("Hindi"),
+        "bengali" => Some("Bengali"),
+        "kannada" => Some("Kannada"),
+        "malayalam" => Some("Malayalam"),
+        "tamil" => Some("Tamil"),
+        "telugu" => Some("Telugu"),
         "nl" | "dut" | "nld" | "dutch" => Some("Dutch"),
         "pl" | "pol" | "polish" => Some("Polish"),
         "sv" | "swe" | "swedish" => Some("Swedish"),
@@ -352,7 +357,13 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
         && let Some(langs) = cap.name("langs")
     {
         let full = cap.get(0).unwrap();
-        if check_boundary(bytes, full.start(), full.end(), b)
+        // `E-Subs [Hindi]` are English subtitles, and the bracket has the audio.
+        let is_english = input[..full.start()]
+            .strip_suffix(['-'])
+            .and_then(|before| before.strip_suffix(['e', 'E']))
+            .is_some_and(|before| !before.ends_with(char::is_alphanumeric));
+        if !is_english
+            && check_boundary(bytes, full.start(), full.end(), b)
             && !matches.iter().any(|m| {
                 m.overlaps(&MatchSpan::new(
                     full.start(),

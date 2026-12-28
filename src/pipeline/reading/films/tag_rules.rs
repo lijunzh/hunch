@@ -67,6 +67,26 @@ pub fn apply(input: &str, token_stream: &TokenStream, matches: &mut Vec<MatchSpa
     if matches.iter().any(is_subtitle) {
         matches.retain(|m| m.property != Source || m.value != "Telecine");
     }
+    // The `fr` of `www.site.fr` is no language, and the `es` of `www.site.es` no `ES`.
+    let is_address = |m: &&MatchSpan| {
+        let start = input[m.start..m.end].get(..4);
+        m.property == Website && start.is_some_and(|start| start.eq_ignore_ascii_case("www."))
+    };
+    let addresses = matches.iter().filter(is_address);
+    let endings: Vec<usize> = addresses.map(|m| m.end).collect();
+    matches.retain(|m| {
+        let is_tag = matches!(m.property, Language | SubtitleLanguage | AudioProfile);
+        let is_ending = endings.contains(&m.end) && m.end - m.start <= 3;
+        !(is_tag && is_ending && input[..m.start].ends_with('.'))
+    });
+
+    // The "GB" in `5.1 GB` is no country, and its "5.1" no channels. In `2016 GB` they are
+    // a year and a country.
+    let is_year = |m: &&MatchSpan| m.property == Year;
+    let years: Vec<usize> = matches.iter().filter(is_year).map(|m| m.start).collect();
+    let is_size = |m: &MatchSpan| m.property == Size && !years.contains(&m.start);
+    drop_inside(matches, &[Country, AudioChannels], is_size);
+
     // The "FR" in `FR Sub` is no audio language.
     drop_inside(matches, &[Language], is_subtitle);
 
