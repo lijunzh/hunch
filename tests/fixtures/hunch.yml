@@ -5887,6 +5887,82 @@
   other: Remux
   type: movie
 
+# A language with the number of its audio tracks
+? Night Ferry (2016) BDRip 1080p 2xUkr_Eng.mkv
+: title: Night Ferry
+  year: 2016
+  source: Blu-ray
+  screen_size: 1080p
+  language: [Ukrainian, English]
+  type: movie
+
+? Night Ferry (2016) BDRip 1080p [2xUkr, Eng].mkv
+: title: Night Ferry
+  year: 2016
+  source: Blu-ray
+  screen_size: 1080p
+  language: [Ukrainian, English]
+  type: movie
+
+? Night.Ferry.2016.1080p.BluRay.6xRus.Eng-GRP.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 1080p
+  source: Blu-ray
+  language: [Russian, English]
+  release_group: GRP
+  type: movie
+
+? Night Ferry (2016) BDRip 1080p Ukr Eng.mkv
+: title: Night Ferry
+  year: 2016
+  source: Blu-ray
+  screen_size: 1080p
+  language: [Ukrainian, English]
+  type: movie
+
+? Night Ferry 2x05 1080p.mkv
+: title: Night Ferry
+  season: 2
+  episode: 5
+  screen_size: 1080p
+  type: episode
+
+# The `GB` of a size is no country, and the `5.1` in front of it no channels
+? Night Ferry (2016) 1080p BluRay x265 6.9 GB.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 1080p
+  source: Blu-ray
+  video_codec: H.265
+  size: 6.9 GB
+  type: movie
+
+? Night Ferry (2016) 1080p BluRay x265 5.1 GB.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 1080p
+  source: Blu-ray
+  video_codec: H.265
+  size: 5.1 GB
+  type: movie
+
+? Night Ferry GB (2016) 1080p.mkv
+: title: Night Ferry
+  country: GB
+  year: 2016
+  screen_size: 1080p
+  type: movie
+
+? Night Ferry (2016) 1080p BluRay DDP 5.1 x265.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 1080p
+  source: Blu-ray
+  audio_channels: "5.1"
+  video_codec: H.265
+  type: movie
+
 # Subtitle languages in brackets behind `Sub` and a space
 ? Night Ferry (2016) BDRip 1080p Sub (Rus Eng)
 : title: Night Ferry
