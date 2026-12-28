@@ -21,6 +21,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- The `GB` of a file size with a space, such as `6.9 GB`, is no longer read as the country, and the
+  `5.1` of `5.1 GB` no longer as sound channels.
 - A language with the number of its audio tracks, such as `2xUkr` or `6xRus`, is now read. It was
   skipped.
 - A song whose title is a row of numbers, such as `1, 2, 3`, is no longer read as track 1.
