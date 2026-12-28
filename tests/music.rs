@@ -548,6 +548,29 @@ fn an_uncertain_song_has_no_hint() {
     assert_eq!(stderr("Low Tide.mp3"), "");
 }
 
+/// A site's address in brackets at the end is no part of a song's title, but what the brackets
+/// hold otherwise is.
+#[test]
+fn a_site_address_behind_a_song_is_not_in_its_title() {
+    for (name, wanted) in [
+        ("Low Tide [www.example.com]", "Low Tide"),
+        ("Low Tide {example.org}", "Low Tide"),
+        ("Low Tide_[example.com]", "Low Tide"),
+        ("Low Tide (Live) [www.example.com]", "Low Tide (Live)"),
+        ("Low Tide (Mr. Quill)", "Low Tide (Mr. Quill)"),
+        ("Low Tide [Remix]", "Low Tide [Remix]"),
+        ("Low Tide [Marlow]", "Low Tide [Marlow]"),
+    ] {
+        let path = format!("Paper Lanterns/Harbor Lights/03 - {name}.mp3");
+        let song = hunch(&path);
+        assert_eq!(song.title(), Some(wanted), "{path}");
+    }
+    // A number that is only followed by an address is the title's, as with `(Official Video)`.
+    let song = hunch("Paper Lanterns/Harbor Lights/22 [www.example.com].mp3");
+    assert_eq!(song.title(), Some("22"));
+    assert_eq!(song.track(), None);
+}
+
 #[test]
 fn slowed_sped_up_and_tiktok_version_stay_in_the_title() {
     for (path, want_title) in [

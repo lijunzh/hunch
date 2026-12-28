@@ -15,7 +15,7 @@ use crate::hunch_result::{Confidence, HunchResult};
 use crate::matcher::span::{MatchSpan, Property};
 use crate::pipeline::clues::{SOUND_ENDINGS, clutter::video_id};
 use crate::properties::episodes::{self, letters};
-use crate::properties::{date, year};
+use crate::properties::{date, website, year};
 
 /// What the artist of an album by many is called.
 const MANY: &str = "Various Artists";
@@ -421,6 +421,17 @@ pub(crate) fn result(path: &str, tags: Vec<MatchSpan>) -> HunchResult {
     result.set(Property::MediaType, "music");
     result.set_confidence(confidence);
     result
+}
+
+/// Whether a bracketed text is a site's address: `[www.example.com]`, `{example.org}`. The
+/// website detector looks for an address in square brackets, so the text is put in them. Two-part
+/// names such as `example.org` are found only with the few TLDs of its inline form.
+fn is_site_address(text: &str) -> bool {
+    let site = text.trim_matches(['.', ' ']);
+    !site.is_empty()
+        && website::find_matches(&format!("[{text}]"))
+            .iter()
+            .any(|found| found.value == site)
 }
 
 /// Read a song's path.
@@ -1204,7 +1215,7 @@ fn read_song(path: &str, file: Range<usize>, album: &Album, reading: &mut Readin
             if reading.get(Property::Year).is_none() {
                 reading.add(Property::Year, inner, text, "it is behind the song");
             }
-        } else if !FORMAT.is_match(text) && !UPLOAD.is_match(text) {
+        } else if !FORMAT.is_match(text) && !UPLOAD.is_match(text) && !is_site_address(text) {
             break;
         }
         // In `S.O.S. (1999)` the space separates the year. In `Low.Tide.(1999)` the dot does.
@@ -1277,7 +1288,7 @@ fn read_number(
             first = &path[inner];
         }
         let is_version = VERSION.is_match(first) && ONLY_VERSION.is_match(first);
-        let is_label = is_version || UPLOAD.is_match(first);
+        let is_label = is_version || UPLOAD.is_match(first) || is_site_address(first);
         if is_label && &path[bare] == number.digits {
             return false;
         }
