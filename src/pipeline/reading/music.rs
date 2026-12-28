@@ -271,6 +271,18 @@ static OF_FILM: LazyLock<Regex> = LazyLock::new(|| {
 static RECORDING: LazyLock<Regex> =
     LazyLock::new(|| regex(r"(?i)\b(?:acoustic|demos?|instrumental|live|mono|stereo)\b"));
 
+/// Whether the text inside brackets is a year followed by a genre, such as `2017 Rock` or
+/// `2017 - Pop Rock`, rather than an edition (`2017 Remaster`) or recording (`2017 Live`).
+pub(super) fn year_with_genre(text: &str) -> Option<Range<usize>> {
+    static YEAR_WITH_GENRE: LazyLock<Regex> =
+        LazyLock::new(|| regex(r"^(?P<year>(?:19|20)\d{2})(?:\s+[-–—]\s+|\s+)\D.*$"));
+    if EDITION.is_match(text) || RECORDING.is_match(text) || ONLY_EDITION.is_match(text) {
+        return None;
+    }
+    let y = YEAR_WITH_GENRE.captures(text)?.name("year")?;
+    Some(y.start()..y.end())
+}
+
 /// The mark of an episode, which no song has: `S01E05`, `1x05`.
 static EPISODE: LazyLock<Regex> = LazyLock::new(|| {
     regex(r"(?i)(?:^|[^a-z0-9])(?:s\d{1,2}[\s._-]*e\d{1,4}|\d{1,2}x\d{2,3})(?:[^0-9]|$)")
@@ -749,23 +761,17 @@ impl AlbumName {
     /// Take the edition, the disc, what the sound is, and a trailing `(2017 Rock)` year-with-genre
     /// bracket from the end of the name.
     fn drop_tags(&mut self, path: &str) {
-        static YEAR_WITH_GENRE: LazyLock<Regex> =
-            LazyLock::new(|| regex(r"^(?P<year>(?:19|20)\d{2})(?:\s+[-–—]\s+|\s+)\D.*$"));
         while let Some((start, inner)) = last_bracket(path, &self.title) {
             match &path[inner.clone()] {
                 text if EDITION.is_match(text) => self.editions.push(inner),
                 text if FORMAT.is_match(text) => self.has_format = true,
                 text => match disc_in(text) {
                     Some(disc) => self.disc = Some((inner, disc)),
-                    None if self.year.is_none()
-                        && !RECORDING.is_match(text)
-                        && !ONLY_EDITION.is_match(text) =>
-                    {
-                        let Some(cap) = YEAR_WITH_GENRE.captures(text) else {
+                    None if self.year.is_none() => {
+                        let Some(y) = year_with_genre(text) else {
                             break;
                         };
-                        let y = cap.name("year").unwrap();
-                        let range = inner.start + y.start()..inner.start + y.end();
+                        let range = inner.start + y.start..inner.start + y.end;
                         self.year = Some((
                             range,
                             "it is in front of the genre behind the album's title",

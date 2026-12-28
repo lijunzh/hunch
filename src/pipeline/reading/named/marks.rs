@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use super::{
-    CLOSED, Kind, Sides, end_of_title, is_name, open_bracket, regex, trim, without_brackets,
+    CLOSED, Kind, OPEN, Sides, end_of_title, is_name, open_bracket, regex, trim, without_brackets,
 };
 use crate::hunch_result::MediaType;
 use crate::properties::episodes::letters;
@@ -218,10 +218,15 @@ fn years_of(
         until = own.end;
         let (before, behind) = (&path[text.start..own.start], &path[own.end..text.end]);
         if let Some(open) = open_bracket(before) {
-            // `(2017)`, `(Unabridged, 2017)`, but not `(Remastered 2011)`
+            // `(2017)`, `(Unabridged, 2017)`, `(2017 Rock)`, but not `(Remastered 2011)` or `(2017 Remaster)`
             let close = behind.find(CLOSED).unwrap_or(behind.len());
             let inner = format!("{}{}", &before[open..], &behind[..close]);
-            if letters(&inner).is_empty() || inner.to_lowercase().contains("abridged") {
+            let full_inner = path[text.start + open..own.end + close].trim_start_matches(OPEN);
+            if letters(&inner).is_empty()
+                || inner.to_lowercase().contains("abridged")
+                || (kind.media_type == MediaType::Music
+                    && crate::pipeline::reading::music::year_with_genre(full_inner).is_some())
+            {
                 years.push((year, true));
             }
             continue;
