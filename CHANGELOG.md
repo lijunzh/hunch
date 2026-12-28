@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.16.0] - 2026-12-28
+
+A site's address no longer sets the language, `cc` in a subtitle's name is no longer the Criterion edition, and subtitle files say if they are forced or for the hard of hearing. Also better at names of albums and songs.
+
 ### Added
 
 - Subtitle files with suffixes such as `.en.forced.srt`, `.en.sdh.srt` or `.cc.srt` now say
@@ -2128,6 +2132,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.16.0]: https://github.com/lijunzh/hunch/releases/tag/v2.16.0
 [2.15.0]: https://github.com/lijunzh/hunch/releases/tag/v2.15.0
 [2.14.0]: https://github.com/lijunzh/hunch/releases/tag/v2.14.0
 [2.13.0]: https://github.com/lijunzh/hunch/releases/tag/v2.13.0
