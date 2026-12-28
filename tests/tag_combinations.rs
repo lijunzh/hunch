@@ -73,6 +73,7 @@ const KINDS: &[&[Tag]] = &[
         ("BluRay", &[(Source, "Blu-ray")]),
         ("UHD.BluRay", &[(Source, "Ultra HD Blu-ray")]),
         ("BluRay.REMUX", &[(Source, "Blu-ray"), (Other, "Remux")]),
+        ("BDRemux", &[(Source, "Blu-ray"), (Other, "Remux")]),
         ("BDRip", &[(Source, "Blu-ray"), (Other, "Rip")]),
         ("WEB-DL", &[(Source, "Web")]),
         ("WEB", &[(Source, "Web")]),
@@ -258,5 +259,57 @@ fn a_sites_ending_is_no_tag() {
         assert_eq!(result.languages(), Vec::<&str>::new(), "{name}");
         assert_eq!(result.subtitle_language(), None, "{name}");
         assert_eq!(result.first(AudioProfile), None, "{name}");
+    }
+}
+
+/// The languages in brackets behind `Sub` are those of the subtitles.
+#[test]
+fn subtitle_languages_in_brackets_are_no_audio() {
+    for (name, audio) in [
+        ("Night Ferry (2016) BDRip 1080p Sub (Rus Eng)", &[][..]),
+        ("Night Ferry (2016) BDRip 1080p Sub(Rus Eng)", &[]),
+        ("Night Ferry (2016) BDRip 1080p Sub Rus Eng", &[]),
+        (
+            "Night Ferry [2016 BDRip 1080p] Dub + Original (Eng) + Sub (Rus Eng)",
+            &["English"],
+        ),
+    ] {
+        let result = hunch(name);
+        assert_eq!(result.languages(), audio, "{name}");
+        assert_eq!(
+            result.subtitle_languages(),
+            ["Russian", "English"],
+            "{name}"
+        );
+    }
+    let result = hunch("Night Ferry (2016) BDRip 1080p (Rus Eng)");
+    assert_eq!(result.languages(), ["Russian", "English"]);
+    assert_eq!(result.subtitle_language(), None);
+
+    // `E-Subs` are English subtitles, and the bracket has the audio.
+    let result = hunch("Night Ferry (2016) 720p HDRip x264 E-Subs [Hindi + Eng].mkv");
+    assert_eq!(result.languages(), ["Hindi", "English"]);
+    // The `E` itself is not read, so their language stays unknown.
+    assert_eq!(result.subtitle_language(), Some("und"));
+}
+
+/// The `GB` of a size is no country, and the `5.1` of `5.1 GB` no channels.
+#[test]
+fn a_size_is_nothing_else() {
+    for (name, size) in [
+        ("Night Ferry (2016) 1080p BluRay x265 6.9 GB.mkv", "6.9 GB"),
+        ("Night Ferry (2016) 1080p BluRay x265 5.1 GB.mkv", "5.1 GB"),
+        ("Night Ferry (2016) 1080p BluRay x265 6.9GB.mkv", "6.9GB"),
+    ] {
+        let result = hunch(name);
+        assert_eq!(result.first(Size), Some(size), "{name}");
+        assert_eq!(result.first(Country), None, "{name}");
+        assert_eq!(result.first(AudioChannels), None, "{name}");
+    }
+    for name in [
+        "Night Ferry GB (2016) 1080p.mkv",
+        "Night Ferry 2016 GB 1080p.mkv",
+    ] {
+        assert_eq!(hunch(name).first(Country), Some("GB"), "{name}");
     }
 }

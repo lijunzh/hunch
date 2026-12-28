@@ -80,6 +80,13 @@ pub fn apply(input: &str, token_stream: &TokenStream, matches: &mut Vec<MatchSpa
         !(is_tag && is_ending && input[..m.start].ends_with('.'))
     });
 
+    // The "GB" in `5.1 GB` is no country, and its "5.1" no channels. In `2016 GB` they are
+    // a year and a country.
+    let is_year = |m: &&MatchSpan| m.property == Year;
+    let years: Vec<usize> = matches.iter().filter(is_year).map(|m| m.start).collect();
+    let is_size = |m: &MatchSpan| m.property == Size && !years.contains(&m.start);
+    drop_inside(matches, &[Country, AudioChannels], is_size);
+
     // The "FR" in `FR Sub` is no audio language.
     drop_inside(matches, &[Language], is_subtitle);
 

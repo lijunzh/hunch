@@ -746,14 +746,31 @@ impl AlbumName {
             || !self.editions.is_empty()
     }
 
-    /// Take the edition, the disc and what the sound is from the end of the name.
+    /// Take the edition, the disc, what the sound is, and a trailing `(2017 Rock)` year-with-genre
+    /// bracket from the end of the name.
     fn drop_tags(&mut self, path: &str) {
+        static YEAR_WITH_GENRE: LazyLock<Regex> =
+            LazyLock::new(|| regex(r"^(?P<year>(?:19|20)\d{2})(?:\s+[-–—]\s+|\s+)\D.*$"));
         while let Some((start, inner)) = last_bracket(path, &self.title) {
             match &path[inner.clone()] {
                 text if EDITION.is_match(text) => self.editions.push(inner),
                 text if FORMAT.is_match(text) => self.has_format = true,
                 text => match disc_in(text) {
                     Some(disc) => self.disc = Some((inner, disc)),
+                    None if self.year.is_none()
+                        && !RECORDING.is_match(text)
+                        && !ONLY_EDITION.is_match(text) =>
+                    {
+                        let Some(cap) = YEAR_WITH_GENRE.captures(text) else {
+                            break;
+                        };
+                        let y = cap.name("year").unwrap();
+                        let range = inner.start + y.start()..inner.start + y.end();
+                        self.year = Some((
+                            range,
+                            "it is in front of the genre behind the album's title",
+                        ));
+                    }
                     None => break,
                 },
             }
@@ -876,6 +893,12 @@ impl AlbumName {
             self.artist = Some((start..start + before.len(), next..end));
             self.title.start = next;
         } else if !is_in_brackets {
+            return;
+        }
+        // `Night Ferry (2011 Remix) (1998 Rock)`: the year beside the genre is the album's, unless
+        // another one is in front or alone in brackets, as in `(1999) (2017 Rock)`.
+        let is_alone = path[..at.start].ends_with('(') && path[at.end..].starts_with(')');
+        if self.year.is_some() && year.start >= self.title.start && !is_alone {
             return;
         }
         self.year = Some((year, why));
@@ -1247,6 +1270,13 @@ fn read_number(
     let Some(number) = number.filter(|number| word > 0 || is_track(number, is_on_album)) else {
         return false;
     };
+    // `1, 2, 3` is the title. A comma between two numbers is not the end of a track.
+    // `01, Low Tide` still is a track, because a name follows the comma.
+    if number.mark.contains(',')
+        && path[start + number.text.end..name.end].starts_with(|c: char| c.is_ascii_digit())
+    {
+        return false;
+    }
     // In `22 (Live) [Lyrics]` the number is the title. Leave the brackets for
     // read_song to decide which ones belong to it. In `12 (Intro)` it is the track,
     // because a song can be called "Intro", or "Long Live".

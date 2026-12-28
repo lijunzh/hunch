@@ -568,7 +568,7 @@ HDR10. A name without one gives none, which doesn't mean that the video is SDR.
 | `subtitle_language` | French | `VOSTFR`, `sub.French` |
 | `country` | US | `US` |
 
-The flags in a subtitle file's dotted suffixes are reported in `other`:
+From version 2.16 on, the flags in a subtitle file's dotted suffixes are reported in `other`:
 `forced` and `foreign` give **Forced Subtitles**; `sdh` and `cc` give **Hearing Impaired**,
 as does `hi` beside another language. `Film.en.sdh.forced.srt` gives both.
 Alone, `hi` still means Hindi. `default` is not reported. This applies to
@@ -610,7 +610,7 @@ Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
 - **What only says what an upload is, is left out of the title** (from the version
   after 2.14.0 on), if it stands in brackets at the end: `(Official Video)`,
   `[Lyrics]`, `(HD)`. `(Remix)`, `(Live)` and `(feat. Mara Quill)` stay.
-- **A site's address is left out of the title too** (from the version after 2.16.0 on),
+- **A site's address is left out of the title too** (from the version after 2.16.1 on),
   if it stands in brackets at the end: `[www.example.com]`, `{example.org}`. Only an
   address is: `[Marlow]` and `(Mr. Quill)` stay.
 - **`edition` is what the album's folder says,** such as "2011 Remaster".
@@ -658,8 +658,8 @@ program can compare them as text.
 | `audio_channels` | 1.0, 2.0, 5.1, 7.1 |
 | `episode_details` | CM, ED, Final, Interview, Menu, NCED, NCOP, OAD, ONA, OP, OVA, Pilot, Premiere, PV, Special, Tokuten, Unaired |
 | `episode_format` | Minisode |
-| `language` | Arabic, Bulgarian, Catalan, Chinese, Croatian, Czech, Danish, Dutch, English, Finnish, Flemish, French, German, Greek, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Korean, Norwegian, Polish, Portuguese, Romanian, Russian, Serbian, Spanish, Swedish, Thai, Turkish, Ukrainian, Vietnamese, mul, und |
-| `subtitle_language` | Arabic, Basque, Bulgarian, Catalan, Chinese, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, Galician, German, Greek, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Korean, Latvian, Lithuanian, Malay, Norwegian, Polish, Portuguese, Portuguese (Brazil), Romanian, Russian, Serbian, Simplified Chinese, Slovak, Slovenian, Spanish, Swedish, Thai, Traditional Chinese, Turkish, Ukrainian, Vietnamese, mul, und |
+| `language` | Arabic, Bengali, Bulgarian, Catalan, Chinese, Croatian, Czech, Danish, Dutch, English, Finnish, Flemish, French, German, Greek, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Kannada, Korean, Malayalam, Norwegian, Polish, Portuguese, Romanian, Russian, Serbian, Spanish, Swedish, Tamil, Telugu, Thai, Turkish, Ukrainian, Vietnamese, mul, und |
+| `subtitle_language` | Arabic, Basque, Bengali, Bulgarian, Catalan, Chinese, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, Galician, German, Greek, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Kannada, Korean, Latvian, Lithuanian, Malay, Malayalam, Norwegian, Polish, Portuguese, Portuguese (Brazil), Romanian, Russian, Serbian, Simplified Chinese, Slovak, Slovenian, Spanish, Swedish, Tamil, Telugu, Thai, Traditional Chinese, Turkish, Ukrainian, Vietnamese, mul, und |
 | `country` | AU, CA, GB, NZ, US |
 
 - **`mul` means several languages** that the name doesn't list (`MULTi`), **`und`**

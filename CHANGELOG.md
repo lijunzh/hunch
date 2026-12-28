@@ -19,6 +19,41 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- A site's address in brackets behind a song is no longer part of its title:
+  `03 - Low Tide [www.example.com].mp3` is "Low Tide".
+- In a name with dots, such as `Dark.Harbor-E01.Fog.mkv`, the last word of the title no longer goes to
+  the release group.
+- A frame rate with a dot in front of `fps`, such as `25.fps`, is now read. It stayed in the title,
+  or `fps` became the release group.
+
+## [2.16.1] - 2026-12-28
+
+More languages are read, such as Telugu and Tamil, `BDRemux` in one word is a remux, the size of a file is no longer taken for a country, and openings and endings of a season are extras. Also better at names of albums.
+
+### Fixed
+
+- Album folders with a genre behind the year in brackets, such as
+  `Harbor Lights - Night Ferry (2017 Rock) [FLAC]/03 - Low Tide.flac`, keep the year and drop
+  the trailing bracket from the album name (while keeping edition brackets like `(2017 Remaster)`
+  and preserving the genre-bracket year when another edition/remix bracket precedes it).
+- Telugu, Tamil, Malayalam, Kannada and Bengali are now read as languages, and so is `JAP` for
+  Japanese. They were skipped, or read as the release group at the end of a name.
+  `jap` with more of a title behind it stays a word of the title: `Night Jap Ferry.mkv`.
+- The `GB` of a file size with a space, such as `6.9 GB`, is no longer read as the country, and the
+  `5.1` of `5.1 GB` no longer as sound channels.
+- A language with the number of its audio tracks, such as `2xUkr` or `6xRus`, is now read. It was
+  skipped.
+- A song whose title is a row of numbers, such as `1, 2, 3`, is no longer read as track 1.
+- Openings, endings, previews and menus of a season are extras, no longer episodes:
+  `[ABC][Dark Harbor S4][NCOP].mkv`. A number behind them, as in `[PV][01]`, is no longer
+  the episode.
+- `BDRemux`, `BRRemux` and `UHDRemux` in one word now say `Remux` in `other`, and `UHDRemux` also has
+  the source `Ultra HD Blu-ray`. They were read as a plain Blu-ray, or not at all.
+- The languages in `Sub (Rus Eng)`, with a space in front of the bracket, are now those of the
+  subtitles. They were read as audio languages.
+
 ## [2.16.0] - 2026-12-28
 
 A site's address no longer sets the language, `cc` in a subtitle's name is no longer the Criterion edition, and subtitle files say if they are forced or for the hard of hearing. Also better at names of albums and songs.
@@ -2132,6 +2167,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.16.1]: https://github.com/lijunzh/hunch/releases/tag/v2.16.1
 [2.16.0]: https://github.com/lijunzh/hunch/releases/tag/v2.16.0
 [2.15.0]: https://github.com/lijunzh/hunch/releases/tag/v2.15.0
 [2.14.0]: https://github.com/lijunzh/hunch/releases/tag/v2.14.0
