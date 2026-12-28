@@ -21,6 +21,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- Telugu, Tamil, Malayalam, Kannada and Bengali are now read as languages, and so is `JAP` for
+  Japanese. They were skipped, or read as the release group at the end of a name.
 - The `GB` of a file size with a space, such as `6.9 GB`, is no longer read as the country, and the
   `5.1` of `5.1 GB` no longer as sound channels.
 - A language with the number of its audio tracks, such as `2xUkr` or `6xRus`, is now read. It was

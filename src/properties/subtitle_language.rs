@@ -47,7 +47,7 @@ static SUB_LANG: LazyLock<Regex> = LazyLock::new(|| {
 /// LANG SUBS: ENG SUBS, SPANISH SUBBED, German.Subbed, FR Sub
 static LANG_SUBS: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-    r"(?i)(?P<lang>English|French|Spanish|German|Italian|Portuguese|Dutch|Swedish|Norwegian|Danish|Finnish|Greek|Turkish|Arabic|Russian|Hindi|Chinese|Japanese|Korean|Hebrew|Romanian|Polish|Czech|Hungarian|Croatian|Serbian|Slovak|Slovenian|Estonian|Latvian|Lithuanian|Catalan|Eng|Fre|Spa|Ger|Ita|Por|Dut|Swe|Nor|Dan|Fin|Gre|Tur|Ara|Rus|Hin|Chi|Jpn|Kor|Heb|Ron|Pol|Cze|Hun|Hrv|Srp|Slk|Slv|Est|Lav|Lit|Cat|FR|EN|ES|DE|IT|PT|NL|SV|NO|DA|FI|PL|CS|HU|RO|HR|SR|BG|UK|HE|AR|RU|HI|ZH|JA|KO)[-. ]+(?:(?:Soft|Custom|Hard|Forced)[-. ])*(?:sub(?:s|bed|titled|titles)?)"
+    r"(?i)(?P<lang>English|French|Spanish|German|Italian|Portuguese|Dutch|Swedish|Norwegian|Danish|Finnish|Greek|Turkish|Arabic|Russian|Hindi|Bengali|Kannada|Malayalam|Tamil|Telugu|Chinese|Japanese|Korean|Hebrew|Romanian|Polish|Czech|Hungarian|Croatian|Serbian|Slovak|Slovenian|Estonian|Latvian|Lithuanian|Catalan|Eng|Fre|Spa|Ger|Ita|Por|Dut|Swe|Nor|Dan|Fin|Gre|Tur|Ara|Rus|Hin|Chi|Jpn|Kor|Heb|Ron|Pol|Cze|Hun|Hrv|Srp|Slk|Slv|Est|Lav|Lit|Cat|FR|EN|ES|DE|IT|PT|NL|SV|NO|DA|FI|PL|CS|HU|RO|HR|SR|BG|UK|HE|AR|RU|HI|ZH|JA|KO)[-. ]+(?:(?:Soft|Custom|Hard|Forced)[-. ])*(?:sub(?:s|bed|titled|titles)?)"
     ).unwrap()
 });
 
@@ -81,7 +81,7 @@ pub(crate) fn language_name(code: &str) -> Option<&'static str> {
         "it" | "ita" | "italian" | "italiano" => Some("Italian"),
         "pt" | "por" | "portuguese" | "portugues" => Some("Portuguese"),
         "pt-br" | "br" | "portuguese (brazil)" => Some("Portuguese (Brazil)"),
-        "ja" | "jpn" | "japanese" => Some("Japanese"),
+        "ja" | "jpn" | "jap" | "japanese" => Some("Japanese"),
         "ko" | "kor" | "korean" => Some("Korean"),
         "zh" | "chi" | "zho" | "chinese" => Some("Chinese"),
         "sc" | "scjp" | "jpsc" | "chs" | "simplified chinese" | "zh-hans" | "zh-cn" | "zh-sg" => {
@@ -99,6 +99,11 @@ pub(crate) fn language_name(code: &str) -> Option<&'static str> {
         "ru" | "rus" | "russian" => Some("Russian"),
         "ar" | "ara" | "arabic" => Some("Arabic"),
         "hi" | "hin" | "hindi" => Some("Hindi"),
+        "bengali" => Some("Bengali"),
+        "kannada" => Some("Kannada"),
+        "malayalam" => Some("Malayalam"),
+        "tamil" => Some("Tamil"),
+        "telugu" => Some("Telugu"),
         "nl" | "dut" | "nld" | "dutch" => Some("Dutch"),
         "pl" | "pol" | "polish" => Some("Polish"),
         "sv" | "swe" | "swedish" => Some("Swedish"),
