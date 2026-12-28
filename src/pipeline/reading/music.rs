@@ -1236,6 +1236,13 @@ fn read_number(
     let Some(number) = number.filter(|number| word > 0 || is_track(number, is_on_album)) else {
         return false;
     };
+    // `1, 2, 3` is the title. A comma between two numbers is not the end of a track.
+    // `01, Low Tide` still is a track, because a name follows the comma.
+    if number.mark.contains(',')
+        && path[start + number.text.end..name.end].starts_with(|c: char| c.is_ascii_digit())
+    {
+        return false;
+    }
     // In `22 (Live) [Lyrics]` the number is the title. Leave the brackets for
     // read_song to decide which ones belong to it. In `12 (Intro)` it is the track,
     // because a song can be called "Intro", or "Long Live".

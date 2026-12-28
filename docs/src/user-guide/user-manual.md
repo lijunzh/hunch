@@ -568,7 +568,7 @@ HDR10. A name without one gives none, which doesn't mean that the video is SDR.
 | `subtitle_language` | French | `VOSTFR`, `sub.French` |
 | `country` | US | `US` |
 
-The flags in a subtitle file's dotted suffixes are reported in `other`:
+From version 2.16 on, the flags in a subtitle file's dotted suffixes are reported in `other`:
 `forced` and `foreign` give **Forced Subtitles**; `sdh` and `cc` give **Hearing Impaired**,
 as does `hi` beside another language. `Film.en.sdh.forced.srt` gives both.
 Alone, `hi` still means Hindi. `default` is not reported. This applies to
