@@ -5886,3 +5886,44 @@
   source: Ultra HD Blu-ray
   other: Remux
   type: movie
+
+# A language with the number of its audio tracks
+? Night Ferry (2016) BDRip 1080p 2xUkr_Eng.mkv
+: title: Night Ferry
+  year: 2016
+  source: Blu-ray
+  screen_size: 1080p
+  language: [Ukrainian, English]
+  type: movie
+
+? Night Ferry (2016) BDRip 1080p [2xUkr, Eng].mkv
+: title: Night Ferry
+  year: 2016
+  source: Blu-ray
+  screen_size: 1080p
+  language: [Ukrainian, English]
+  type: movie
+
+? Night.Ferry.2016.1080p.BluRay.6xRus.Eng-GRP.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 1080p
+  source: Blu-ray
+  language: [Russian, English]
+  release_group: GRP
+  type: movie
+
+? Night Ferry (2016) BDRip 1080p Ukr Eng.mkv
+: title: Night Ferry
+  year: 2016
+  source: Blu-ray
+  screen_size: 1080p
+  language: [Ukrainian, English]
+  type: movie
+
+? Night Ferry 2x05 1080p.mkv
+: title: Night Ferry
+  season: 2
+  episode: 5
+  screen_size: 1080p
+  type: episode
