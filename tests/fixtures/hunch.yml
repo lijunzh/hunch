@@ -5722,6 +5722,58 @@
   episode_title: Fog
   type: episode
 
+# Openings, endings, previews and menus are extras, whatever season they belong to.
+# The number in the brackets behind them is their own, not an episode's.
+? "[ABC][Dark Harbor S4][PV][01][1080p].mkv"
+: title: Dark Harbor
+  season: 4
+  episode_details: PV
+  release_group: ABC
+  type: extra
+
+? "[ABC][Dark Harbor S4][menu][01][1080p].mkv"
+: title: Dark Harbor
+  season: 4
+  episode_details: Menu
+  release_group: ABC
+  type: extra
+
+? "[ABC][Dark Harbor S4][NCOP][1080p].mkv"
+: title: Dark Harbor
+  season: 4
+  episode_details: NCOP
+  release_group: ABC
+  type: extra
+
+? "[ABC][Dark Harbor][PV][01][1080p].mkv"
+: title: Dark Harbor
+  episode_details: PV
+  release_group: ABC
+  type: extra
+
+? "[ABC][Dark Harbor S4][05][NCED][1080p].mkv"
+: title: Dark Harbor
+  season: 4
+  episode: 5
+  episode_details: NCED
+  release_group: ABC
+  type: episode
+
+? "[ABC][Dark Harbor S4][SP][01][1080p].mkv"
+: title: Dark Harbor
+  season: 4
+  episode: 1
+  episode_details: Special
+  release_group: ABC
+  type: episode
+
+? "[ABC][Dark Harbor S4][01][1080p].mkv"
+: title: Dark Harbor
+  season: 4
+  episode: 1
+  release_group: ABC
+  type: episode
+
 # Format tags using K bitrates, @ separators, upsampled, and underscore bit/rate pairs.
 ? Harbor Lights - Low Tide(MP3_160K).mp3
 ? Harbor Lights - Low Tide (MP3 160K).mp3

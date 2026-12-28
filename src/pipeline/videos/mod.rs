@@ -380,6 +380,7 @@ fn pass2(
         }
     }
     films::count_episodes(input, &division, all_matches);
+    extras::drop_own_numbers(input, all_matches);
 
     // Step 5: Trailers, featurettes and other extras.
     bonus::end_title_at_tags(input, all_matches);
