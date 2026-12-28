@@ -1326,6 +1326,21 @@ fn try_cjk_bracket_episode(input: &str, matches: &mut Vec<MatchSpan>) {
         let last = cap.name("end").unwrap_or(first);
         let start: u32 = first.as_str().parse().unwrap_or(0);
         let end: u32 = last.as_str().parse().unwrap_or(0);
+        // A number right after an extra tag (`[PV][01]`, `[menu][01]`, `[NCOP][01]`)
+        // numbers the extra, not an episode.
+        if let Some(before) = filename[..first.start()]
+            .strip_suffix('[')
+            .and_then(|s| s.trim_end().strip_suffix(']'))
+            && let Some(tag) = before.rsplit('[').next()
+        {
+            let tag = tag.trim();
+            if matches!(tag, "NCOP" | "NCED" | "OP" | "ED" | "PV" | "CM")
+                || tag.eq_ignore_ascii_case("menu")
+                || tag.eq_ignore_ascii_case("tokuten")
+            {
+                continue;
+            }
+        }
         // Skip `[0]`, `[24-7]`, and values that look like resolutions.
         if start == 0 || end < start || matches!(start, 480 | 720) {
             continue;

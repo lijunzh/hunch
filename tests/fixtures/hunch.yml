@@ -5755,3 +5755,66 @@
   year: 2017
   track: 3
   type: music
+
+# Previews, menus, and creditless openings are extras even with a season.
+? "[ABC][Dark Harbor S4][PV][01][1080p].mkv"
+: title: Dark Harbor
+  release_group: ABC
+  type: extra
+  season: 4
+  episode: !!null
+  episode_details: PV
+
+? "[ABC][Dark Harbor S4][menu][01][1080p].mkv"
+: title: Dark Harbor
+  release_group: ABC
+  type: extra
+  season: 4
+  episode: !!null
+  episode_details: Menu
+
+? "[ABC][Dark Harbor S4][NCOP][1080p].mkv"
+: title: Dark Harbor
+  release_group: ABC
+  type: extra
+  season: 4
+  episode: !!null
+  episode_details: NCOP
+
+? "[ABC][Dark Harbor][PV][01][1080p].mkv"
+: title: Dark Harbor
+  release_group: ABC
+  type: extra
+  episode: !!null
+  episode_details: PV
+
+? "[ABC][Dark Harbor S4][01][1080p].mkv"
+: title: Dark Harbor
+  release_group: ABC
+  type: episode
+  season: 4
+  episode: 1
+
+? "[ABC][Dark Harbor][NCOP][1080p].mkv"
+: title: Dark Harbor
+  release_group: ABC
+  type: extra
+  episode_details: NCOP
+
+? "[ABC] Dark Harbor [PV01][1080p].mkv"
+: title: Dark Harbor
+  release_group: ABC
+  type: extra
+  episode_details: PV
+
+? Dark Harbor S04 Trailer.mkv
+: title: Dark Harbor
+  type: extra
+  season: 4
+
+? Dark Harbor S04E03 Trailer.mkv
+: title: Dark Harbor
+  episode_title: Trailer
+  type: episode
+  season: 4
+  episode: 3

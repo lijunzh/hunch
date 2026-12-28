@@ -721,7 +721,18 @@ pub fn infer_media_type(input: &str, matches: &[MatchSpan]) -> &'static str {
 
     let episode_details_signal = has_episode_details && !has_edition;
 
-    // Episode details (NCED, OP, SP, PV, CM, etc.) WITHOUT episode/season
+    let has_extra_detail = matches.iter().any(|m| {
+        m.property == Property::EpisodeDetails
+            && matches!(
+                m.value.as_str(),
+                "NCOP" | "NCED" | "OP" | "ED" | "PV" | "CM" | "Menu" | "Tokuten" | "Interview"
+            )
+    });
+    if has_extra_detail && !has_edition && !strong_episode && !has_date {
+        return "extra";
+    }
+
+    // Episode details (SP, OVA, OAD, ONA, etc.) WITHOUT episode/season
     // markers are supplementary content — "extra", not "episode".
     // With episode/season (e.g., S01E00 Special), it's still an episode.
     // But when "Special" is part of an edition marker ("Special Edition"),
