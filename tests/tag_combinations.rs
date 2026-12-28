@@ -261,3 +261,28 @@ fn a_sites_ending_is_no_tag() {
         assert_eq!(result.first(AudioProfile), None, "{name}");
     }
 }
+
+/// The languages in brackets behind `Sub` are those of the subtitles.
+#[test]
+fn subtitle_languages_in_brackets_are_no_audio() {
+    for (name, audio) in [
+        ("Night Ferry (2016) BDRip 1080p Sub (Rus Eng)", &[][..]),
+        ("Night Ferry (2016) BDRip 1080p Sub(Rus Eng)", &[]),
+        ("Night Ferry (2016) BDRip 1080p Sub Rus Eng", &[]),
+        (
+            "Night Ferry [2016 BDRip 1080p] Dub + Original (Eng) + Sub (Rus Eng)",
+            &["English"],
+        ),
+    ] {
+        let result = hunch(name);
+        assert_eq!(result.languages(), audio, "{name}");
+        assert_eq!(
+            result.subtitle_languages(),
+            ["Russian", "English"],
+            "{name}"
+        );
+    }
+    let result = hunch("Night Ferry (2016) BDRip 1080p (Rus Eng)");
+    assert_eq!(result.languages(), ["Russian", "English"]);
+    assert_eq!(result.subtitle_language(), None);
+}

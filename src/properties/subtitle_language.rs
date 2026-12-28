@@ -37,10 +37,10 @@ static LANG_SUBFORCED: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)SUBFORCED\s+(?P<lang>FRENCH|ENGLISH|SPANISH|GERMAN|ITALIAN)").unwrap()
 });
 
-/// Explicit: Sub.French, sub FR, ST(Fr-Eng), Sub_ITA
+/// Explicit: Sub.French, sub FR, ST(Fr-Eng), Sub_ITA, Sub (Rus Eng)
 static SUB_LANG: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-    r"(?i)(?:(?:sub(?:s|bed|titled|titles)?|Soft[-. ]?sub)[-. _({\[]?|ST[-. _({\[])(?P<langs>[a-z]{2,}(?:[-. _+,]+[a-z]{2,})*)"
+    r"(?i)(?:(?:sub(?:s|bed|titled|titles)?|Soft[-. ]?sub)[-. _]?[({\[]?|ST[-. _({\[])(?P<langs>[a-z]{2,}(?:[-. _+,]+[a-z]{2,})*)"
     ).unwrap()
 });
 
