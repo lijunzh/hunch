@@ -610,6 +610,9 @@ Harbor Lights/Night Ferry (2017)/03 - Low Tide.flac
 - **What only says what an upload is, is left out of the title** (from the version
   after 2.14.0 on), if it stands in brackets at the end: `(Official Video)`,
   `[Lyrics]`, `(HD)`. `(Remix)`, `(Live)` and `(feat. Mara Quill)` stay.
+- **A site's address is left out of the title too** (from the version after 2.16.0 on),
+  if it stands in brackets at the end: `[www.example.com]`, `{example.org}`. Only an
+  address is: `[Marlow]` and `(Mr. Quill)` stay.
 - **`edition` is what the album's folder says,** such as "2011 Remaster".
 - **An album's name is enough if it says how the music is stored** (from the version
   after 2.14.0 on): `FLAC`, `MP3`, a bit rate such as `320 kbps`, `24Bit` or `96kHz`.
