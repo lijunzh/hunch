@@ -6055,3 +6055,27 @@
   language: English
   subtitle_language: [Russian, English]
   type: movie
+
+# A dash in front of an episode without a season, in a name with dots
+? Dark.Harbor-E01.Fog.mkv
+: title: Dark Harbor
+  episode: 1
+  type: episode
+
+? Dark.Harbor - E51.END.mkv
+? Dark.Harbor - E51.mkv
+: title: Dark Harbor
+  episode: 51
+  type: episode
+
+? Dark.Harbor - E51.END.720p.mkv
+: title: Dark Harbor
+  episode: 51
+  screen_size: 720p
+  type: episode
+
+? Dark.Harbor-S01E01.Fog.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  type: episode

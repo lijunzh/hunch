@@ -517,7 +517,14 @@ pub fn find_matches(
                 let prev_seg = &before[dot + 1..];
                 let prev_abs_start = filename_start + dot + 1;
                 let prev_abs_end = filename_start + dot + 1 + prev_seg.len();
+                // `Dark.Harbor-E01.Fog`: the words around an episode are titles.
+                let holds_episode = resolved.iter().any(|m| {
+                    m.property == Property::Episode
+                        && prev_abs_start <= m.start
+                        && m.end <= prev_abs_end
+                });
                 if !prev_seg.is_empty()
+                    && !holds_episode
                     && prev_seg.chars().next().is_some_and(|c| c.is_alphabetic())
                     && !is_rejected_group(prev_seg, prev_abs_start, prev_abs_end, resolved)
                 {
