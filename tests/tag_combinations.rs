@@ -241,3 +241,22 @@ fn a_tag_says_the_same_beside_any_other() {
         wrong[..wrong.len().min(40)].join("\n  ")
     );
 }
+
+/// `www.site.fr` says where a file is from, and not that it is French.
+#[test]
+fn a_sites_ending_is_no_tag() {
+    for name in [
+        "www.Harbor.fr - Night Ferry (2017) WEB-DL - 1080p - AVC.mkv",
+        "www.Harbor.tc - Night Ferry (2017) 1080p.mkv",
+        "www.Harbor.lc - Night Ferry (2017) 1080p.mkv",
+        "[www.Harbor.es] Night Ferry (2017) 1080p.mkv",
+        "Night Ferry (2017) 1080p [www.Harbor.fr].mkv",
+    ] {
+        let result = hunch(name);
+        assert_eq!(result.title(), Some("Night Ferry"), "{name}");
+        assert!(result.first(Website).is_some(), "{name}");
+        assert_eq!(result.languages(), Vec::<&str>::new(), "{name}");
+        assert_eq!(result.subtitle_language(), None, "{name}");
+        assert_eq!(result.first(AudioProfile), None, "{name}");
+    }
+}

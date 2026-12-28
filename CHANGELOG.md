@@ -49,6 +49,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   the nearest season folder. Without either, it still belongs to the whole pack.
 - The sample of a whole season, such as `Dark.Harbor.S03.Sample.mkv`, is an extra, no
   longer an episode.
+- The ending of a site's address is no tag: `www.Harbor.fr - Night Ferry (2017) 1080p.mkv` is
+  no longer French, and `.es`, `.lc` and `.tc` give no audio profile or subtitles. Wrong
+  for `.fr` since 2.14.0.
 
 ## [2.15.0] - 2026-12-27
 
