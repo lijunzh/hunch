@@ -628,3 +628,41 @@ fn a_title_that_is_a_row_of_numbers_is_not_a_track() {
         assert_eq!(song.title(), Some(title), "title for {path}");
     }
 }
+
+#[test]
+fn album_keeps_year_when_genre_follows_in_brackets() {
+    for path in [
+        "Harbor Lights - Night Ferry (2017 Rock) [FLAC]/03 - Low Tide.flac",
+        "Harbor Lights - Night Ferry (2017 - Pop Rock) [FLAC]/03 - Low Tide.flac",
+    ] {
+        let got = hunch(path);
+        assert_eq!(got.artist(), Some("Harbor Lights"), "artist for {path}");
+        assert_eq!(got.album(), Some("Night Ferry"), "album for {path}");
+        assert_eq!(got.year(), Some(2017), "year for {path}");
+    }
+
+    let plain = hunch("Harbor Lights - Night Ferry (2017) [FLAC]/03 - Low Tide.flac");
+    assert_eq!(plain.year(), Some(2017));
+
+    let remaster = hunch("Harbor Lights - Night Ferry (2017 Remaster) [FLAC]/03 - Low Tide.flac");
+    assert_eq!(remaster.edition(), Some("2017 Remaster"));
+    assert_eq!(remaster.year(), None);
+
+    let both =
+        hunch("Harbor Lights - Night Ferry (1999) (2017 Remaster) [FLAC]/03 - Low Tide.flac");
+    assert_eq!(both.year(), Some(1999));
+
+    for (path, want_year) in [
+        (
+            "Harbor Lights - Night Ferry (1990 Mara Remix) (1972 - Rock) [FLAC]/03 - Low Tide.flac",
+            1972,
+        ),
+        (
+            "Harbor Lights - Night Ferry (2011 Bonus) (1998 Rock) [FLAC]/03 - Low Tide.flac",
+            1998,
+        ),
+    ] {
+        let got = hunch(path);
+        assert_eq!(got.year(), Some(want_year), "year for {path}");
+    }
+}
