@@ -19,6 +19,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+A song whose title is a row of numbers, such as `1, 2, 3`, is no longer read as track 1.
+
 ## [2.16.0] - 2026-12-28
 
 A site's address no longer sets the language, `cc` in a subtitle's name is no longer the Criterion edition, and subtitle files say if they are forced or for the hard of hearing. Also better at names of albums and songs.
