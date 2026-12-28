@@ -25,7 +25,7 @@ const WORDS: &[&str] = &[
 
 /// Tags that are words if more of the title follows: `Night 3D Harbor`.
 const IN_THE_MIDDLE: &[&str] = &[
-    "3d", "cam", "complete", "custom", "hulu", "mono", "stereo", "viki", "xxx",
+    "3d", "cam", "complete", "custom", "hulu", "jap", "mono", "stereo", "viki", "xxx",
 ];
 
 /// Sources and codecs that are ordinary words, or short for one. They can be a
@@ -388,12 +388,13 @@ impl Region<'_> {
         let is_marked = self.is_marked();
         if !touches_end {
             let text = self.text(m).to_lowercase();
+            let is_in_the_middle = IN_THE_MIDDLE.contains(&text.as_str());
             let is_usual = match m.property {
                 // `Night French Ferry`, but not `Night Ferry Ita by GRP`
-                Language => is_word || text.len() > 3,
+                Language => is_word || is_in_the_middle || text.len() > 3,
                 // `Night Ferry Part Two Low Tide`, but not `Part 2`
                 Part => is_real_word,
-                _ => (is_word && text != "tv") || IN_THE_MIDDLE.contains(&text.as_str()),
+                _ => (is_word && text != "tv") || is_in_the_middle,
             };
             // `S01E05.Dogs.and.Proper.Pigs`, but not `S01E05.Low.Tide.ita.by.GRP`
             let is_usual_in_episode = match m.property {

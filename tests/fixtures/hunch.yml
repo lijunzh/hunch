@@ -6056,6 +6056,48 @@
   subtitle_language: [Russian, English]
   type: movie
 
+# `jap` is also a word of titles, unless nothing or only tags follow
+? Night Jap Ferry.mkv
+? Night.Jap.Ferry.mkv
+: title: Night Jap Ferry
+  type: movie
+
+? Night jap ferry tide.mkv
+: title: Night jap ferry tide
+  type: movie
+
+? Night Jap Ferry 1080p.mkv
+: title: Night Jap Ferry
+  screen_size: 1080p
+  type: movie
+
+? Night Jap Ferry (2017).mkv
+: title: Night Jap Ferry
+  year: 2017
+  type: movie
+
+? The Jap Harbor.mkv
+: title: The Jap Harbor
+  type: movie
+
+? Dark Harbor S01E05 Night jap ferry.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  episode_title: Night jap ferry
+  type: episode
+
+? Night Ferry JAP.mkv
+? Night Ferry [jap].mkv
+: title: Night Ferry
+  language: Japanese
+  type: movie
+
+? Night Ferry jap eng.mkv
+: title: Night Ferry
+  language: [Japanese, English]
+  type: movie
+
 # A dash in front of an episode without a season, in a name with dots
 ? Dark.Harbor-E01.Fog.mkv
 : title: Dark Harbor
