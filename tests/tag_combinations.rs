@@ -262,6 +262,37 @@ fn a_sites_ending_is_no_tag() {
     }
 }
 
+/// The languages in brackets behind `Sub` are those of the subtitles.
+#[test]
+fn subtitle_languages_in_brackets_are_no_audio() {
+    for (name, audio) in [
+        ("Night Ferry (2016) BDRip 1080p Sub (Rus Eng)", &[][..]),
+        ("Night Ferry (2016) BDRip 1080p Sub(Rus Eng)", &[]),
+        ("Night Ferry (2016) BDRip 1080p Sub Rus Eng", &[]),
+        (
+            "Night Ferry [2016 BDRip 1080p] Dub + Original (Eng) + Sub (Rus Eng)",
+            &["English"],
+        ),
+    ] {
+        let result = hunch(name);
+        assert_eq!(result.languages(), audio, "{name}");
+        assert_eq!(
+            result.subtitle_languages(),
+            ["Russian", "English"],
+            "{name}"
+        );
+    }
+    let result = hunch("Night Ferry (2016) BDRip 1080p (Rus Eng)");
+    assert_eq!(result.languages(), ["Russian", "English"]);
+    assert_eq!(result.subtitle_language(), None);
+
+    // `E-Subs` are English subtitles, and the bracket has the audio.
+    let result = hunch("Night Ferry (2016) 720p HDRip x264 E-Subs [Hindi + Eng].mkv");
+    assert_eq!(result.languages(), ["Hindi", "English"]);
+    // The `E` itself is not read, so their language stays unknown.
+    assert_eq!(result.subtitle_language(), Some("und"));
+}
+
 /// The `GB` of a size is no country, and the `5.1` of `5.1 GB` no channels.
 #[test]
 fn a_size_is_nothing_else() {

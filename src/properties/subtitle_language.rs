@@ -37,10 +37,10 @@ static LANG_SUBFORCED: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)SUBFORCED\s+(?P<lang>FRENCH|ENGLISH|SPANISH|GERMAN|ITALIAN)").unwrap()
 });
 
-/// Explicit: Sub.French, sub FR, ST(Fr-Eng), Sub_ITA
+/// Explicit: Sub.French, sub FR, ST(Fr-Eng), Sub_ITA, Sub (Rus Eng)
 static SUB_LANG: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-    r"(?i)(?:(?:sub(?:s|bed|titled|titles)?|Soft[-. ]?sub)[-. _({\[]?|ST[-. _({\[])(?P<langs>[a-z]{2,}(?:[-. _+,]+[a-z]{2,})*)"
+    r"(?i)(?:(?:sub(?:s|bed|titled|titles)?|Soft[-. ]?sub)[-. _]?[({\[]?|ST[-. _({\[])(?P<langs>[a-z]{2,}(?:[-. _+,]+[a-z]{2,})*)"
     ).unwrap()
 });
 
@@ -357,7 +357,13 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
         && let Some(langs) = cap.name("langs")
     {
         let full = cap.get(0).unwrap();
-        if check_boundary(bytes, full.start(), full.end(), b)
+        // `E-Subs [Hindi]` are English subtitles, and the bracket has the audio.
+        let is_english = input[..full.start()]
+            .strip_suffix(['-'])
+            .and_then(|before| before.strip_suffix(['e', 'E']))
+            .is_some_and(|before| !before.ends_with(char::is_alphanumeric));
+        if !is_english
+            && check_boundary(bytes, full.start(), full.end(), b)
             && !matches.iter().any(|m| {
                 m.overlaps(&MatchSpan::new(
                     full.start(),

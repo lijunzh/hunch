@@ -33,6 +33,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   the episode.
 - `BDRemux`, `BRRemux` and `UHDRemux` in one word now say `Remux` in `other`, and `UHDRemux` also has
   the source `Ultra HD Blu-ray`. They were read as a plain Blu-ray, or not at all.
+- The languages in `Sub (Rus Eng)`, with a space in front of the bracket, are now those of the
+  subtitles. They were read as audio languages.
 
 ## [2.16.0] - 2026-12-28
 
