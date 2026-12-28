@@ -615,4 +615,18 @@ fn album_keeps_year_when_genre_follows_in_brackets() {
     let both =
         hunch("Harbor Lights - Night Ferry (1999) (2017 Remaster) [FLAC]/03 - Low Tide.flac");
     assert_eq!(both.year(), Some(1999));
+
+    for (path, want_year) in [
+        (
+            "Harbor Lights - Night Ferry (1990 Mara Remix) (1972 - Rock) [FLAC]/03 - Low Tide.flac",
+            1972,
+        ),
+        (
+            "Harbor Lights - Night Ferry (2011 Bonus) (1998 Rock) [FLAC]/03 - Low Tide.flac",
+            1998,
+        ),
+    ] {
+        let got = hunch(path);
+        assert_eq!(got.year(), Some(want_year), "year for {path}");
+    }
 }

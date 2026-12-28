@@ -884,6 +884,12 @@ impl AlbumName {
         } else if !is_in_brackets {
             return;
         }
+        // `Night Ferry (2011 Remix) (1998 Rock)`: the year beside the genre is the album's, unless
+        // another one is in front or alone in brackets, as in `(1999) (2017 Rock)`.
+        let is_alone = path[..at.start].ends_with('(') && path[at.end..].starts_with(')');
+        if self.year.is_some() && year.start >= self.title.start && !is_alone {
+            return;
+        }
         self.year = Some((year, why));
         self.date = date;
     }

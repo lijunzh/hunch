@@ -26,6 +26,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- Album folders with a genre behind the year in brackets, such as
+  `Harbor Lights - Night Ferry (2017 Rock) [FLAC]/03 - Low Tide.flac`, keep the year and drop
+  the trailing bracket from the album name (while keeping edition brackets like `(2017 Remaster)`
+  and preserving the genre-bracket year when another edition/remix bracket precedes it).
 - Lowercase `cc` behind a dot and subtitle language/flags (such as `.cc.en` or `.HI.cc.en`) or
   alone in trailing brackets (`[cc].mkv`) is no longer read as the "Criterion" edition; uppercase
   `CC` and `Criterion` still match Criterion.
