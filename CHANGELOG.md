@@ -23,6 +23,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 - `BDRemux`, `BRRemux` and `UHDRemux` in one word now say `Remux` in `other`, and `UHDRemux` also has
   the source `Ultra HD Blu-ray`. They were read as a plain Blu-ray, or not at all.
+- Telugu, Tamil, Malayalam, Kannada and Bengali are now read as languages, and so is `JAP` for
+  Japanese. They were skipped, or read as the release group at the end of a name.
 
 ## [2.16.0] - 2026-12-28
 

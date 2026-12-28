@@ -42,7 +42,7 @@ fn lang_code_to_name(code: &str) -> Option<&'static str> {
         "IT" | "ITA" => Some("Italian"),
         "PT" | "POR" => Some("Portuguese"),
         "RU" | "RUS" => Some("Russian"),
-        "JA" | "JP" | "JPN" => Some("Japanese"),
+        "JA" | "JP" | "JPN" | "JAP" => Some("Japanese"),
         "ZH" | "CHI" => Some("Chinese"),
         "KO" | "KOR" => Some("Korean"),
         "AR" | "ARA" => Some("Arabic"),
