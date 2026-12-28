@@ -19,6 +19,11 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- A frame rate with a dot in front of `fps`, such as `25.fps`, is now read. It stayed in the title,
+  or `fps` became the release group.
+
 ## [2.16.1] - 2026-12-28
 
 More languages are read, such as Telugu and Tamil, `BDRemux` in one word is a remux, the size of a file is no longer taken for a country, and openings and endings of a season are extras. Also better at names of albums.
