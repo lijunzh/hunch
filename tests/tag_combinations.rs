@@ -261,3 +261,24 @@ fn a_sites_ending_is_no_tag() {
         assert_eq!(result.first(AudioProfile), None, "{name}");
     }
 }
+
+/// The `GB` of a size is no country, and the `5.1` of `5.1 GB` no channels.
+#[test]
+fn a_size_is_nothing_else() {
+    for (name, size) in [
+        ("Night Ferry (2016) 1080p BluRay x265 6.9 GB.mkv", "6.9 GB"),
+        ("Night Ferry (2016) 1080p BluRay x265 5.1 GB.mkv", "5.1 GB"),
+        ("Night Ferry (2016) 1080p BluRay x265 6.9GB.mkv", "6.9GB"),
+    ] {
+        let result = hunch(name);
+        assert_eq!(result.first(Size), Some(size), "{name}");
+        assert_eq!(result.first(Country), None, "{name}");
+        assert_eq!(result.first(AudioChannels), None, "{name}");
+    }
+    for name in [
+        "Night Ferry GB (2016) 1080p.mkv",
+        "Night Ferry 2016 GB 1080p.mkv",
+    ] {
+        assert_eq!(hunch(name).first(Country), Some("GB"), "{name}");
+    }
+}
