@@ -21,6 +21,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- A frame rate with a dot in front of `fps`, such as `25.fps`, is now read. It stayed in the title,
+  or `fps` became the release group.
 - Telugu, Tamil, Malayalam, Kannada and Bengali are now read as languages, and so is `JAP` for
   Japanese. They were skipped, or read as the release group at the end of a name.
 - The `GB` of a file size with a space, such as `6.9 GB`, is no longer read as the country, and the
