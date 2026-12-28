@@ -21,6 +21,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- In a name with dots, such as `Dark.Harbor-E01.Fog.mkv`, the last word of the title no longer goes to
+  the release group.
 - A frame rate with a dot in front of `fps`, such as `25.fps`, is now read. It stayed in the title,
   or `fps` became the release group.
 
