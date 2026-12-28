@@ -6060,17 +6060,24 @@
 ? Dark.Harbor-E01.Fog.mkv
 : title: Dark Harbor
   episode: 1
+  episode_title: Fog
   type: episode
 
-? Dark.Harbor - E51.END.mkv
 ? Dark.Harbor - E51.mkv
 : title: Dark Harbor
   episode: 51
   type: episode
 
+? Dark.Harbor - E51.END.mkv
+: title: Dark Harbor
+  episode: 51
+  episode_title: END
+  type: episode
+
 ? Dark.Harbor - E51.END.720p.mkv
 : title: Dark Harbor
   episode: 51
+  episode_title: END
   screen_size: 720p
   type: episode
 
@@ -6078,4 +6085,5 @@
 : title: Dark Harbor
   season: 1
   episode: 1
+  episode_title: Fog
   type: episode
