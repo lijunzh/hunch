@@ -5755,3 +5755,22 @@
   year: 2017
   track: 3
   type: music
+
+# The ending of a site's address says no language (what isn't there is in tag_combinations.rs)
+? www.Harbor.fr - Night Ferry (2017) German WEB-DL - 1080p - AVC.mkv
+: title: Night Ferry
+  year: 2017
+  website: www.Harbor.fr
+  source: Web
+  screen_size: 1080p
+  video_codec: H.264
+  language: German
+  type: movie
+
+? www.Harbor.de - Night Ferry (2017) German 1080p.mkv
+: title: Night Ferry
+  year: 2017
+  website: www.Harbor.de
+  language: German
+  screen_size: 1080p
+  type: movie
