@@ -21,6 +21,7 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- A song whose title is a row of numbers, such as `1, 2, 3`, is no longer read as track 1.
 - Openings, endings, previews and menus of a season are extras, no longer episodes:
   `[ABC][Dark Harbor S4][NCOP].mkv`. A number behind them, as in `[PV][01]`, is no longer
   the episode.
