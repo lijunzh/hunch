@@ -6070,6 +6070,12 @@
   frame_rate: 25fps
   type: movie
 
+? Night.Ferry.01.25.fps.mkv
+: title: Night Ferry
+  episode: 1
+  frame_rate: 25fps
+  type: episode
+
 ? Night.Ferry.23.976.fps.mkv
 ? Night Ferry 23.976 fps.mkv
 : title: Night Ferry

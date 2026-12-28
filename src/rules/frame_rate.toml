@@ -47,7 +47,13 @@ value = "{1}fps"
 # Decimal fps with suffix: 29.97fps, 23.976fps, etc.
 # Tokenizer splits on `.`, so this matches via 2-token window: "29" + "97fps" → "29.97fps"
 # Two digits before the dot, or `DDP5.1.60fps` would run at 1.60 fps.
-match = '(?i)^(\d{2,3}\.\d+)(?:\s*|\.)fps$'
+match = '(?i)^(\d{2,3}\.\d+)\s*fps$'
+value = "{1}fps"
+
+[[patterns]]
+# With a dot in front of `fps`, only real rates such as 23.976.fps and 25.000.fps: in
+# `Night.Ferry.01.25.fps` the 01 is the episode.
+match = '(?i)^(\d{2,3}\.(?:9\d+|0+))\.fps$'
 value = "{1}fps"
 
 [[patterns]]
