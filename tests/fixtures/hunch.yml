@@ -5774,3 +5774,63 @@
   language: German
   screen_size: 1080p
   type: movie
+
+# A remux in one word: `BDRemux`, `BRRemux`, `UHDRemux`
+? Night.Ferry.2016.2160p.BDRemux.x265-GRP.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 2160p
+  source: Ultra HD Blu-ray
+  other: Remux
+  video_codec: H.265
+  release_group: GRP
+  type: movie
+
+? Night Ferry (2016) BDRemux 1080p.mkv
+: title: Night Ferry
+  year: 2016
+  source: Blu-ray
+  other: Remux
+  screen_size: 1080p
+  type: movie
+
+? Night.Ferry.2016.BRRemux.1080p.mkv
+: title: Night Ferry
+  year: 2016
+  source: Blu-ray
+  other: Remux
+  screen_size: 1080p
+  type: movie
+
+? Night.Ferry.2016.2160p.UHDRemux.HDR.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 2160p
+  source: Ultra HD Blu-ray
+  other: [Remux, HDR10]
+  type: movie
+
+? Harbor.Lights.S01E02.BDRemux.1080p.mkv
+: title: Harbor Lights
+  season: 1
+  episode: 2
+  source: Blu-ray
+  other: Remux
+  screen_size: 1080p
+  type: episode
+
+? Night.Ferry.2016.BD-Remux.1080p.mkv
+: title: Night Ferry
+  year: 2016
+  source: Blu-ray
+  other: Remux
+  screen_size: 1080p
+  type: movie
+
+? Night.Ferry.2016.2160p.UHD.BluRay.REMUX.mkv
+: title: Night Ferry
+  year: 2016
+  screen_size: 2160p
+  source: Ultra HD Blu-ray
+  other: Remux
+  type: movie
