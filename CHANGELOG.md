@@ -23,6 +23,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 - `BDRemux`, `BRRemux` and `UHDRemux` in one word now say `Remux` in `other`, and `UHDRemux` also has
   the source `Ultra HD Blu-ray`. They were read as a plain Blu-ray, or not at all.
+- The `GB` of a file size with a space, such as `6.9 GB`, is no longer read as the country, and the
+  `5.1` of `5.1 GB` no longer as sound channels.
 
 ## [2.16.0] - 2026-12-28
 
