@@ -23,6 +23,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 - `BDRemux`, `BRRemux` and `UHDRemux` in one word now say `Remux` in `other`, and `UHDRemux` also has
   the source `Ultra HD Blu-ray`. They were read as a plain Blu-ray, or not at all.
+- A language with the number of its audio tracks, such as `2xUkr` or `6xRus`, is now read. It was
+  skipped.
 
 ## [2.16.0] - 2026-12-28
 
