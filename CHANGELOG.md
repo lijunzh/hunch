@@ -21,10 +21,14 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
-- `BDRemux`, `BRRemux` and `UHDRemux` in one word now say `Remux` in `other`, and `UHDRemux` also has
-  the source `Ultra HD Blu-ray`. They were read as a plain Blu-ray, or not at all.
 - A language with the number of its audio tracks, such as `2xUkr` or `6xRus`, is now read. It was
   skipped.
+- A song whose title is a row of numbers, such as `1, 2, 3`, is no longer read as track 1.
+- Openings, endings, previews and menus of a season are extras, no longer episodes:
+  `[ABC][Dark Harbor S4][NCOP].mkv`. A number behind them, as in `[PV][01]`, is no longer
+  the episode.
+- `BDRemux`, `BRRemux` and `UHDRemux` in one word now say `Remux` in `other`, and `UHDRemux` also has
+  the source `Ultra HD Blu-ray`. They were read as a plain Blu-ray, or not at all.
 
 ## [2.16.0] - 2026-12-28
 

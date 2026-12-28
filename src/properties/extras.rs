@@ -15,6 +15,7 @@
 //! file's own name must be claimed as a whole before its words are read as
 //! tags.
 
+use std::ops::Range;
 use std::sync::LazyLock;
 
 use regex::Regex;
@@ -517,6 +518,32 @@ fn name(input: &str, matches: &mut Vec<MatchSpan>, start: usize, end: usize) {
         m.end <= start || end <= m.start || is_mark || is_kind
     });
     matches.push(MatchSpan::new(start, end, Property::BonusTitle, value));
+}
+
+/// Whether a mark names what a disc holds beside the episodes. A special or an OVA
+/// is an episode for many apps, so it is not one of these.
+pub(crate) fn is_extra_of_disc(m: &MatchSpan) -> bool {
+    m.property == Property::EpisodeDetails
+        && matches!(
+            m.value.as_str(),
+            "NCOP" | "NCED" | "OP" | "ED" | "PV" | "CM" | "Menu" | "Interview"
+        )
+}
+
+/// The `01` of `[PV][01]` counts the previews, not the episodes.
+pub(crate) fn drop_own_numbers(input: &str, matches: &mut Vec<MatchSpan>) {
+    let numbers: Vec<_> = matches
+        .iter()
+        .filter(|m| is_extra_of_disc(m) && input[..m.start].ends_with('['))
+        .filter_map(|m| {
+            let start = m.end + input[m.end..].strip_prefix("][").map(|_| 2)?;
+            Some(start..start + input[start..].find(']')?)
+        })
+        .collect();
+    matches.retain(|m| {
+        let is_own = |number: &Range<usize>| number.start <= m.start && m.end <= number.end;
+        m.property != Property::Episode || !numbers.iter().any(is_own)
+    });
 }
 
 fn is_extra(value: &str) -> bool {

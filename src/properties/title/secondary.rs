@@ -5,6 +5,7 @@ use super::find_first_structural_separator;
 use super::parent_dir::title_of_parent;
 use crate::matcher::span::{MatchSpan, Property};
 use crate::pipeline::clues::zone_rules::{before_article, words_after_year};
+use crate::properties::extras::is_extra_of_disc;
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
 
@@ -726,7 +727,9 @@ pub fn infer_media_type(input: &str, matches: &[MatchSpan]) -> &'static str {
     // With episode/season (e.g., S01E00 Special), it's still an episode.
     // But when "Special" is part of an edition marker ("Special Edition"),
     // that's movie metadata, not episodic evidence.
-    if episode_details_signal && !strong_episode && !weak_episode && !has_season && !has_date {
+    // The opening or the menu of a season is still an extra.
+    let is_of_season = has_season && !matches.iter().any(is_extra_of_disc);
+    if episode_details_signal && !strong_episode && !weak_episode && !is_of_season && !has_date {
         return "extra";
     }
 
