@@ -49,6 +49,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   the nearest season folder. Without either, it still belongs to the whole pack.
 - The sample of a whole season, such as `Dark.Harbor.S03.Sample.mkv`, is an extra, no
   longer an episode.
+- Openings, endings, previews and menus of a season are extras, no longer episodes:
+  `[ABC][Dark Harbor S4][NCOP].mkv`. A number behind them, as in `[PV][01]`, is no longer
+  the episode.
 
 ## [2.15.0] - 2026-12-27
 
