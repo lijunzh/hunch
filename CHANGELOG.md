@@ -23,6 +23,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 - A frame rate with a dot in front of `fps`, such as `25.fps`, is now read. It stayed in the title,
   or `fps` became the release group.
+- Album folders with a genre behind the year in brackets, such as
+  `Harbor Lights - Night Ferry (2017 Rock) [FLAC]/03 - Low Tide.flac`, keep the year and drop
+  the trailing bracket from the album name (while keeping edition brackets like `(2017 Remaster)`
+  and preserving the genre-bracket year when another edition/remix bracket precedes it).
 - Telugu, Tamil, Malayalam, Kannada and Bengali are now read as languages, and so is `JAP` for
   Japanese. They were skipped, or read as the release group at the end of a name.
 - The `GB` of a file size with a space, such as `6.9 GB`, is no longer read as the country, and the
