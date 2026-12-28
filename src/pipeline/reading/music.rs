@@ -242,6 +242,12 @@ static UPLOAD: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
+/// A website address wrapped in brackets at the end of a song title: `[www.example.com]`,
+/// `{example.org}`. Requires no spaces and a dot-separated domain with an ASCII TLD so names
+/// like `(Mr. Quill)` and tags like `[Remix]` stay intact.
+static SITE: LazyLock<Regex> =
+    LazyLock::new(|| regex(r"(?i)^(?:https?://)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:/[^\s]*)?$"));
+
 /// Which recording of a song it is: `Low Tide - Live`, `Low Tide - Radio Edit`.
 static VERSION: LazyLock<Regex> = LazyLock::new(|| {
     regex(
@@ -1204,7 +1210,7 @@ fn read_song(path: &str, file: Range<usize>, album: &Album, reading: &mut Readin
             if reading.get(Property::Year).is_none() {
                 reading.add(Property::Year, inner, text, "it is behind the song");
             }
-        } else if !FORMAT.is_match(text) && !UPLOAD.is_match(text) {
+        } else if !FORMAT.is_match(text) && !UPLOAD.is_match(text) && !SITE.is_match(text) {
             break;
         }
         // In `S.O.S. (1999)` the space separates the year. In `Low.Tide.(1999)` the dot does.

@@ -666,3 +666,36 @@ fn album_keeps_year_when_genre_follows_in_brackets() {
         assert_eq!(got.year(), Some(want_year), "year for {path}");
     }
 }
+
+#[test]
+fn a_website_address_in_brackets_at_the_end_is_left_out_of_the_title() {
+    for (path, want_title) in [
+        (
+            "Paper Lanterns/Harbor Lights/03 - Low Tide [www.example.com].mp3",
+            "Low Tide",
+        ),
+        (
+            "Paper Lanterns/Harbor Lights/03 - Low Tide {example.org}.mp3",
+            "Low Tide",
+        ),
+        (
+            "Paper Lanterns/Harbor Lights/03 - Low Tide_[example.com].mp3",
+            "Low Tide",
+        ),
+        (
+            "Paper Lanterns/Harbor Lights/03 - Low Tide (Live) [www.example.com].mp3",
+            "Low Tide (Live)",
+        ),
+        (
+            "Paper Lanterns/Harbor Lights/03 - Low Tide (Mr. Quill).mp3",
+            "Low Tide (Mr. Quill)",
+        ),
+        (
+            "Paper Lanterns/Harbor Lights/03 - Low Tide [Remix].mp3",
+            "Low Tide [Remix]",
+        ),
+    ] {
+        let got = hunch(path);
+        assert_eq!(got.title(), Some(want_title), "title for {path}");
+    }
+}
