@@ -67,6 +67,19 @@ pub fn apply(input: &str, token_stream: &TokenStream, matches: &mut Vec<MatchSpa
     if matches.iter().any(is_subtitle) {
         matches.retain(|m| m.property != Source || m.value != "Telecine");
     }
+    // The `fr` of `www.site.fr` is no language, and the `es` of `www.site.es` no `ES`.
+    let is_address = |m: &&MatchSpan| {
+        let start = input[m.start..m.end].get(..4);
+        m.property == Website && start.is_some_and(|start| start.eq_ignore_ascii_case("www."))
+    };
+    let addresses = matches.iter().filter(is_address);
+    let endings: Vec<usize> = addresses.map(|m| m.end).collect();
+    matches.retain(|m| {
+        let is_tag = matches!(m.property, Language | SubtitleLanguage | AudioProfile);
+        let is_ending = endings.contains(&m.end) && m.end - m.start <= 3;
+        !(is_tag && is_ending && input[..m.start].ends_with('.'))
+    });
+
     // The "FR" in `FR Sub` is no audio language.
     drop_inside(matches, &[Language], is_subtitle);
 

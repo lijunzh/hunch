@@ -19,6 +19,18 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- Openings, endings, previews and menus of a season are extras, no longer episodes:
+  `[ABC][Dark Harbor S4][NCOP].mkv`. A number behind them, as in `[PV][01]`, is no longer
+  the episode.
+- `BDRemux`, `BRRemux` and `UHDRemux` in one word now say `Remux` in `other`, and `UHDRemux` also has
+  the source `Ultra HD Blu-ray`. They were read as a plain Blu-ray, or not at all.
+
+## [2.16.0] - 2026-12-28
+
+A site's address no longer sets the language, `cc` in a subtitle's name is no longer the Criterion edition, and subtitle files say if they are forced or for the hard of hearing. Also better at names of albums and songs.
+
 ### Added
 
 - Subtitle files with suffixes such as `.en.forced.srt`, `.en.sdh.srt` or `.cc.srt` now say
@@ -49,9 +61,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   the nearest season folder. Without either, it still belongs to the whole pack.
 - The sample of a whole season, such as `Dark.Harbor.S03.Sample.mkv`, is an extra, no
   longer an episode.
-- Openings, endings, previews and menus of a season are extras, no longer episodes:
-  `[ABC][Dark Harbor S4][NCOP].mkv`. A number behind them, as in `[PV][01]`, is no longer
-  the episode.
+- The ending of a site's address is no tag: `www.Harbor.fr - Night Ferry (2017) 1080p.mkv` is
+  no longer French, and `.es`, `.lc` and `.tc` give no audio profile or subtitles. Wrong
+  for `.fr` since 2.14.0.
 
 ## [2.15.0] - 2026-12-27
 
@@ -2128,6 +2140,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.16.0]: https://github.com/lijunzh/hunch/releases/tag/v2.16.0
 [2.15.0]: https://github.com/lijunzh/hunch/releases/tag/v2.15.0
 [2.14.0]: https://github.com/lijunzh/hunch/releases/tag/v2.14.0
 [2.13.0]: https://github.com/lijunzh/hunch/releases/tag/v2.13.0
