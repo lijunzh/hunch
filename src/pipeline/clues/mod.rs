@@ -10,6 +10,7 @@ pub(crate) mod zone_rules;
 
 use crate::matcher::span::{MatchSpan, Property};
 use crate::priority;
+use crate::properties::date;
 use crate::properties::subtitle_language::language_name;
 use crate::tokenizer::{self, TokenStream};
 use matching::MatchContext;
@@ -121,6 +122,15 @@ impl Finder {
         // Legacy matchers: run against raw input.
         for matcher in &self.legacy_matchers {
             matches.extend(matcher(input));
+        }
+
+        // Each name can have a date that ends its own title.
+        for part in &token_stream.segments {
+            for mut day in date::find_matches(&input[part.start..part.end]) {
+                day.start += part.start;
+                day.end += part.start;
+                matches.push(day);
+            }
         }
 
         // Extension → Container: emit directly from the tokenizer's extension

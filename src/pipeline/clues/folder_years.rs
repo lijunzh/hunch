@@ -63,10 +63,39 @@ pub(crate) fn drop_years_in_folder_titles(input: &str, matches: &mut Vec<MatchSp
     }
 }
 
-/// Drop the years of all folders but the one that is named after the film or
-/// show, and of that one, too, if the file has the title and the year.
-pub(crate) fn keep_own_year(input: &str, is_extra: bool, matches: &mut Vec<MatchSpan>) {
+/// Only the nearest date is the air date. A file with its own year or a
+/// numbered season and episode doesn't inherit a folder's date.
+fn keep_own_date(fn_start: usize, matches: &mut Vec<MatchSpan>) {
+    let folders: Vec<_> = matches
+        .iter()
+        .filter(|m| m.property == Property::Date && m.start < fn_start)
+        .map(|m| (m.start, m.end))
+        .collect();
+    if folders.is_empty() {
+        return;
+    }
+    let in_file = |p| {
+        matches
+            .iter()
+            .any(|m| m.start >= fn_start && m.property == p)
+    };
+    let own = in_file(Property::Date)
+        || in_file(Property::Year)
+        || (in_file(Property::Season) && in_file(Property::Episode));
+    let keep = folders.iter().max().filter(|_| !own);
+    matches.retain(|m| {
+        !matches!(m.property, Property::Date | Property::Year)
+            || !folders
+                .iter()
+                .any(|day| Some(day) != keep && day.0 <= m.start && m.end <= day.1)
+    });
+}
+
+/// Keep the air date and the year of the film or show. A folder can give its
+/// year only when it names the film or show or groups films by year.
+pub(crate) fn keep_own_year_and_date(input: &str, is_extra: bool, matches: &mut Vec<MatchSpan>) {
     let fn_start = crate::filename_start(input);
+    keep_own_date(fn_start, matches);
     let in_file = |m: &&MatchSpan| m.start >= fn_start;
     // Behind the episode it belongs to that, as in `S01E05 - Winter 1944`.
     let episode = matches

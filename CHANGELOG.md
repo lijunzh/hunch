@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- A date in a folder name no longer overrides a file's own date, year or season and episode.
+
 ## [2.16.2] - 2026-12-29
 
 A site's address is left out of song titles, iQIYI, WeTV and Youku are read as streaming services, and `25.fps` and `HFR` as frame rates. Also better at names of albums.

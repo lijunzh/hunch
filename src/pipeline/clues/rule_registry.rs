@@ -27,7 +27,7 @@ use crate::matcher::rule_loader::RuleSet;
 use crate::matcher::span::{MatchSpan, Property};
 use crate::priority;
 use crate::properties::{
-    aspect_ratio, bit_rate, bonus, crc32, date, episode_count, episodes, language, media_ids, part,
+    aspect_ratio, bit_rate, bonus, crc32, episode_count, episodes, language, media_ids, part,
     screen_size, size, subtitle_language, uuid, version, website, year,
 };
 
@@ -191,7 +191,6 @@ pub(super) fn build_legacy_matchers() -> Vec<LegacyMatcherFn> {
         aspect_ratio::find_matches,
         screen_size::find_matches,
         year::find_matches,
-        date::find_matches,
         episodes::find_matches,
         episode_count::find_matches,
         language::find_matches,
