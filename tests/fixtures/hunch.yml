@@ -2825,6 +2825,136 @@
   year: 2017
   streaming_service: !!null
 
+# Chinese streaming services; short names require capitals before WEB or WEBRip.
+
+? Dark.Harbor.S01E01.1080p.IQIYI.WEB-DL.H.264-ABC.mkv
+? Dark.Harbor.S01E01.1080p.IQ.WEB-DL.H.264-ABC.mkv
+? Dark.Harbor.S01E01.1080p.IQ.WEB.H.264-ABC.mkv
+? Dark.Harbor.S01E01.1080p.IQ.WEBRip.H.264-ABC.mkv
+? Dark.Harbor.S01E01.1080p.iqiyi.WEB.H.264-ABC.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  release_group: ABC
+  type: episode
+  source: Web
+  streaming_service: iQIYI
+
+? Dark.Harbor.S01E01.1080p.WETV.WEB-DL.H.264-ABC.mkv
+? Dark.Harbor.S01E01.1080p.WeTV.WEB.H.264-ABC.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  release_group: ABC
+  type: episode
+  source: Web
+  streaming_service: WeTV
+
+? Dark.Harbor.S01E01.1080p.YOUKU.WEB-DL.H.264-ABC.mkv
+? Dark.Harbor.S01E01.1080p.YK.WEB-DL.H.264-ABC.mkv
+? Dark.Harbor.S01E01.1080p.YK.WEB.H.264-ABC.mkv
+? Dark.Harbor.S01E01.1080p.YK.WEBRip.H.264-ABC.mkv
+? Dark.Harbor.S01E01.1080p.youku.WEB.H.264-ABC.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  release_group: ABC
+  type: episode
+  source: Web
+  streaming_service: Youku
+
+? Dark.Harbor.S01E01.1080p.iq.WEB.H.264-ABC.mkv
+? Dark.Harbor.S01E01.1080p.Iq.WEB.H.264-ABC.mkv
+? Dark.Harbor.S01E01.1080p.yk.WEB.H.264-ABC.mkv
+? Dark.Harbor.S01E01.1080p.Yk.WEB.H.264-ABC.mkv
+? Dark.Harbor.S01E01.1080p.WEB-DL.IQ.H.264-ABC.mkv
+? Dark.Harbor.S01E01.1080p.WEBRip.YK.H.264-ABC.mkv
+? Dark.Harbor.S01E01.1080p.IQX.WEB.H.264-ABC.mkv
+? Dark.Harbor.S01E01.1080p.XYK.WEBRip.H.264-ABC.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  release_group: ABC
+  type: episode
+  source: Web
+  streaming_service: !!null
+
+? IQ (1994) 1080p BluRay x264-ABC.mkv
+: title: IQ
+  year: 1994
+  release_group: ABC
+  type: movie
+  source: Blu-ray
+  streaming_service: !!null
+
+? Dark Harbor IQ (2019).mkv
+: title: Dark Harbor IQ
+  year: 2019
+  type: movie
+  streaming_service: !!null
+
+? YK (2019) 1080p BluRay x264-ABC.mkv
+: title: YK
+  year: 2019
+  release_group: ABC
+  type: movie
+  source: Blu-ray
+  streaming_service: !!null
+
+? Dark Harbor YK (2019).mkv
+: title: Dark Harbor YK
+  year: 2019
+  type: movie
+  streaming_service: !!null
+
+? Dark.Harbor.IQ.S01E01.1080p.WEB-DL.H.264-ABC.mkv
+: title: Dark Harbor IQ
+  season: 1
+  episode: 1
+  release_group: ABC
+  type: episode
+  source: Web
+  streaming_service: !!null
+
+? Dark.Harbor.YK.S01E01.1080p.WEBRip.H.264-ABC.mkv
+: title: Dark Harbor YK
+  season: 1
+  episode: 1
+  release_group: ABC
+  type: episode
+  source: Web
+  streaming_service: !!null
+
+? Dark.Harbor.S01E01.1080p.IQ.BluRay.H.264-ABC.mkv
+? Dark.Harbor.S01E01.1080p.YK.BluRay.H.264-ABC.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  release_group: ABC
+  type: episode
+  source: Blu-ray
+  streaming_service: !!null
+
+? Dark.Harbor.S01E01.IQ.1080p.WEB-DL.H.264-ABC.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  episode_title: IQ
+  release_group: ABC
+  type: episode
+  source: Web
+  streaming_service: !!null
+
+? Dark.Harbor.S01E01.YK.1080p.WEBRip.H.264-ABC.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  episode_title: YK
+  release_group: ABC
+  type: episode
+  source: Web
+  streaming_service: !!null
+
 ? C.R.A.Z.Y.2005.1080p.mkv
 : title: C.R.A.Z.Y.
   year: 2005
