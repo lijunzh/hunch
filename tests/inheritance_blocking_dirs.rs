@@ -1,207 +1,97 @@
-//! Issue #208 regression: extras/specials/bonus subdirectories should
-//! block ancestor-title inheritance, not just sample/subs.
-//!
-//! The original `is_sample_dir` predicate only suppressed the
-//! parent-title fallback for `sample/samples/subs/subtitles/featurettes`.
-//! Renamed in this fix to `is_inheritance_blocking_dir` and extended to
-//! cover `extras/extra/specials/bonus`.
-//!
-//! Without the fix, a batch tree like:
-//!
-//! ```text
-//! tv/
-//!   Movie.2024.mkv
-//!   Show/Extras/Bonus.Featurette.mkv
-//! ```
-//!
-//! would cause `Bonus.Featurette.mkv` to incorrectly inherit "Movie" via
-//! the ancestor cache built up at the `tv/` level.
+//! `--batch -r` hands a show's title down to its subfolders, but not to those for extras,
+//! samples, subtitles or films: what is in there is no episode and has a name of its own.
 
 use assert_cmd::Command;
 use std::fs;
 use tempfile::TempDir;
 
-/// Build the #208 reproducer tree. Returns the temp dir (kept alive
-/// until drop).
-fn build_extras_inheritance_tree() -> TempDir {
-    let tmp = TempDir::new().expect("temp dir");
-    let root = tmp.path();
-
-    // Sibling movie file at the batch root \u2014 this is the title that
-    // would (wrongly) leak into the Extras subtree without the fix.
-    fs::write(root.join("Movie.2024.mkv"), b"").unwrap();
-
-    // The Extras directory under a Show, holding a single bonus file.
-    let extras = root.join("Show").join("Extras");
-    fs::create_dir_all(&extras).unwrap();
-    fs::write(extras.join("Bonus.Featurette.mkv"), b"").unwrap();
-
-    tmp
-}
-
-/// The headline regression: `--batch -r` over the tree above must NOT
-/// stamp "Movie" onto `Bonus.Featurette.mkv`.
-#[test]
-fn issue_208_extras_dir_blocks_ancestor_title_inheritance() {
-    let tmp = build_extras_inheritance_tree();
-
-    let output = Command::cargo_bin("hunch")
-        .expect("hunch binary")
-        .args(["--batch", tmp.path().to_str().unwrap(), "-r", "-j"])
+/// Parse `files`, which are all in the folder `tv/`, and return the title of the last one.
+fn title_of_last(files: &[&str]) -> Option<String> {
+    let tmp = TempDir::new().unwrap();
+    for file in files {
+        let path = tmp.path().join("tv").join(file);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, b"").unwrap();
+    }
+    let out = Command::cargo_bin("hunch")
+        .expect("binary not found")
+        .args(["--batch", "tv", "-r", "-j"])
+        .current_dir(tmp.path())
         .output()
-        .expect("hunch ran");
+        .unwrap();
+    assert!(out.status.success());
 
-    assert!(
-        output.status.success(),
-        "hunch exited with: {}",
-        String::from_utf8_lossy(&output.stderr),
-    );
-
-    let stdout = String::from_utf8_lossy(&output.stdout);
-
-    // Find the Bonus.Featurette.mkv line. It must not carry "Movie" as
-    // its title via the polluted ancestor cache.
-    let bonus_line = stdout
+    let wanted = format!("tv/{}", files.last().unwrap());
+    let result = String::from_utf8(out.stdout)
+        .unwrap()
         .lines()
-        .find(|l| l.contains("Bonus.Featurette.mkv"))
-        .unwrap_or_else(|| panic!("Bonus.Featurette.mkv missing from output:\n{stdout}"));
+        .map(|line| serde_json::from_str::<serde_json::Value>(line).unwrap())
+        .find(|result| result["_filename"].as_str().unwrap().replace('\\', "/") == wanted)
+        .expect("the last file is in the output");
+    result["title"].as_str().map(String::from)
+}
 
-    assert!(
-        !bonus_line.contains("\"title\":\"Movie\""),
-        "Bonus.Featurette.mkv must not inherit 'Movie' title from sibling \
-         batch entries. Got: {bonus_line}",
+/// The title of a file in this folder, which is beside a loose episode of Dark Harbor.
+fn title_beside_an_episode(folder: &str) -> Option<String> {
+    title_of_last(&[
+        "Dark Harbor S01E01.mkv",
+        &format!("{folder}/On the Set.mkv"),
+    ])
+}
+
+#[test]
+fn files_in_folders_for_other_things_do_not_get_the_shows_title() {
+    // In a folder that isn't known for such things, the file does get it.
+    assert_eq!(
+        title_beside_an_episode("SP").as_deref(),
+        Some("Dark Harbor")
     );
-}
 
-/// Companion check: make sure all four new vocabulary words actually
-/// block inheritance. We use one small tree per word to keep failures
-/// pinpointable to the exact directory name that regressed.
-#[test]
-fn issue_208_all_extras_synonyms_block_inheritance() {
-    for synonym in ["Extras", "Extra", "Specials", "Bonus"] {
-        let tmp = TempDir::new().expect("temp dir");
-        let root = tmp.path();
-
-        fs::write(root.join("Movie.2024.mkv"), b"").unwrap();
-        let sub = root.join("Show").join(synonym);
-        fs::create_dir_all(&sub).unwrap();
-        fs::write(sub.join("Aux.Clip.mkv"), b"").unwrap();
-
-        let output = Command::cargo_bin("hunch")
-            .expect("hunch binary")
-            .args(["--batch", root.to_str().unwrap(), "-r", "-j"])
-            .output()
-            .expect("hunch ran");
-        assert!(
-            output.status.success(),
-            "[{synonym}] hunch failed: {}",
-            String::from_utf8_lossy(&output.stderr),
-        );
-
-        let stdout = String::from_utf8_lossy(&output.stdout);
-        let aux_line = stdout
-            .lines()
-            .find(|l| l.contains("Aux.Clip.mkv"))
-            .unwrap_or_else(|| panic!("[{synonym}] Aux.Clip.mkv missing from:\n{stdout}"));
-
-        assert!(
-            !aux_line.contains("\"title\":\"Movie\""),
-            "[{synonym}] should block ancestor-title inheritance. Got: {aux_line}",
-        );
+    for folder in [
+        "Extras",
+        "EXTRA",
+        "featurettes",
+        "Bonus",
+        "Sample",
+        "samples",
+        "SUBS",
+        "Subtitles",
+        "Specials",
+        "movie",
+        "Movies",
+        "Film",
+        "films",
+    ] {
+        let title = title_beside_an_episode(folder);
+        assert_eq!(title.as_deref(), Some("On the Set"), "{folder}");
     }
 }
 
-/// Don't regress #97: the original sample/subs vocabulary must still
-/// block inheritance. Lowercase + uppercase casing both honored.
+/// Packs put dots or brackets around the folder's name to have it listed first or last.
 #[test]
-fn issue_97_sample_synonyms_still_block_inheritance() {
-    for synonym in ["Sample", "samples", "Subs", "Subtitles", "Featurettes"] {
-        let tmp = TempDir::new().expect("temp dir");
-        let root = tmp.path();
-
-        fs::write(root.join("Movie.2024.mkv"), b"").unwrap();
-        let sub = root.join("Show").join(synonym);
-        fs::create_dir_all(&sub).unwrap();
-        fs::write(sub.join("Clip.mkv"), b"").unwrap();
-
-        let output = Command::cargo_bin("hunch")
-            .expect("hunch binary")
-            .args(["--batch", root.to_str().unwrap(), "-r", "-j"])
-            .output()
-            .expect("hunch ran");
-        assert!(output.status.success());
-
-        let stdout = String::from_utf8_lossy(&output.stdout);
-        let clip_line = stdout
-            .lines()
-            .find(|l| l.contains("Clip.mkv"))
-            .unwrap_or_else(|| panic!("[{synonym}] Clip.mkv missing"));
-
-        assert!(
-            !clip_line.contains("\"title\":\"Movie\""),
-            "[{synonym}] should still block inheritance (#97). Got: {clip_line}",
-        );
-    }
-}
-
-/// Packs put dots or brackets around the folder's name to have it listed
-/// first or last (#479). It blocks inheritance like the plain name.
-#[test]
-fn issue_479_decorated_names_block_inheritance() {
-    for name in ["Extras", "...Extras", "_Featurettes", "[Bonus]"] {
-        let tmp = TempDir::new().expect("temp dir");
-        let root = tmp.path().join("tv");
-        let sub = root.join(name);
-        fs::create_dir_all(&sub).unwrap();
-        fs::write(root.join("Dark Harbor S01E01.mkv"), b"").unwrap();
-        fs::write(sub.join("On the Set.mkv"), b"").unwrap();
-
-        let output = Command::cargo_bin("hunch")
-            .expect("hunch binary")
-            .args(["--batch", root.to_str().unwrap(), "-r", "-j"])
-            .output()
-            .expect("hunch ran");
-        assert!(output.status.success());
-
-        let stdout = String::from_utf8_lossy(&output.stdout);
-        let line = stdout
-            .lines()
-            .find(|l| l.contains("On the Set.mkv"))
-            .unwrap_or_else(|| panic!("[{name}] On the Set.mkv missing from:\n{stdout}"));
-
-        assert!(
-            line.contains("\"title\":\"On the Set\""),
-            "[{name}] should block ancestor-title inheritance. Got: {line}",
-        );
+fn a_folder_for_extras_is_known_by_a_decorated_name() {
+    for folder in [
+        "...Extras",
+        "_Featurettes",
+        "[Bonus]",
+        "(Extra)",
+        "{Extras}",
+        "[ Bonus ]",
+    ] {
+        let title = title_beside_an_episode(folder);
+        assert_eq!(title.as_deref(), Some("On the Set"), "{folder}");
     }
 }
 
 /// Only a folder for extras is known by a decorated name. The files in any other one, such as
 /// `_Sample/`, still get the title of their film, and not the folder's name.
 #[test]
-fn other_decorated_folders_keep_the_title() {
-    for name in ["_Sample", "...Specials", "!Extras", "_Subs"] {
-        let tmp = TempDir::new().expect("temp dir");
-        let film = tmp.path().join("Night Ferry (2017) 1080p");
-        fs::create_dir_all(film.join(name)).unwrap();
-        fs::write(film.join("Night.Ferry.2017.1080p.mkv"), b"").unwrap();
-        fs::write(film.join(name).join("Sample.mkv"), b"").unwrap();
-
-        let output = Command::cargo_bin("hunch")
-            .expect("hunch binary")
-            .args(["--batch", tmp.path().to_str().unwrap(), "-r", "-j"])
-            .output()
-            .expect("hunch ran");
-        assert!(output.status.success());
-
-        let stdout = String::from_utf8_lossy(&output.stdout);
-        let line = stdout
-            .lines()
-            .find(|l| l.contains("Sample.mkv"))
-            .unwrap_or_else(|| panic!("[{name}] Sample.mkv missing from:\n{stdout}"));
-        assert!(
-            line.contains("\"title\":\"Night Ferry\""),
-            "[{name}] {line}"
-        );
+fn files_in_other_decorated_folders_get_the_title() {
+    for folder in ["_Sample", "...Specials", "!Extras", "_Subs"] {
+        let title = title_of_last(&[
+            "Night Ferry (2017) 1080p/Night.Ferry.2017.1080p.mkv",
+            &format!("Night Ferry (2017) 1080p/{folder}/Sample.mkv"),
+        ]);
+        assert_eq!(title.as_deref(), Some("Night Ferry"), "{folder}");
     }
 }

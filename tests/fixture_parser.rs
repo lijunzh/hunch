@@ -193,3 +193,40 @@ fn negated_value_is_an_assertion_not_a_removal() {
         );
     }
 }
+
+#[test]
+fn values_are_taken_as_written() {
+    let (_dir, path) = write_fixture(
+        r#"
+# A comment, then a name
+
+? Values.mkv
+: episode_title: "Part 1: The Beginning"
+  bonus_title: Part 2: The End
+  audio_channels: '5.1'
+  edition: "unmatched'
+  language:
+    - English
+  no colon in this line
+"#,
+    );
+
+    let cases = load_test_cases(&path);
+    assert_eq!(cases.len(), 1);
+    assert_eq!(
+        cases[0].expected,
+        expected_map(&[
+            ("episode_title", "Part 1: The Beginning"),
+            ("bonus_title", "Part 2: The End"),
+            ("audio_channels", "5.1"),
+            ("edition", "\"unmatched'"),
+            ("language", "English"),
+        ])
+    );
+}
+
+#[test]
+fn a_file_without_names_has_no_cases() {
+    let (_dir, path) = write_fixture("# nothing yet\n");
+    assert!(load_test_cases(&path).is_empty());
+}
