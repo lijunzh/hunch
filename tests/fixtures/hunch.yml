@@ -6155,3 +6155,48 @@
   episode: 1
   episode_title: Fog
   type: episode
+
+# HFR beside other tags says that the video has a high frame rate.
+? Dark.Harbor.2017.2160p.WEB-DL.HFR.H.265-ABC.mkv
+: title: Dark Harbor
+  year: 2017
+  screen_size: 2160p
+  source: Web
+  other: High Frame Rate
+  video_codec: H.265
+  release_group: ABC
+  type: movie
+
+? Dark.Harbor.S01E01.1080p.WEB-DL.AAC2.0.HFR.H.264-ABC.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  screen_size: 1080p
+  source: Web
+  audio_codec: AAC
+  audio_channels: "2.0"
+  other: High Frame Rate
+  video_codec: H.264
+  release_group: ABC
+  type: episode
+
+# Without any other tag it's a word of the title.
+? HFR.mkv
+: title: HFR
+  type: movie
+
+? Dark Harbor HFR.mkv
+: title: Dark Harbor HFR
+  type: movie
+
+? Dark Harbor HFR (2017).mkv
+: title: Dark Harbor HFR
+  year: 2017
+  type: movie
+
+? Dark Harbor HFR (2017) 1080p.mkv
+: title: Dark Harbor
+  year: 2017
+  screen_size: 1080p
+  other: High Frame Rate
+  type: movie

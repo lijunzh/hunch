@@ -257,6 +257,10 @@ impl Region<'_> {
         if self.known.is_some_and(|end| end <= m.start) {
             return (TAG, "the title of its folder ends in front of it");
         }
+        // `Dark Harbor HFR.mkv`, `HFR (2017).mkv`
+        if m.value == "High Frame Rate" && !self.has_other_tag(m) {
+            return (WORD, "no other tag is in the name");
+        }
         // `Dark Harbor/Season 1/Part 1 - Low Tide.mkv`, `Dark Harbor/05 Special.mkv`
         if !self.before(m).contains(char::is_alphabetic) && self.counts_file(m) {
             return (TAG, "it says which part of the folder's title this is");
@@ -280,6 +284,19 @@ impl Region<'_> {
         }
         self.judge_by_look(m, is_first, touches_end)
             .unwrap_or_else(|| self.judge_by_place(m, is_first, touches_end))
+    }
+
+    /// Whether the name has another tag than `m`. A year, an episode and the file's
+    /// extension are none.
+    fn has_other_tag(&self, m: &MatchSpan) -> bool {
+        self.matches.iter().any(|o| {
+            self.name.start <= o.start
+                && o.end <= self.name.end
+                && (o.end <= m.start || m.end <= o.start)
+                && !is_marker(o.property)
+                && o.property != Property::Container
+                && matches!(strength(self.input, o), Strength::Clear | Strength::Tag)
+        })
     }
 
     /// `Part 1 - Low Tide.mkv`, `Special 01.mkv`, in a folder that has the title.
@@ -746,6 +763,10 @@ impl Region<'_> {
                 // `Pilot` describes the episode and is its title.
                 let is_kind = first.property == Property::EpisodeDetails;
                 (is_title || has_article) && !is_kind && !text.contains(['[', '('])
+            }
+            // `HFR.mkv`, but not `Dark Harbor/HFR.mkv`
+            End::Name if first.value == "High Frame Rate" && !self.has_other_tag(first) => {
+                !self.has_title_in_folder()
             }
             // `Extended.2019`, `Polish/Season 1/`, but not `EXTENDED.2019.1080p` or
             // `3D.2019`.
