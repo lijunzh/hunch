@@ -94,6 +94,57 @@ fn episode_with_title() {
 }
 
 #[test]
+fn episode_title_uses_better_folder_casing() {
+    for (name, title) in [
+        (
+            "Late.Desk.2017.03.12.The.Big.Boat.720p.WEB.h264-ABC/late.desk.2017.03.12.the.big.boat.720p.web.h264-abc.mkv",
+            "The Big Boat",
+        ),
+        (
+            "Dark.Harbor.S01E05.Low.Tide.720p.WEB.h264-ABC/dark.harbor.s01e05.low.tide.720p.web.h264-abc.mkv",
+            "Low Tide",
+        ),
+        (
+            "Dark.Harbor.S01E05.Élan.Doré.720p.WEB.h264-ABC/dark.harbor.s01e05.élan.doré.720p.web.h264-abc.mkv",
+            "Élan Doré",
+        ),
+        (
+            "Dark.Harbor.S01E05.Low.Tide/Dark.Harbor.S01E05.low.tide.mkv",
+            "Low Tide",
+        ),
+    ] {
+        assert_eq!(hunch(name).episode_title(), Some(title), "{name}");
+    }
+}
+
+#[test]
+fn episode_title_keeps_filename_words_and_better_casing() {
+    for (name, title) in [
+        (
+            "Dark.Harbor.S01E05.Low.Tide.720p.WEB.h264-ABC/dark.harbor.s01e05.high.tide.720p.web.h264-abc.mkv",
+            "high tide",
+        ),
+        (
+            "Dark.Harbor.S01E05.LOW.TIDE.720p.WEB.h264-ABC/Dark.Harbor.S01E05.Low.Tide.720p.WEB.h264-ABC.mkv",
+            "Low Tide",
+        ),
+        (
+            "Dark.Harbor.S01E05.low.Tide.720p.WEB.h264-ABC/Dark.Harbor.S01E05.Low.tide.720p.WEB.h264-ABC.mkv",
+            "Low tide",
+        ),
+        (
+            "Dark.Harbor.S01E05.Low.Tide/Dark.Harbor.S01E05.low.mkv",
+            "low",
+        ),
+        ("Dark.Harbor.S01E05.Low.Tide.SAMPLE/sample.mkv", "Low Tide"),
+        ("Dark.Harbor.S01E05.Low.Tide.NF/sample.mkv", "Low Tide"),
+        ("Dark.Harbor.S01E05.Low.Tide.abc/episode.mkv", "Low Tide"),
+    ] {
+        assert_eq!(hunch(name).episode_title(), Some(title), "{name}");
+    }
+}
+
+#[test]
 fn episode_hdtv() {
     let r = hunch("Breaking.Bad.S01E01.720p.HDTV.x264-NewbIES.mkv");
     assert_eq!(r.title(), Some("Breaking Bad"));

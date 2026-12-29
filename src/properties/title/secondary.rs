@@ -1,6 +1,6 @@
 //! Secondary title extractors — episode title, film title, alternative title.
 
-use super::clean::{clean_episode_title, clean_title};
+use super::clean::{clean_episode_title, clean_title, pick_better_casing};
 use super::find_first_structural_separator;
 use super::parent_dir::title_of_parent;
 use crate::matcher::span::{MatchSpan, Property};
@@ -64,8 +64,9 @@ pub fn extract_episode_title(
     anchor_segments.sort_by_key(|s| std::cmp::Reverse(s.0));
 
     let fn_start = crate::filename_start(input);
-    for (seg_start, seg_end) in &anchor_segments {
-        if let Some(result) = extract_episode_title_in_segment(input, matches, *seg_start, *seg_end)
+    for (i, (seg_start, seg_end)) in anchor_segments.iter().enumerate() {
+        if let Some(mut result) =
+            extract_episode_title_in_segment(input, matches, *seg_start, *seg_end, true)
         {
             // Not words of the folder that are tags in the file's name.
             let is_tag = |word: &str| {
@@ -79,6 +80,16 @@ pub fn extract_episode_title(
             let is_tag = result.value.split(' ').all(is_tag);
             if *seg_start < fn_start && is_tag {
                 continue;
+            }
+            // A release folder can preserve the episode title's casing.
+            let same_title = anchor_segments[i + 1..]
+                .iter()
+                .filter_map(|&(start, end)| {
+                    extract_episode_title_in_segment(input, matches, start, end, false)
+                })
+                .find(|folder| folder.value.to_lowercase() == result.value.to_lowercase());
+            if let Some(folder) = same_title {
+                result.value = pick_better_casing(&result.value, &folder.value).to_string();
             }
             return Some(result);
         }
@@ -96,6 +107,7 @@ fn extract_episode_title_in_segment(
     matches: &[MatchSpan],
     seg_start: usize,
     seg_end: usize,
+    allow_child_container: bool,
 ) -> Option<MatchSpan> {
     // Find the last episode/season marker (preferred) or date marker
     // within this segment.
@@ -160,9 +172,13 @@ fn extract_episode_title_in_segment(
         None => {
             // For segments with a trailing path separator or extension,
             // trim at the last dot (extension) or use the segment end.
-            let has_container = matches
-                .iter()
-                .any(|m| m.property == Property::Container && m.start >= seg_start);
+            // Keep suffix trimming for primary extraction, but compare the
+            // full folder title for casing, not one cut at its last dot.
+            let has_container = matches.iter().any(|m| {
+                m.property == Property::Container
+                    && m.start >= seg_start
+                    && (allow_child_container || m.end <= seg_end)
+            });
             if has_container {
                 segment_text
                     .rfind('.')

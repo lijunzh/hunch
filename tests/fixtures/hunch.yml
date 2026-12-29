@@ -695,6 +695,16 @@
   date: 2017-03-12
   release_group: abc
 
+? Late.Desk.2017.03.12.The.Big.Boat.720p.WEB.h264-ABC/late.desk.2017.03.12.the.big.boat.720p.web.h264-abc.mkv
+: title: Late Desk
+  date: 2017-03-12
+  episode_title: The Big Boat
+  release_group: abc
+  screen_size: 720p
+  source: Web
+  video_codec: H.264
+  type: episode
+
 # A number in the title of a dated episode.
 ? Late.Desk.2024.03.15.The.240.Thousand.Dollar.Boat.1080p.mkv
 : title: Late Desk
