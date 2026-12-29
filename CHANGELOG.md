@@ -30,6 +30,7 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   the release group.
 - A frame rate with a dot in front of `fps`, such as `25.fps`, is now read. It stayed in the title,
   or `fps` became the release group.
+- `HFR` beside other tags is now read as `other: High Frame Rate`, as in guessit.
 
 ## [2.16.1] - 2026-12-28
 
