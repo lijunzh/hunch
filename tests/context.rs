@@ -240,6 +240,214 @@ fn bare_episode_three_digit_absolute() {
     );
 }
 
+fn padded_episodes(numbers: &[i32]) {
+    let files: Vec<_> = numbers
+        .iter()
+        .map(|n| format!("Dark Harbor/Dark Harbor (1989) {n:03} BD.mkv"))
+        .collect();
+    let results = Pipeline::new().run_batch(&files, None);
+    assert_eq!(results.len(), numbers.len());
+    for (number, result) in numbers.iter().zip(&results) {
+        assert_eq!(result.season(), None, "{number}");
+        assert_eq!(result.episode(), Some(*number), "{number}");
+        assert_eq!(result.title(), Some("Dark Harbor"), "{number}");
+        assert_eq!(result.year(), Some(1989), "{number}");
+        assert_eq!(
+            result.media_type(),
+            Some(hunch::MediaType::Episode),
+            "{number}"
+        );
+    }
+}
+
+#[test]
+fn padded_episodes_with_gaps() {
+    padded_episodes(&[98, 99, 101]);
+    padded_episodes(&[101, 98, 99]);
+    padded_episodes(&[99, 100, 101]);
+    let result = hunch_with_context(
+        "Dark Harbor/Dark Harbor (1989) 101 BD.mkv",
+        &[
+            "Dark Harbor (1989) 099 BD.mkv",
+            "Dark Harbor (1989) 098 BD.mkv",
+        ],
+    );
+    assert_eq!((result.season(), result.episode()), (None, Some(101)));
+    // Underscores can separate release tags, too, without a film year.
+    let files = [98, 101, 158].map(|n| format!("Dark_Harbor_{n:03}_BD.mkv"));
+    let results = Pipeline::new().run_batch(&files, None);
+    for (result, number) in results.iter().zip([98, 101, 158]) {
+        assert_eq!((result.season(), result.episode()), (None, Some(number)));
+    }
+    // A trailer does not count towards the numbering evidence.
+    let files = [
+        "Dark Harbor/Dark Harbor (1989) 098 BD.mkv",
+        "Dark Harbor/Dark Harbor (1989) 101 BD.mkv",
+        "Dark Harbor/Dark Harbor-trailer.mkv",
+    ];
+    let pipeline = Pipeline::new();
+    let batch = pipeline.run_batch(&files, None);
+    assert_eq!((batch[1].season(), batch[1].episode()), (None, Some(101)));
+    assert_eq!(batch[2].media_type(), Some(hunch::MediaType::Extra));
+    assert_eq!(batch[2].episode(), None);
+    for (i, result) in batch.iter().enumerate() {
+        let siblings: Vec<_> = files
+            .iter()
+            .enumerate()
+            .filter(|(j, _)| *j != i)
+            .map(|(_, file)| *file)
+            .collect();
+        let single = pipeline.run_with_context(files[i], &siblings);
+        assert_eq!(single.to_flat_map(), result.to_flat_map());
+        assert_eq!(single.confidence(), result.confidence());
+    }
+}
+
+#[test]
+fn padded_episodes_include_codec_like_numbers() {
+    padded_episodes(&(1..=127).collect::<Vec<_>>());
+    padded_episodes(&(1..=128).collect::<Vec<_>>());
+    let mut missing: Vec<_> = (1..=158).filter(|n| ![7, 55, 121].contains(n)).collect();
+    padded_episodes(&missing);
+    missing.reverse();
+    padded_episodes(&missing);
+    padded_episodes(&[98, 101, 128, 264, 265, 267]);
+}
+
+#[test]
+fn padded_episodes_do_not_override_season_numbers() {
+    let files = [101, 102, 201, 202].map(|n| format!("Dark Harbor/Dark Harbor (1989) {n} BD.mkv"));
+    for (result, (season, episode)) in
+        Pipeline::new()
+            .run_batch(&files, None)
+            .iter()
+            .zip([(1, 1), (1, 2), (2, 1), (2, 2)])
+    {
+        assert_eq!(
+            (result.season(), result.episode()),
+            (Some(season), Some(episode))
+        );
+    }
+}
+
+#[test]
+fn padded_episodes_require_the_same_numbering_slot() {
+    let pipeline = Pipeline::new();
+    let target = "Dark Harbor/Dark Harbor (1989) 101 BD.mkv";
+    for sibling in [
+        "Dark Harbor/Dark Harbor (1989) 98 BD.mkv",
+        "Dark Harbor/Night Ferry (1989) 098 BD.mkv",
+        "Dark Harbor/Dark Harbor (1990) 098 BD.mkv",
+        "Dark Harbor/Dark Harbor S01E05 098 BD.mkv",
+    ] {
+        let result = pipeline.run_with_context(target, &[sibling]);
+        assert_eq!(
+            (result.season(), result.episode()),
+            (Some(1), Some(1)),
+            "{sibling}"
+        );
+    }
+    let explicit = pipeline.run_batch(
+        &[
+            "Dark Harbor S01E05 098 BD.mkv",
+            "Dark Harbor S02E03 101 BD.mkv",
+        ],
+        None,
+    );
+    assert_eq!(
+        (explicit[0].season(), explicit[0].episode()),
+        (Some(1), Some(5))
+    );
+    assert_eq!(
+        (explicit[1].season(), explicit[1].episode()),
+        (Some(2), Some(3))
+    );
+    for files in [
+        [
+            "Dark Harbor (1989) 098 min BD.mkv",
+            "Dark Harbor (1989) 101 min BD.mkv",
+        ],
+        [
+            "Dark Harbor 098 (1989) BD.mkv",
+            "Dark Harbor 101 (1989) BD.mkv",
+        ],
+        [
+            "Dark Harbor (1989) x098 BD.mkv",
+            "Dark Harbor (1989) x101 BD.mkv",
+        ],
+        [
+            "Dark Harbor (1989) AAC 098 kbps.mkv",
+            "Dark Harbor (1989) AAC 101 kbps.mkv",
+        ],
+        [
+            "Dark Harbor (1989) AES-098 BD.mkv",
+            "Dark Harbor (1989) AES-101 BD.mkv",
+        ],
+        [
+            "Dark_Harbor_(1989)_098_BD.mkv",
+            "Dark_Harbor_(1989)_101_BD.mkv",
+        ],
+        [
+            "Dark Harbor (1989) 098_Spain.mkv",
+            "Dark Harbor (1989) 101_Spain.mkv",
+        ],
+    ] {
+        for result in pipeline.run_batch(&files, None) {
+            assert_eq!(result.episode(), None, "{files:?}");
+            assert_eq!(
+                result.media_type(),
+                Some(hunch::MediaType::Movie),
+                "{files:?}"
+            );
+        }
+    }
+    let mixed = pipeline.run_batch(
+        &[
+            "Dark Harbor (1989) 098 BD.mkv",
+            "Dark Harbor (1989) 101_Spain.mkv",
+        ],
+        None,
+    );
+    assert_eq!(mixed[0].episode(), Some(98));
+    assert_eq!(mixed[1].episode(), None);
+    assert_eq!(mixed[1].media_type(), Some(hunch::MediaType::Movie));
+}
+
+#[test]
+fn padded_episodes_do_not_read_date_suffixes_or_unattached_text() {
+    let pipeline = Pipeline::new();
+    for target in [
+        "Dark Harbor (1989) 101-03 BD.mkv",
+        "Dark Harbor (1989) 101_03 BD.mkv",
+        "Dark Harbor (1989) 101's story BD.mkv",
+    ] {
+        let files = ["Dark Harbor (1989) 098 BD.mkv", target];
+        let results = pipeline.run_batch(&files, None);
+        assert_eq!(results[0].episode(), Some(98));
+        assert_eq!(results[1].episode(), None, "{target}");
+        assert_eq!(results[1].season(), None, "{target}");
+        assert_eq!(results[1].episode_title(), None, "{target}");
+        assert_eq!(
+            results[1].media_type(),
+            Some(hunch::MediaType::Movie),
+            "{target}"
+        );
+    }
+}
+
+#[test]
+fn padded_episodes_do_not_add_a_second_context_episode() {
+    let results = Pipeline::new().run_batch(
+        &[
+            "Dark Harbor (1989) 098 600 BD.mkv",
+            "Dark Harbor (1989) 101 601 BD.mkv",
+        ],
+        None,
+    );
+    assert_eq!(results[0].all(hunch::Property::Episode), ["600"]);
+    assert_eq!(results[1].all(hunch::Property::Episode), ["601"]);
+}
+
 #[test]
 fn a_shared_number_is_read_as_it_is_alone() {
     // The file beside it has the same number, which says nothing about it.

@@ -25,6 +25,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   An episode's title gets its capitals from the folder if only that has them.
 - A semicolon behind an episode number, as in `Dark Harbor 013; 720p.mkv`, no longer
   hides the episode.
+- In batch parsing, a show counting its episodes with three digits no longer splits
+  them into seasons and episodes because one is missing or the pack includes 128.
 
 ## [2.16.2] - 2026-12-29
 

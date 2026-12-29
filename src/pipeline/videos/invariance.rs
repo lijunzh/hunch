@@ -91,12 +91,18 @@ struct NumberInGap {
 pub(crate) struct FileAnalysis<'a> {
     /// The raw input string.
     input: &'a str,
+    /// The byte offset of the leaf name.
+    filename_start: usize,
     /// Resolved matches from Pass 1.
     matches: &'a [MatchSpan],
     /// The gaps that may hold the title (see [`title_candidate_gaps`]).
     title_gaps: Vec<UnclaimedGap>,
     /// Bare numbers in any unclaimed gap.
     numbers: Vec<NumberInGap>,
+    /// An unclaimed three-digit number, including a possible codec number.
+    has_three_digits: bool,
+    /// The slot that the episode reader could count through with corroborating siblings.
+    padded_candidate: Option<std::ops::Range<usize>>,
     /// Whether this is a trailer, a featurette or another extra.
     is_extra: bool,
 }
@@ -104,13 +110,26 @@ pub(crate) struct FileAnalysis<'a> {
 impl<'a> FileAnalysis<'a> {
     pub(crate) fn new(input: &'a str, matches: &'a [MatchSpan], is_extra: bool) -> Self {
         let gaps = find_unclaimed_gaps(input, matches);
+        let (numbers, has_three_digits) = extract_numbers_from_gaps(input, &gaps);
+        let filename_start = crate::filename_start(input);
         Self {
             input,
+            filename_start,
             matches,
             title_gaps: title_candidate_gaps(&gaps, input, matches),
-            numbers: extract_numbers_from_gaps(input, &gaps),
+            numbers,
+            has_three_digits,
+            padded_candidate: None,
             is_extra,
         }
+    }
+
+    pub(crate) fn has_three_digits(&self) -> bool {
+        !self.is_extra && self.has_three_digits
+    }
+
+    pub(crate) fn set_padded_candidate(&mut self, candidate: Option<std::ops::Range<usize>>) {
+        self.padded_candidate = candidate;
     }
 }
 
@@ -371,8 +390,9 @@ fn find_title_end_in_input(input: &str, title_start: usize, title_text: &str) ->
     pos
 }
 /// Extract bare numbers from unclaimed gaps in an input string.
-fn extract_numbers_from_gaps(input: &str, gaps: &[UnclaimedGap]) -> Vec<NumberInGap> {
+fn extract_numbers_from_gaps(input: &str, gaps: &[UnclaimedGap]) -> (Vec<NumberInGap>, bool) {
     let mut numbers = Vec::new();
+    let mut has_three_digits = false;
 
     for (gap_idx, gap) in gaps.iter().enumerate() {
         let gap_end = find_gap_end_in_input(input, gap);
@@ -384,17 +404,15 @@ fn extract_numbers_from_gaps(input: &str, gaps: &[UnclaimedGap]) -> Vec<NumberIn
             let abs_end = gap.start + m.end();
             let digit_str = m.as_str();
 
-            // Skip codec-like numbers (shared constant avoids DRY violation).
-            if let Ok(n) = digit_str.parse::<u32>() {
-                if crate::CODEC_NUMBERS.contains(&n) {
-                    continue;
-                }
-            } else {
+            let Ok(value) = digit_str.parse::<u32>() else {
+                continue;
+            };
+            // 128, 264 and 265 can count episodes in a three-digit pack,
+            // but aren't evidence on their own or in ordinary sequences.
+            has_three_digits |= digit_str.len() == 3;
+            if crate::CODEC_NUMBERS.contains(&value) {
                 continue;
             }
-
-            // value is already parsed above via the codec check.
-            let value: u32 = digit_str.parse().expect("already validated as numeric");
             numbers.push(NumberInGap {
                 start: abs_start,
                 end: abs_end,
@@ -407,7 +425,7 @@ fn extract_numbers_from_gaps(input: &str, gaps: &[UnclaimedGap]) -> Vec<NumberIn
         }
     }
 
-    numbers
+    (numbers, has_three_digits)
 }
 
 /// Find the end byte offset of a gap in the original input.
@@ -792,6 +810,58 @@ fn classify_episode_signals(
         });
     }
 
+    signals
+}
+
+/// The names of one show may count through 099 to 101 even with missing
+/// episodes. Confirm a shared three-digit numbering slot once per directory,
+/// rather than comparing the same siblings for every file of a large pack.
+/// Extras neither corroborate nor receive these signals.
+pub(crate) fn padded_episode_signals(files: &[&FileAnalysis<'_>]) -> Vec<Option<EpisodeSignal>> {
+    let mut signals = vec![None; files.len()];
+    let aligned: Option<Vec<_>> = files
+        .iter()
+        .enumerate()
+        .filter(|(_, file)| !file.is_extra)
+        .map(|(i, file)| {
+            let span = file.padded_candidate.as_ref()?;
+            let number = file.input[span.clone()].parse::<u32>().ok()?;
+            Some((i, *file, span, number))
+        })
+        .collect();
+    let Some(aligned) = aligned else {
+        return signals;
+    };
+    if aligned.len() < 2 || !aligned.iter().any(|(_, _, _, number)| *number < 100) {
+        return signals;
+    }
+    let (_, first, span, _) = aligned[0];
+    let prefix = &first.input[first.filename_start..span.start];
+    // Siblings from --context can be bare file names; if they do carry a path,
+    // all such paths have to name the same directory.
+    let folder = aligned.iter().find_map(|(_, file, _, _)| {
+        let folder = &file.input[..file.filename_start];
+        (!folder.is_empty()).then_some(folder)
+    });
+    if aligned.iter().any(|(_, file, span, _)| {
+        let other = &file.input[file.filename_start..span.start];
+        (file.filename_start > 0 && Some(&file.input[..file.filename_start]) != folder)
+            || !(other == prefix || other.eq_ignore_ascii_case(prefix))
+    }) {
+        return signals;
+    }
+    for (index, _, span, number) in aligned {
+        if number >= 100 {
+            signals[index] = Some(EpisodeSignal {
+                start: span.start,
+                end: span.end,
+                value: number,
+                count: 1,
+                is_sequential: true,
+                digit_count: 3,
+            });
+        }
+    }
     signals
 }
 

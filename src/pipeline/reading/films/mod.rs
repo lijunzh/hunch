@@ -21,7 +21,7 @@ mod title;
 mod words;
 
 pub(crate) use given::Given;
-pub(crate) use numbers::count_episodes;
+pub(crate) use numbers::{count_episodes, padded_episode_candidate};
 pub(crate) use title::{drop_year_of_title, title};
 
 use std::ops::Range;
