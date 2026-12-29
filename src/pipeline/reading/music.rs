@@ -1084,6 +1084,16 @@ fn read_song(path: &str, file: Range<usize>, album: &Album, reading: &mut Readin
     if let Some(id) = &id {
         title.end = file.start + id.start;
     }
+    // An uploader or a shop behind brackets: `Low Tide (Live)-MARLOW`.
+    // A word that names a recording, as in `Low Tide (Live)-Remix`, stays.
+    static SUFFIX: LazyLock<Regex> =
+        LazyLock::new(|| regex(r"[)\]}](?P<dash>-)(?P<suffix>[\p{L}\p{N}]+)\s*$"));
+    if let Some(found) = SUFFIX.captures(&path[title.clone()])
+        && let (Some(dash), Some(suffix)) = (found.name("dash"), found.name("suffix"))
+        && !VERSION.is_match(suffix.as_str())
+    {
+        title.end = title.start + dash.start();
+    }
     // `CD1-03 - Low Tide` is `1-03 - Low Tide`.
     static CD: LazyLock<Regex> =
         LazyLock::new(|| regex(r"^(?i:cd|dis[ck])[\s._-]*(?P<number>\d{1,2}[-.]\d{2}\D)"));
