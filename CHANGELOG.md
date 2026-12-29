@@ -21,6 +21,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- A single word joined by a dash right behind a closing bracket, as in `Low Tide (Live)-MARLOW.mp3`,
+  is no longer part of a song's title. Words that name a recording, such as `Remix`, stay.
 - A date in a folder name no longer overrides a file's own date, year or season and episode.
   An episode's title gets its capitals from the folder if only that has them.
 - A semicolon behind an episode number, as in `Dark Harbor 013; 720p.mkv`, no longer
