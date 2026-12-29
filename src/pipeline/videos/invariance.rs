@@ -181,6 +181,46 @@ pub(crate) fn analyze_invariance(
     let mut year_signals = classify_year_signals(target, siblings);
     let mut episode_signals = classify_episode_signals(target, siblings);
 
+    // 2b. A number right behind the title that no sibling sequence makes an
+    //     episode is part of the title: `Room 18` and `Room 45` are two films,
+    //     not `Room` with episodes 18 and 45. Then no shared title is claimed
+    //     and each name is read alone. A zero-padded number anywhere in the
+    //     same position (`Dark Harbor 03` beside `Dark Harbor 17`) marks the
+    //     group as episodes, so the shared title stays.
+    let (title, title_start) = match (title, title_start) {
+        (Some(text), Some(start)) => {
+            let end = find_title_end_in_input(target.input, start, &text);
+            let rest = &target.input[end..];
+            let skipped = rest.trim_start_matches(|c: char| SEPS.contains(&c));
+            let number_start = target.input.len() - skipped.len();
+            let is_number = skipped.starts_with(|c: char| c.is_ascii_digit());
+            let is_sequence = episode_signals
+                .iter()
+                .any(|s| s.start == number_start && s.is_sequential);
+            let gap_idx = target
+                .numbers
+                .iter()
+                .find(|n| n.start == number_start)
+                .map(|n| n.gap_idx);
+            let group_padded = skipped.starts_with('0')
+                || gap_idx.is_some_and(|g| {
+                    std::iter::once(target)
+                        .chain(siblings.iter().copied())
+                        .any(|f| {
+                            f.numbers
+                                .iter()
+                                .any(|m| m.gap_idx == g && is_zero_padded(m))
+                        })
+                });
+            if is_number && !is_sequence && !group_padded {
+                (None, None)
+            } else {
+                (Some(text), Some(start))
+            }
+        }
+        other => other,
+    };
+
     // 3. Also check Year matches claimed by Pass 1 — they're not in unclaimed
     //    gaps, so classify_year_signals misses them. If a Year match opens the
     //    name and has the same value across all siblings, it's title content.
@@ -368,6 +408,11 @@ fn expand_title_with_invariant_years(
         .map(|c| if SEPS.contains(&c) { ' ' } else { c })
         .collect();
     (Some(normalized.trim().to_string()), Some(expanded_start))
+}
+
+/// A bare number written with more digits than its value needs (`03`).
+fn is_zero_padded(n: &NumberInGap) -> bool {
+    n.digit_count > n.value.to_string().len()
 }
 
 /// Find the end byte offset of the title text within the original input.
