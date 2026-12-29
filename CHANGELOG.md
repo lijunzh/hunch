@@ -21,6 +21,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- iQIYI, WeTV and Youku are read as streaming services. The short names IQ and
+  YK must be in capitals before WEB, WEB-DL or WEBRip.
 - Standalone album names with a genre behind the year in brackets, such as
   `Harbor Lights - Night Ferry (2017 Rock) [FLAC]` or `Night Ferry (2017 Rock) [FLAC]`, now keep
   the year without turning the genre into the album name.
