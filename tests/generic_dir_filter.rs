@@ -1,98 +1,72 @@
-//! Issue #93 regression: generic category dirs pollute path-hint titles.
-//!
-//! Directory names like "Anime", "Chinese", "English" are library organization
-//! labels, not show titles. They must be filtered by `is_generic_dir()` so
-//! `extract_title_from_parent` skips them.
+//! `Anime`, `English`, `特典映像` or `PV` sort a library. They are no show's title.
 
 use hunch::hunch;
 
+/// Folders that sort a library or hold extras.
+const FOLDERS: &[&str] = &[
+    "Anime",
+    "Chinese",
+    "English",
+    "Japanese",
+    "Documentary",
+    "Kids",
+    "特典映像",
+    "特典",
+    "Tokuten",
+    "SP",
+    "PV",
+    "CM",
+    "ONA",
+    "OP",
+    "ED",
+    "NCOP",
+    "NCED",
+    "NCOP&NCED",
+    "NCED&NCOP",
+    "menu",
+    "Menus",
+];
+
 #[test]
-fn issue_93_anime_dir_not_title() {
-    // "Anime" is a category dir, not the show title.
-    let r = hunch("Anime/Natsume Yuujinchou/S01E01.mkv");
-    assert_ne!(
-        r.title(),
-        Some("Anime"),
-        "category dir 'Anime' must not become the title"
-    );
+fn the_show_is_the_folder_above_a_generic_one() {
+    for folder in FOLDERS {
+        let path = format!("Dark Harbor/{folder}/S01E05.mkv");
+        assert_eq!(hunch(&path).title(), Some("Dark Harbor"), "{path}");
+    }
 }
 
 #[test]
-fn issue_93_chinese_dir_not_title() {
-    let r = hunch("Chinese/SomeShow/S01E01.mkv");
-    assert_ne!(
-        r.title(),
-        Some("Chinese"),
-        "language category 'Chinese' must not become the title"
-    );
+fn a_generic_folder_alone_gives_no_title() {
+    for folder in FOLDERS {
+        let path = format!("{folder}/S01E05.mkv");
+        assert_eq!(hunch(&path).title(), None, "{path}");
+    }
 }
 
 #[test]
-fn issue_93_english_dir_not_title() {
-    let r = hunch("English/SomeShow/S01E01.mkv");
-    assert_ne!(
-        r.title(),
-        Some("English"),
-        "language category 'English' must not become the title"
-    );
+fn the_show_is_the_folder_in_a_generic_one() {
+    for (path, title) in [
+        ("Anime/Natsume Yuujinchou/S01E01.mkv", "Natsume Yuujinchou"),
+        ("Chinese/SomeShow/S01E01.mkv", "SomeShow"),
+        ("English/SomeShow/S01E01.mkv", "SomeShow"),
+        ("Japanese/SomeShow/S01E01.mkv", "SomeShow"),
+        ("Documentary/Planet Earth/S01E01.mkv", "Planet Earth"),
+        ("Kids/Paw Patrol/S01E10.mkv", "Paw Patrol"),
+    ] {
+        assert_eq!(hunch(path).title(), Some(title), "{path}");
+    }
 }
 
 #[test]
-fn issue_93_japanese_dir_not_title() {
-    let r = hunch("Japanese/SomeShow/S01E01.mkv");
-    assert_ne!(
-        r.title(),
-        Some("Japanese"),
-        "language category 'Japanese' must not become the title"
-    );
-}
-
-#[test]
-fn issue_93_documentary_dir_not_title() {
-    let r = hunch("Documentary/Planet Earth/S01E01.mkv");
-    assert_ne!(
-        r.title(),
-        Some("Documentary"),
-        "category dir 'Documentary' must not become the title"
-    );
-}
-
-#[test]
-fn issue_93_kids_dir_not_title() {
-    let r = hunch("Kids/Paw Patrol/S01E10.mkv");
-    assert_ne!(
-        r.title(),
-        Some("Kids"),
-        "category dir 'Kids' must not become the title"
-    );
-}
-
-#[test]
-fn issue_93_tokuten_eizou_dir_not_title() {
-    let r = hunch("特典映像/[Group][ShowTitle][Concert][1080P].mkv");
-    assert_ne!(
-        r.title(),
-        Some("特典映像"),
-        "CJK bonus dir '特典映像' must not become the title"
-    );
-}
-
-#[test]
-fn issue_93_tokuten_dir_not_title() {
-    let r = hunch("特典/bonus.mkv");
-    assert_ne!(
-        r.title(),
-        Some("特典"),
-        "CJK bonus dir '特典' must not become the title"
-    );
-}
-
-#[test]
-fn issue_93_sp_dir_not_title() {
-    let r = hunch("SP/Special.720p.mkv");
-    assert_ne!(
-        r.title(),
-        Some("SP"),
-        "bonus dir 'SP' must not become the title"
-    );
+fn a_file_in_a_generic_folder_keeps_its_own_title() {
+    for (path, title) in [
+        (
+            "特典映像/[Group][ShowTitle][Concert][1080P].mkv",
+            "ShowTitle",
+        ),
+        ("特典/bonus.mkv", "bonus"),
+        ("SP/Special.720p.mkv", "Special"),
+    ] {
+        assert_eq!(hunch(path).title(), Some(title), "{path}");
+    }
 }
