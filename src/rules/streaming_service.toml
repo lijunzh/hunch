@@ -31,6 +31,21 @@ viki      = "Viki"
 mbcvod    = "MBC"
 mbc       = "MBC"
 crunchyroll = "Crunchyroll"
+iqiyi     = "iQIYI"
+wetv      = "WeTV"
+youku     = "Youku"
+
+# Short names are ambiguous. Require capitals and the next token to be
+# WEB (also the first token of WEB-DL) or WEBRip.
+[[patterns]]
+match = '^IQ$'
+value = "iQIYI"
+requires_after = ["web", "webrip"]
+
+[[patterns]]
+match = '^YK$'
+value = "Youku"
+requires_after = ["web", "webrip"]
 
 [[patterns]]
 # AmazonHD → Amazon Prime + Other:HD

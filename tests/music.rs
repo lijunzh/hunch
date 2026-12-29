@@ -664,6 +664,8 @@ fn album_keeps_year_when_genre_follows_in_brackets() {
     for path in [
         "Harbor Lights - Night Ferry (2017 Rock) [FLAC]/03 - Low Tide.flac",
         "Harbor Lights - Night Ferry (2017 - Pop Rock) [FLAC]/03 - Low Tide.flac",
+        "Harbor Lights - Night Ferry (2017 Rock) [FLAC]",
+        "Harbor Lights - Night Ferry (2017 - Pop Rock) [FLAC]",
     ] {
         let got = hunch(path);
         assert_eq!(got.artist(), Some("Harbor Lights"), "artist for {path}");
@@ -671,16 +673,31 @@ fn album_keeps_year_when_genre_follows_in_brackets() {
         assert_eq!(got.year(), Some(2017), "year for {path}");
     }
 
-    let plain = hunch("Harbor Lights - Night Ferry (2017) [FLAC]/03 - Low Tide.flac");
-    assert_eq!(plain.year(), Some(2017));
+    for path in [
+        "Harbor Lights - Night Ferry (2017) [FLAC]/03 - Low Tide.flac",
+        "Harbor Lights - Night Ferry (2017) [FLAC]",
+    ] {
+        assert_eq!(hunch(path).year(), Some(2017), "year for {path}");
+    }
+
+    let no_artist = hunch("Night Ferry (2017 Rock) [FLAC]");
+    assert_eq!(no_artist.artist(), None);
+    assert_eq!(no_artist.album(), Some("Night Ferry"));
+    assert_eq!(no_artist.year(), Some(2017));
 
     let remaster = hunch("Harbor Lights - Night Ferry (2017 Remaster) [FLAC]/03 - Low Tide.flac");
     assert_eq!(remaster.edition(), Some("2017 Remaster"));
     assert_eq!(remaster.year(), None);
 
-    let both =
-        hunch("Harbor Lights - Night Ferry (1999) (2017 Remaster) [FLAC]/03 - Low Tide.flac");
-    assert_eq!(both.year(), Some(1999));
+    let remaster_alone = hunch("Harbor Lights - Night Ferry (2017 Remaster) [FLAC]");
+    assert_eq!(remaster_alone.year(), None);
+
+    for path in [
+        "Harbor Lights - Night Ferry (1999) (2017 Remaster) [FLAC]/03 - Low Tide.flac",
+        "Harbor Lights - Night Ferry (1999) (2017 Remaster) [FLAC]",
+    ] {
+        assert_eq!(hunch(path).year(), Some(1999), "year for {path}");
+    }
 
     for (path, want_year) in [
         (

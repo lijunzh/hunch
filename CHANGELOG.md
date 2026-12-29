@@ -21,12 +21,20 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- A site's address behind a song is also left out of its title with an unusual ending behind
+  `www.`, such as `[www.example.club]`, and with capitals, such as `[Example.Com]`.
+- iQIYI, WeTV and Youku are read as streaming services. The short names IQ and
+  YK must be in capitals before WEB, WEB-DL or WEBRip.
+- Standalone album names with a genre behind the year in brackets, such as
+  `Harbor Lights - Night Ferry (2017 Rock) [FLAC]` or `Night Ferry (2017 Rock) [FLAC]`, now keep
+  the year without turning the genre into the album name.
 - A site's address in brackets behind a song is no longer part of its title:
   `03 - Low Tide [www.example.com].mp3` is "Low Tide".
 - In a name with dots, such as `Dark.Harbor-E01.Fog.mkv`, the last word of the title no longer goes to
   the release group.
 - A frame rate with a dot in front of `fps`, such as `25.fps`, is now read. It stayed in the title,
   or `fps` became the release group.
+- `HFR` beside other tags is now read as `other: High Frame Rate`, as in guessit.
 
 ## [2.16.1] - 2026-12-28
 
