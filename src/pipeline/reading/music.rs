@@ -440,10 +440,35 @@ pub(crate) fn result(path: &str, tags: Vec<MatchSpan>) -> HunchResult {
 /// names such as `example.org` are found only with the few TLDs of its inline form.
 fn is_site_address(text: &str) -> bool {
     let site = text.trim_matches(['.', ' ']);
-    !site.is_empty()
-        && website::find_matches(&format!("[{text}]"))
-            .iter()
-            .any(|found| found.value == site)
+    if site.is_empty() {
+        return false;
+    }
+    // With `www.` in front, any ending is an address: `www.example.club` and
+    // `www.example.pk` count even though those endings are not in the detector's
+    // list. Words with a dot between them (`Feat.Quill`, `Pt.II`) have no `www.`
+    // and stay part of the title.
+    let lower = site.to_lowercase();
+    if let Some(rest) = lower.strip_prefix("www.") {
+        let labels: Vec<&str> = rest.split('.').collect();
+        let label_ok = |label: &str| {
+            !label.is_empty()
+                && !label.starts_with('-')
+                && !label.ends_with('-')
+                && label.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+        };
+        if labels.len() >= 2
+            && labels.iter().all(|label| label_ok(label))
+            && labels
+                .last()
+                .is_some_and(|tld| tld.len() >= 2 && tld.chars().all(|c| c.is_ascii_alphabetic()))
+        {
+            return true;
+        }
+    }
+    // `.Com` is the same as `.com`, so ask the detector about the lowercased form.
+    website::find_matches(&format!("[{lower}]"))
+        .iter()
+        .any(|found| found.value == lower)
 }
 
 /// Read a song's path.

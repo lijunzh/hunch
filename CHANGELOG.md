@@ -21,6 +21,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- A site's address behind a song is also left out of its title with an unusual ending behind
+  `www.`, such as `[www.example.club]`, and with capitals, such as `[Example.Com]`.
 - iQIYI, WeTV and Youku are read as streaming services. The short names IQ and
   YK must be in capitals before WEB, WEB-DL or WEBRip.
 - Standalone album names with a genre behind the year in brackets, such as
