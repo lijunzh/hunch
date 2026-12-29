@@ -21,6 +21,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- Standalone album names with a genre behind the year in brackets, such as
+  `Harbor Lights - Night Ferry (2017 Rock) [FLAC]` or `Night Ferry (2017 Rock) [FLAC]`, now keep
+  the year without turning the genre into the album name.
 - A site's address in brackets behind a song is no longer part of its title:
   `03 - Low Tide [www.example.com].mp3` is "Low Tide".
 - In a name with dots, such as `Dark.Harbor-E01.Fog.mkv`, the last word of the title no longer goes to
