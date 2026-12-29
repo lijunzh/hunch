@@ -32,7 +32,7 @@ use crate::properties::title::{is_dvd_file, path_hints_movie, says_film};
 
 /// A number that stands alone, or the first and last of a run: `05-06`.
 static NUMBER: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"[\s._\-](?P<number>\d{1,4})(?:-(?P<last>\d{2}))?(?:v\d)?(?:[\s._\-\[(]|$)")
+    Regex::new(r"[\s._\-](?P<number>\d{1,4})(?:-(?P<last>\d{2}))?(?:v\d)?;?(?:[\s._\-\[(]|$)")
         .expect("NUMBER regex is valid")
 });
 

@@ -22,6 +22,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 ### Fixed
 
 - A date in a folder name no longer overrides a file's own date, year or season and episode.
+  An episode's title gets its capitals from the folder if only that has them.
+- A semicolon behind an episode number, as in `Dark Harbor 013; 720p.mkv`, no longer
+  hides the episode.
 
 ## [2.16.2] - 2026-12-29
 
