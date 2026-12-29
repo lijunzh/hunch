@@ -419,9 +419,9 @@ fn pass2(
     let media_type = if extra.is_some() {
         "extra"
     } else {
-        // The year of a folder like `Added 2024/` says nothing about the file.
+        // The date or year of a pack needn't say anything about the file.
         let mut own_matches = all_matches.clone();
-        folder_years::keep_own_year(input, false, &mut own_matches);
+        folder_years::keep_own_year_and_date(input, false, &mut own_matches);
         let looks_like = title::infer_media_type(input, &own_matches);
         let given = layout.division.given;
         given.map_or(looks_like, |given| given.settle(looks_like))
@@ -515,9 +515,8 @@ fn pass2(
     title::split_double_titles(all_matches);
     title::split_absolute_number(input, all_matches);
 
-    // Of the years in folders, only the title's own counts. The titles above
-    // still need the others, to end there.
-    folder_years::keep_own_year(input, extra.is_some(), all_matches);
+    // The titles above still need the dates and years in folders, to end there.
+    folder_years::keep_own_year_and_date(input, extra.is_some(), all_matches);
 
     // Outer season markers still end folder titles, but only the closest season counts.
     if matches!(media_type, "episode" | "extra")

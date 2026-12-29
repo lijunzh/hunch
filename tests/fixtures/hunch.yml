@@ -666,6 +666,45 @@
 : title: Late Desk
   date: 2024-03-15
 
+# A pack's date doesn't replace the film's year, the episode numbers or the file's date.
+? Harbor Pack (2024-10-16)/Night Ferry (2017) [1080p].mkv
+: title: Night Ferry
+  year: 2017
+  type: movie
+
+? Harbor Pack (2024-10-16)/Dark Harbor S01E05.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 5
+  type: episode
+
+? Late Desk (2024-10-16)/Late Desk 2017-03-12.mkv
+? Late Desk (2024-10-16)/Late Desk March 12 2017.mkv
+? Outer Pack (2024-10-16)/Late Desk/2017-03-12/Late Desk.mkv
+? Late Desk/2017-03-12/Late Desk.mkv
+: title: Late Desk
+  date: 2017-03-12
+
+? Late Desk/2017-03-12/01.mkv
+: title: Late Desk
+  date: 2017-03-12
+  episode: 1
+
+? Late.Desk.2017.03.12.720p.WEB.h264-ABC/late.desk.2017.03.12.720p.web.h264-abc.mkv
+: title: Late Desk
+  date: 2017-03-12
+  release_group: abc
+
+? Late.Desk.2017.03.12.The.Big.Boat.720p.WEB.h264-ABC/late.desk.2017.03.12.the.big.boat.720p.web.h264-abc.mkv
+: title: Late Desk
+  date: 2017-03-12
+  episode_title: The Big Boat
+  release_group: abc
+  screen_size: 720p
+  source: Web
+  video_codec: H.264
+  type: episode
+
 # A number in the title of a dated episode.
 ? Late.Desk.2024.03.15.The.240.Thousand.Dollar.Boat.1080p.mkv
 : title: Late Desk
