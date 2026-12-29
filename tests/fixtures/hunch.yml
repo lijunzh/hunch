@@ -9,7 +9,8 @@
 # The answer is complete for title, alternative_title, year, date, season,
 # episode, absolute_episode, episode_title, part and release_group: anything
 # hunch reports there and the answer doesn't list is wrong. (A date may come
-# with its year.) Other properties are only checked when listed.
+# with its year.) Other properties are only checked when listed. Values have
+# to match exactly: "Dark Harbor" and not "dark harbor", "French" and not "fr".
 #
 # Names hunch still gets wrong are in hunch-wrong.tsv. Fixing a bug? Add its
 # name here.
@@ -2587,10 +2588,15 @@
 
 # More of the title follows the word.
 ? A.Complete.Harbor.2019.1080p.BluRay.x264-GRP.mkv
-? a.complete.harbor.2019.1080p.bluray.x264-grp.mkv
 : title: A Complete Harbor
   year: 2019
   release_group: GRP
+  other: !!null
+
+? a.complete.harbor.2019.1080p.bluray.x264-grp.mkv
+: title: a complete harbor
+  year: 2019
+  release_group: grp
   other: !!null
 
 ? A Complete Harbor (2019).mkv
@@ -3590,9 +3596,13 @@
 # Without an extension: a folder, or a file whose extension an app cut off.
 # The year or tag at the end isn't one, and the word before it isn't a group.
 ? Night.Ferry.2017
-? night.ferry.2017
 ? Films/Night.Ferry.2017
 : title: Night Ferry
+  year: 2017
+  type: movie
+
+? night.ferry.2017
+: title: night ferry
   year: 2017
   type: movie
 
@@ -3605,9 +3615,11 @@
   year: 2017
 
 ? Night.Ferry.1080p
-? night.ferry.720p
 ? Night.Ferry.x264
 : title: Night Ferry
+
+? night.ferry.720p
+: title: night ferry
 
 ? Night Ferry (2017)/Night.Ferry.1080p
 ? Night Ferry (2017)/Night.Ferry.2017
@@ -4323,8 +4335,13 @@
 
 ? Dark.Harbor.S03.Sample.mkv
 ? Dark Harbor S03 Sample.mkv
-? sample-dark.harbor.s03.mkv
 : title: Dark Harbor
+  season: 3
+  other: Sample
+  type: extra
+
+? sample-dark.harbor.s03.mkv
+: title: dark harbor
   season: 3
   other: Sample
   type: extra
@@ -5433,8 +5450,12 @@
 
 # Three digits are the season and the episode.
 ? Night Ferry 205.mkv
-? night.ferry.205.mkv
 : title: Night Ferry
+  season: 2
+  episode: 5
+
+? night.ferry.205.mkv
+: title: night ferry
   season: 2
   episode: 5
 

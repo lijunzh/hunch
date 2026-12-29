@@ -713,3 +713,58 @@ fn album_keeps_year_when_genre_follows_in_brackets() {
         assert_eq!(got.year(), Some(want_year), "year for {path}");
     }
 }
+
+/// One word right behind a closing bracket and a dash is an uploader or a code,
+/// unless it says which recording the song is.
+#[test]
+fn a_word_behind_a_bracket_and_a_dash_is_not_in_a_songs_title() {
+    for (path, wanted) in [
+        (
+            "Mara Quill/Harbor Lights/03 - Low Tide (Live)-MARLOW.mp3",
+            "Low Tide (Live)",
+        ),
+        (
+            "Mara Quill/Harbor Lights/03-low_tide_(live)-marlow.mp3",
+            "low tide (live)",
+        ),
+        (
+            "Mara Quill/Harbor Lights/03 - Low Tide [Remix]-MARLOW.mp3",
+            "Low Tide [Remix]",
+        ),
+        (
+            "Mara Quill/Harbor Lights/03 - Low Tide (Original Mix)-7c06a1.mp3",
+            "Low Tide (Original Mix)",
+        ),
+    ] {
+        assert_eq!(hunch(path).title(), Some(wanted), "{path}");
+    }
+
+    for (path, wanted) in [
+        ("Mara Quill/Harbor Lights/03 - Low-Tide.mp3", "Low-Tide"),
+        (
+            "Mara Quill/Harbor Lights/03 - Night Ferry-Marlow.mp3",
+            "Night Ferry-Marlow",
+        ),
+        (
+            "Mara Quill/Harbor Lights/03 - Night Ferry (Live) - Marlow.mp3",
+            "Night Ferry (Live) - Marlow",
+        ),
+        (
+            "Mara Quill/Harbor Lights/03-mara_quill_(ft._marlow)-low_tide.mp3",
+            "mara quill (ft. marlow)-low tide",
+        ),
+        (
+            "Mara Quill/Harbor Lights/03 - Low Tide (Live)-Remix.mp3",
+            "Low Tide (Live)-Remix",
+        ),
+        (
+            "Mara Quill/Harbor Lights/03 - Low Tide [Deluxe]-Acoustic.mp3",
+            "Low Tide [Deluxe]-Acoustic",
+        ),
+    ] {
+        assert_eq!(hunch(path).title(), Some(wanted), "{path}");
+    }
+
+    let song = hunch("Mara Quill/Harbor Lights/03 - Low Tide (2017)-MARLOW.mp3");
+    assert_eq!((song.title(), song.year()), (Some("Low Tide"), Some(2017)));
+}

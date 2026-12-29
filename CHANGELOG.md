@@ -21,13 +21,14 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- A single word joined by a dash right behind a closing bracket, as in `Low Tide (Live)-MARLOW.mp3`,
+  is no longer part of a song's title. Words that name a recording, such as `Remix`, stay.
 - A date in a folder name no longer overrides a file's own date, year or season and episode.
   An episode's title gets its capitals from the folder if only that has them.
 - A semicolon behind an episode number, as in `Dark Harbor 013; 720p.mkv`, no longer
   hides the episode.
-- In batch mode, a missing episode or the presence of episode `128` no longer
-  causes three-digit episode numbers such as `101` to be read as season 1,
-  episode 1 in a zero-padded series.
+- In batch parsing, a show counting its episodes with three digits no longer splits
+  them into seasons and episodes because one is missing or the pack includes 128.
 
 ## [2.16.2] - 2026-12-29
 

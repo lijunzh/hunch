@@ -66,8 +66,7 @@ fn normalize_language(s: &str) -> String {
 const LANG_PROPS: &[&str] = &["language", "subtitle_language"];
 
 /// Intentional divergences from guessit: (filename, property) pairs where
-/// hunch deliberately answers differently. Each one is listed in
-/// docs/src/user-guide/compatibility.md with its reason. Keep this short.
+/// hunch deliberately answers differently, each with its reason. Keep this short.
 const DIVERGENCES: &[(&str, &str)] = &[
     // #237: AVC is the codec (H.264), not the AVCHD camcorder format.
     ("mpeg4-AVC", "video_profile"),
@@ -93,8 +92,26 @@ struct PropResult {
     passed: bool,
 }
 
+/// How a value has to match the expected one.
+#[derive(Clone, Copy)]
+enum Compare {
+    /// guessit writes some values in another case and languages as codes.
+    Loosely,
+    /// hunch's own names: a title in the wrong case is a wrong title.
+    Exactly,
+}
+
+/// A single value in the form in which it is compared.
+fn comparable(value: &str, is_lang: bool, compare: Compare) -> String {
+    match compare {
+        Compare::Exactly => value.trim().to_string(),
+        Compare::Loosely if is_lang => normalize_language(value.trim()),
+        Compare::Loosely => value.trim().to_lowercase(),
+    }
+}
+
 /// Check a test case, returning per-property pass/fail and overall failures.
-fn check(tc: &TestCase, pipeline: &Pipeline) -> (Vec<PropResult>, Vec<String>) {
+fn check(tc: &TestCase, pipeline: &Pipeline, compare: Compare) -> (Vec<PropResult>, Vec<String>) {
     let result = pipeline.run(&tc.filename);
     let got = result.to_flat_map();
     let mut prop_results = Vec::new();
@@ -105,10 +122,10 @@ fn check(tc: &TestCase, pipeline: &Pipeline) -> (Vec<PropResult>, Vec<String>) {
             continue;
         }
         let actual = got.get(key);
-        let expected_str = expected.trim().to_lowercase();
+        let expected_str = expected.trim();
 
         // !!null means the property should be absent.
-        if expected_str == "!!null" || expected_str == "null" {
+        if ["!!null", "null"].contains(&expected_str) {
             let ok = actual.is_none();
             prop_results.push(PropResult {
                 property: key.clone(),
@@ -123,13 +140,10 @@ fn check(tc: &TestCase, pipeline: &Pipeline) -> (Vec<PropResult>, Vec<String>) {
         let is_lang = LANG_PROPS.contains(&key.as_str());
 
         // Normalize a single value (language-aware).
-        let norm = |s: &str| -> String {
-            let v = s.trim().to_lowercase();
-            if is_lang { normalize_language(&v) } else { v }
-        };
+        let norm = |s: &str| comparable(s, is_lang, compare);
 
         // Parse expected: could be a single value or `[ a, b, c ]` list.
-        let expected_values = parse_value_list(&expected_str);
+        let expected_values = parse_value_list(expected_str);
         let mut expected_set: Vec<String> = expected_values.iter().map(|s| norm(s)).collect();
         expected_set.sort();
 
@@ -174,16 +188,11 @@ fn check(tc: &TestCase, pipeline: &Pipeline) -> (Vec<PropResult>, Vec<String>) {
             ));
         }
     }
+    // What must not be there must not be there in another case, either.
     for (key, value) in &tc.negated {
         let is_lang = LANG_PROPS.contains(&key.as_str());
-        let norm = |s: &str| -> String {
-            let v = s.trim().to_lowercase();
-            if is_lang { normalize_language(&v) } else { v }
-        };
-        let forbidden: Vec<String> = parse_value_list(&value.trim().to_lowercase())
-            .iter()
-            .map(|v| norm(v))
-            .collect();
+        let norm = |s: &str| comparable(s, is_lang, Compare::Loosely);
+        let forbidden: Vec<String> = parse_value_list(value).iter().map(|v| norm(v)).collect();
         let actual: Vec<String> = match got.get(key) {
             Some(serde_json::Value::Array(arr)) => arr
                 .iter()
@@ -247,7 +256,7 @@ fn names_wrong_are_the_known_ones() {
     }
     let wrong_on = |pipeline: &Pipeline| -> Vec<String> {
         let wrong = known_wrong::parallel(&cases, |(label, case)| {
-            let (properties, _) = check(case, pipeline);
+            let (properties, _) = check(case, pipeline, Compare::Loosely);
             let failed = properties.into_iter().filter(|p| !p.passed);
             let mut names: Vec<String> = failed.map(|p| p.property).collect();
             names.sort();
@@ -301,7 +310,7 @@ fn own_names_wrong_are_the_known_ones() {
 fn own_names_wrong_on(pipeline: &Pipeline, names: &str) -> Vec<String> {
     let mut wrong = Vec::new();
     for case in load_test_cases(names) {
-        let (properties, _) = check(&case, pipeline);
+        let (properties, _) = check(&case, pipeline, Compare::Exactly);
         let failed = properties.into_iter().filter(|p| !p.passed);
         let mut names: Vec<String> = failed.map(|p| p.property).collect();
         let got = pipeline.run(&case.filename).to_flat_map();
@@ -423,7 +432,7 @@ fn compatibility_report() {
 
         for tc in &cases {
             total_cases += 1;
-            let (prop_results, failures) = check(tc, &pipeline);
+            let (prop_results, failures) = check(tc, &pipeline, Compare::Loosely);
 
             for pr in &prop_results {
                 let entry = prop_stats.entry(pr.property.clone()).or_insert((0, 0));

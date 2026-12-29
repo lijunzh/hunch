@@ -139,6 +139,53 @@ fn batch_includes_all_recognized_video_containers() {
     }
 }
 
+/// Subtitles lie beside the video, often with a language in front of the ending.
+#[test]
+fn batch_includes_subtitles_and_the_other_video_containers() {
+    let tmp = TempDir::new().unwrap();
+    let endings = [
+        "ass", "avi", "flv", "idx", "img", "iso", "m2ts", "m4v", "mkv", "mov", "mp4", "mpeg",
+        "mpg", "ogv", "rm", "rmvb", "sc.ass", "smi", "srt", "ssa", "sub", "sup", "ts", "vtt",
+        "webm", "wmv",
+    ];
+    let name = |ending: &str| format!("Dark.Harbor.S01E02.{ending}");
+    for ending in endings {
+        touch(tmp.path(), &[&name(ending)]);
+    }
+    let expected = endings.map(|ending| (name(ending), ending.replace("sc.", "")));
+
+    for args in [
+        &["--batch", ".", "-j"][..],
+        &["--batch", ".", "-r", "-j"][..],
+    ] {
+        let found: Vec<(String, String)> = results(&run(args, tmp.path()))
+            .iter()
+            .map(|v| ["_filename", "container"].map(|key| v[key].as_str().unwrap_or("missing")))
+            .map(|[file, container]| (file.to_string(), container.to_string()))
+            .collect();
+        assert_eq!(found, expected, "{args:?}");
+    }
+}
+
+#[test]
+fn json_output_has_the_file_name_and_the_confidence() {
+    let file = "The.Matrix.1999.1080p.BluRay.x264-GROUP.mkv";
+    let expected = serde_json::json!({
+        "_confidence": "high",
+        "_filename": file,
+        "container": "mkv",
+        "mimetype": "video/x-matroska",
+        "release_group": "GROUP",
+        "screen_size": "1080p",
+        "source": "Blu-ray",
+        "title": "The Matrix",
+        "type": "movie",
+        "video_codec": "H.264",
+        "year": 1999,
+    });
+    assert_eq!(results(&run(&["-j", file], Path::new("."))), [expected]);
+}
+
 #[test]
 fn a_single_file_keeps_its_plain_pretty_output() {
     let out = run(&["Alien.1979.mkv"], Path::new("."));
