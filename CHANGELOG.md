@@ -19,6 +19,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.16.2] - 2026-12-29
+
+A site's address is left out of song titles, iQIYI, WeTV and Youku are read as streaming services, and `25.fps` and `HFR` as frame rates. Also better at names of albums.
+
 ### Fixed
 
 - A site's address behind a song is also left out of its title with an unusual ending behind
@@ -2175,6 +2179,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.16.2]: https://github.com/lijunzh/hunch/releases/tag/v2.16.2
 [2.16.1]: https://github.com/lijunzh/hunch/releases/tag/v2.16.1
 [2.16.0]: https://github.com/lijunzh/hunch/releases/tag/v2.16.0
 [2.15.0]: https://github.com/lijunzh/hunch/releases/tag/v2.15.0
