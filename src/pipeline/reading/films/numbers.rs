@@ -96,8 +96,11 @@ struct Numbers<'a> {
     in_season_folder: bool,
 }
 
-/// Find the number that counts the episode of a file, if one does.
-pub(crate) fn count_episodes(input: &str, division: &Division, matches: &mut Vec<MatchSpan>) {
+fn episode_numbers<'a>(
+    input: &'a str,
+    division: &'a Division,
+    matches: &'a [MatchSpan],
+) -> Option<Numbers<'a>> {
     let fn_start = crate::filename_start(input);
     let is_marker = |m: &MatchSpan| match m.property {
         Property::Date => m.start >= fn_start,
@@ -106,25 +109,58 @@ pub(crate) fn count_episodes(input: &str, division: &Division, matches: &mut Vec
             Property::Episode | Property::AbsoluteEpisode | Property::Film | Property::Bonus
         ),
     };
-    if matches.iter().any(is_marker) || is_dvd_file(&input[fn_start..]) {
-        return;
+    if matches.iter().any(is_marker)
+        || is_dvd_file(&input[fn_start..])
+        || division.given == Some(Given::Film)
+    {
+        return None;
     }
-    if division.given == Some(Given::Film) {
-        return;
-    }
-    let is_given = division.given == Some(Given::Episode);
-    let is_season = |m: &MatchSpan| m.property == Property::Season;
-    let numbers = Numbers {
+    Some(Numbers {
         input,
         name: &input[fn_start..],
         division,
         matches,
-        in_season_folder: matches.iter().any(|m| is_season(m) && m.start < fn_start),
+        in_season_folder: matches
+            .iter()
+            .any(|m| m.property == Property::Season && m.start < fn_start),
+    })
+}
+
+/// The episode-number slot that could count on, given corroborating siblings.
+/// Use the same boundaries and placement as the ordinary reader: padding
+/// must not turn a date, measurement or a film's language suffix into an episode.
+pub(crate) fn padded_episode_candidate(
+    input: &str,
+    division: &Division,
+    matches: &[MatchSpan],
+) -> Option<Range<usize>> {
+    let numbers = episode_numbers(input, division, matches)?;
+    let fn_start = input.len() - numbers.name.len();
+    if matches
+        .iter()
+        .any(|m| m.property == Property::Season && m.start >= fn_start)
+    {
+        return None;
+    }
+    let number = numbers
+        .in_order()
+        .into_iter()
+        .find(|n| numbers.judge(n, true).0)?;
+    (number.digits == 3 && number.text.len() == 3 && number.value > 0).then_some(number.text)
+}
+
+/// Find the number that counts the episode of a file, if one does.
+pub(crate) fn count_episodes(input: &str, division: &Division, matches: &mut Vec<MatchSpan>) {
+    let Some(numbers) = episode_numbers(input, division, matches) else {
+        return;
     };
+    let fn_start = input.len() - numbers.name.len();
+    let is_given = division.given == Some(Given::Episode);
+    let is_season = |m: &MatchSpan| m.property == Property::Season;
     let mut found = Vec::new();
     let in_order = numbers.in_order();
     for number in &in_order {
-        let (is_episode, why) = numbers.judge(number);
+        let (is_episode, why) = numbers.judge(number, false);
         let read_as = match is_episode {
             true => "an episode",
             false if matches!(number.place, Place::BehindYear | Place::BehindTags) => "no episode",
@@ -353,7 +389,7 @@ impl Numbers<'_> {
 
     /// Whether a number counts an episode, and why. The first question that applies
     /// decides.
-    fn judge(&self, number: &Number) -> (bool, &'static str) {
+    fn judge(&self, number: &Number, counts_through: bool) -> (bool, &'static str) {
         let text = &self.input[number.text.clone()];
         let behind = &self.input[number.text.end..];
         let has_two = number.digits > 1;
@@ -381,6 +417,9 @@ impl Numbers<'_> {
             _ if has_year => (false, "the year says that it is a film"),
             _ if number.is_long && self.counts_through() => {
                 (true, "a fansub name counts its episodes through")
+            }
+            _ if number.is_long && counts_through => {
+                (true, "context can count its episodes through")
             }
             _ if number.is_long => match (number.value / 100, number.value % 100) {
                 (1..=30, 1..40) => (true, "it can be a season and an episode"),

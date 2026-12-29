@@ -164,12 +164,19 @@ pub(super) fn read_with_siblings(
         .zip(&sibling_passes)
         .map(|(s, pass)| analyze(&s.path, pass))
         .collect();
+    let target_analysis = analyze(input, &target);
+    let siblings: Vec<_> = analyses.iter().collect();
+    let all: Vec<_> = std::iter::once(&target_analysis)
+        .chain(siblings.iter().copied())
+        .collect();
+    let padded = invariance::padded_episode_signals(&all);
     let result = finish_with_siblings(
         input,
         &target,
-        &analyze(input, &target),
-        &analyses.iter().collect::<Vec<_>>(),
+        &target_analysis,
+        &siblings,
         fallback_title,
+        padded[0].as_ref(),
     );
     with_what_was_said(finder, given, result, &inputs[0])
 }
@@ -202,6 +209,7 @@ pub(super) fn read_batch(
         .map(|(input, pass)| analyze(&input.path, pass))
         .collect();
 
+    let padded = invariance::padded_episode_signals(&analyses.iter().collect::<Vec<_>>());
     (0..inputs.len())
         .map(|i| {
             let siblings: Vec<_> = analyses[..i].iter().chain(&analyses[i + 1..]).collect();
@@ -211,6 +219,7 @@ pub(super) fn read_batch(
                 &analyses[i],
                 &siblings,
                 fallback_title,
+                padded[i].as_ref(),
             );
             with_what_was_said(finder, given, result, &inputs[i])
         })
@@ -291,8 +300,17 @@ fn finish_with_siblings(
     target: &invariance::FileAnalysis<'_>,
     siblings: &[&invariance::FileAnalysis<'_>],
     fallback_title: Option<&str>,
+    padded_episode: Option<&invariance::EpisodeSignal>,
 ) -> HunchResult {
-    let report = invariance::analyze_invariance(target, siblings);
+    let mut report = invariance::analyze_invariance(target, siblings);
+    if let Some(padded) = padded_episode
+        && !report
+            .episode_signals
+            .iter()
+            .any(|signal| signal.is_sequential)
+    {
+        report.episode_signals.push(padded.clone());
+    }
 
     debug!(
         "cross-file context: {} sibling(s), title={:?}, {} year signal(s), {} episode signal(s)",
@@ -583,7 +601,15 @@ fn analyze<'a>(
         _ => false,
     };
     let is_extra = is_trailer || extras::mark(input, &layout.zones, &mut own_matches).is_some();
-    invariance::FileAnalysis::new(input, matches, is_extra)
+    let mut analysis = invariance::FileAnalysis::new(input, matches, is_extra);
+    if analysis.has_three_digits() {
+        analysis.set_padded_candidate(films::padded_episode_candidate(
+            input,
+            &layout.division,
+            matches,
+        ));
+    }
+    analysis
 }
 
 /// Pick the final title from the file's own extraction and an optional
