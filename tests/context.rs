@@ -673,6 +673,15 @@ fn a_number_behind_a_film_title_is_part_of_it_beside_its_sibling() {
     assert_eq!(result.title(), Some("Room 18"));
     let result = hunch::hunch_with_context("Movies/Room 45.mkv", &["Movies/Room 18.mkv"]);
     assert_eq!(result.title(), Some("Room 45"));
+    // A year or a size behind the title is not a number to read as part of it.
+    let results = pipeline.run_batch(
+        &[
+            "Proof/dark.harbor.2016.720p.mkv",
+            "Proof/dark.harbor.2016.720p.idx",
+        ],
+        None,
+    );
+    assert_eq!(results[0].title(), Some("dark harbor"));
 }
 
 /// Title, type and episode of each file of a folder.

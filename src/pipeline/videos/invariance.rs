@@ -193,7 +193,8 @@ pub(crate) fn analyze_invariance(
             let rest = &target.input[end..];
             let skipped = rest.trim_start_matches(|c: char| SEPS.contains(&c));
             let number_start = target.input.len() - skipped.len();
-            let is_number = skipped.starts_with(|c: char| c.is_ascii_digit());
+            // `target.numbers` holds only the numbers nothing else has read, so
+            // a year (`2016`) or a size (`720p`) behind the title is not here.
             let is_sequence = episode_signals
                 .iter()
                 .any(|s| s.start == number_start && s.is_sequential);
@@ -212,7 +213,7 @@ pub(crate) fn analyze_invariance(
                                 .any(|m| m.gap_idx == g && is_zero_padded(m))
                         })
                 });
-            if is_number && !is_sequence && !group_padded {
+            if gap_idx.is_some() && !is_sequence && !group_padded {
                 (None, None)
             } else {
                 (Some(text), Some(start))
