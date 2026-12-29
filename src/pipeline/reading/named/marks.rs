@@ -9,6 +9,7 @@ use super::{
     CLOSED, Kind, OPEN, Sides, end_of_title, is_name, open_bracket, regex, trim, without_brackets,
 };
 use crate::hunch_result::MediaType;
+use crate::pipeline::reading::music;
 use crate::properties::episodes::letters;
 use crate::properties::{date, year};
 
@@ -123,7 +124,15 @@ impl Marks {
         let (sure, others): (Vec<_>, Vec<_>) = years.iter().partition(|(_, is_sure)| *is_sure);
         let mut years = sure.into_iter().chain(others.into_iter().rev());
         if let Some((year, _)) = years.find(|(year, _)| !is_title(year)) {
-            marks.texts.push(year.clone());
+            // The genre in `(2017 Rock)` goes with the year, or it would be a name of its own.
+            let behind = &path[year.end..name.end];
+            let close = year.end + behind.find(CLOSED).unwrap_or(0);
+            let has_genre = kind.media_type == MediaType::Music
+                && path[..year.start].ends_with(OPEN)
+                && music::year_with_genre(&path[year.start..close]).is_some();
+            marks
+                .texts
+                .push(year.start..if has_genre { close } else { year.end });
             marks.year = Some(year.clone());
         }
         marks.texts.sort_by_key(|mark| mark.start);
@@ -225,7 +234,8 @@ fn years_of(
             if letters(&inner).is_empty()
                 || inner.to_lowercase().contains("abridged")
                 || (kind.media_type == MediaType::Music
-                    && crate::pipeline::reading::music::year_with_genre(full_inner).is_some())
+                    && letters(&behind[close..]).is_empty()
+                    && music::year_with_genre(full_inner).is_some())
             {
                 years.push((year, true));
             }

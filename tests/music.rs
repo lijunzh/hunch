@@ -673,6 +673,11 @@ fn album_keeps_year_when_genre_follows_in_brackets() {
         assert_eq!(hunch(path).year(), Some(2017), "year for {path}");
     }
 
+    let no_artist = hunch("Night Ferry (2017 Rock) [FLAC]");
+    assert_eq!(no_artist.artist(), None);
+    assert_eq!(no_artist.album(), Some("Night Ferry"));
+    assert_eq!(no_artist.year(), Some(2017));
+
     let remaster = hunch("Harbor Lights - Night Ferry (2017 Remaster) [FLAC]/03 - Low Tide.flac");
     assert_eq!(remaster.edition(), Some("2017 Remaster"));
     assert_eq!(remaster.year(), None);
