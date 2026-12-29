@@ -19,6 +19,11 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Fixed
+
+- A semicolon behind an episode number, as in `Dark Harbor 013; 720p.mkv`, no longer
+  hides the episode.
+
 ## [2.16.2] - 2026-12-29
 
 A site's address is left out of song titles, iQIYI, WeTV and Youku are read as streaming services, and `25.fps` and `HFR` as frame rates. Also better at names of albums.

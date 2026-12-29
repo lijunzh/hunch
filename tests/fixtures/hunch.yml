@@ -6330,3 +6330,145 @@
   screen_size: 1080p
   other: High Frame Rate
   type: movie
+
+# A semicolon after an episode number, as in some packs.
+? Dark Harbor (1993) 013; BD_720P_h264_aac.mkv
+? Dark Harbor (1993) 013 BD_720P_h264_aac.mkv
+: title: Dark Harbor
+  year: 1993
+  episode: 13
+  screen_size: 720p
+  source: Blu-ray
+  video_codec: H.264
+  audio_codec: AAC
+  type: episode
+
+? Dark Harbor 013; 720p.mkv
+? Dark Harbor - 013; 720p.mkv
+? Dark Harbor 013;[720p].mkv
+: title: Dark Harbor
+  episode: 13
+  screen_size: 720p
+  type: episode
+
+? Dark Harbor 013;.mkv
+: title: Dark Harbor
+  episode: 13
+  type: episode
+
+? Dark Harbor S01E13; 720p.mkv
+? Dark Harbor Season 1 013; 720p.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 13
+  screen_size: 720p
+  type: episode
+
+? Harbor;Gate 05 [720p].mkv
+: title: Harbor;Gate
+  episode: 5
+  screen_size: 720p
+  type: episode
+
+? Harbor;Gate 05-06 [720p].mkv
+? Harbor;Gate 05-06; [720p].mkv
+: title: Harbor;Gate
+  episode: [5, 6]
+  screen_size: 720p
+  type: episode
+
+? Harbor 5;Gate 1080p.mkv
+: title: Harbor 5;Gate
+  screen_size: 1080p
+  type: movie
+
+? Harbor;05 [720p].mkv
+: title: Harbor;05
+  screen_size: 720p
+  type: movie
+
+? Night Ferry (2017); 1080p.mkv
+: title: Night Ferry
+  year: 2017
+  screen_size: 1080p
+  type: movie
+
+? Night Ferry 2; 1080p.mkv
+: title: Night Ferry 2
+  screen_size: 1080p
+  type: movie
+
+? Films/Night Ferry 05; 1080p.mkv
+: title: Night Ferry 05
+  screen_size: 1080p
+  type: movie
+
+# A semicolon within a word or title isn't an episode-number separator.
+? Harbor 05;Gate 1080p.mkv
+: title: Harbor 05;Gate
+  screen_size: 1080p
+  type: movie
+
+? Harbor 05;Gate 06 [720p].mkv
+: title: Harbor 05;Gate
+  episode: 6
+  screen_size: 720p
+  type: episode
+
+? Dark Harbor 013;720p.mkv
+: title: Dark Harbor 013;720p
+  type: movie
+
+# A single semicolon can come before any existing delimiter or the end.
+? Dark Harbor 013;.720p.mkv
+? Dark Harbor 013;_720p.mkv
+? Dark Harbor 013;-720p.mkv
+? Dark Harbor 013;(720p).mkv
+: title: Dark Harbor
+  episode: 13
+  screen_size: 720p
+  type: episode
+
+? Dark Harbor 013;
+: title: Dark Harbor
+  episode: 13
+  type: episode
+
+# Versions, ranges, and adjacent numbers keep their usual meaning.
+? Dark Harbor 013v2 720p.mkv
+? Dark Harbor 013v2; 720p.mkv
+: title: Dark Harbor
+  episode: 13
+  version: 2
+  screen_size: 720p
+  type: episode
+
+? Dark Harbor 05-06v2 [720p].mkv
+? Dark Harbor 05-06v2; [720p].mkv
+: title: Dark Harbor 05
+  episode: 6
+  version: 2
+  screen_size: 720p
+  type: episode
+
+? Station 19 05 [720p].mkv
+? Station 19 05;[720p].mkv
+: title: Station 19
+  episode: 5
+  screen_size: 720p
+  type: episode
+
+? Night Ferry 2 05 720p.mkv
+? Night Ferry 2 05; 720p.mkv
+: title: Night Ferry 2
+  episode: 5
+  screen_size: 720p
+  type: episode
+
+? Dark Harbor 05 06 [720p].mkv
+? Dark Harbor 05 06; [720p].mkv
+: title: Dark Harbor
+  season: 5
+  episode: 6
+  screen_size: 720p
+  type: episode
