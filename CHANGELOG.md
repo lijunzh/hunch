@@ -25,6 +25,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   An episode's title gets its capitals from the folder if only that has them.
 - A semicolon behind an episode number, as in `Dark Harbor 013; 720p.mkv`, no longer
   hides the episode.
+- In batch mode, a missing episode or the presence of episode `128` no longer
+  causes three-digit episode numbers such as `101` to be read as season 1,
+  episode 1 in a zero-padded series.
 
 ## [2.16.2] - 2026-12-29
 

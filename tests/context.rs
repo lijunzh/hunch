@@ -241,6 +241,22 @@ fn bare_episode_three_digit_absolute() {
 }
 
 #[test]
+fn missing_episode_keeps_three_digit_absolute_numbering() {
+    let names = [
+        "Dark Harbor/Dark Harbor (1989) 098 BD.mkv",
+        "Dark Harbor/Dark Harbor (1989) 099 BD.mkv",
+        "Dark Harbor/Dark Harbor (1989) 101 BD.mkv",
+    ];
+
+    let batch = Pipeline::new().run_batch(&names, None);
+
+    assert_eq!(batch[0].episode(), Some(98));
+    assert_eq!(batch[1].episode(), Some(99));
+    assert_eq!(batch[2].episode(), Some(101));
+    assert_eq!(batch[2].season(), None);
+}
+
+#[test]
 fn a_shared_number_is_read_as_it_is_alone() {
     // The file beside it has the same number, which says nothing about it.
     for name in ["Show.42.720p.mkv", "Show.4.720p.mkv"] {
@@ -613,6 +629,41 @@ fn ordinals_are_no_episodes_beside_an_extra() {
     ];
     for film in &read_folder(&files)[..2] {
         assert_eq!((film.1.as_str(), film.2), ("movie", None));
+    }
+}
+
+#[test]
+fn episode_128_keeps_absolute_numbering() {
+    for range in [127..=129, 1..=128] {
+        let names: Vec<_> = range
+            .clone()
+            .map(|n| format!("Dark Harbor/Dark Harbor (1989) {n:03} BD.mkv"))
+            .collect();
+
+        let batch = Pipeline::new().run_batch(&names, None);
+
+        assert_eq!(batch.len(), names.len());
+
+        for (n, result) in range.zip(batch) {
+            assert_eq!(result.episode(), Some(n), "episode {n}");
+            assert_eq!(result.season(), None, "episode {n}");
+        }
+    }
+}
+
+#[test]
+fn numbering_guard_preserves_mixed_seasons() {
+    let names = [101, 102, 201, 202].map(|n| format!("Dark Harbor/Dark Harbor (1989) {n} BD.mkv"));
+
+    let batch = Pipeline::new().run_batch(&names, None);
+
+    let expected = [(1, 1), (1, 2), (2, 1), (2, 2)];
+
+    assert_eq!(batch.len(), expected.len());
+
+    for (result, (season, episode)) in batch.iter().zip(expected) {
+        assert_eq!(result.season(), Some(season));
+        assert_eq!(result.episode(), Some(episode));
     }
 }
 

@@ -384,17 +384,28 @@ fn extract_numbers_from_gaps(input: &str, gaps: &[UnclaimedGap]) -> Vec<NumberIn
             let abs_end = gap.start + m.end();
             let digit_str = m.as_str();
 
-            // Skip codec-like numbers (shared constant avoids DRY violation).
-            if let Ok(n) = digit_str.parse::<u32>() {
-                if crate::CODEC_NUMBERS.contains(&n) {
+            let Ok(value) = digit_str.parse::<u32>() else {
+                continue;
+            };
+
+            // A bare 128 can be an episode. Keep ignoring labels like AES-128.
+            if crate::CODEC_NUMBERS.contains(&value) {
+                let before = &input[..abs_start];
+                let after = &input[abs_end..];
+
+                let label = before
+                    .rsplit(|c: char| !c.is_alphanumeric())
+                    .find(|s| !s.is_empty());
+
+                if digit_str != "128"
+                    || before.ends_with(char::is_alphanumeric)
+                    || after.starts_with(char::is_alphanumeric)
+                    || label.is_some_and(|s| s.eq_ignore_ascii_case("aes"))
+                {
                     continue;
                 }
-            } else {
-                continue;
             }
 
-            // value is already parsed above via the codec check.
-            let value: u32 = digit_str.parse().expect("already validated as numeric");
             numbers.push(NumberInGap {
                 start: abs_start,
                 end: abs_end,
@@ -755,6 +766,7 @@ fn classify_episode_signals(
         }
 
         let mut values: Vec<u32> = vec![tn.value];
+        let mut three_digits = tn.digit_count == 3;
         let mut found_in_all = true;
 
         for sib in siblings {
@@ -763,7 +775,10 @@ fn classify_episode_signals(
                 .iter()
                 .find(|sn| sn.gap_idx == tn.gap_idx && sn.idx_within_gap == tn.idx_within_gap);
             match aligned {
-                Some(sn) => values.push(sn.value),
+                Some(sn) => {
+                    three_digits &= sn.digit_count == 3;
+                    values.push(sn.value);
+                }
                 None => {
                     found_in_all = false;
                     break;
@@ -780,7 +795,13 @@ fn classify_episode_signals(
             continue;
         }
 
-        let is_sequential = is_sequential_set(&values);
+        // A zero-padded episode below 100 suggests absolute numbering
+        // even when some episodes are missing.
+        let padded_absolute = three_digits
+            && values.iter().any(|&n| (1..100).contains(&n))
+            && values.iter().any(|&n| n >= 100);
+
+        let is_sequential = is_sequential_set(&values) || padded_absolute;
 
         signals.push(EpisodeSignal {
             start: tn.start,
@@ -818,6 +839,17 @@ mod tests {
 
     fn make_match_at(start: usize, end: usize, property: Property, value: &str) -> MatchSpan {
         MatchSpan::new(start, end, property, value)
+    }
+
+    #[test]
+    fn numbering_guard_ignores_aes_128() {
+        for label in ["AES-128", "aes_128"] {
+            let name = format!("Dark Harbor 128 {label}.mkv");
+            let file = FileAnalysis::new(&name, &[], false);
+
+            assert_eq!(file.numbers.len(), 1, "{name}");
+            assert_eq!(file.numbers[0].start, name.find("128").unwrap());
+        }
     }
 
     #[test]
