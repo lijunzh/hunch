@@ -1,6 +1,6 @@
 [package]
 name = "hunch"
-version = "2.16.1"
+version = "2.16.2"
 edition = "2024"
 rust-version = "1.88"
 description = "Reads the file name of a movie, TV episode, anime or song and returns what it says as data: title, year, season, episode, artist, codec and more. Offline, as a library and a command line tool"
