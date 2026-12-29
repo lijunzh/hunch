@@ -7,6 +7,7 @@
 //!
 //! See `InvarianceReport` for the unified result.
 
+use std::collections::HashSet;
 use std::sync::LazyLock;
 
 use super::context::{
@@ -126,6 +127,16 @@ impl<'a> FileAnalysis<'a> {
 
     pub(crate) fn has_three_digits(&self) -> bool {
         !self.is_extra && self.has_three_digits
+    }
+
+    /// The year in `2 (2012)` or `2.2012`, but not in `05 - Low Tide (2012)`.
+    fn year_after(&self, number: &NumberInGap) -> Option<&str> {
+        let rest = self.input[number.end..].trim_start_matches(TRIM_CHARS);
+        let start = self.input.len() - rest.len();
+        self.matches
+            .iter()
+            .find(|m| m.property == Property::Year && m.start == start)
+            .map(|m| m.value.as_str())
     }
 
     pub(crate) fn set_padded_candidate(&mut self, candidate: Option<std::ops::Range<usize>>) {
@@ -773,6 +784,8 @@ fn classify_episode_signals(
         }
 
         let mut values: Vec<u32> = vec![tn.value];
+        let mut years = HashSet::new();
+        years.extend(target.year_after(tn));
         let mut found_in_all = true;
 
         for sib in siblings {
@@ -781,7 +794,13 @@ fn classify_episode_signals(
                 .iter()
                 .find(|sn| sn.gap_idx == tn.gap_idx && sn.idx_within_gap == tn.idx_within_gap);
             match aligned {
-                Some(sn) => values.push(sn.value),
+                Some(sn) => {
+                    // A missing or repeated year rules out a distinct year per film.
+                    if years.len() == values.len() {
+                        years.extend(sib.year_after(sn));
+                    }
+                    values.push(sn.value);
+                }
                 None => {
                     found_in_all = false;
                     break;
@@ -799,6 +818,12 @@ fn classify_episode_signals(
         }
 
         let is_sequential = is_sequential_set(&values);
+
+        // `Night Ferry 2 (2012)` and `Night Ferry 3 (2014)` each have their
+        // own year right after the number. Episodes can share a show's year.
+        if is_sequential && years.len() == values.len() {
+            continue;
+        }
 
         signals.push(EpisodeSignal {
             start: tn.start,
