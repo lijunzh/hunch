@@ -21,7 +21,7 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [2.16.2] - 2026-12-29
 
-A site's address is left out of song titles, iQIYI, WeTV and Youku are read as streaming services, and so are frame rates such as `25.fps` and `HFR`. Also better at names of albums.
+A site's address is left out of song titles, iQIYI, WeTV and Youku are read as streaming services, and `25.fps` and `HFR` as frame rates. Also better at names of albums.
 
 ### Fixed
 
