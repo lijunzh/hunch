@@ -125,6 +125,12 @@ impl<'a> FileAnalysis<'a> {
         }
     }
 
+    pub(super) fn clear_filename_gaps(&mut self) {
+        self.title_gaps.clear();
+        self.numbers.clear();
+        self.has_three_digits = false;
+    }
+
     pub(crate) fn has_three_digits(&self) -> bool {
         !self.is_extra && self.has_three_digits
     }

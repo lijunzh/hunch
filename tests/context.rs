@@ -218,6 +218,47 @@ fn tags_that_all_files_share_stay_tags() {
     assert_eq!(serde_json::json!(r.to_flat_map()), expected);
 }
 
+#[test]
+fn dvd_segments_keep_the_film_title_and_year_without_a_menu() {
+    let files = [1, 2, 3].map(|n| format!("Night Ferry (2017) PAL DVD5/VIDEO_TS/VTS_01_{n}.VOB"));
+    let batch = Pipeline::new().run_batch(&files, None);
+    assert_eq!(batch.len(), files.len());
+    for (file, result) in files.iter().zip(batch) {
+        assert!(result.is_movie(), "{file}");
+        assert_eq!(result.title(), Some("Night Ferry"), "{file}");
+        assert_eq!(result.year(), Some(2017), "{file}");
+        assert_eq!(result.episode(), None, "{file}");
+    }
+}
+
+#[test]
+fn dvd_segments_keep_only_the_episode_from_the_folder() {
+    let files = [1, 2].map(|n| format!("Dark Harbor S01E07 NL Subs/VIDEO_TS/VTS_01_{n}.VOB"));
+    let batch = Pipeline::new().run_batch(&files, None);
+    assert_eq!(batch.len(), files.len());
+    for (file, result) in files.iter().zip(batch) {
+        assert!(result.is_episode(), "{file}");
+        assert_eq!(result.season(), Some(1), "{file}");
+        assert_eq!(result.all(hunch::Property::Episode), ["7"], "{file}");
+    }
+}
+
+#[test]
+fn numbered_mkv_and_vob_files_in_a_season_folder_keep_their_episodes() {
+    for names in [
+        ["01.mkv", "02.mkv"],
+        ["Dark Harbor 01.VOB", "Dark Harbor 02.VOB"],
+    ] {
+        let files = names.map(|name| format!("Dark Harbor/Season 1/{name}"));
+        let batch = Pipeline::new().run_batch(&files, None);
+        assert_eq!(batch.len(), files.len());
+        for ((file, result), episode) in files.iter().zip(batch).zip(["1", "2"]) {
+            assert!(result.is_episode(), "{file}");
+            assert_eq!(result.all(hunch::Property::Episode), [episode], "{file}");
+        }
+    }
+}
+
 // -- Bare episode injection --
 
 #[test]
