@@ -28,6 +28,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- In batch mode, numbered subtitles like `Subs/2_English.srt` in a film or episode folder
+  no longer add an episode number (#585).
 - With a tag in brackets in front, as in `[1080P][ABC-Raws][Dark Harbor][01].mkv`, a release
   group with a hyphen is no longer the title. Nor does a tag right behind the group hide the
   title, as in `[ABC-Raws][1080P][Dark Harbor][01].mkv`.

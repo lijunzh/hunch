@@ -125,6 +125,12 @@ impl<'a> FileAnalysis<'a> {
         }
     }
 
+    /// A subtitle track number cannot corroborate an episode in a sibling either.
+    pub(super) fn ignore_track_number(&mut self) {
+        self.numbers.retain(|n| n.start < self.filename_start);
+        self.has_three_digits = false;
+    }
+
     pub(crate) fn has_three_digits(&self) -> bool {
         !self.is_extra && self.has_three_digits
     }
