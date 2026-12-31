@@ -7,6 +7,7 @@
 //!
 //! See `InvarianceReport` for the unified result.
 
+use std::collections::HashSet;
 use std::sync::LazyLock;
 
 use super::context::{
@@ -128,6 +129,16 @@ impl<'a> FileAnalysis<'a> {
         !self.is_extra && self.has_three_digits
     }
 
+    /// The year in `2 (2012)` or `2.2012`, but not in `05 - Low Tide (2012)`.
+    fn year_after(&self, number: &NumberInGap) -> Option<&str> {
+        let rest = self.input[number.end..].trim_start_matches(TRIM_CHARS);
+        let start = self.input.len() - rest.len();
+        self.matches
+            .iter()
+            .find(|m| m.property == Property::Year && m.start == start)
+            .map(|m| m.value.as_str())
+    }
+
     pub(crate) fn set_padded_candidate(&mut self, candidate: Option<std::ops::Range<usize>>) {
         self.padded_candidate = candidate;
     }
@@ -180,6 +191,47 @@ pub(crate) fn analyze_invariance(
     // 2. Classify bare numbers by cross-file comparison.
     let mut year_signals = classify_year_signals(target, siblings);
     let mut episode_signals = classify_episode_signals(target, siblings);
+
+    // 2b. A number right behind the title that no sibling sequence makes an
+    //     episode is part of the title: `Room 18` and `Room 45` are two films,
+    //     not `Room` with episodes 18 and 45. Then no shared title is claimed
+    //     and each name is read alone. A zero-padded number anywhere in the
+    //     same position (`Dark Harbor 03` beside `Dark Harbor 17`) marks the
+    //     group as episodes, so the shared title stays.
+    let (title, title_start) = match (title, title_start) {
+        (Some(text), Some(start)) => {
+            let end = find_title_end_in_input(target.input, start, &text);
+            let rest = &target.input[end..];
+            let skipped = rest.trim_start_matches(|c: char| SEPS.contains(&c));
+            let number_start = target.input.len() - skipped.len();
+            // `target.numbers` holds only the numbers nothing else has read, so
+            // a year (`2016`) or a size (`720p`) behind the title is not here.
+            let is_sequence = episode_signals
+                .iter()
+                .any(|s| s.start == number_start && s.is_sequential);
+            let gap_idx = target
+                .numbers
+                .iter()
+                .find(|n| n.start == number_start)
+                .map(|n| n.gap_idx);
+            let group_padded = skipped.starts_with('0')
+                || gap_idx.is_some_and(|g| {
+                    std::iter::once(target)
+                        .chain(siblings.iter().copied())
+                        .any(|f| {
+                            f.numbers
+                                .iter()
+                                .any(|m| m.gap_idx == g && is_zero_padded(m))
+                        })
+                });
+            if gap_idx.is_some() && !is_sequence && !group_padded {
+                (None, None)
+            } else {
+                (Some(text), Some(start))
+            }
+        }
+        other => other,
+    };
 
     // 3. Also check Year matches claimed by Pass 1 — they're not in unclaimed
     //    gaps, so classify_year_signals misses them. If a Year match opens the
@@ -370,6 +422,11 @@ fn expand_title_with_invariant_years(
     (Some(normalized.trim().to_string()), Some(expanded_start))
 }
 
+/// A bare number written with more digits than its value needs (`03`).
+fn is_zero_padded(n: &NumberInGap) -> bool {
+    n.digit_count > n.value.to_string().len()
+}
+
 /// Find the end byte offset of the title text within the original input.
 ///
 /// Since the title text is normalized (separators → spaces), we scan forward
@@ -407,11 +464,26 @@ fn extract_numbers_from_gaps(input: &str, gaps: &[UnclaimedGap]) -> (Vec<NumberI
             let Ok(value) = digit_str.parse::<u32>() else {
                 continue;
             };
-            // 128, 264 and 265 can count episodes in a three-digit pack,
-            // but aren't evidence on their own or in ordinary sequences.
+            // Keep three-digit evidence even for numbers filtered out below.
             has_three_digits |= digit_str.len() == 3;
+
             if crate::CODEC_NUMBERS.contains(&value) {
-                continue;
+                // A standalone 128 can complete a sequence even without a
+                // zero-padded episode. Keep ignoring labels like AES-128.
+                let before = &input[..abs_start];
+                let after = &input[abs_end..];
+
+                let label = before
+                    .rsplit(|c: char| !c.is_alphanumeric())
+                    .find(|s| !s.is_empty());
+
+                if digit_str != "128"
+                    || before.ends_with(char::is_alphanumeric)
+                    || after.starts_with(char::is_alphanumeric)
+                    || label.is_some_and(|s| s.eq_ignore_ascii_case("aes"))
+                {
+                    continue;
+                }
             }
             numbers.push(NumberInGap {
                 start: abs_start,
@@ -773,6 +845,8 @@ fn classify_episode_signals(
         }
 
         let mut values: Vec<u32> = vec![tn.value];
+        let mut years = HashSet::new();
+        years.extend(target.year_after(tn));
         let mut found_in_all = true;
 
         for sib in siblings {
@@ -781,7 +855,13 @@ fn classify_episode_signals(
                 .iter()
                 .find(|sn| sn.gap_idx == tn.gap_idx && sn.idx_within_gap == tn.idx_within_gap);
             match aligned {
-                Some(sn) => values.push(sn.value),
+                Some(sn) => {
+                    // A missing or repeated year rules out a distinct year per film.
+                    if years.len() == values.len() {
+                        years.extend(sib.year_after(sn));
+                    }
+                    values.push(sn.value);
+                }
                 None => {
                     found_in_all = false;
                     break;
@@ -799,6 +879,12 @@ fn classify_episode_signals(
         }
 
         let is_sequential = is_sequential_set(&values);
+
+        // `Night Ferry 2 (2012)` and `Night Ferry 3 (2014)` each have their
+        // own year right after the number. Episodes can share a show's year.
+        if is_sequential && years.len() == values.len() {
+            continue;
+        }
 
         signals.push(EpisodeSignal {
             start: tn.start,
@@ -888,6 +974,17 @@ mod tests {
 
     fn make_match_at(start: usize, end: usize, property: Property, value: &str) -> MatchSpan {
         MatchSpan::new(start, end, property, value)
+    }
+
+    #[test]
+    fn numbering_guard_ignores_aes_128() {
+        for label in ["AES-128", "aes_128"] {
+            let name = format!("Dark Harbor 128 {label}.mkv");
+            let file = FileAnalysis::new(&name, &[], false);
+
+            assert_eq!(file.numbers.len(), 1, "{name}");
+            assert_eq!(file.numbers[0].start, name.find("128").unwrap());
+        }
     }
 
     #[test]

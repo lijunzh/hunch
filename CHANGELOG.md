@@ -23,7 +23,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 - An unusual picture height such as `450p` is now read as the screen size
   instead of becoming the episode title.
-
+- In bracketed names like `[Group][Harbor][Interview][1080p].mkv`, a one-word title followed by
+  another bracket before tags no longer merges into `release_group`.
+- Numbered films like `Night Ferry 2 (2012)` and `Night Ferry 3 (2014)` stay films in a batch.
 - A single word joined by a dash right behind a closing bracket, as in `Low Tide (Live)-MARLOW.mp3`,
   is no longer part of a song's title. Words that name a recording, such as `Remix`, stay.
 - A date in a folder name no longer overrides a file's own date, year or season and episode.
@@ -32,6 +34,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   hides the episode.
 - In batch parsing, a show counting its episodes with three digits no longer splits
   them into seasons and episodes because one is missing or the pack includes 128.
+- Read together, `Room 18.mkv` and `Room 45.mkv` keep their numbers in the title
+  (`Room 18`, `Room 45`) instead of both becoming `Room`.
 
 ## [2.16.2] - 2026-12-29
 

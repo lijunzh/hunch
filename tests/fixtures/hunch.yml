@@ -2325,6 +2325,31 @@
   episode: 5
   release_group: Group
 
+# A one-word title in brackets followed by another bracket before tags stays out of the release group,
+# while a real second group stays part of it.
+? "[Group][Harbor][Interview][1080p].mkv"
+? "[Group][Harbor][Making Of][1080p].mkv"
+? "[Group][Harbor][1080p].mkv"
+: title: Harbor
+  release_group: Group
+  screen_size: 1080p
+
+? "[Group][Dark Harbor][Interview][1080p].mkv"
+: title: Dark Harbor
+  release_group: Group
+  screen_size: 1080p
+
+? "[Group][Harbor][01][1080p].mkv"
+: title: Harbor
+  episode: 1
+  release_group: Group
+  screen_size: 1080p
+
+? "[MOON][STARRAWS][Dark Harbor][1080p].mkv"
+: title: Dark Harbor
+  release_group: "MOON [STARRAWS]"
+  screen_size: 1080p
+
 # --- Miniseries, parts and subtitles ---
 
 ? Dark Harbor 1of4 Low Tide.mkv
