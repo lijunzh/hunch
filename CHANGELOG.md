@@ -27,6 +27,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- A release group repeated at the start of a filename no longer becomes part of the title, as in
+  `Night.Ferry.2017.720p.WEB.x264-QUiLL/quill-nightferry2017-720p.mkv`.
 - With a tag in brackets in front, as in `[1080P][ABC-Raws][Dark Harbor][01].mkv`, a release
   group with a hyphen is no longer the title. Nor does a tag right behind the group hide the
   title, as in `[ABC-Raws][1080P][Dark Harbor][01].mkv`.

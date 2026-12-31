@@ -59,10 +59,53 @@ pub(crate) fn title(
     }
     if folder.value.to_lowercase() == own.span.value.to_lowercase() {
         own.span.value = pick_better_casing(&own.span.value, &folder.value).to_string();
-    } else if is_abbreviated(&own.span.value) && !has_group && !is_above_library(input, &folder) {
-        return Some(TitleExtraction::new(folder, TitleConfidence::Weak));
+    } else if !has_group && !is_above_library(input, &folder) {
+        if let Some(rest) = without_group(&input[fn_start..], &own.span.value, matches) {
+            if names_same_film(rest, &folder.value, matches, fn_start) {
+                return Some(TitleExtraction::new(folder, TitleConfidence::Weak));
+            }
+            // In a collection only the prefix goes, not the film's own title.
+            own.span.start = fn_start + own.span.value.len() - rest.len();
+            own.span.value = rest.to_string();
+        } else if is_abbreviated(&own.span.value) {
+            return Some(TitleExtraction::new(folder, TitleConfidence::Weak));
+        }
     }
     Some(own)
+}
+
+/// A group inherited from the parent folder has no span in the filename.
+/// Its optional bracketed tag is not part of the prefix in `group-title`.
+fn without_group<'a>(file: &str, title: &'a str, matches: &[MatchSpan]) -> Option<&'a str> {
+    let group = matches
+        .iter()
+        .find(|m| m.property == Property::ReleaseGroup && m.end == 0)?;
+    let name = group.value.split('[').next()?;
+    let (prefix, rest) = title.split_at_checked(name.len() + 1)?;
+    let group_name = prefix.strip_suffix('-')?;
+    (!rest.is_empty() && file.starts_with(prefix) && group_name.eq_ignore_ascii_case(name))
+        .then_some(rest)
+}
+
+/// The shorter name can run words together, omit the end or append the year.
+fn names_same_film(short: &str, full: &str, matches: &[MatchSpan], file_start: usize) -> bool {
+    let compact = |s: &str| {
+        s.chars()
+            .filter(|c| c.is_alphanumeric())
+            .collect::<String>()
+            .to_lowercase()
+    };
+    let full = compact(full);
+    let short = compact(short);
+    if short.is_empty() || full.is_empty() {
+        return false;
+    }
+    full.starts_with(&short)
+        || short.strip_prefix(&full).is_some_and(|suffix| {
+            matches
+                .iter()
+                .any(|m| m.property == Property::Year && m.start < file_start && m.value == suffix)
+        })
 }
 
 /// The title in a name that is all in brackets, `[Night Ferry 1080p]`, unless they have
