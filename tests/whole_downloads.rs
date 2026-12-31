@@ -2,6 +2,9 @@
 //! videos, subtitles, samples and bonus videos. The folders and file names are laid
 //! out as release groups do it; titles and groups are made up.
 //!
+//! Most of these names are also right alone: the tests notice when the files beside
+//! them or a folder do harm.
+//!
 //! What hunch still gets wrong in such downloads becomes an issue and isn't here.
 
 use assert_cmd::Command;
@@ -76,13 +79,13 @@ fn a_film_with_its_subtitles_and_a_sample() {
 #[test]
 fn a_film_with_bonus_videos_a_trailer_and_a_menu() {
     check(
-        "Night Ferry (2017) (SE) + Extras (1080p BluRay x265 HEVC 10bit AAC 5.1 French Quill)",
+        "Night Ferry (2017) (SE) + Extras (1080p BluRay x265 HEVC 10bit AAC 5.1 Italian Quill)",
         "Night Ferry",
         "movie 2017 - - Night Ferry (2017) (SE) (1080p BluRay x265 Quill).mkv
          extra 2017 - - Featurettes/Deleted Scenes.mkv
          extra 2017 - - Featurettes/Harbor Crews - Mara Quill.mkv
-         extra 2017 - - Featurettes/Interview - Director [fr].mkv
-         extra 2017 - - Featurettes/Making of [fr].mkv
+         extra 2017 - - Featurettes/Interview - The Captain [it].mkv
+         extra 2017 - - Featurettes/Building the Ferry [it].mkv
          extra 2017 - - Featurettes/Bonus Disc Menu.mkv
          extra 2017 - - Featurettes/The Long Crossing part 1.mkv
          extra 2017 - - Featurettes/The Long Crossing part 2.mkv
@@ -108,10 +111,10 @@ fn all_seasons_with_specials_and_bonus_videos() {
     check(
         "Dark Harbor (2011) Season 1-2 S01-S02 + Extras (1080p BluRay x265 HEVC 10bit AAC 5.1 Quill)",
         "Dark Harbor",
-        "extra 2011 1 - Featurettes/Season 1 - Deleted Scenes.mkv
-         extra 2011 2 - Featurettes/Season 2 - Gag Reel.mkv
+        "extra 2011 1 - Featurettes/Season 1 - Harbor Tour.mkv
+         extra 2011 2 - Featurettes/Season 2 - Fog Machines.mkv
          episode 2011 1 1 Season 1/Dark Harbor (2011) - S01E01 - Low Tide (1080p BluRay x265 Quill).mkv
-         episode 2011 1 2 Season 1/Dark Harbor (2011) - S01E02 - Fog? (1080p BluRay x265 Quill).mkv
+         episode 2011 1 2 Season 1/Dark Harbor (2011) - S01E02 - Fog! (1080p BluRay x265 Quill).mkv
          episode 2011 2 1 Season 2/Dark Harbor (2011) - S02E01 - High Water (1080p BluRay x265 Quill).mkv
          episode 2011 0 5 Specials/Dark Harbor (2011) - S00E05 - The Pilot's Boat (1080p BluRay x265 Quill).mkv",
     );
