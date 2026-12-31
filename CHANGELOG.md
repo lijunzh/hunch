@@ -21,6 +21,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- An unusual picture height such as `450p` is now read as the screen size
+  instead of becoming the episode title.
 - In bracketed names like `[Group][Harbor][Interview][1080p].mkv`, a one-word title followed by
   another bracket before tags no longer merges into `release_group`.
 - Numbered films like `Night Ferry 2 (2012)` and `Night Ferry 3 (2014)` stay films in a batch.
