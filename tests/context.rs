@@ -807,6 +807,79 @@ fn films_stay_films_beside_an_extra() {
     }
 }
 
+#[test]
+fn numbered_films_keep_their_titles_and_years() {
+    let first = ("Night Ferry (2010)", "Night Ferry", 2010);
+    let second = ("Night Ferry 2 (2012)", "Night Ferry 2", 2012);
+    let third = ("Night Ferry 3 (2014)", "Night Ferry 3", 2014);
+    let pipeline = Pipeline::new();
+    for films in [
+        &[second, third][..],
+        &[
+            (
+                "Night.Ferry.2.2012.1080p.BluRay.x264-GRP",
+                "Night Ferry 2",
+                2012,
+            ),
+            (
+                "Night.Ferry.3.2014.1080p.BluRay.x264-GRP",
+                "Night Ferry 3",
+                2014,
+            ),
+        ],
+        &[
+            ("Night Ferry Part 2 (2012)", "Night Ferry Part 2", 2012),
+            ("Night Ferry Part 3 (2014)", "Night Ferry Part 3", 2014),
+        ],
+        &[first, second, third],
+        &[second, ("Night Ferry 5 (2017)", "Night Ferry 5", 2017)],
+    ] {
+        let paths: Vec<_> = films
+            .iter()
+            .map(|(name, ..)| format!("Movies/{name}.mkv"))
+            .collect();
+        let batch = pipeline.run_batch(&paths, None);
+        assert_eq!(batch.len(), films.len());
+        for (&(name, title, year), film) in films.iter().zip(batch) {
+            assert!(film.is_movie(), "{name}");
+            assert_eq!(film.episode(), None, "{name}");
+            assert_eq!(film.title(), Some(title), "{name}");
+            assert_eq!(film.year(), Some(year), "{name}");
+        }
+    }
+}
+
+#[test]
+fn episode_numbers_with_a_shared_or_separate_year() {
+    let pipeline = Pipeline::new();
+    for names in [
+        &["Dark Harbor (2017) 05", "Dark Harbor (2017) 06"][..],
+        &["Dark Harbor 05 (2017)", "Dark Harbor 06 (2017)"],
+        &["Dark Harbor 05 (2017)", "Dark Harbor 06"],
+        &[
+            "Dark Harbor 05 - Low Tide (2017)",
+            "Dark Harbor 06 - Fog (2018)",
+        ],
+        &[
+            "Dark Harbor 05 (2017)",
+            "Dark Harbor 06 (2017)",
+            "Dark Harbor 07 (2018)",
+        ],
+    ] {
+        let paths: Vec<_> = names
+            .iter()
+            .map(|name| format!("Dark Harbor/{name}.mkv"))
+            .collect();
+        let batch = pipeline.run_batch(&paths, None);
+        assert_eq!(batch.len(), names.len());
+        for (episode, n) in batch.iter().zip(5..) {
+            assert!(episode.is_episode(), "{names:?}");
+            assert_eq!(episode.title(), Some("Dark Harbor"), "{names:?}");
+            assert_eq!(episode.episode(), Some(n), "{names:?}");
+        }
+    }
+}
+
 /// `Trailer.Night.mkv` is a film, no trailer of the numbered ones beside it.
 #[test]
 fn a_title_that_starts_with_trailer_is_no_extra() {
