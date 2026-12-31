@@ -525,6 +525,47 @@ impl<'a> Name<'a> {
         self.is_file && front.eq_ignore_ascii_case("sample")
     }
 
+    /// Where the brackets of a group in front end: `[Group]`, or with tags in brackets of
+    /// their own, `[Group][1080p]` and `[1080p][ABC-Raws]`, if a title follows those.
+    fn group_end(&self, name_start: usize) -> usize {
+        let bracket = |from: usize| {
+            let inside = self.input[from..self.end].strip_prefix('[')?.find(']')?;
+            Some(from + 1..from + 1 + inside)
+        };
+        let is_tag = |r: &Range<usize>| {
+            let own = |at: usize| {
+                let mut own = self.matches.iter().filter(|m| m.start <= at && at < m.end);
+                own.any(|m| !is_marker(m.property) && strength(self.input, m) == Strength::Clear)
+            };
+            let mut letters = self.input[r.clone()].char_indices();
+            letters.all(|(at, c)| !c.is_alphanumeric() || own(r.start + at))
+        };
+        let is_title =
+            |r: &Range<usize>| self.input[r.clone()].contains(char::is_alphabetic) && !is_tag(r);
+        let Some(first) = bracket(name_start) else {
+            return name_start;
+        };
+        let mut end = first.end + 1;
+        while let Some(tag) = bracket(end).filter(is_tag) {
+            end = tag.end + 1;
+        }
+        if is_tag(&first)
+            && let Some(group) = bracket(end).filter(is_title)
+        {
+            let name = &self.input[group.clone()];
+            if name.contains('-')
+                && !name.contains([' ', '.', '_'])
+                && bracket(group.end + 1).is_some_and(|next| is_title(&next))
+            {
+                return group.end + 1;
+            }
+        }
+        match bracket(end).is_some_and(|next| is_title(&next)) {
+            true => end,
+            false => first.end + 1,
+        }
+    }
+
     /// The brackets in front of the first clear thing that can hold a title, and
     /// whether that is the only one: `Night Ferry (El Final del Mar) (2017)`,
     /// `[Group][Dark Harbor Special][05]`.
@@ -540,10 +581,7 @@ impl<'a> Name<'a> {
         let has_letters = |r: &Range<usize>| self.input[r.clone()].contains(char::is_alphabetic);
         let mut first = self.next_clear(name_start, false);
         // What is in the brackets of a group ends no title: `[HEVC-Group][Dark Harbor]`.
-        let group_end = match self.input[name_start..self.end].strip_prefix('[') {
-            Some(rest) => rest.find(']').map_or(name_start, |at| name_start + at + 2),
-            None => name_start,
-        };
+        let group_end = self.group_end(name_start);
         if group_end > name_start
             && has_letters(&(group_end..self.end))
             && !first.is_some_and(|c| c.is_marker && c.start < group_end)
