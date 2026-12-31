@@ -7,7 +7,7 @@
 //!
 //! See `InvarianceReport` for the unified result.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
 use super::context::{
@@ -845,8 +845,17 @@ fn classify_episode_signals(
         }
 
         let mut values: Vec<u32> = vec![tn.value];
+        let mut years_by_number = HashMap::new();
         let mut years = HashSet::new();
-        years.extend(target.year_after(tn));
+        // A film and its subtitles can repeat the same number and year.
+        let mut record_year = |number, year| {
+            let Some(year) = year else { return false };
+            match years_by_number.insert(number, year) {
+                Some(previous) => previous == year,
+                None => years.insert(year),
+            }
+        };
+        let mut distinct_years = record_year(tn.value, target.year_after(tn));
         let mut found_in_all = true;
 
         for sib in siblings {
@@ -856,9 +865,8 @@ fn classify_episode_signals(
                 .find(|sn| sn.gap_idx == tn.gap_idx && sn.idx_within_gap == tn.idx_within_gap);
             match aligned {
                 Some(sn) => {
-                    // A missing or repeated year rules out a distinct year per film.
-                    if years.len() == values.len() {
-                        years.extend(sib.year_after(sn));
+                    if distinct_years {
+                        distinct_years = record_year(sn.value, sib.year_after(sn));
                     }
                     values.push(sn.value);
                 }
@@ -882,7 +890,7 @@ fn classify_episode_signals(
 
         // `Night Ferry 2 (2012)` and `Night Ferry 3 (2014)` each have their
         // own year right after the number. Episodes can share a show's year.
-        if is_sequential && years.len() == values.len() {
+        if is_sequential && distinct_years {
             continue;
         }
 

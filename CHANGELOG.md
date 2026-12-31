@@ -23,7 +23,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 - In bracketed names like `[Group][Harbor][Interview][1080p].mkv`, a one-word title followed by
   another bracket before tags no longer merges into `release_group`.
-- Numbered films like `Night Ferry 2 (2012)` and `Night Ferry 3 (2014)` stay films in a batch.
+- Numbered films like `Night Ferry 2 (2012)` and `Night Ferry 3 (2014)` stay films in a batch,
+  even when a film has a matching subtitle file.
 - A single word joined by a dash right behind a closing bracket, as in `Low Tide (Live)-MARLOW.mp3`,
   is no longer part of a song's title. Words that name a recording, such as `Remix`, stay.
 - A date in a folder name no longer overrides a file's own date, year or season and episode.
