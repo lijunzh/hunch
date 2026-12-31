@@ -6557,3 +6557,53 @@
   episode: 6
   screen_size: 720p
   type: episode
+
+# A group with a hyphen behind a tag in brackets of its own, or a tag between the
+# group and the title
+? "[1080P][ABC-Raws][Dark Harbor][01].mkv"
+? "[ABC-Raws][1080P][Dark Harbor][01].mkv"
+? "[1080P][ABC-Raws] Dark Harbor - 01.mkv"
+? "[ABC-Raws][Dark Harbor][01][1080P].mkv"
+: title: Dark Harbor
+  episode: 1
+  release_group: ABC-Raws
+  screen_size: 1080p
+  type: episode
+
+? "[1080P][ABC-Raws][Dark Harbor][01].sc.ass"
+: title: Dark Harbor
+  episode: 1
+  release_group: ABC-Raws
+  screen_size: 1080p
+  subtitle_language: Simplified Chinese
+  type: episode
+
+? "[BDRip][ABC-Raws][Dark Harbor][01][1080P].mkv"
+: title: Dark Harbor
+  episode: 1
+  release_group: ABC-Raws
+  source: Blu-ray
+  other: Rip
+  screen_size: 1080p
+  type: episode
+
+? "[1080P][ABC][Dark Harbor][01].mkv"
+: title: Dark Harbor
+  episode: 1
+  release_group: ABC
+  screen_size: 1080p
+  type: episode
+
+# Without another bracket that can be the title, it's the title.
+? "[1080P][Dark Harbor][01].mkv"
+: title: Dark Harbor
+  episode: 1
+  screen_size: 1080p
+  type: episode
+
+? "[1080P][Spider-Man][01].mkv"
+? "[1080P][Spider-Man] 01.mkv"
+: title: Spider-Man
+  episode: 1
+  screen_size: 1080p
+  type: episode

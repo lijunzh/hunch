@@ -21,6 +21,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- With a tag in brackets in front, as in `[1080P][ABC-Raws][Dark Harbor][01].mkv`, a release
+  group with a hyphen is no longer the title. Nor does a tag right behind the group hide the
+  title, as in `[ABC-Raws][1080P][Dark Harbor][01].mkv`.
 - In bracketed names like `[Group][Harbor][Interview][1080p].mkv`, a one-word title followed by
   another bracket before tags no longer merges into `release_group`.
 - Numbered films like `Night Ferry 2 (2012)` and `Night Ferry 3 (2014)` stay films in a batch.

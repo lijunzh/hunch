@@ -539,6 +539,17 @@ pub fn find_matches(
         }
     }
 
+    // 7a. `[1080p][ABC-Raws][Night Ferry]`: a name with a hyphen behind a tag.
+    if matches.is_empty()
+        && let Some((start, end)) =
+            hyphenated_group_behind_tags(input, filename_start, name_end, token_stream, resolved)
+    {
+        matches.push(
+            MatchSpan::new(start, end, Property::ReleaseGroup, &input[start..end])
+                .with_priority(crate::priority::HEURISTIC),
+        );
+    }
+
     // 7b. Mid-filename bracket group containing a single non-tech word.
     // E.g., `[HorribleSubs]` in `Show!.Name.2.-.10.(2016).[HorribleSubs][WEBRip]..[HD.720p]`.
     if matches.is_empty() {
@@ -664,6 +675,50 @@ pub fn find_matches(
         matches.retain(|m| m.start < start);
     }
     matches
+}
+
+/// The group in `[1080p][ABC-Raws][Night Ferry][01]` or `[1080p][ABC-Raws] Night Ferry`.
+///
+/// A hyphen alone doesn't make it a group, `[1080p][Spider-Man][01]`: something
+/// behind it has to be the title.
+fn hyphenated_group_behind_tags(
+    input: &str,
+    name_start: usize,
+    name_end: usize,
+    token_stream: &TokenStream,
+    resolved: &[MatchSpan],
+) -> Option<(usize, usize)> {
+    let mut at = name_start;
+    for bracket in &token_stream.bracket_groups {
+        if bracket.open < name_start {
+            continue;
+        }
+        let (start, end) = (bracket.open + 1, bracket.close);
+        if bracket.open != at || bracket.kind != crate::tokenizer::BracketKind::Square {
+            return None;
+        }
+        at = end + 1;
+        if is_position_claimed(start, end, resolved) {
+            continue;
+        }
+        let name = &input[start..end];
+        if start == name_start + 1
+            || !name.contains('-')
+            || name.contains([' ', '.', '_', '/'])
+            || is_rejected_group(name, start, end, resolved)
+        {
+            return None;
+        }
+        let behind = input.get(at..name_end)?;
+        let title = match behind.strip_prefix('[') {
+            Some(inside) => at + 1..at + 1 + inside.find(']')?,
+            None => at..at + behind.find('[').unwrap_or(behind.len()),
+        };
+        let is_title = input[title.clone()].contains(char::is_alphabetic)
+            && !is_position_claimed(title.start, title.end, resolved);
+        return is_title.then_some((start, end));
+    }
+    None
 }
 
 /// Whether the brackets right after `close` run up to one with the episode.
