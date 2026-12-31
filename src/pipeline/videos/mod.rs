@@ -485,6 +485,14 @@ fn pass2(
             final_title.value, final_title.start, final_title.end
         );
         films::drop_year_of_title(&final_title, all_matches);
+        // `[Group][Harbor][Interview]`: the title isn't a second group, as in `[Group][Other]`.
+        let is_group = |m: &&mut MatchSpan| m.property == Property::ReleaseGroup;
+        for group in all_matches.iter_mut().filter(is_group) {
+            let title = format!(" [{}]", final_title.value);
+            if let Some(first) = group.value.strip_suffix(&title) {
+                group.value = first.to_string();
+            }
+        }
         all_matches.push(final_title);
     }
     // Film title: when -fNN- marker exists, split franchise from movie title.
