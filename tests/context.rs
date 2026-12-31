@@ -850,6 +850,43 @@ fn numbered_films_keep_their_titles_and_years() {
 }
 
 #[test]
+fn subtitles_do_not_turn_numbered_films_into_episodes() {
+    let files = [
+        "Movies/Night Ferry 2 (2012).mkv",
+        "Movies/Night Ferry 2 (2012).srt",
+        "Movies/Night Ferry 3 (2014).mkv",
+    ];
+    let batch = Pipeline::new().run_batch(&files, None);
+    assert_eq!(batch.len(), files.len());
+    for (film, (title, year)) in batch.iter().zip([
+        ("Night Ferry 2", 2012),
+        ("Night Ferry 2", 2012),
+        ("Night Ferry 3", 2014),
+    ]) {
+        assert!(film.is_movie());
+        assert_eq!(film.episode(), None);
+        assert_eq!(film.title(), Some(title));
+        assert_eq!(film.year(), Some(year));
+    }
+}
+
+#[test]
+fn subtitles_do_not_hide_a_year_shared_by_different_episodes() {
+    let files = [
+        "Dark Harbor/Dark Harbor 05 (2017).mkv",
+        "Dark Harbor/Dark Harbor 05 (2017).srt",
+        "Dark Harbor/Dark Harbor 06 (2017).mkv",
+    ];
+    let batch = Pipeline::new().run_batch(&files, None);
+    assert_eq!(batch.len(), files.len());
+    for (episode, n) in batch.iter().zip([5, 5, 6]) {
+        assert!(episode.is_episode());
+        assert_eq!(episode.title(), Some("Dark Harbor"));
+        assert_eq!(episode.episode(), Some(n));
+    }
+}
+
+#[test]
 fn episode_numbers_with_a_shared_or_separate_year() {
     let pipeline = Pipeline::new();
     for names in [

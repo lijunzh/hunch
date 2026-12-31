@@ -6607,3 +6607,34 @@
   episode: 1
   screen_size: 1080p
   type: episode
+
+# An unusual height is still a height, not an episode title.
+? Dark.Harbor.S01E01.450p.WEB-DL.x264-ABC.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  screen_size: 450p
+  release_group: ABC
+  type: episode
+
+? Dark.Harbor.S01E01.400p.WEB-DL.x264-ABC.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 1
+  screen_size: 400p
+  release_group: ABC
+  type: episode
+
+? Dark Harbor (2007) 01 476P.mkv
+: title: Dark Harbor
+  year: 2007
+  episode: 1
+  screen_size: 476p
+  type: episode
+
+? Dark.Harbor.2012.800p.BluRay.x264-ABC.mkv
+: title: Dark Harbor
+  year: 2012
+  screen_size: 800p
+  release_group: ABC
+  type: movie
