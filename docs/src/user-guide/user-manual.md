@@ -296,7 +296,7 @@ fn main() {
 |---|---|---:|
 | `high` | A film's year, a season and an episode, or a database id is in the name, or the files beside it agree on the title | 95% |
 | `medium` | Only a season or tags such as `1080p` set the title off, the episode is a guess from a bare number, or the name has a second title, as in `Night Ferry aka Nachtfähre` | 73% |
-| `low` | Nothing but a date sets the title off, or it can be two titles in one: `暗い港 Dark Harbor`, `Night Ferry - The Return` | 65% |
+| `low` | Nothing but a date sets the title off, it can be two titles in one (`暗い港 Dark Harbor`, `Night Ferry - The Return`), or it is only a word such as `Film` or `OVA` in front of a date | 65% |
 
 A `low` title often isn't misread, but a film database may not find it as it is:
 search for its parts, too. This is about films and shows; for songs see

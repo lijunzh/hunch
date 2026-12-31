@@ -19,6 +19,11 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+### Changed
+
+- The confidence is `low` if the title is only a word such as `Film`, `OVA` or `Bonus` in front of
+  a date, as in `Film 1994-03-12 Low Tide.mkv`, also if the files beside it begin the same way.
+
 ### Fixed
 
 - In bracketed names like `[Group][Harbor][Interview][1080p].mkv`, a one-word title followed by
