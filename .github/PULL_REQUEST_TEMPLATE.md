@@ -1,29 +1,14 @@
 ## What does this PR do?
-<!-- One-paragraph summary. Link to issue if applicable: Fixes #123 -->
+<!-- One paragraph, with the issue it fixes: Fixes #123 -->
 
 
-## Changes
-<!-- List the key changes. Be specific about files and functions. -->
+## Which similar name must stay as it is?
+<!-- A name that looks like the one in the issue but means something else, so that the new rule
+     isn't too wide. Is it in the tests? Leave this out if no name is read differently. -->
 
-- 
-- 
-
-## Type
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Refactor (no behavior change)
-- [ ] Docs / tests only
-- [ ] Performance
-
-## Testing
-<!-- How did you verify this works? -->
-
-- [ ] `cargo test` passes
-- [ ] `cargo clippy -- -D warnings` clean
-- [ ] `cargo fmt --check` clean
-- [ ] Manually tested: <!-- describe -->
 
 ## Checklist
-- [ ] No `unwrap()` in non-test code (use `?` or `.unwrap_or`)
-- [ ] CHANGELOG.md updated (if user-facing)
+- [ ] `cargo test`, `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check` pass
+- [ ] A new test fails without the change
 - [ ] No name got worse in `tests/fixtures/*-wrong*.tsv`, or the PR says why
+- [ ] No `unwrap()` in non-test code (use `?` or `.unwrap_or`)
