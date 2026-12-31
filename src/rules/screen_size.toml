@@ -87,10 +87,9 @@ match = '(?i)^(720|1080|480|2160)$'
 value = "{1}p"
 requires_after = ["hi10p", "hi8p", "hip", "hi10"]
 
-
 [[patterns]]
 # Unusual heights: 450p, 400p, 476P, 800p. Any three-digit height from
 # 200 up is a screen size, not an episode title. Two-digit values such
 # as 25p and 50p are frame rates and are handled elsewhere.
-match = '(?i)^([2-9]\\d\\d)p$'
+match = '(?i)^([2-9]\d\d)p$'
 value = "{1}p"
