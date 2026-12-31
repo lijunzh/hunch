@@ -10,7 +10,8 @@ Releasing (patch or minor):
   1. Actions → "Release PR" → Run workflow. It bumps Cargo.toml/Cargo.lock,
      dates the "[Unreleased]" entries below (or lists commits since the last
      tag when it's empty) and opens a release/vX.Y.Z PR.
-  2. Merge the PR. "Tag Release" tags it and publishes crates.io, the GitHub
+  2. Contributors don't write changelog lines: add theirs on that branch.
+  3. Merge the PR. "Tag Release" tags it and publishes crates.io, the GitHub
      binaries and Homebrew.
 By hand (majors, or a GPG-signed tag): bump Cargo.toml, move "[Unreleased]"
 into "[X.Y.Z] - YYYY-MM-DD", merge, then
@@ -27,6 +28,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Fixed
 
+- In batch mode, numbered subtitles like `Subs/2_English.srt` in a film or episode folder
+  no longer add an episode number (#585).
 - With a tag in brackets in front, as in `[1080P][ABC-Raws][Dark Harbor][01].mkv`, a release
   group with a hyphen is no longer the title. Nor does a tag right behind the group hide the
   title, as in `[ABC-Raws][1080P][Dark Harbor][01].mkv`.

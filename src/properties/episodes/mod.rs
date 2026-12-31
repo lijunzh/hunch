@@ -415,6 +415,31 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
         );
     }
 
+    // A file whose own name gives no episode, inside a folder that names a pack's
+    // range (`Show - 01 ~ 12/… - 02.mkv`, `Show S01E14-26/… - 15 - Fog.mkv`):
+    // read the file's name on its own, so that its own number still counts and
+    // the folder's numbers give way (see `filename_episode_beats_directory`).
+    let fn_start = crate::filename_start(input);
+    let mut dir_episodes: Vec<&str> = matches
+        .iter()
+        .filter(|m| m.property == Property::Episode && m.end <= fn_start)
+        .map(|m| m.value.as_ref())
+        .collect();
+    dir_episodes.sort_unstable();
+    dir_episodes.dedup();
+    let own_episode = matches
+        .iter()
+        .any(|m| m.property == Property::Episode && m.start >= fn_start);
+    if dir_episodes.len() > 1 && !own_episode && fn_start > 0 {
+        for mut m in find_matches(&input[fn_start..]) {
+            if m.property == Property::Episode {
+                m.start += fn_start;
+                m.end += fn_start;
+                matches.push(m);
+            }
+        }
+    }
+
     matches
 }
 
