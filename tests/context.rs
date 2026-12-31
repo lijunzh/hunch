@@ -151,12 +151,39 @@ fn confidence_is_about_the_title_and_the_type() {
         ("Movie.Title.501.720p.BluRay.x264-GROUP.mkv", Medium),
         // Photos and recordings have a date, too.
         ("IMG_20240315_101112.mp4", Low),
+        // `Film` is hardly the title, unless something says more.
+        ("Film 1994-03-12 Low Tide 1080p.mkv", Low),
+        ("OVA 1994-03-12 Low Tide 1080p.mkv", Low),
+        ("Film (2017) 1080p.mkv", High),
+        ("Film 2017-03-12 {tmdb-228161}.mkv", High),
+        ("Film S01E05 2017-03-12 1080p.mkv", High),
         // Two titles in one, whatever else is known
         ("暗い港 Dark Harbor S01E05 1080p.mkv", Low),
         ("Night Ferry - The Return (2017).mkv", Low),
     ] {
         assert_eq!(hunch::hunch(name).confidence(), confidence, "{name}");
     }
+}
+
+#[test]
+fn files_that_share_a_folder_word_do_not_agree_on_a_title() {
+    let read = |files: [&str; 2]| {
+        let batch = Pipeline::new().run_batch(&files, None);
+        batch
+            .iter()
+            .map(|result| (result.title().unwrap().to_string(), result.confidence()))
+            .collect::<Vec<_>>()
+    };
+    let films = read([
+        "Film 1994-03-12 Low Tide 1080p.mkv",
+        "Film 1995-07-15 High Water 1080p.mkv",
+    ]);
+    assert_eq!(films, vec![("Film".to_string(), Confidence::Low); 2]);
+    let shows = read([
+        "Late Desk 2017-03-12 Mara Quill 1080p.mkv",
+        "Late Desk 2017-03-13 Ada Marlow 1080p.mkv",
+    ]);
+    assert_eq!(shows, vec![("Late Desk".to_string(), Confidence::High); 2]);
 }
 
 #[test]

@@ -8,6 +8,7 @@ use crate::HunchResult;
 use crate::hunch_result::Confidence;
 use crate::matcher::span::{MatchSpan, Property, Source};
 use crate::properties::episodes::numbered_film;
+use crate::properties::title;
 
 use super::invariance;
 
@@ -129,7 +130,8 @@ pub(super) fn apply_invariance_signals(
 /// High: the files beside it agree on the title, or the name has a database id, or it says
 /// what it is, a film by its year or an episode by its season and number. A date alone isn't
 /// enough, because photos and recordings have one, too: `IMG_20240315_101112.mp4`.
-/// Low: nothing sets the title off, or it can be two titles.
+/// Low: nothing sets the title off, it can be two titles, or it is a word like a folder's
+/// in a name with a date and no season: `Film 1994-03-12 Low Tide.mkv`.
 pub(super) fn compute_confidence(
     result: &HunchResult,
     siblings_agree_on_title: bool,
@@ -137,7 +139,9 @@ pub(super) fn compute_confidence(
 ) -> Confidence {
     let has = |property| result.first(property).is_some();
     let title = result.title().unwrap_or_default();
-    if siblings_agree_on_title && !title.is_empty() {
+    let is_folder_word =
+        has(Property::Date) && !has(Property::Season) && title::is_generic_dir(title);
+    if siblings_agree_on_title && !title.is_empty() && !is_folder_word {
         return Confidence::High;
     }
     if title.chars().count() < 2 {
@@ -150,7 +154,7 @@ pub(super) fn compute_confidence(
         return Confidence::High;
     }
     let is_episode = result.is_episode();
-    if can_be_two_titles(title) {
+    if is_folder_word || can_be_two_titles(title) {
         return Confidence::Low;
     }
 
