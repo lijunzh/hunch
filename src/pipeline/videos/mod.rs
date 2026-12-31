@@ -20,7 +20,9 @@ use crate::properties::bonus;
 use crate::properties::episodes::{closest_season_start, is_title_of_folder};
 use crate::properties::extras;
 use crate::properties::release_group;
-use crate::properties::subtitle_language::{is_closed_captions, language_ending, without_flags};
+use crate::properties::subtitle_language::{
+    is_closed_captions, language_ending, language_name, without_flags,
+};
 use crate::properties::title;
 use crate::properties::title::{TitleConfidence, TitleExtraction};
 use crate::tokenizer::TokenStream;
@@ -592,6 +594,37 @@ fn pass2(
     result
 }
 
+/// In a folder naming one film or episode, `2_English.srt` numbers the
+/// language track. In a season folder the same name can mean episode 2.
+fn is_numbered_track(name: &str, start: usize, matches: &[MatchSpan]) -> bool {
+    let Some((stem, _)) = name.rsplit_once('.') else {
+        return false;
+    };
+    let Some((n, lang)) = stem.split_once(context::SEPS) else {
+        return false;
+    };
+    if n.is_empty()
+        || !n.bytes().all(|b| b.is_ascii_digit())
+        || !pass2_helpers::is_subtitle(matches)
+        || language_name(lang.trim_start_matches(context::SEPS)).is_none()
+    {
+        return false;
+    }
+
+    let mut episodes = 0;
+    let mut year = false;
+    let mut season = false;
+    for m in matches.iter().filter(|m| m.start < start) {
+        match m.property {
+            Property::Episode => episodes += 1,
+            Property::Year => year = true,
+            Property::Season => season = true,
+            _ => {}
+        }
+    }
+    episodes == 1 || (episodes == 0 && year && !season)
+}
+
 /// What comparing a file with the others in its folder needs from Pass 1.
 fn analyze<'a>(
     input: &'a str,
@@ -602,7 +635,8 @@ fn analyze<'a>(
     bonus::end_title_at_tags(input, &mut own_matches);
     // `trailer.mkv` and `trailer.en.srt` are extras by their folder, which
     // `hunch --context` leaves out.
-    let name = &input[crate::filename_start(input)..];
+    let start = crate::filename_start(input);
+    let name = &input[start..];
     let is_trailer = match name.split('.').collect::<Vec<_>>()[..] {
         [stem, _] => stem.eq_ignore_ascii_case("trailer"),
         [stem, language, _] => stem.eq_ignore_ascii_case("trailer") && language.len() <= 3,
@@ -610,6 +644,9 @@ fn analyze<'a>(
     };
     let is_extra = is_trailer || extras::mark(input, &layout.zones, &mut own_matches).is_some();
     let mut analysis = invariance::FileAnalysis::new(input, matches, is_extra);
+    if is_numbered_track(name, start, matches) {
+        analysis.ignore_track_number();
+    }
     if analysis.has_three_digits() {
         analysis.set_padded_candidate(films::padded_episode_candidate(
             input,

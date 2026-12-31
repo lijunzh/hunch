@@ -898,6 +898,49 @@ fn subtitles_do_not_turn_numbered_films_into_episodes() {
 }
 
 #[test]
+fn subtitle_tracks_in_a_film_folder_are_not_episodes() {
+    let files = [
+        "Night.Ferry.2017.1080p.WEBRip.x264-ABC/Subs/2_English.srt",
+        "Night.Ferry.2017.1080p.WEBRip.x264-ABC/Subs/3_English.srt",
+        "Night.Ferry.2017.1080p.WEBRip.x264-ABC/Subs/4_Spanish.srt",
+    ];
+    for film in Pipeline::new().run_batch(&files, None) {
+        assert_eq!(film.episode(), None);
+        assert!(film.is_movie());
+        assert_eq!(film.title(), Some("Night Ferry"));
+        assert_eq!(film.year(), Some(2017));
+    }
+}
+
+#[test]
+fn subtitle_tracks_in_an_episode_folder_keep_only_that_episode() {
+    let files = [
+        "Dark.Harbor.S01/Subs/Dark.Harbor.S01E05.1080p.WEB-ABC/2_English.srt",
+        "Dark.Harbor.S01/Subs/Dark.Harbor.S01E05.1080p.WEB-ABC/3_Spanish.srt",
+    ];
+    for episode in Pipeline::new().run_batch(&files, None) {
+        assert_eq!(episode.all(hunch::Property::Episode), ["5"]);
+        assert_eq!(episode.season(), Some(1));
+    }
+}
+
+#[test]
+fn subtitle_tracks_in_a_season_folder_still_count_episodes() {
+    let pipeline = Pipeline::new();
+    for names in [
+        ["Subs/01_English.srt", "Subs/02_English.srt"],
+        ["Subs/01.srt", "Subs/02.srt"],
+        ["Subs/01 - Low Tide.srt", "Subs/02 - High Water.srt"],
+        ["01.en.srt", "02.en.srt"],
+    ] {
+        let files = names.map(|name| format!("Dark Harbor/Season 1/{name}"));
+        for (result, n) in pipeline.run_batch(&files, None).iter().zip([1, 2]) {
+            assert_eq!(result.episode(), Some(n), "{files:?}");
+        }
+    }
+}
+
+#[test]
 fn subtitles_do_not_hide_a_year_shared_by_different_episodes() {
     let files = [
         "Dark Harbor/Dark Harbor 05 (2017).mkv",
