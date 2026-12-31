@@ -29,6 +29,8 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   hides the episode.
 - In batch parsing, a show counting its episodes with three digits no longer splits
   them into seasons and episodes because one is missing or the pack includes 128.
+- Read together, `Room 18.mkv` and `Room 45.mkv` keep their numbers in the title
+  (`Room 18`, `Room 45`) instead of both becoming `Room`.
 
 ## [2.16.2] - 2026-12-29
 
