@@ -10,7 +10,8 @@ Releasing (patch or minor):
   1. Actions → "Release PR" → Run workflow. It bumps Cargo.toml/Cargo.lock,
      dates the "[Unreleased]" entries below (or lists commits since the last
      tag when it's empty) and opens a release/vX.Y.Z PR.
-  2. Merge the PR. "Tag Release" tags it and publishes crates.io, the GitHub
+  2. Contributors don't write changelog lines: add theirs on that branch.
+  3. Merge the PR. "Tag Release" tags it and publishes crates.io, the GitHub
      binaries and Homebrew.
 By hand (majors, or a GPG-signed tag): bump Cargo.toml, move "[Unreleased]"
 into "[X.Y.Z] - YYYY-MM-DD", merge, then

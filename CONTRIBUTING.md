@@ -15,6 +15,27 @@ or [`help wanted`](https://github.com/lijunzh/hunch/labels/help%20wanted) are
 open to anyone. For anything larger than a small fix, discuss it on the issue
 first. hunch has one maintainer, so an answer can take a week or two.
 
+## What Happens to Your Pull Request
+
+Keep it to one fix, and say on the issue that you're taking it. If two pull
+requests fix the same thing, the first complete one is reviewed first.
+
+Besides the tests here, we compare your version with the last release on several
+hundred thousand real names that we can't publish.
+
+- **Merged:** the checks pass, a new test fails without your change, and no real
+  name reads worse.
+- **Sent back:** a name got worse. You get a name of the same form and the right
+  answer, and finding the fix is up to you. Ask if you get stuck.
+- **Closed:** another fix was merged first, there was no answer for two weeks, or
+  the second version still makes names worse. You're welcome to open a new one.
+
+Most pull requests that come back have a rule that is too wide. So before you
+open yours, think of a name that looks like the one in the issue but means
+something else, and add it to the tests.
+
+Leave `CHANGELOG.md` alone. We write it at the release.
+
 ## Reporting Failed Parses
 
 The easiest way to contribute is reporting filenames that hunch gets wrong.

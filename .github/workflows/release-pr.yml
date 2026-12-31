@@ -98,7 +98,7 @@ jobs:
             echo "Changes since v${PREVIOUS}: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/v${PREVIOUS}...${BRANCH}"
             echo
             echo "**Merging tags \`v${VERSION}\` and publishes crates.io, the GitHub binaries and Homebrew.**"
-            echo "Edit the changelog on this branch first if the generated notes need wording."
+            echo "Contributors don't write changelog lines, so add what their pull requests changed to the changelog on this branch first."
           } > pr-body.md
 
           if gh pr create --base main --head "$BRANCH" \
