@@ -844,6 +844,91 @@
 : title: Paper Lantern Club
   episode: 5
 
+# The layouts of real release groups, with other titles.
+? "[Group]Paper_Lantern_Club_-_Capitulo_05[HD][X264-AAC][848x480][Sub_Esp].mp4"
+? "[Group] Paper Lantern Club - Episodio 05 (DVDrip)(Xvid+mp3).avi"
+? "[Group] Paper Lantern Club 05 [BDrip 1920x1080 x264 FLAC].mkv"
+? "[Group]_Paper_Lantern_Club_-_05_[Final][H264][4D5E6F70].mkv"
+: title: Paper Lantern Club
+  episode: 5
+  release_group: Group
+  type: episode
+
+? "[Group] Paper Lantern Club (2026) - 154 (TV 1080p HEVC AAC).mkv"
+? "[Group] Paper Lantern Club (2026) 154 [RUS SUB, 1080p].mkv"
+? "[Group] Paper Lantern Club (2026) [154][AVC-8bit 1080P AAC][CHS].mp4"
+: title: Paper Lantern Club
+  year: 2026
+  episode: 154
+  release_group: Group
+  type: episode
+
+? "[Group] Paper Lantern Club S4 - 35 [1080p][4D5E6F70].mp4"
+? "[Group].Paper.Lantern.Club.4th.Season.35.[SDTV][4D5E6F70].mkv"
+: title: Paper Lantern Club
+  season: 4
+  episode: 35
+  release_group: Group
+  type: episode
+
+# The brackets in front say what it is, not who made it.
+? "[アニメ DVD] 紙灯籠倶楽部 第05話 (640x480 q93 wmv9).avi"
+: title: 紙灯籠倶楽部
+  episode: 5
+  type: episode
+
+# OVAs and specials with a number.
+? "[Group]_Paper_Lantern_Club_OVA_-_02_[DVD][H264+AAC][800x480].mp4"
+: title: Paper Lantern Club
+  episode: 2
+  release_group: Group
+  episode_details: OVA
+  type: episode
+
+? "[Group] Paper Lantern Club OAD - 02 [1080p][4D5E6F70].mkv"
+: title: Paper Lantern Club
+  episode: 2
+  release_group: Group
+  episode_details: OAD
+  type: episode
+
+? "[Group] Paper Lantern Club - S00E08 - Low Tide [BD][1080p][AV1][OPUS][Dual Audio].mkv"
+: title: Paper Lantern Club
+  season: 0
+  episode: 8
+  episode_title: Low Tide
+  release_group: Group
+  type: episode
+
+# Openings and endings without credits. Their number is not an episode.
+? "[Group] Paper Lantern Club - NCOP (BD 1920x1080 x264 FLAC).mkv"
+? "[Group] Paper Lantern Club - NCOP2 (BD) [4D5E6F70].mkv"
+? "[Group] Paper Lantern Club [NCED01][Ma10p_1080p][x265_flac].mkv"
+? "[Group][Paper Lantern Club][NCOP][BDRIP 1920x1080 x264 FLAC].mkv"
+: title: Paper Lantern Club
+  release_group: Group
+  type: extra
+
+? "[Group] Gekijouban Night Ferry (BD 1280x720 x264 AAC).mp4"
+: title: Gekijouban Night Ferry
+  release_group: Group
+  type: movie
+
+? "[Group]_Night_Ferry!_-_Der_Film_[BD-720p_H264_AAC][Ger-Sub][4D5E6F70].mkv"
+: title: Night Ferry! - Der Film
+  release_group: Group
+  type: movie
+
+? "[Group] Night Ferry Movie 2 - The Long Night (720p) [4D5E6F70].mkv"
+: title: Night Ferry Movie 2 - The Long Night
+  release_group: Group
+  type: movie
+
+? "[Group][Night Ferry][Movie][BDRip][1920x804][CHT].mp4"
+: title: Night Ferry
+  release_group: Group
+  type: movie
+
 # --- Films ---
 
 ? Night Ferry.mkv
