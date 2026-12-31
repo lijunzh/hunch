@@ -21,8 +21,9 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ### Changed
 
-- The confidence is `low` if the title is only a word such as `Film`, `OVA` or `Bonus` in front of
-  a date, as in `Film 1994-03-12 Low Tide.mkv`, also if the files beside it begin the same way.
+- The confidence is `low` if the title is only a word such as `Film`, `OVA` or `Bonus` and the name
+  has a date and no season, as in `Film 1994-03-12 Low Tide.mkv`, also if the files beside it begin
+  the same way.
 
 ### Fixed
 

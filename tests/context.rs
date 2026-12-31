@@ -155,6 +155,7 @@ fn confidence_is_about_the_title_and_the_type() {
         ("Film 1994-03-12 Low Tide 1080p.mkv", Low),
         ("OVA 1994-03-12 Low Tide 1080p.mkv", Low),
         ("Film (2017) 1080p.mkv", High),
+        ("Film 2017-03-12 {tmdb-228161}.mkv", High),
         ("Film S01E05 2017-03-12 1080p.mkv", High),
         // Two titles in one, whatever else is known
         ("暗い港 Dark Harbor S01E05 1080p.mkv", Low),

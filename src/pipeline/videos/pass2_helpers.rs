@@ -130,8 +130,8 @@ pub(super) fn apply_invariance_signals(
 /// High: the files beside it agree on the title, or the name has a database id, or it says
 /// what it is, a film by its year or an episode by its season and number. A date alone isn't
 /// enough, because photos and recordings have one, too: `IMG_20240315_101112.mp4`.
-/// Low: nothing sets the title off, it can be two titles, or it is a word like a folder's in
-/// front of a date: `Film 1994-03-12 Low Tide.mkv`.
+/// Low: nothing sets the title off, it can be two titles, or it is a word like a folder's
+/// in a name with a date and no season: `Film 1994-03-12 Low Tide.mkv`.
 pub(super) fn compute_confidence(
     result: &HunchResult,
     siblings_agree_on_title: bool,
