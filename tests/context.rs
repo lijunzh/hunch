@@ -777,6 +777,12 @@ fn ordinals_are_no_episodes_beside_an_extra() {
 }
 
 #[test]
+fn episode_128_keeps_absolute_numbering() {
+    padded_episodes(&(101..=158).collect::<Vec<_>>());
+    padded_episodes(&[127, 128, 129]);
+}
+
+#[test]
 fn videos_of_a_playlist_share_the_title_of_their_show() {
     // `Low Tide | Dark Harbor`: only the other files tell which one is the show.
     let names = [

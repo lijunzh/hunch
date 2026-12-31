@@ -407,11 +407,26 @@ fn extract_numbers_from_gaps(input: &str, gaps: &[UnclaimedGap]) -> (Vec<NumberI
             let Ok(value) = digit_str.parse::<u32>() else {
                 continue;
             };
-            // 128, 264 and 265 can count episodes in a three-digit pack,
-            // but aren't evidence on their own or in ordinary sequences.
+            // Keep three-digit evidence even for numbers filtered out below.
             has_three_digits |= digit_str.len() == 3;
+
             if crate::CODEC_NUMBERS.contains(&value) {
-                continue;
+                // A standalone 128 can complete a sequence even without a
+                // zero-padded episode. Keep ignoring labels like AES-128.
+                let before = &input[..abs_start];
+                let after = &input[abs_end..];
+
+                let label = before
+                    .rsplit(|c: char| !c.is_alphanumeric())
+                    .find(|s| !s.is_empty());
+
+                if digit_str != "128"
+                    || before.ends_with(char::is_alphanumeric)
+                    || after.starts_with(char::is_alphanumeric)
+                    || label.is_some_and(|s| s.eq_ignore_ascii_case("aes"))
+                {
+                    continue;
+                }
             }
             numbers.push(NumberInGap {
                 start: abs_start,
@@ -888,6 +903,17 @@ mod tests {
 
     fn make_match_at(start: usize, end: usize, property: Property, value: &str) -> MatchSpan {
         MatchSpan::new(start, end, property, value)
+    }
+
+    #[test]
+    fn numbering_guard_ignores_aes_128() {
+        for label in ["AES-128", "aes_128"] {
+            let name = format!("Dark Harbor 128 {label}.mkv");
+            let file = FileAnalysis::new(&name, &[], false);
+
+            assert_eq!(file.numbers.len(), 1, "{name}");
+            assert_eq!(file.numbers[0].start, name.find("128").unwrap());
+        }
     }
 
     #[test]
