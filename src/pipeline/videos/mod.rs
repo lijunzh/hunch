@@ -644,10 +644,12 @@ fn analyze<'a>(
     };
     let is_extra = is_trailer || extras::mark(input, &layout.zones, &mut own_matches).is_some();
     let mut analysis = invariance::FileAnalysis::new(input, matches, is_extra);
-    if is_numbered_track(name, start, matches) {
+    if title::is_dvd_file(name) {
+        // VTS_01_2 identifies a part of the disc. The folder can still name an episode.
+        analysis.clear_filename_gaps();
+    } else if is_numbered_track(name, start, matches) {
         analysis.ignore_track_number();
-    }
-    if analysis.has_three_digits() {
+    } else if analysis.has_three_digits() {
         analysis.set_padded_candidate(films::padded_episode_candidate(
             input,
             &layout.division,

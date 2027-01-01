@@ -125,6 +125,12 @@ impl<'a> FileAnalysis<'a> {
         }
     }
 
+    pub(super) fn clear_filename_gaps(&mut self) {
+        self.title_gaps.clear();
+        self.numbers.clear();
+        self.has_three_digits = false;
+    }
+
     /// A subtitle track number cannot corroborate an episode in a sibling either.
     pub(super) fn ignore_track_number(&mut self) {
         self.numbers.retain(|n| n.start < self.filename_start);

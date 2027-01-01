@@ -49,6 +49,7 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
   them into seasons and episodes because one is missing or the pack includes 128.
 - Read together, `Room 18.mkv` and `Room 45.mkv` keep their numbers in the title
   (`Room 18`, `Room 45`) instead of both becoming `Room`.
+- DVD segments such as `VTS_01_2.VOB` now keep the film or episode identified by their folder in batch parsing (#588).
 
 ## [2.16.2] - 2026-12-29
 
