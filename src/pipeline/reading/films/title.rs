@@ -60,6 +60,11 @@ pub(crate) fn title(
     if folder.value.to_lowercase() == own.span.value.to_lowercase() {
         own.span.value = pick_better_casing(&own.span.value, &folder.value).to_string();
     } else if !has_group && !is_above_library(input, &folder) {
+        // Check the original name first: in `qll-dh`, the show's initials
+        // alone would not match the start of `Dark Harbor`.
+        if is_abbreviated(&own.span.value) {
+            return Some(TitleExtraction::new(folder, TitleConfidence::Weak));
+        }
         if let Some(rest) = without_group(&input[fn_start..], &own.span.value, matches) {
             if names_same_film(rest, &folder.value, matches, fn_start) {
                 return Some(TitleExtraction::new(folder, TitleConfidence::Weak));
@@ -67,8 +72,6 @@ pub(crate) fn title(
             // In a collection only the prefix goes, not the film's own title.
             own.span.start = fn_start + own.span.value.len() - rest.len();
             own.span.value = rest.to_string();
-        } else if is_abbreviated(&own.span.value) {
-            return Some(TitleExtraction::new(folder, TitleConfidence::Weak));
         }
     }
     Some(own)

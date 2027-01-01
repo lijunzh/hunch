@@ -6867,3 +6867,18 @@
   year: 2017
   release_group: XYZ
   type: movie
+
+# The release prefix can precede the show's initials rather than its title.
+? Dark.Harbor.S01E02.720p.WEB.x264-QLL/qll-dh.s01e02.720p.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 2
+  release_group: QLL
+  type: episode
+
+? Dark.Harbor.Tales.S01E02.720p.WEB.x264-QLL/qll-dht.s01e02.mkv
+: title: Dark Harbor Tales
+  season: 1
+  episode: 2
+  release_group: QLL
+  type: episode
