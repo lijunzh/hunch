@@ -20,6 +20,10 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
+## [2.16.3] - 2027-01-01
+
+Each file in a pack keeps its own episode, and with `--batch` a film's numbered subtitles and the parts of a DVD are no longer episodes. Numbered films keep their number, and heights such as `450p` are read. Of 276,633 real names 461 read differently, most of them because they now have their height.
+
 ### Changed
 
 - The confidence is `low` if the title is only a word such as `Film`, `OVA` or `Bonus` and the name
@@ -2211,6 +2215,7 @@ source, audio_codec, screen_size, audio_channels, date.
 
 color_depth, streaming_service, bonus, episode_details, film.
 
+[2.16.3]: https://github.com/lijunzh/hunch/releases/tag/v2.16.3
 [2.16.2]: https://github.com/lijunzh/hunch/releases/tag/v2.16.2
 [2.16.1]: https://github.com/lijunzh/hunch/releases/tag/v2.16.1
 [2.16.0]: https://github.com/lijunzh/hunch/releases/tag/v2.16.0
