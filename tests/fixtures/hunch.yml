@@ -617,6 +617,47 @@
   season: 1
   episode: 5
 
+# A pack's range in the folder does not take the place of the file's own number.
+? [Group] Dark Harbor - 01 ~ 12 [1080p]/[Group] Dark Harbor - 02 [1080p].mkv
+? [Group] Dark Harbor - 01-12 [1080p]/[Group] Dark Harbor - 02 [1080p].mkv
+: title: Dark Harbor
+  episode: 2
+  release_group: Group
+  screen_size: 1080p
+  type: episode
+
+? [Group] Dark Harbor [01-12] [1080p]/[Group] Dark Harbor - 02 [1080p].mkv
+: title: Dark Harbor
+  episode: 2
+  release_group: Group
+  screen_size: 1080p
+  type: episode
+
+? Dark Harbor S01E14-26 [1080p]/Dark Harbor - 15 - Fog.mkv
+? Dark Harbor S01E14-26 [1080p]/Dark Harbor - S01E15 - Fog.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 15
+  episode_title: Fog
+  screen_size: 1080p
+  type: episode
+
+? Dark Harbor Ep 15-21/16 - Fog.mkv
+: title: Dark Harbor
+  episode: 16
+  episode_title: Fog
+  type: episode
+
+? Dark.Harbor.S01E01-E02.720p.WEB.x264-ABC/abc-dh.mkv
+: title: Dark Harbor
+  season: 1
+  episode: [1, 2]
+  release_group: ABC
+  screen_size: 720p
+  source: Web
+  video_codec: H.264
+  type: episode
+
 # --- Shows: seasons named by year, long-running shows ---
 
 ? Salt Road - S2018E09 - Low Tide.mkv
@@ -6723,6 +6764,45 @@
   screen_size: 800p
   release_group: ABC
   type: movie
+
+? '[Group]_Dark_Harbor_Season_2_-_02_[720p].mkv'
+: title: Dark Harbor
+  season: 2
+  episode: 2
+  screen_size: 720p
+  release_group: Group
+  type: episode
+
+? '[Group]_Dark_Harbor_Season_2_Ep02_[720p].mkv'
+: title: Dark Harbor
+  season: 2
+  episode: 2
+  screen_size: 720p
+  release_group: Group
+  type: episode
+
+? Dark_Harbor_Season_2_-_02.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 2
+  type: episode
+
+? Dark_Harbor_Season_2_Episode_10.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 10
+  type: episode
+
+? Dark_Harbor_Season_2_Ep_10.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 10
+  type: episode
+
+? Dark_Harbor_Episode_1.mkv
+: title: Dark Harbor
+  episode: 1
+  type: episode
 
 # A release group repeated in front of the file name (#587).
 

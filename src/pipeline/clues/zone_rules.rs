@@ -229,8 +229,28 @@ pub(crate) fn filename_episode_beats_directory(
             true
         });
     } else {
+        // The folder's episode spans stay, with the file's numbers, so that the
+        // folder's title still ends in front of them (`Dark Harbor Ep 15-21/16 - Fog.mkv`).
+        // A season in the folder stays only when the file's own name has none
+        // (`Dark Harbor S01E14-26/… - 15 - Fog.mkv` is season 1, episode 15).
+        let own_episode: Option<String> = file_values.first().map(|v| (*v).to_string());
+        let file_has_season = matches
+            .iter()
+            .any(|m| m.property == Property::Season && m.start >= fn_start);
+        matches.retain_mut(|m| {
+            if !is_ep(m) || !in_episode_dir(m) {
+                return true;
+            }
+            match (m.property, own_episode.as_deref()) {
+                (Property::Episode, Some(value)) => {
+                    value.clone_into(&mut m.value);
+                    true
+                }
+                (Property::Season, _) => !file_has_season,
+                _ => false,
+            }
+        });
         trace!("zone rules: filename's episode wins over the folder's");
-        matches.retain(|m| !(is_ep(m) && in_episode_dir(m)));
     }
 }
 
