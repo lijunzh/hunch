@@ -20,7 +20,7 @@ into "[X.Y.Z] - YYYY-MM-DD", merge, then
 
 ## [Unreleased]
 
-## [2.16.3] - 2027-01-01
+## [2.16.3] - 2027-01-02
 
 Each file in a pack keeps its own episode, and with `--batch` a film's numbered subtitles and the parts of a DVD are no longer episodes. Numbered films keep their number, and heights such as `450p` are read. Of 276,633 real names 461 read differently, most of them because they now have their height.
 
@@ -53,6 +53,10 @@ Each file in a pack keeps its own episode, and with `--batch` a film's numbered 
   them into seasons and episodes because one is missing or the pack includes 128.
 - Read together, `Room 18.mkv` and `Room 45.mkv` keep their numbers in the title
   (`Room 18`, `Room 45`) instead of both becoming `Room`.
+- In a folder that names a range, such as `[Group] Dark Harbor - 01-12 [1080p]`, each file has its
+  own episode and the show's title. Before, every file had the whole range.
+- An underscore between the word and the number is read as a space is: `Dark_Harbor_Season_2_-_05.mkv`
+  is season 2, and `Dark_Harbor_Episode_6.mkv` episode 6.
 - DVD segments such as `VTS_01_2.VOB` now keep the film or episode identified by their folder in batch parsing (#588).
 
 ## [2.16.2] - 2026-12-29
