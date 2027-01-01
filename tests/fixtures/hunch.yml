@@ -6764,3 +6764,42 @@
   screen_size: 800p
   release_group: ABC
   type: movie
+
+? '[Group]_Dark_Harbor_Season_2_-_02_[720p].mkv'
+: title: Dark Harbor
+  season: 2
+  episode: 2
+  screen_size: 720p
+  release_group: Group
+  type: episode
+
+? '[Group]_Dark_Harbor_Season_2_Ep02_[720p].mkv'
+: title: Dark Harbor
+  season: 2
+  episode: 2
+  screen_size: 720p
+  release_group: Group
+  type: episode
+
+? Dark_Harbor_Season_2_-_02.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 2
+  type: episode
+
+? Dark_Harbor_Season_2_Episode_10.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 10
+  type: episode
+
+? Dark_Harbor_Season_2_Ep_10.mkv
+: title: Dark Harbor
+  season: 2
+  episode: 10
+  type: episode
+
+? Dark_Harbor_Episode_1.mkv
+: title: Dark Harbor
+  episode: 1
+  type: episode
