@@ -4,8 +4,8 @@
 # are safe here: `Film.en.srt`, `Sub.Ita`, `2xUkr`, `SUBFORCED FRENCH`. A word that is a
 # language on its own, such as `ITA` in `Film.2017.ITA.1080p`, goes into language.toml.
 #
-# All words in small letters. `mul` (several) and `und` (not said which) are no languages
-# and stay codes.
+# Only `[exact]` is read from this file, with all words in small letters. `mul` (several) and
+# `und` (not said which) are no languages and stay codes.
 property = "subtitle_language"
 
 [exact]

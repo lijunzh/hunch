@@ -539,6 +539,10 @@ not_after = ["web"]
                 found.push(format!("{file}: no property is called `{property}`"));
             }
         }
+        // `EN` and `en` are the same word.
+        for pair in rules.exact.windows(2).filter(|pair| pair[0].0 == pair[1].0) {
+            found.push(format!("{file}: `{}` is there twice", pair[0].0));
+        }
         for rule in &rules.patterns {
             let pattern = rule.regex.as_str();
             let neighbors = [
@@ -567,6 +571,9 @@ not_after = ["web"]
         let mut found = Vec::new();
         for file in std::fs::read_dir(folder).unwrap() {
             let path = file.unwrap().path();
+            if path.extension().is_none_or(|ending| ending != "toml") {
+                continue;
+            }
             let text = std::fs::read_to_string(&path).unwrap();
             found.extend(mistakes(&path.display().to_string(), &text));
         }
@@ -587,13 +594,32 @@ not_after = ["web"]
         }
         let no_group = rule("").replace("\"HD\"", "\"{1}\"");
         assert_eq!(mistakes("", &no_group).len(), 1);
+        let twice = "property = \"other\"\n[exact]\nhd = \"HD\"\nHD = \"High\"";
+        assert_eq!(mistakes("", twice).len(), 1);
     }
 
     #[test]
-    #[should_panic(expected = "unknown field `not_befor`")]
     fn a_misspelled_key_is_an_error() {
-        RuleSet::from_toml(
-            "property = \"other\"\n[[patterns]]\nmatch = '^hd$'\nvalue = \"HD\"\nnot_befor = [\"tv\"]",
-        );
+        let pattern = "[[patterns]]\nmatch = '^hd$'\nvalue = \"HD\"\n";
+        for (wrong, rules) in [
+            ("exacts", "[exacts]\nhd = \"HD\"".to_string()),
+            ("not_befor", format!("{pattern}not_befor = [\"tv\"]")),
+            (
+                "values",
+                format!(
+                    "{pattern}side_effects = [{{ property = \"other\", value = \"Rip\", values = \"\" }}]"
+                ),
+            ),
+        ] {
+            let text = format!("property = \"other\"\n{rules}");
+            let error = toml::from_str::<RawRuleFile>(&text)
+                .err()
+                .unwrap()
+                .to_string();
+            assert!(
+                error.contains(&format!("unknown field `{wrong}`")),
+                "{error}"
+            );
+        }
     }
 }
