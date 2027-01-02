@@ -25,7 +25,7 @@ fn listed() -> Values {
     .collect()
 }
 
-/// Every value in the rule files. Those with `{1}` take over a part of the name.
+/// Every value in the rule files and every language. Those with `{1}` take over a part of the name.
 fn in_rules() -> Values {
     let mut found = Values::new();
     let mut add = |property: &toml::Value, value: &toml::Value| {
@@ -60,6 +60,11 @@ fn in_rules() -> Values {
                 add(&effect["property"], &effect["value"]);
             }
         }
+    }
+    let text = fs::read_to_string("src/words/languages.toml").unwrap();
+    let languages: toml::Table = toml::from_str(&text).unwrap();
+    for (_, name) in languages["names"].as_table().unwrap() {
+        add(&"subtitle_language".into(), name);
     }
     found
 }

@@ -1,14 +1,40 @@
 # What a language is called, and its codes (ISO 639), with the name that hunch gives.
 #
 # Only for places where something else says that a language is meant, so that short codes
-# are safe here: `Film.en.srt`, `Sub.Ita`, `2xUkr`, `SUBFORCED FRENCH`. A word that is a
-# language on its own, such as `ITA` in `Film.2017.ITA.1080p`, goes into language.toml.
+# are safe here: `Film.en.srt`, `Sub.Ita`, `2xUkr`, `[ENG+RU]`, `English Subs`. A word that
+# is a language on its own, such as `ITA` in `Film.2017.ITA.1080p`, goes into
+# src/rules/language.toml.
 #
-# Only `[exact]` is read from this file, with all words in small letters. `mul` (several) and
+# A new word is one line under [names]. All words in small letters. `mul` (several) and
 # `und` (not said which) are no languages and stay codes.
-property = "subtitle_language"
 
-[exact]
+# These don't count in brackets such as `[ENG+RU]`, where a release group can stand, too:
+# `[ID-anon]`.
+not_in_brackets = [
+    "fra", "vff", "vf", "vfq", "esp", "deu", "br", "zho", "sc", "scjp", "jpsc", "chs", "tc",
+    "tcjp", "jptc", "cht", "nld", "ces", "rum", "ron", "ell", "thai", "id", "ms", "may", "msa",
+    "sk", "slo", "slk", "sl", "slv", "et", "est", "lv", "lav", "lt", "lit", "eu", "baq", "eus",
+    "gl", "glg", "mul", "und",
+]
+
+# These don't count in front of "Subs", as in `English Subs`.
+not_before_subs = [
+    "fra", "vff", "vf", "vfq", "vostfr", "truefrench", "espanol", "esp", "español", "deu",
+    "deutsch", "italiano", "portugues", "pt-br", "br", "portuguese (brazil)", "jap", "zho",
+    "sc", "scjp", "jpsc", "chs", "simplified chinese", "zh-hans", "zh-cn", "zh-sg", "tc",
+    "tcjp", "jptc", "cht", "traditional chinese", "big5", "zh-hant", "zh-tw", "zh-hk", "nld",
+    "ces", "rum", "el", "ell", "tr", "th", "tha", "thai", "vi", "vie", "vietnamese", "id",
+    "ind", "indonesian", "ms", "may", "msa", "malay", "ukr", "ukrainian", "bul", "bulgarian",
+    "sk", "slo", "sl", "et", "lv", "lt", "ca", "eu", "baq", "eus", "basque", "gl", "glg",
+    "galician", "multi", "mul", "multiple", "und", "undetermined",
+]
+
+# These count nowhere else: `[JP+EN]`.
+[only_in_brackets]
+jp = "Japanese"
+rom = "Romanian"
+
+[names]
 en           = "English"
 eng          = "English"
 english      = "English"

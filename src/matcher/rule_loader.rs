@@ -246,14 +246,6 @@ impl RuleSet {
         None
     }
 
-    /// The value of a word in `[exact]`. The word has to be in small letters.
-    pub fn exact_value(&self, word: &str) -> Option<&str> {
-        let found = self
-            .exact
-            .binary_search_by(|(key, _)| key.as_str().cmp(word));
-        found.ok().map(|at| self.exact[at].1.as_str())
-    }
-
     /// Number of exact entries.
     #[cfg(test)]
     pub fn exact_count(&self) -> usize {
