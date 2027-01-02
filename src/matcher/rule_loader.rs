@@ -97,6 +97,7 @@ pub struct RuleSet {
 
 /// Raw TOML structure for deserialization.
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct RawRuleFile {
     property: String,
     #[serde(default)]
@@ -108,6 +109,7 @@ struct RawRuleFile {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct RawPattern {
     #[serde(rename = "match")]
     pattern: String,
@@ -127,6 +129,7 @@ struct RawPattern {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct RawSideEffect {
     property: String,
     value: String,
@@ -243,6 +246,14 @@ impl RuleSet {
         None
     }
 
+    /// The value of a word in `[exact]`. The word has to be in small letters.
+    pub fn exact_value(&self, word: &str) -> Option<&str> {
+        let found = self
+            .exact
+            .binary_search_by(|(key, _)| key.as_str().cmp(word));
+        found.ok().map(|at| self.exact[at].1.as_str())
+    }
+
     /// Number of exact entries.
     #[cfg(test)]
     pub fn exact_count(&self) -> usize {
@@ -323,6 +334,7 @@ fn substitute_captures(template: &str, caps: &regex::Captures<'_>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::matcher::span::Property;
 
     const TEST_TOML: &str = r#"
 property = "video_codec"
@@ -513,5 +525,75 @@ not_after = ["web"]
         assert_eq!(m.value, "H.265");
         assert!(m.side_effects.is_empty());
         assert!(m.not_before.is_none());
+    }
+
+    /// What can be wrong in a rule file without anything else noticing: a rule that
+    /// silently never counts.
+    fn mistakes(file: &str, text: &str) -> Vec<String> {
+        let mut found = Vec::new();
+        let rules = RuleSet::from_toml(text);
+        let of_side_effects = rules.patterns.iter().flat_map(|p| &p.side_effects);
+        let properties = of_side_effects.map(|effect| &effect.property);
+        for property in properties.chain([&rules.property]) {
+            if Property::from_name(property).is_none() {
+                found.push(format!("{file}: no property is called `{property}`"));
+            }
+        }
+        for rule in &rules.patterns {
+            let pattern = rule.regex.as_str();
+            let neighbors = [
+                &rule.not_before,
+                &rule.not_after,
+                &rule.requires_before,
+                &rule.requires_after,
+            ];
+            // Neighbors are compared with one word of the name.
+            let is_split = |word: &&String| word.contains(['.', '-', '_', ' ', ',']);
+            for word in neighbors.into_iter().flatten().flatten().filter(is_split) {
+                found.push(format!("{file}: `{word}` beside `{pattern}` is two words"));
+            }
+            let groups = rule.regex.captures_len();
+            let used = |n: &usize| rule.template.contains(&format!("{{{n}}}"));
+            for n in (groups..10).filter(used) {
+                found.push(format!("{file}: `{pattern}` has no group {n}"));
+            }
+        }
+        found
+    }
+
+    #[test]
+    fn no_rule_file_has_a_rule_that_never_counts() {
+        let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/src/rules");
+        let mut found = Vec::new();
+        for file in std::fs::read_dir(folder).unwrap() {
+            let path = file.unwrap().path();
+            let text = std::fs::read_to_string(&path).unwrap();
+            found.extend(mistakes(&path.display().to_string(), &text));
+        }
+        assert!(found.is_empty(), "{found:#?}");
+    }
+
+    #[test]
+    fn mistakes_in_a_rule_are_found() {
+        let rule = |line: &str| {
+            format!("property = \"other\"\n[[patterns]]\nmatch = '^hd$'\nvalue = \"HD\"\n{line}")
+        };
+        assert!(mistakes("", &rule("not_before = [\"tv\"]")).is_empty());
+        for line in [
+            "not_before = [\"h.264\"]",
+            "side_effects = [{ property = \"othr\", value = \"Rip\" }]",
+        ] {
+            assert_eq!(mistakes("", &rule(line)).len(), 1, "{line}");
+        }
+        let no_group = rule("").replace("\"HD\"", "\"{1}\"");
+        assert_eq!(mistakes("", &no_group).len(), 1);
+    }
+
+    #[test]
+    #[should_panic(expected = "unknown field `not_befor`")]
+    fn a_misspelled_key_is_an_error() {
+        RuleSet::from_toml(
+            "property = \"other\"\n[[patterns]]\nmatch = '^hd$'\nvalue = \"HD\"\nnot_befor = [\"tv\"]",
+        );
     }
 }

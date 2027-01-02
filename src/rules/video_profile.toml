@@ -15,17 +15,17 @@ hp    = "High"
 [[patterns]]
 match = '(?i)^sc$'
 value = "Scalable Video Coding"
-requires_before = ["264", "265", "h264", "h.264", "x264", "h265", "h.265", "x265", "hevc", "avc", "avchd", "mpeg4"]
+requires_before = ["264", "265", "h264", "x264", "h265", "x265", "hevc", "avc", "avchd", "mpeg4"]
 
 [[patterns]]
 match = '(?i)^sch$'
 value = "Scalable Video Coding"
-requires_before = ["264", "265", "h264", "h.264", "x264", "h265", "h.265", "x265", "hevc", "avc", "avchd", "mpeg4"]
+requires_before = ["264", "265", "h264", "x264", "h265", "x265", "hevc", "avc", "avchd", "mpeg4"]
 
 [[patterns]]
 match = '(?i)^sdh$'
 value = "Scalable Video Coding"
-requires_before = ["264", "265", "h264", "h.264", "x264", "h265", "h.265", "x265", "hevc", "avc", "avchd", "mpeg4"]
+requires_before = ["264", "265", "h264", "x264", "h265", "x265", "hevc", "avc", "avchd", "mpeg4"]
 
 [[patterns]]
 # Hi10/Hi10P → High 10

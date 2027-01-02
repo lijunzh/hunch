@@ -1,0 +1,232 @@
+# What a language is called, and its codes (ISO 639), with the name that hunch gives.
+#
+# Only for places where something else says that a language is meant, so that short codes
+# are safe here: `Film.en.srt`, `Sub.Ita`, `2xUkr`, `SUBFORCED FRENCH`. A word that is a
+# language on its own, such as `ITA` in `Film.2017.ITA.1080p`, goes into language.toml.
+#
+# All words in small letters. `mul` (several) and `und` (not said which) are no languages
+# and stay codes.
+property = "subtitle_language"
+
+[exact]
+en           = "English"
+eng          = "English"
+english      = "English"
+
+fr           = "French"
+fre          = "French"
+fra          = "French"
+french       = "French"
+vff          = "French"
+vf           = "French"
+vfq          = "French"
+vostfr       = "French"
+truefrench   = "French"
+
+es           = "Spanish"
+spa          = "Spanish"
+spanish      = "Spanish"
+espanol      = "Spanish"
+esp          = "Spanish"
+"español"    = "Spanish"
+
+de           = "German"
+ger          = "German"
+deu          = "German"
+german       = "German"
+deutsch      = "German"
+
+it           = "Italian"
+ita          = "Italian"
+italian      = "Italian"
+italiano     = "Italian"
+
+pt           = "Portuguese"
+por          = "Portuguese"
+portuguese   = "Portuguese"
+portugues    = "Portuguese"
+
+pt-br        = "Portuguese (Brazil)"
+br           = "Portuguese (Brazil)"
+"portuguese (brazil)" = "Portuguese (Brazil)"
+
+ja           = "Japanese"
+jpn          = "Japanese"
+jap          = "Japanese"
+japanese     = "Japanese"
+
+ko           = "Korean"
+kor          = "Korean"
+korean       = "Korean"
+
+zh           = "Chinese"
+chi          = "Chinese"
+zho          = "Chinese"
+chinese      = "Chinese"
+
+sc           = "Simplified Chinese"
+scjp         = "Simplified Chinese"
+jpsc         = "Simplified Chinese"
+chs          = "Simplified Chinese"
+"simplified chinese" = "Simplified Chinese"
+zh-hans      = "Simplified Chinese"
+zh-cn        = "Simplified Chinese"
+zh-sg        = "Simplified Chinese"
+
+tc           = "Traditional Chinese"
+tcjp         = "Traditional Chinese"
+jptc         = "Traditional Chinese"
+cht          = "Traditional Chinese"
+"traditional chinese" = "Traditional Chinese"
+big5         = "Traditional Chinese"
+zh-hant      = "Traditional Chinese"
+zh-tw        = "Traditional Chinese"
+zh-hk        = "Traditional Chinese"
+
+ru           = "Russian"
+rus          = "Russian"
+russian      = "Russian"
+
+ar           = "Arabic"
+ara          = "Arabic"
+arabic       = "Arabic"
+
+hi           = "Hindi"
+hin          = "Hindi"
+hindi        = "Hindi"
+
+bengali      = "Bengali"
+
+kannada      = "Kannada"
+
+malayalam    = "Malayalam"
+
+tamil        = "Tamil"
+
+telugu       = "Telugu"
+
+nl           = "Dutch"
+dut          = "Dutch"
+nld          = "Dutch"
+dutch        = "Dutch"
+
+pl           = "Polish"
+pol          = "Polish"
+polish       = "Polish"
+
+sv           = "Swedish"
+swe          = "Swedish"
+swedish      = "Swedish"
+
+no           = "Norwegian"
+nor          = "Norwegian"
+norwegian    = "Norwegian"
+
+da           = "Danish"
+dan          = "Danish"
+danish       = "Danish"
+
+fi           = "Finnish"
+fin          = "Finnish"
+finnish      = "Finnish"
+
+hu           = "Hungarian"
+hun          = "Hungarian"
+hungarian    = "Hungarian"
+
+cs           = "Czech"
+cze          = "Czech"
+ces          = "Czech"
+czech        = "Czech"
+
+ro           = "Romanian"
+rum          = "Romanian"
+ron          = "Romanian"
+romanian     = "Romanian"
+
+el           = "Greek"
+gre          = "Greek"
+ell          = "Greek"
+greek        = "Greek"
+
+tr           = "Turkish"
+tur          = "Turkish"
+turkish      = "Turkish"
+
+th           = "Thai"
+tha          = "Thai"
+thai         = "Thai"
+
+vi           = "Vietnamese"
+vie          = "Vietnamese"
+vietnamese   = "Vietnamese"
+
+he           = "Hebrew"
+heb          = "Hebrew"
+hebrew       = "Hebrew"
+
+id           = "Indonesian"
+ind          = "Indonesian"
+indonesian   = "Indonesian"
+
+ms           = "Malay"
+may          = "Malay"
+msa          = "Malay"
+malay        = "Malay"
+
+uk           = "Ukrainian"
+ukr          = "Ukrainian"
+ukrainian    = "Ukrainian"
+
+bg           = "Bulgarian"
+bul          = "Bulgarian"
+bulgarian    = "Bulgarian"
+
+hr           = "Croatian"
+hrv          = "Croatian"
+croatian     = "Croatian"
+
+sr           = "Serbian"
+srp          = "Serbian"
+serbian      = "Serbian"
+
+sk           = "Slovak"
+slo          = "Slovak"
+slk          = "Slovak"
+slovak       = "Slovak"
+
+sl           = "Slovenian"
+slv          = "Slovenian"
+slovenian    = "Slovenian"
+
+et           = "Estonian"
+est          = "Estonian"
+estonian     = "Estonian"
+
+lv           = "Latvian"
+lav          = "Latvian"
+latvian      = "Latvian"
+
+lt           = "Lithuanian"
+lit          = "Lithuanian"
+lithuanian   = "Lithuanian"
+
+ca           = "Catalan"
+cat          = "Catalan"
+catalan      = "Catalan"
+
+eu           = "Basque"
+baq          = "Basque"
+eus          = "Basque"
+basque       = "Basque"
+
+gl           = "Galician"
+glg          = "Galician"
+galician     = "Galician"
+
+multi        = "mul"
+mul          = "mul"
+multiple     = "mul"
+
+und          = "und"
+undetermined = "und"
