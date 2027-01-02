@@ -12,6 +12,7 @@ pub mod engine;
 pub mod regex_utils;
 pub mod rule_loader;
 pub mod span;
+pub mod word_lists;
 
 // v2.0.0 (#144): removed `pub use engine::resolve_conflicts;` and
 // `pub use span::{MatchSpan, Property};` — the only re-export anyone

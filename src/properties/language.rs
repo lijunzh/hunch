@@ -8,7 +8,7 @@
 
 use crate::matcher::regex_utils::{BoundarySpec, CharClass, check_boundary};
 use crate::matcher::span::{MatchSpan, Property};
-use crate::properties::subtitle_language::language_name;
+use crate::properties::subtitle_language::{language_in_brackets, language_name};
 use regex::Regex;
 use std::sync::LazyLock;
 
@@ -32,7 +32,7 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
     for cap in BRACKET_LANGS.find_iter(input) {
         let inner = &input[cap.start() + 1..cap.end() - 1];
         for code in inner.split(['+', '-']) {
-            if let Some(lang) = lang_code_to_name(code) {
+            if let Some(lang) = language_in_brackets(code) {
                 matches.push(
                     MatchSpan::new(cap.start(), cap.end(), Property::Language, lang)
                         .with_priority(crate::priority::DEFAULT),
@@ -58,46 +58,6 @@ pub fn find_matches(input: &str) -> Vec<MatchSpan> {
     }
 
     matches
-}
-
-/// Map common 2-3 letter language codes to language names.
-fn lang_code_to_name(code: &str) -> Option<&'static str> {
-    match code.to_uppercase().as_str() {
-        "EN" | "ENG" => Some("English"),
-        "FR" | "FRE" => Some("French"),
-        "ES" | "SPA" => Some("Spanish"),
-        "DE" | "GER" => Some("German"),
-        "IT" | "ITA" => Some("Italian"),
-        "PT" | "POR" => Some("Portuguese"),
-        "RU" | "RUS" => Some("Russian"),
-        "JA" | "JP" | "JPN" | "JAP" => Some("Japanese"),
-        "ZH" | "CHI" => Some("Chinese"),
-        "KO" | "KOR" => Some("Korean"),
-        "AR" | "ARA" => Some("Arabic"),
-        "HI" | "HIN" => Some("Hindi"),
-        "NL" | "DUT" => Some("Dutch"),
-        "SV" | "SWE" => Some("Swedish"),
-        "NO" | "NOR" => Some("Norwegian"),
-        "DA" | "DAN" => Some("Danish"),
-        "FI" | "FIN" => Some("Finnish"),
-        "PL" | "POL" => Some("Polish"),
-        "CS" | "CZE" => Some("Czech"),
-        "TR" | "TUR" => Some("Turkish"),
-        "EL" | "GRE" => Some("Greek"),
-        "HU" | "HUN" => Some("Hungarian"),
-        "RO" | "ROM" => Some("Romanian"),
-        "TH" | "THA" => Some("Thai"),
-        "VI" | "VIE" => Some("Vietnamese"),
-        "UK" | "UKR" => Some("Ukrainian"),
-        "HE" | "HEB" => Some("Hebrew"),
-        "HR" | "HRV" => Some("Croatian"),
-        "SR" | "SRP" => Some("Serbian"),
-        "BG" | "BUL" => Some("Bulgarian"),
-        "CA" | "CAT" => Some("Catalan"),
-        "IND" => Some("Indonesian"),
-        "ST" => None, // "St" is subtitle marker, not a language
-        _ => None,
-    }
 }
 
 #[cfg(test)]

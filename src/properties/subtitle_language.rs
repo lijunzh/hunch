@@ -11,9 +11,11 @@
 use regex::Regex;
 
 use crate::matcher::regex_utils::{BoundarySpec, CharClass, check_boundary};
-use crate::matcher::rule_loader::RuleSet;
 use crate::matcher::span::{MatchSpan, Property};
+use crate::matcher::word_lists::{self, Words};
+use serde::Deserialize;
 use std::borrow::Cow;
+use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
 static ALPHA_BOUNDARY: BoundarySpec = BoundarySpec {
@@ -47,9 +49,14 @@ static SUB_LANG: LazyLock<Regex> = LazyLock::new(|| {
 
 /// LANG SUBS: ENG SUBS, SPANISH SUBBED, German.Subbed, FR Sub
 static LANG_SUBS: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-    r"(?i)(?P<lang>English|French|Spanish|German|Italian|Portuguese|Dutch|Swedish|Norwegian|Danish|Finnish|Greek|Turkish|Arabic|Russian|Hindi|Bengali|Kannada|Malayalam|Tamil|Telugu|Chinese|Japanese|Korean|Hebrew|Romanian|Polish|Czech|Hungarian|Croatian|Serbian|Slovak|Slovenian|Estonian|Latvian|Lithuanian|Catalan|Eng|Fre|Spa|Ger|Ita|Por|Dut|Swe|Nor|Dan|Fin|Gre|Tur|Ara|Rus|Hin|Chi|Jpn|Kor|Heb|Ron|Pol|Cze|Hun|Hrv|Srp|Slk|Slv|Est|Lav|Lit|Cat|FR|EN|ES|DE|IT|PT|NL|SV|NO|DA|FI|PL|CS|HU|RO|HR|SR|BG|UK|HE|AR|RU|HI|ZH|JA|KO)[-. ]+(?:(?:Soft|Custom|Hard|Forced)[-. ])*(?:sub(?:s|bed|titled|titles)?)"
-    ).unwrap()
+    let words = LANGUAGES.names.keys();
+    let words = words.filter(|word| !LANGUAGES.not_before_subs.has(word));
+    let words: Vec<String> = words.map(|word| regex::escape(word)).collect();
+    Regex::new(&format!(
+        r"(?i)(?P<lang>{})[-. ]+(?:(?:Soft|Custom|Hard|Forced)[-. ])*(?:sub(?:s|bed|titled|titles)?)",
+        words.join("|")
+    ))
+    .expect("LANG_SUBS regex is valid")
 });
 
 /// Paired Chinese subtitle tags, including bilingual tracks such as `[CHS_JPN&CHT_JPN]`.
@@ -68,12 +75,37 @@ static SUBTITULADO: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)Subtitulado(?:\s+(?P<lang>Espa[\u{f1}n]ol|Spanish|PT|EN|FR))?").unwrap()
 });
 
+/// The lists in `src/words/languages.toml`.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Languages {
+    names: BTreeMap<String, String>,
+    only_in_brackets: BTreeMap<String, String>,
+    not_in_brackets: Words,
+    not_before_subs: Words,
+}
+
+static LANGUAGES: LazyLock<Languages> =
+    LazyLock::new(|| word_lists::load(include_str!("../words/languages.toml")));
+
 /// The English name of a language, as in `language`, from its ISO 639 code or
-/// a word for it: the list in `src/rules/language_names.toml`.
+/// a word for it.
 pub(crate) fn language_name(code: &str) -> Option<&'static str> {
-    static NAMES: LazyLock<RuleSet> =
-        LazyLock::new(|| RuleSet::from_toml(include_str!("../rules/language_names.toml")));
-    NAMES.exact_value(&code.to_lowercase())
+    LANGUAGES
+        .names
+        .get(&code.to_lowercase())
+        .map(String::as_str)
+}
+
+/// The same for a code in brackets: `[ENG+RU]`.
+pub(crate) fn language_in_brackets(code: &str) -> Option<&'static str> {
+    let code = code.to_lowercase();
+    if LANGUAGES.not_in_brackets.has(&code) {
+        return None;
+    }
+    let only = LANGUAGES.only_in_brackets.get(&code);
+    only.or_else(|| LANGUAGES.names.get(&code))
+        .map(String::as_str)
 }
 
 /// Split multi-language strings like "Fr-Eng" or "ita.eng" into parts.
@@ -399,6 +431,22 @@ mod tests {
             if value != "{1}" {
                 assert_eq!(language_name(value), Some(value));
             }
+        }
+    }
+
+    /// Words are looked up in small letters, and the exceptions are words of the list.
+    #[test]
+    fn every_word_for_a_language_can_count() {
+        let names = LANGUAGES
+            .names
+            .keys()
+            .chain(LANGUAGES.only_in_brackets.keys());
+        for word in names {
+            assert_eq!(*word, word.to_lowercase());
+        }
+        let exceptions = [&LANGUAGES.not_in_brackets, &LANGUAGES.not_before_subs];
+        for word in exceptions.into_iter().flat_map(Words::iter) {
+            assert!(LANGUAGES.names.contains_key(word), "{word}");
         }
     }
 

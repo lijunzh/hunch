@@ -142,17 +142,16 @@ youku = "Youku"
 
 | The word counts | Where |
 |---|---|
-| wherever it stands, in capitals or not (letters such as `Í` only as written) | `[exact]` |
+| wherever it stands, in capitals or not (but a letter such as `í` only if it is small in the name) | `[exact]` |
 | only in these capitals: `CR`, but not `cr` | `[exact_sensitive]` |
 | only beside or not beside certain words, or only in brackets | `[[patterns]]` with `requires_before`, `not_after`, `requires_brackets` and the like |
-| as the name or code of a language, where something else says that one is meant: `Film.en.srt` | `language_names.toml` |
+| as the name or code of a language, where something else says that one is meant: `Film.en.srt` | `[names]` in `src/words/languages.toml` |
 
 Then add a name with it to `tests/fixtures/hunch.yml`, and one in which the word means
 something else. `cargo test` finds a misspelled key.
 
-Some lists are still in Rust. If titles use the word, too, such as `Deluxe`, add it to `WORDS`
-in `src/pipeline/reading/films/words.rs` as well. For a new language in front of `Subs`, as in
-`Icelandic Subs`, add it to `LANG_SUBS` in `src/properties/subtitle_language.rs`.
+One list is still in Rust. If titles use the word, too, such as `Deluxe`, add it to `WORDS`
+in `src/pipeline/reading/films/words.rs` as well.
 
 ## Adding a Property
 
