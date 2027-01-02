@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-efeb2a8c.js";
+            window.path_to_searchindex_js = "../searchindex-8b6acb6f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-a419962a.js"></script>
@@ -283,8 +283,9 @@ number or a dash. <code>Harbor League All-Star Game 2017</code> has the title �
 like an episode.</li>
 <li><strong>Folders help:</strong> <code>Mara Quill/The Night Ferry/03.mp3</code>, <code>Harbor Talk/Season 2/12 - Low Tide.mp3</code>. Other folders between a show and its episodes, such as
 <code>Week 12/</code>, are taken for the show.</li>
-<li><strong>It reads each name by itself,</strong> so it doesn’t work with <code>--batch</code> and
-<code>--context</code> yet.</li>
+<li><strong>A whole folder can have a type, too</strong> (after v2.16.3): <code>hunch --batch Audiobooks --recursive --type audiobook</code>. It counts for every file. The files beside an
+episode still help with its title. <code>movie</code> doesn’t work with <code>--batch</code> yet, and
+no type works with <code>--context</code>.</li>
 </ul>
 <h3 id="scripts-and-ai-agents"><a class="header" href="#scripts-and-ai-agents">Scripts and AI agents</a></h3>
 <p>With <code>--json</code>, each result is one JSON object per line. Besides the parsed
@@ -409,7 +410,9 @@ assert_eq!(book.author(), Some("Mara Quill"));
 assert_eq!(book.title(), Some("The Night Ferry"));
 <span class="boring">}</span></code></pre>
 <p><code>Pipeline::run_as</code> does the same (<a href="#if-you-know-the-type">which types there are</a>).
-<code>MediaType::Extra</code> changes nothing.</p>
+<code>MediaType::Extra</code> changes nothing. <code>Pipeline::run_batch_as</code> is for
+<a href="#whole-directories">whole directories</a> (after v2.16.3); with <code>MediaType::Movie</code> it still reads each
+file by itself.</p>
 <h3 id="pipeline-reuse"><a class="header" href="#pipeline-reuse">Pipeline reuse</a></h3>
 <p>A <code>Pipeline</code> of your own does the same as <code>hunch()</code>. The rules are compiled
 once per program, on the first call (about 20 ms), and every later call uses
