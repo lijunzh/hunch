@@ -2,6 +2,11 @@
 //! title from the tags. And the tags that are never a word of a title.
 
 use std::ops::Range;
+use std::sync::LazyLock;
+
+use serde::Deserialize;
+
+use crate::matcher::word_lists::{self, Words};
 
 /// Where the title of a file's name is. Byte ranges are offsets into the whole path.
 #[derive(Debug, Clone)]
@@ -25,27 +30,16 @@ pub struct YearInfo {
     pub end: usize,
 }
 
-/// Tokens that are virtually never title words.
-/// Kept small and precise — false positives here would break title extraction.
-const TIER2_TOKENS: &[&str] = &[
-    // Video codecs
-    "x264", "x265", "h264", "h265", "hevc", "xvid", "divx", "av1", "avc", "vp9",
-    // Audio codecs ("opus" is left out: it is also an ordinary word, as in
-    // `Something.Opus.2025`)
-    "aac", "ac3", "dts", "flac", "truehd", "atmos", "eac3", "pcm",
-    // Sources (compound/rip forms)
-    "bluray", "bdrip", "brrip", "dvdrip", "webrip", "hdrip", "hdtv", "pdtv", "sdtv", "dsr",
-    "dvdscr", "hddvd", // Sources (standalone — unambiguous, never title words)
-    "dvd", "dvdr", "bd",
-    // Compound sources (matched as multi-token windows by TOML, but
-    // single tokens when hyphenated: WEB-DL, WEB-Rip)
-    "web-dl", "web-rip", // Broadcast standards (never title words)
-    "pal", "ntsc", "secam", // Other unambiguous tech
-    "remux", "repack", "proper",
-];
+/// The list in `src/words/tags.toml`.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Tags {
+    never_in_title: Words,
+}
 
-/// Whether a word is one of [`TIER2_TOKENS`].
+static TAGS: LazyLock<Tags> = LazyLock::new(|| word_lists::load(include_str!("words/tags.toml")));
+
+/// Whether a word is a tag that is never a word of a title: `x264`, `BluRay`.
 pub fn is_tier2_token(text: &str) -> bool {
-    let lower = text.to_lowercase();
-    TIER2_TOKENS.contains(&lower.as_str())
+    TAGS.never_in_title.has(&text.to_lowercase())
 }

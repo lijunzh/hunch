@@ -17,7 +17,12 @@
 //! - **Subtitle/metadata markers** (fansub, dublado, etc.): Not covered by
 //!   any TOML rule — they're purely release-group-exclusion tokens.
 
+use std::sync::LazyLock;
+
+use serde::Deserialize;
+
 use crate::matcher::span::{MatchSpan, Property};
+use crate::matcher::word_lists::{self, Words};
 use crate::zone_map;
 
 /// Check if a byte range in the input is already claimed by resolved matches.
@@ -69,58 +74,21 @@ pub fn is_position_claimed(start: usize, end: usize, resolved: &[MatchSpan]) -> 
     total_overlap * 2 >= candidate_len
 }
 
-/// Check if a candidate group name should be rejected.
-///
-/// This is a small curated list of tokens that:
-/// 1. Are NOT tech tokens (so they won't appear in resolved matches)
-/// 2. Should NEVER be release group names
-///
-/// This replaces the old 130+ token `is_known_token` list. Most of those
-/// tokens are now caught by `is_position_claimed` instead.
+/// The lists in `src/words/groups.toml`, which says what each is for.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Groups {
+    no_group: Words,
+    behind_group: Words,
+}
+
+static GROUPS: LazyLock<Groups> =
+    LazyLock::new(|| word_lists::load(include_str!("../../words/groups.toml")));
+
+/// Whether a word is never the name of a group, though no rule finds it:
+/// `mkv`, `fansub`.
 pub fn is_non_group_token(s: &str) -> bool {
-    let lower = s.to_lowercase();
-    // Subtitle/metadata markers not covered by TOML rules.
-    // Container extensions (not always claimed as resolved matches,
-    // since container detection uses the extension path, not token matching).
-    if matches!(
-        lower.as_str(),
-        "mkv"
-            | "mp4"
-            | "avi"
-            | "wmv"
-            | "flv"
-            | "mov"
-            | "webm"
-            | "ogm"
-            | "srt"
-            | "sub"
-            | "subs"
-            | "idx"
-            | "nfo"
-            | "iso"
-            | "par"
-            | "par2"
-    ) {
-        return true;
-    }
-    // Subtitle / metadata markers not covered by TOML rules.
-    matches!(
-        lower.as_str(),
-        "fansub"
-            | "fansubbed"
-            | "fastsub"
-            | "multisubs"
-            | "multi subs"
-            | "multi sub"
-            | "subtitle"
-            | "subtitles"
-            | "subforced"
-            | "noreleasegroup"
-            | "dublado"
-            | "legendas"
-            | "legendado"
-            | "subtitulado"
-    )
+    GROUPS.no_group.has(&s.to_lowercase())
 }
 
 /// Combined check: is the candidate rejected either by position overlap
@@ -148,56 +116,6 @@ pub fn is_rejected_group(
 /// metadata can span multiple dot-segments mixed with the group name,
 /// and we need to strip them before regex matching.
 pub fn strip_trailing_metadata(filename: &str) -> String {
-    static META_TOKENS: &[&str] = &[
-        "dual",
-        "audio",
-        "dublado",
-        "legendas",
-        "legendado",
-        "subtitulado",
-        "hebsubs",
-        "nlsubs",
-        "swesub",
-        "subbed",
-        "dubbed",
-        "sample",
-        "proof",
-        "proper",
-        "repack",
-        "real",
-        "internal",
-        "hardcoded",
-        "eng",
-        "fre",
-        "fra",
-        "spa",
-        "ger",
-        "deu",
-        "ita",
-        "jpn",
-        "kor",
-        "rus",
-        "por",
-        "ara",
-        "hin",
-        "chi",
-        "hun",
-        "multi",
-        "vff",
-        "vost",
-        "vostfr",
-        "truefrench",
-        "flemish",
-        "cze",
-        "pol",
-        "swe",
-        "nor",
-        "dan",
-        "fin",
-        "espanol",
-        "esp",
-    ];
-
     // Walk backwards through dot-separated segments stripping metadata.
     let mut result = filename.to_string();
     loop {
@@ -211,7 +129,7 @@ pub fn strip_trailing_metadata(filename: &str) -> String {
         // Check if the last dot-segment is a metadata token.
         if let Some(dot) = result.rfind('.') {
             let segment = &result[dot + 1..];
-            if META_TOKENS.iter().any(|t| segment.eq_ignore_ascii_case(t)) {
+            if GROUPS.behind_group.has(&segment.to_ascii_lowercase()) {
                 result = result[..dot].to_string();
                 continue;
             }

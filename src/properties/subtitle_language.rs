@@ -448,6 +448,18 @@ mod tests {
         for word in exceptions.into_iter().flat_map(Words::iter) {
             assert!(LANGUAGES.names.contains_key(word), "{word}");
         }
+        for word in LANGUAGES.only_in_brackets.keys() {
+            assert!(!LANGUAGES.names.contains_key(word), "{word}");
+        }
+    }
+
+    #[test]
+    fn brackets_have_exceptions() {
+        assert_eq!(language_in_brackets("JP"), Some("Japanese"));
+        assert_eq!(language_name("JP"), None);
+        // `[ID-anon]` is a release group.
+        assert_eq!(language_in_brackets("ID"), None);
+        assert_eq!(language_name("ID"), Some("Indonesian"));
     }
 
     #[test]
