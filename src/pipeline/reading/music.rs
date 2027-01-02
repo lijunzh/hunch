@@ -2156,6 +2156,8 @@ mod tests {
             ("Low Tide (Official Audio) [dQw4w9WgXcQ]", "Low Tide"),
             ("Low Tide (Clip Officiel)", "Low Tide"),
             ("Low Tide (Vídeo Oficial)", "Low Tide"),
+            ("Low Tide (Vídéo)", "Low Tide"),
+            ("Low Tide (Vídéoclip)", "Low Tide"),
             ("Low_Tide_(Official_Video)", "Low Tide"),
             ("Low Tide (With Lyrics)", "Low Tide"),
             ("1973 (Official Video)", "1973"),

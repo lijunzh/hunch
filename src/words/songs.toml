@@ -1,4 +1,5 @@
-# The words for songs and albums. All in small letters. A space stands for one or more.
+# The words for songs and albums. All in small letters. In the lists below the folders, a space
+# stands for one or more spaces or underscores: `sped up` is also `Sped_Up`.
 
 # Folders that only say where files are kept. What is above them isn't about the song.
 roots = [
@@ -69,8 +70,9 @@ format = [
 # `(Official Remix)` and `(Live Video)`, which say which recording it is.
 upload = [
     "official", "oficial", "officiel", "ufficiale", "offizielles", "video", "vídeo", "vidéo",
-    "music video", "music vídeo", "music vidéo", "musikvideo", "videoclip", "videoclipe",
-    "vídeoclip", "vídeoclipe", "vidéoclip", "clip", "clipe", "mv", "m/v", "m⧸v", "audio",
-    "audio only", "lyric", "lyrics", "with lyric", "with lyrics", "letra", "visualizer",
-    "visualiser", "hd", "hq", "4k",
+    "vídéo", "music video", "music vídeo", "music vidéo", "music vídéo", "musikvideo",
+    "musikvídeo", "musikvidéo", "musikvídéo", "clip", "clipe", "videoclip", "videoclipe",
+    "vídeoclip", "vídeoclipe", "vidéoclip", "vidéoclipe", "vídéoclip", "vídéoclipe", "mv",
+    "m/v", "m⧸v", "audio", "audio only", "lyric", "lyrics", "with lyric", "with lyrics",
+    "letra", "visualizer", "visualiser", "hd", "hq", "4k",
 ]
