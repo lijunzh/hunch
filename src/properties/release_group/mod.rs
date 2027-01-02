@@ -237,6 +237,13 @@ pub fn find_matches(
     token_stream: &TokenStream,
 ) -> Vec<MatchSpan> {
     let mut matches = Vec::new();
+    // A rule of a style has found it already.
+    if resolved
+        .iter()
+        .any(|m| m.property == Property::ReleaseGroup)
+    {
+        return matches;
+    }
 
     let filename_start = input.rfind(['/', '\\']).map(|i| i + 1).unwrap_or(0);
     // `Film.2017.1080p-GRP-trailer.mkv`: the group is before the ending.

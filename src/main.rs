@@ -6,6 +6,7 @@ use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+use clap::builder::PossibleValuesParser;
 use clap::error::ErrorKind;
 use clap::{CommandFactory, Parser};
 use hunch::{Confidence, HunchResult, MediaType, Pipeline};
@@ -101,6 +102,10 @@ struct Cli {
         value_parser = ["movie", "episode", "music", "music_video", "audiobook", "podcast", "sport"])]
     media_type: Option<String>,
 
+    /// Read names with more rules for names of one kind. Only for names that are of this kind.
+    #[arg(long = "style", value_name = "STYLE", value_parser = PossibleValuesParser::new(Pipeline::styles()))]
+    styles: Vec<String>,
+
     /// Print each result as one line of JSON, with `_filename` and `_confidence`.
     ///
     /// Without it, each result is JSON over several lines, for people to read.
@@ -133,7 +138,11 @@ fn main() {
         env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("off")).init();
     }
 
-    let pipeline = Pipeline::new();
+    let pipeline = cli.styles.iter().fold(Pipeline::new(), |pipeline, style| {
+        pipeline
+            .with_style(style)
+            .expect("only known styles get here")
+    });
 
     let media_type = cli.media_type.as_deref().map(|name| match name {
         "movie" => MediaType::Movie,

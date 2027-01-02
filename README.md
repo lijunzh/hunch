@@ -88,7 +88,7 @@ To call hunch from Python or another language, start with
 
 | | How well |
 |---|---|
-| **Movies, TV episodes, anime** | What hunch is made for: [how accurate it is](https://lijunzh.github.io/hunch/user-guide/known-limitations.html) |
+| **Movies, TV episodes, anime** | What hunch is made for: [how accurate it is](https://lijunzh.github.io/hunch/user-guide/known-limitations.html). After version 2.16.3, `--style anime` reads [a few more forms](https://lijunzh.github.io/hunch/user-guide/user-manual.html#if-the-names-are-anime) of anime names |
 | **Trailers and other extras** | Have the type `extra` if they end in `-trailer`, say [`Official Trailer`](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#titles-of-videos) or are in [a folder such as `Featurettes/`](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#extras-in-folders-with-other-names) |
 | **Songs in folders** | Good if they are sorted as `Artist/Album/03 - Song.flac`: [Music](https://lijunzh.github.io/hunch/user-guide/user-manual.html#music) |
 | **Albums by name, songs from YouTube** | Weaker. Add `--type music` if the name has no sound file's ending. After version 2.14.0, `FLAC` or `MP3` in an album's name is [mostly enough](https://lijunzh.github.io/hunch/user-guide/user-manual.html#music), and "(Official Audio)" is no longer part of a song's title |

@@ -1,0 +1,160 @@
+# Styles: rules that count only if the caller asks for them, as in `hunch --style anime`.
+#
+# They help names of one kind and would read others wrong: `#05` is an episode of an
+# anime, and part of the title in `Harbor Bus #17`.
+#
+# A new rule is a table below, and a new style is its first table. Neither needs Rust.
+#
+# [[<style>.rewrites]] change the path before it is read, one after the other:
+#
+#   match     a regular expression, also for folders
+#   with      what takes its place; $1 is what stands in the first (...)
+#   example, reads   as below
+#
+# [[<style>.patterns]] say what a part of the name means:
+#
+#   match     a regular expression for a part of the file's name. No letter or digit may
+#             stand right in front of it or behind it.
+#   property  what this part says, by its name in the JSON output
+#   value     the value. Without it, what stands in the first (...)
+#   example   a name that the rule is for. Titles are made up
+#   reads     what hunch has to read from it. The tests check that, and that the name reads
+#             differently without the style
+#
+# What a rule finds replaces what the other rules found in that part of the name, and a number
+# also replaces guesses about other numbers. A clear mark such as `S01E05`, ` - 05` or `[05]` stays.
+
+# ─── anime ──────────────────────────────────────────────────────────────
+
+# The season in which a show started: its year counts, `★04月新番★` doesn't.
+[[anime.rewrites]]
+match = '[\[【](20[0-9]{2})年[0-9]{1,2}月新?番[\]】]'
+with = "[$1]"
+example = "[灯笼字幕组] 夜航渡轮 / Night Ferry [05] [1080p] [2025年7月番]"
+reads = { title = "夜航渡轮", alternative_title = "Night Ferry", episode = 5, year = 2025, release_group = "灯笼字幕组" }
+
+[[anime.rewrites]]
+match = '[\[【(]?★?\s*(?:[0-9]{2,4}年)?[0-9]{1,2}\s?月新?番\s*★?[\]】)]?'
+with = " "
+example = "[灯笼字幕组]★04月新番★[Night Ferry][05][1080p].mp4"
+reads = { title = "Night Ferry", episode = 5 }
+
+# Who the group is looking for, and what kind of show it is.
+[[anime.rewrites]]
+match = '[\[【(（][^\]】)）]*(?:招募|招人|急招|检索|檢索)[^\]】)）]*[\]】)）]|[\[【](?:国漫|國漫|国产动画)[\]】]'
+with = ""
+example = "[灯笼字幕组][国漫][夜航渡轮][05][1080p][招募翻译].mp4"
+reads = { title = "夜航渡轮", episode = 5 }
+
+[[anime.rewrites]]
+match = '【'
+with = "["
+example = "【灯笼字幕组】【Night Ferry】【05】【1080p】.mp4"
+reads = { title = "Night Ferry", episode = 5, release_group = "灯笼字幕组" }
+
+[[anime.rewrites]]
+match = '】'
+with = "]"
+example = "【灯笼字幕组】【Night Ferry】【05】【1080p】.mp4"
+reads = { title = "Night Ferry", episode = 5, release_group = "灯笼字幕组" }
+
+# What says that a run is complete, or has an extra with it: `[24END]`, `[01-12 合集]`, `[01-12+OVA]`.
+[[anime.rewrites]]
+match = '\[([0-9]{1,3}(?:-[0-9]{1,3})?)\s*(?:(?i:end|fin)|完|合集|全集|\+\s?(?:OVA|OAD|SP)[0-9]*)\s*(?i:fin|end)?\]'
+with = "[$1]"
+example = "[灯笼字幕组][Night Ferry][12END][1080p].mp4"
+reads = { title = "Night Ferry", episode = 12 }
+
+[[anime.rewrites]]
+match = '\[?第\s?([0-9]{1,3})\s?[-~～+]\s?([0-9]{1,3})\s?[话話集]\]?'
+with = "[$1-$2]"
+example = "[灯笼字幕组] Night Ferry 第01-03话 [1080p]"
+reads = { title = "Night Ferry", episode = [1, 2, 3] }
+
+[[anime.rewrites]]
+match = '★\s*(剧场版|劇場版)\s*★?'
+with = "[$1]"
+example = "[灯笼字幕组]★剧场版[Night Ferry][BDRip][1080p].mp4"
+reads = { title = "Night Ferry", type = "movie" }
+
+# No space before a bracket, and the kind of Chinese right behind one: `夜航渡轮[05]GB`.
+[[anime.rewrites]]
+match = '([^\s\[\](（/])\['
+with = "$1 ["
+example = "[灯笼字幕组]夜航渡轮[05][简体][1080p].mp4"
+reads = { title = "夜航渡轮", episode = 5 }
+
+[[anime.rewrites]]
+match = '\]\s*(GB|BIG5|CHS|CHT)\b'
+with = "][$1]"
+example = "[灯笼字幕组][Night Ferry][05]GB MP4_1080P"
+reads = { title = "Night Ferry", episode = 5 }
+
+# Two titles of one show. In the title of an upload, `/` starts no folder.
+[[anime.rewrites]]
+match = '(\[[^\[\]/]*[^\[\]/\s])\s*/\s*([^\[\]]+\])'
+with = "$1 | $2"
+example = "[灯笼字幕组][夜航渡轮/Night Ferry][05][1080p]"
+reads = { title = "夜航渡轮", alternative_title = "Night Ferry", episode = 5, release_group = "灯笼字幕组" }
+
+[[anime.rewrites]]
+match = '\s+/\s+'
+with = " | "
+example = "[灯笼字幕组] 夜航渡轮 / Night Ferry - 05 [1080p]"
+reads = { title = "夜航渡轮", alternative_title = "Night Ferry", episode = 5, release_group = "灯笼字幕组" }
+
+# The release group stands in the first bracket, whatever its name looks like, but not if
+# the bracket says something else: `[BD 1080p]`, `[EP05]`, `[Japanese]`, `[05]`.
+[[anime.patterns]]
+match = '^[\[【]([^\[\]【】]*\p{Alphabetic}[^\[\]【】]*)'
+property = "release_group"
+example = "[9Tides] Night Ferry - 05 [1080p].mkv"
+reads = { release_group = "9Tides", title = "Night Ferry", episode = 5 }
+
+[[anime.patterns]]
+match = '#([0-9]{1,4})(?:v[0-9])?'
+property = "episode"
+example = "[Group] Night Ferry #05 [1080p].mkv"
+reads = { title = "Night Ferry", episode = 5, type = "episode" }
+
+# Shows that run for decades. Not years, and no heights of a picture.
+[[anime.patterns]]
+match = '\[(1[0-8][0-9]{2})'
+property = "episode"
+example = "[灯笼字幕组][Night Ferry][1119][1080p].mp4"
+reads = { title = "Night Ferry", episode = 1119 }
+
+# Openings and endings without credits. Their numbers count no episodes.
+[[anime.patterns]]
+match = '(?:NC[\s_]?OP|(?i:creditless|textless|clean)[\s_](?i:opening|op))(?:[\s_]?[0-9]{1,2})?(?:[a-z]|v[0-9]|e[0-9]+)*'
+property = "episode_details"
+value = "NCOP"
+example = "[Group] Night Ferry - NCOP1a [1080p].mkv"
+reads = { title = "Night Ferry", episode_details = "NCOP", type = "extra" }
+
+[[anime.patterns]]
+match = '(?:NC[\s_]?ED|(?i:creditless|textless|clean)[\s_](?i:ending|ed))(?:[\s_]?[0-9]{1,2})?(?:[a-z]|v[0-9]|e[0-9]+)*'
+property = "episode_details"
+value = "NCED"
+example = "[Group] Night Ferry - Creditless Ending 2 [1080p].mkv"
+reads = { title = "Night Ferry", episode_details = "NCED", type = "extra" }
+
+[[anime.patterns]]
+match = '(OP|ED)[\s_]?[0-9]{1,2}(?:[a-z]|v[0-9])?'
+property = "episode_details"
+example = "[Group] Night Ferry ED2v2 [1080p].mkv"
+reads = { title = "Night Ferry", episode_details = "ED", type = "extra" }
+
+# PV, a promotional video, is what trailers of anime are called.
+[[anime.patterns]]
+match = '(?:Trailer|Teaser|Preview|PV)(?:[\s_]?[0-9]{1,2})?'
+property = "episode_details"
+value = "PV"
+example = "[Group] Night Ferry - Trailer 2 [1080p].mkv"
+reads = { title = "Night Ferry", episode_details = "PV", type = "extra" }
+
+[[anime.patterns]]
+match = '(CM)[\s_]?[0-9]{1,2}'
+property = "episode_details"
+example = "[Group] Night Ferry - CM 02 [1080p].mkv"
+reads = { title = "Night Ferry", episode_details = "CM", type = "extra" }

@@ -234,7 +234,10 @@ fn prepare<'a>(
     input: &'a str,
     beside: impl Iterator<Item = &'a str>,
 ) -> Prepared<'a> {
-    let (path, subtitle_flags) = without_flags(limit_input(input));
+    let (mut path, subtitle_flags) = without_flags(limit_input(input));
+    for style in &finder.styles {
+        path = Cow::Owned(style.rewrite(&path));
+    }
     match clutter::without_clutter(&path, beside, |name| pass1(finder, name, given).0) {
         Some(cleaned) => Prepared {
             path: Cow::Owned(cleaned.path),

@@ -6,6 +6,7 @@ pub(super) mod clutter;
 pub(super) mod folder_years;
 mod matching;
 mod rule_registry;
+pub(super) mod styles;
 pub(crate) mod zone_rules;
 
 use crate::matcher::span::{MatchSpan, Property};
@@ -41,6 +42,8 @@ pub(super) struct Finder {
     toml_rules: Vec<TomlRule>,
     /// Legacy matchers registered in [`rule_registry::build_legacy_matchers`].
     legacy_matchers: Vec<LegacyMatcherFn>,
+    /// The styles that the caller asked for.
+    pub(crate) styles: Vec<&'static styles::Style>,
 }
 
 impl Finder {
@@ -48,6 +51,7 @@ impl Finder {
         Self {
             toml_rules: rule_registry::build_toml_rules(),
             legacy_matchers: rule_registry::build_legacy_matchers(),
+            styles: Vec::new(),
         }
     }
 
@@ -115,6 +119,9 @@ impl Finder {
         // Legacy matchers: run against raw input.
         for matcher in &self.legacy_matchers {
             matches.extend(matcher(input));
+        }
+        for style in &self.styles {
+            style.apply(input, &mut matches);
         }
 
         // Each name can have a date that ends its own title.
