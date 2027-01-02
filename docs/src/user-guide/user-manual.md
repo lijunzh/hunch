@@ -109,7 +109,7 @@ hunch --type sport --json - < matches.txt
 - **Folders help:** `Mara Quill/The Night Ferry/03.mp3`, `Harbor Talk/Season
   2/12 - Low Tide.mp3`. Other folders between a show and its episodes, such as
   `Week 12/`, are taken for the show.
-- **A whole folder can have a type, too** (after v2.16.2): `hunch --batch Audiobooks
+- **A whole folder can have a type, too** (after v2.16.3): `hunch --batch Audiobooks
   --recursive --type audiobook`. It counts for every file. The files beside an
   episode still help with its title. `movie` doesn't work with `--batch` yet, and
   no type works with `--context`.
@@ -252,7 +252,7 @@ assert_eq!(book.title(), Some("The Night Ferry"));
 
 `Pipeline::run_as` does the same ([which types there are](#if-you-know-the-type)).
 `MediaType::Extra` changes nothing. `Pipeline::run_batch_as` is for
-[whole directories](#whole-directories) (after v2.16.2); with `MediaType::Movie` it still reads each
+[whole directories](#whole-directories) (after v2.16.3); with `MediaType::Movie` it still reads each
 file by itself.
 
 ### Pipeline reuse
