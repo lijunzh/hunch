@@ -61,3 +61,9 @@ value = "{1}fps"
 # Valid rates only — prevents false positives from bare resolution tokens.
 match = '(?i)^(?:1080|720|1440|2160)[pi](23|24|25|29|30|48|50|59|60|120)$'
 value = "{1}fps"
+
+[[patterns]]
+# Match the whole rate before 1080p59.94fps splits into 59fps and 94fps.
+# A dot can also start the next tag, as in 1080p25.5.1.
+match = '(?i)^(?:1080|720|1440|2160)[pi](23\.976|29\.970?|59\.940?)(?:(?:\s*|\.)fps)?$'
+value = "{1}fps"
