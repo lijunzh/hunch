@@ -45,7 +45,7 @@ jobs:
       - name: Install mdbook
         # taiki-e/install-action provides pre-built binaries (no cargo
         # build), keeping the deploy job under 30s.
-        uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c  # v2
+        uses: taiki-e/install-action@22bcfa50df7492e061fabef284e558f934ac863e  # v2
         with:
           tool: mdbook@${{ env.MDBOOK_VERSION }}
 
