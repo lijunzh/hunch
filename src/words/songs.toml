@@ -1,0 +1,78 @@
+# The words for songs and albums. All in small letters. In the lists below the folders, a space
+# stands for one or more spaces or underscores: `sped up` is also `Sped_Up`.
+
+# Folders that only say where files are kept. What is above them isn't about the song.
+roots = [
+    "completed", "desktop", "documents", "download", "downloads", "incoming", "itunes",
+    "itunes media", "itunes music", "music", "musica", "musik", "musique", "muziek", "my music",
+    "música", "temp", "tmp", "torrents", "музыка", "音乐", "音楽", "音樂",
+]
+
+# Folders that sort songs. Only in front of an artist: an album can be called "Home".
+shelves = [
+    "alternative", "ambient", "anime", "arabic", "audio", "audiobooks", "bandcamp", "blues",
+    "cds", "chinese", "christmas", "classical", "classics", "collection", "complete", "country",
+    "dance", "data", "electronic", "english", "film", "films", "finished", "flacs", "folk",
+    "french", "funk", "german", "hi-res", "hindi", "hip hop", "hip-hop", "home", "import",
+    "inbox", "indie", "italian", "japanese", "jazz", "kids", "korean", "latin", "library",
+    "lossless", "media", "metal", "mnt", "movie", "movies", "mp3s", "music library", "new",
+    "new music", "non-album", "ost", "podcasts", "pop", "portuguese", "punk", "r&b", "rap",
+    "reggae", "rock", "russian", "seeding", "series", "share", "shows", "songs", "soul",
+    "soulseek", "soundtrack", "soundtracks", "spanish", "techno", "thai", "tv", "tv shows",
+    "unsorted", "usb", "users", "video", "videos", "vinyl", "volumes", "world",
+]
+
+# Folders of a whole library of audiobooks, podcasts, sport or music videos, besides those of
+# music.
+stores = [
+    "audio book", "audio books", "audiobook", "books", "music video", "music videos",
+    "musicvideos", "podcast", "sport", "sports",
+]
+
+# Which recording of a song it is, as the first word behind a dash or in brackets:
+# `Low Tide - Live at the Harbor`.
+version_first = [
+    "live", "acoustic", "demo", "instrumental", "remaster", "remastered", "reprise",
+    "unplugged", "bonus", "slowed", "sped up",
+]
+
+# The same as the last word: `Low Tide (Radio Edit)`.
+version_last = ["live", "mix", "remix", "remaster", "remastered", "version", "ver", "edit"]
+
+# Words that say nothing else, so that no song is called this: `Radio Edit`, `2011 Remaster`.
+version_only = [
+    "acoustic", "album", "bonus", "club", "demo", "edit", "extended", "instrumental", "live",
+    "mix", "mono", "original", "radio", "remaster", "remastered", "remix", "reprise", "single",
+    "slowed", "sped up", "stereo", "tiktok", "track", "unplugged", "ver", "version",
+]
+
+# Which release of an album it is, anywhere in the brackets: `(Deluxe Edition)`.
+edition = ["edition", "deluxe", "expanded", "remaster", "remastered", "reissue", "anniversary"]
+
+# Words that say nothing else: `Deluxe Edition`, but not `Night Ferry Remastered`.
+edition_only = [
+    "anniversary", "bonus", "collector's", "collectors", "deluxe", "digital", "edition",
+    "expanded", "limited", "reissue", "remaster", "remastered", "special", "super", "tour",
+    "track", "tracks", "version",
+]
+
+# Which recording of an album it is, behind its year: `Night Ferry (2017) (Live)`.
+recording = ["acoustic", "demo", "demos", "instrumental", "live", "mono", "stereo"]
+
+# How the sound is stored, which is never part of a title: `[FLAC]`. The code adds numbers,
+# such as `16Bit-44.1kHz`.
+format = [
+    "flac", "mp3", "m4a", "aac", "alac", "ape", "wav", "lossless", "hires", "hi-res",
+    "upsampled", "cbr", "vbr", "v0", "320", "web", "vinyl", "sacd",
+]
+
+# What an upload is and nothing about the song: `(Official Video)`, `[Lyrics]`. Not
+# `(Official Remix)` and `(Live Video)`, which say which recording it is.
+upload = [
+    "official", "oficial", "officiel", "ufficiale", "offizielles", "video", "vídeo", "vidéo",
+    "vídéo", "music video", "music vídeo", "music vidéo", "music vídéo", "musikvideo",
+    "musikvídeo", "musikvidéo", "musikvídéo", "clip", "clipe", "videoclip", "videoclipe",
+    "vídeoclip", "vídeoclipe", "vidéoclip", "vidéoclipe", "vídéoclip", "vídéoclipe", "mv",
+    "m/v", "m⧸v", "audio", "audio only", "lyric", "lyrics", "with lyric", "with lyrics",
+    "letra", "visualizer", "visualiser", "hd", "hq", "4k",
+]

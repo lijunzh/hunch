@@ -583,6 +583,7 @@ fn slowed_sped_up_and_tiktok_version_stay_in_the_title() {
     for (path, want_title) in [
         ("Low Tide - Slowed.flac", "Low Tide - Slowed"),
         ("Low Tide - Sped Up.flac", "Low Tide - Sped Up"),
+        ("Low Tide - Sped_Up.flac", "Low Tide - Sped_Up"),
         (
             "Low Tide - slowed + reverb.flac",
             "Low Tide - slowed + reverb",

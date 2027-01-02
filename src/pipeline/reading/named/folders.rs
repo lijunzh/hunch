@@ -9,20 +9,6 @@ use super::super::music;
 use super::marks::year_in;
 use super::{Kind, Sides, regex, trim};
 
-/// Folders of a whole library, besides those that music has
-const STORES: &[&str] = &[
-    "audio book",
-    "audio books",
-    "audiobook",
-    "books",
-    "music video",
-    "music videos",
-    "musicvideos",
-    "podcast",
-    "sport",
-    "sports",
-];
-
 /// What the folders say: whose files are in them, and which season, disc or year.
 #[derive(Default)]
 pub(super) struct Folders {
@@ -49,7 +35,7 @@ impl Folders {
         let folders: Vec<_> = folders.collect();
         let is_store = |folder: &Range<usize>| {
             let text = &path[folder.clone()];
-            STORES.iter().any(|store| text.eq_ignore_ascii_case(store))
+            music::SONGS.stores.has(&text.to_ascii_lowercase())
         };
         let mut names = music::named(path, folders.clone()).0;
         if let Some(store) = names.iter().rposition(is_store) {

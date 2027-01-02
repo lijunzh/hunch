@@ -7,12 +7,14 @@ use std::ops::Range;
 use std::sync::LazyLock;
 
 use regex::{Captures, Regex};
+use serde::Deserialize;
 
 use super::named::end_behind_year;
 use super::numbers::{InFront, in_front};
 use super::{Reading, names, year_of};
 use crate::hunch_result::{Confidence, HunchResult};
 use crate::matcher::span::{MatchSpan, Property};
+use crate::matcher::word_lists::{self, Words};
 use crate::pipeline::clues::clutter::video_id;
 use crate::properties::episodes::{self, letters};
 use crate::properties::{date, website, year};
@@ -21,122 +23,25 @@ use crate::tokenizer::ENDINGS;
 /// What the artist of an album by many is called.
 const MANY: &str = "Various Artists";
 
-/// Folders that only say where files are kept. What is above them isn't about the song.
-const ROOTS: &[&str] = &[
-    "completed",
-    "desktop",
-    "documents",
-    "download",
-    "downloads",
-    "incoming",
-    "itunes",
-    "itunes media",
-    "itunes music",
-    "music",
-    "musica",
-    "musik",
-    "musique",
-    "muziek",
-    "my music",
-    "música",
-    "temp",
-    "tmp",
-    "torrents",
-    "музыка",
-    "音乐",
-    "音楽",
-    "音樂",
-];
+/// The lists in `src/words/songs.toml`, which says what each is for.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Songs {
+    roots: Words,
+    shelves: Words,
+    pub(super) stores: Words,
+    version_first: Words,
+    version_last: Words,
+    version_only: Words,
+    edition: Words,
+    edition_only: Words,
+    recording: Words,
+    format: Words,
+    upload: Words,
+}
 
-/// Folders that sort songs. Only in front of an artist: an album can be called "Home".
-const SHELVES: &[&str] = &[
-    "alternative",
-    "ambient",
-    "anime",
-    "arabic",
-    "audio",
-    "audiobooks",
-    "bandcamp",
-    "blues",
-    "cds",
-    "chinese",
-    "christmas",
-    "classical",
-    "classics",
-    "collection",
-    "complete",
-    "country",
-    "dance",
-    "data",
-    "electronic",
-    "english",
-    "film",
-    "films",
-    "finished",
-    "flacs",
-    "folk",
-    "french",
-    "funk",
-    "german",
-    "hi-res",
-    "hindi",
-    "hip hop",
-    "hip-hop",
-    "home",
-    "import",
-    "inbox",
-    "indie",
-    "italian",
-    "japanese",
-    "jazz",
-    "kids",
-    "korean",
-    "latin",
-    "library",
-    "lossless",
-    "media",
-    "metal",
-    "mnt",
-    "movie",
-    "movies",
-    "mp3s",
-    "music library",
-    "new",
-    "new music",
-    "non-album",
-    "ost",
-    "podcasts",
-    "pop",
-    "portuguese",
-    "punk",
-    "r&b",
-    "rap",
-    "reggae",
-    "rock",
-    "russian",
-    "seeding",
-    "series",
-    "share",
-    "shows",
-    "songs",
-    "soul",
-    "soulseek",
-    "soundtrack",
-    "soundtracks",
-    "spanish",
-    "techno",
-    "thai",
-    "tv",
-    "tv shows",
-    "unsorted",
-    "usb",
-    "users",
-    "video",
-    "videos",
-    "vinyl",
-    "volumes",
-    "world",
-];
+pub(super) static SONGS: LazyLock<Songs> =
+    LazyLock::new(|| word_lists::load(include_str!("../../words/songs.toml")));
 
 const NUMBERS: &[&str] = &["one", "two", "three", "four", "five", "six"];
 
@@ -217,44 +122,49 @@ static BRACKET: LazyLock<Regex> =
 
 /// Which release of an album it is: `(Deluxe Edition)`, `(2011 Remaster)`.
 static EDITION: LazyLock<Regex> = LazyLock::new(|| {
-    regex(r"(?i)\b(?:edition|deluxe|expanded|remaster(?:ed)?|reissue|anniversary)\b")
+    let edition = SONGS.edition.alternatives();
+    regex(&format!(r"(?i)\b(?:{edition})\b"))
 });
 
 /// An edition and nothing else: `Deluxe Edition`, `2011 Remaster`, but not `Night Ferry Remastered`
 static ONLY_EDITION: LazyLock<Regex> = LazyLock::new(|| {
-    regex(
-        r"(?i)^\W*(?:(?:\d+(?:st|nd|rd|th)?|anniversary|bonus|collector'?s|deluxe|digital|edition|expanded|limited|reissue|remaster(?:ed)?|special|super|tour|tracks?|version)\b\W*)+$",
-    )
+    let words = SONGS.edition_only.alternatives();
+    regex(&format!(
+        r"(?i)^\W*(?:(?:\d+(?:st|nd|rd|th)?|{words})\b\W*)+$"
+    ))
 });
 
 /// What the sound is, which is never part of a title: `[FLAC]`, `[16Bit-44.1kHz]`, `(320)`,
 /// `[5.1]`.
 static FORMAT: LazyLock<Regex> = LazyLock::new(|| {
-    regex(
-        r"(?i)^(?:[\s,._/@-]|flac|mp3|m4a|aac|alac|ape|wav|dsd\d*|lossless|hi-?res|upsampled|cbr|vbr|v0|320|web|vinyl|sacd|\d+cd|[57]\.1(?:\s?ch)?|\d+(?:\.\d)?\s?(?:kbps|bits?|khz)|\d{2,4}\s?k\b|\d{2}[-_]\d{2,3}(?:\.\d)?)+$",
-    )
+    let words = SONGS.format.alternatives();
+    regex(&format!(
+        r"(?i)^(?:[\s,._/@-]|{words}|dsd\d*|\d+cd|[57]\.1(?:\s?ch)?|\d+(?:\.\d)?\s?(?:kbps|bits?|khz)|\d{{2,4}}\s?k\b|\d{{2}}[-_]\d{{2,3}}(?:\.\d)?)+$",
+    ))
 });
 
 /// What an upload is and nothing about the song: `(Official Video)`, `[Lyrics]`, `(HD)`. Not
 /// `(Official Remix)` and `(Live Video)`, which say which recording it is.
 static UPLOAD: LazyLock<Regex> = LazyLock::new(|| {
-    regex(
-        r"(?i)^[\W_]*(?:(?:official|oficial|officiel|ufficiale|offizielles|(?:music[\s_]|musik)?v[ií]d[eé]o|(?:v[ií]d[eé]o)?clipe?|m[/⧸]?v|audio(?:[\s_]only)?|(?:with[\s_])?lyrics?|letra|visuali[sz]er|hd|hq|4k)(?:[\W_]+|$))+$",
-    )
+    let words = SONGS.upload.alternatives();
+    regex(&format!(r"(?i)^[\W_]*(?:(?:{words})(?:[\W_]+|$))+$"))
 });
 
 /// Which recording of a song it is: `Low Tide - Live`, `Low Tide - Radio Edit`.
 static VERSION: LazyLock<Regex> = LazyLock::new(|| {
-    regex(
-        r"(?i)^(?:live|acoustic|demo|instrumental|remaster(?:ed)?|reprise|unplugged|bonus|slowed|sped\s+up)\b|\b(?:live|mix|remix|remaster(?:ed)?|version|ver|edit|part \w+|pt\.? ?\d+)\.?$",
-    )
+    let first = SONGS.version_first.alternatives();
+    let last = SONGS.version_last.alternatives();
+    regex(&format!(
+        r"(?i)^(?:{first})\b|\b(?:{last}|part \w+|pt\.? ?\d+)\.?$"
+    ))
 });
 
 /// A version and nothing else, so that no song is called this: `Radio Edit`, `2011 Remaster`
 static ONLY_VERSION: LazyLock<Regex> = LazyLock::new(|| {
-    regex(
-        r"(?i)^(?:live\s(?:at|from)\s.+|(?:(?:\d{4}|acoustic|album|bonus|club|demo|edit|extended|instrumental|live|mix|mono|original|radio|remaster(?:ed)?|remix|reprise|single|slowed(?:\s*(?:\+|&|and)\s*reverb)?|sped\s+up|stereo|tiktok|track|unplugged|ver|version|part \w+|pt\.? ?\d+)(?:[\s.]+|$))+)$",
-    )
+    let words = SONGS.version_only.alternatives();
+    regex(&format!(
+        r"(?i)^(?:live\s(?:at|from)\s.+|(?:(?:\d{{4}}|slowed\s*(?:\+|&|and)\s*reverb|{words}|part \w+|pt\.? ?\d+)(?:[\s.]+|$))+)$",
+    ))
 });
 
 /// A movement behind its work: `Symphony No. 5 - I. Allegro`
@@ -269,8 +179,10 @@ static OF_FILM: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 /// Which recording of an album it is, behind its year: `Night Ferry (2017) (Live)`
-static RECORDING: LazyLock<Regex> =
-    LazyLock::new(|| regex(r"(?i)\b(?:acoustic|demos?|instrumental|live|mono|stereo)\b"));
+static RECORDING: LazyLock<Regex> = LazyLock::new(|| {
+    let recording = SONGS.recording.alternatives();
+    regex(&format!(r"(?i)\b(?:{recording})\b"))
+});
 
 /// Whether the text inside brackets is a year followed by a genre, such as `2017 Rock` or
 /// `2017 - Pop Rock`, rather than an edition (`2017 Remaster`) or recording (`2017 Live`).
@@ -583,7 +495,7 @@ impl Album {
                     let is_release =
                         (name.has_format || has_year_between) && !ONLY_VERSION.is_match(text);
                     let is_stored = DRAWER.is_match(&above)
-                        || SHELVES.contains(&&*above.to_lowercase())
+                        || SONGS.shelves.has(&above.to_lowercase())
                         || own == MANY
                         || is_in_front(path, file, &own);
                     reading.is_guess = !is_sure && !is_stored;
@@ -681,13 +593,14 @@ fn is_format_folder(text: &str) -> bool {
 
 /// The folders that can name the artist and the album, and whether the last one is an album.
 pub(super) fn named(path: &str, folders: Vec<Range<usize>>) -> (Vec<Range<usize>>, bool) {
-    let is_in = |folder: &Range<usize>, list: &[&str]| {
-        list.contains(&&*path[folder.clone()].trim().to_lowercase())
-    };
-    let root = folders.iter().rposition(|folder| is_in(folder, ROOTS));
+    let lower = |folder: &Range<usize>| path[folder.clone()].trim().to_lowercase();
+    let root = folders
+        .iter()
+        .rposition(|folder| SONGS.roots.has(&lower(folder)));
     // `/home/mara/`, `C:\Users\Mara\`
     let is_whole_path = path.starts_with('/') || path.as_bytes().get(1) == Some(&b':');
-    let has_home = |folder: &Range<usize>| is_whole_path && is_in(folder, &["home", "users"]);
+    let has_home =
+        |folder: &Range<usize>| is_whole_path && ["home", "users"].contains(&&*lower(folder));
     let of_user = if folders.first().is_some_and(has_home) {
         2
     } else {
@@ -698,7 +611,9 @@ pub(super) fn named(path: &str, folders: Vec<Range<usize>>) -> (Vec<Range<usize>
         .skip(root.map_or(of_user, |root| root + 1));
     // `FLAC/Harbor Lights/`, but not an album called `7.1/` or `24K/`
     let below = below.filter(|folder| !is_format_folder(&path[folder.clone()]));
-    let names: Vec<_> = below.skip_while(|folder| is_in(folder, SHELVES)).collect();
+    let names: Vec<_> = below
+        .skip_while(|folder| SONGS.shelves.has(&lower(folder)))
+        .collect();
     // `Harbor Lights/Albums/Night Ferry/`, `Harbor Lights/Singles/`
     let is_kind = |folder: &Range<usize>| KIND.is_match(path[folder.clone()].trim());
     let has_album = names.last().is_some_and(|folder| !is_kind(folder));
@@ -2241,6 +2156,8 @@ mod tests {
             ("Low Tide (Official Audio) [dQw4w9WgXcQ]", "Low Tide"),
             ("Low Tide (Clip Officiel)", "Low Tide"),
             ("Low Tide (Vídeo Oficial)", "Low Tide"),
+            ("Low Tide (Vídéo)", "Low Tide"),
+            ("Low Tide (Vídéoclip)", "Low Tide"),
             ("Low_Tide_(Official_Video)", "Low Tide"),
             ("Low Tide (With Lyrics)", "Low Tide"),
             ("1973 (Official Video)", "1973"),

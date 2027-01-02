@@ -1,0 +1,36 @@
+# What people add to the title of a video: `Official Trailer`, `Full Movie HD`. All in small
+# letters. src/pipeline/clues/clutter.rs looks for these only in the names of videos.
+
+# Words that say what a video is. Hardly any title ends with them.
+clear = [
+    "4k", "8k", "hd", "hq", "uhd", "fullhd", "videoclip", "official", "offical", "officiel",
+    "officielle", "offizieller", "offizielles", "oficial", "ufficiale", "resmi", "trailer",
+    "teaser", "kinotrailer", "fragman", "premiere", "colorized", "legendado", "subtitled",
+    "subtitles", "complet", "completa", "completo", "documental", "filmi", "онлайн", "реж",
+    "режиссер", "ролях", "смотреть", "трейлер", "予告編",
+]
+
+# Words that say so only beside a clearer one: `Comedy Movie HD`.
+beside = [
+    "audio", "clip", "video", "action", "adventure", "and", "animated", "animation",
+    "biography", "by", "cartoon", "chinese", "classic", "clean", "color", "comedy", "con",
+    "crime", "de", "deutsch", "digital", "documentary", "drama", "edition", "eng", "english",
+    "episode", "episodes", "español", "exclusive", "family", "feature", "fi", "film", "films",
+    "français", "free", "french", "from", "full", "german", "good", "greek", "high", "hindi",
+    "horror", "in", "italian", "italiano", "japanese", "korean", "latin", "length", "malayalam",
+    "movie", "movies", "music", "musical", "mystery", "new", "of", "omu", "on", "online",
+    "only", "original", "originale", "picture", "punjabi", "quality", "remastered", "retail",
+    "romance", "russian", "scene", "sci", "screen", "series", "short", "song", "spanish",
+    "special", "sub", "subs", "subtitle", "tamil", "telugu", "the", "thriller", "tv", "uk",
+    "us", "version", "war", "western", "with", "youtube", "в", "военная", "военный", "г", "год",
+    "детектив", "для", "драма", "и", "комедия", "короткометражный", "мелодрама", "мультфильм",
+    "на", "фильм", "художественный",
+]
+
+# Words that describe a film where a sentence or a quoted title has them beside it:
+# `Low Tide. Romantic comedy`, `Drama «Low Tide»`. Uploaders of Russian and Spanish films do
+# that.
+description = [
+    "военный", "военная", "детектив", "драма", "комедия", "короткометражный", "мелодрама",
+    "мультфильм", "фильм", "фильмы", "художественный", "cortometraje",
+]

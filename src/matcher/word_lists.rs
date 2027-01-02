@@ -41,9 +41,11 @@ impl Words {
         self.0.iter().map(String::as_str)
     }
 
-    /// The words for a regular expression: `season|saison`.
+    /// The words for a regular expression: `season|saison`. A space stands for one or more,
+    /// or underscores.
     pub fn alternatives(&self) -> String {
-        let words: Vec<_> = self.iter().map(regex::escape).collect();
+        let words = self.iter().map(regex::escape);
+        let words: Vec<_> = words.map(|word| word.replace(' ', r"[\s_]+")).collect();
         words.join("|")
     }
 }
