@@ -6,18 +6,7 @@
 
 use crate::matcher::span::{MatchSpan, Property};
 use crate::properties::episodes::letters;
-use crate::properties::title::is_generic_dir;
-
-/// Folders that hold several films. Their year is the first film's at best.
-const COLLECTIONS: &[&str] = &[
-    "anthology",
-    "collection",
-    "duology",
-    "quadrilogy",
-    "saga",
-    "tetralogy",
-    "trilogy",
-];
+use crate::properties::title::{FOLDERS, is_generic_dir};
 
 /// The folders of a path as byte ranges, outermost first.
 pub(crate) fn folders(input: &str) -> Vec<(usize, usize)> {
@@ -181,6 +170,6 @@ pub(crate) fn has_film_with_year(
         |m: &MatchSpan| m.property != Property::Year && folder.0 <= m.start && m.end <= folder.1;
     !before.is_empty()
         && !is_generic_dir(before)
-        && !COLLECTIONS.contains(&last_word.as_str())
+        && !FOLDERS.collections.has(&last_word)
         && (input[..year].ends_with(['(', '[']) || matches.iter().any(is_other))
 }

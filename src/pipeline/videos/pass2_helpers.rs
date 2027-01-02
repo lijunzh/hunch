@@ -9,6 +9,7 @@ use crate::hunch_result::Confidence;
 use crate::matcher::span::{MatchSpan, Property, Source};
 use crate::properties::episodes::numbered_film;
 use crate::properties::title;
+use crate::tokenizer::ENDINGS;
 
 use super::invariance;
 
@@ -198,9 +199,6 @@ fn can_be_two_titles(title: &str) -> bool {
     has_aka || has_two_scripts || title.contains(" - ")
 }
 
-/// Subtitle container extensions.
-const SUBTITLE_CONTAINERS: &[&str] = &["srt", "sub", "ass", "ssa", "idx", "sup", "vtt", "smi"];
-
 /// Properties that are meaningless for subtitle files.
 const SUBTITLE_STRIP_PROPERTIES: &[Property] = &[
     Property::VideoCodec,
@@ -250,9 +248,7 @@ pub(super) fn is_subtitle(matches: &[MatchSpan]) -> bool {
     matches.iter().any(|m| {
         m.property == Property::Container
             && m.is_extension
-            && SUBTITLE_CONTAINERS
-                .iter()
-                .any(|ext| m.value.eq_ignore_ascii_case(ext))
+            && ENDINGS.subtitles.has(&m.value.to_ascii_lowercase())
     })
 }
 

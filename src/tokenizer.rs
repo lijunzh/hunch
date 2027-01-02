@@ -13,6 +13,25 @@
 //! - Path separator handling (`/`, `\`)
 //! - File extension stripping
 
+use std::sync::LazyLock;
+
+use serde::Deserialize;
+
+use crate::matcher::word_lists::{self, Words};
+
+/// The lists in `src/words/endings.toml`, which says what each is for.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Endings {
+    pub(crate) known: Words,
+    also_known: Words,
+    pub(crate) subtitles: Words,
+    pub(crate) sound: Words,
+}
+
+pub(crate) static ENDINGS: LazyLock<Endings> =
+    LazyLock::new(|| word_lists::load(include_str!("words/endings.toml")));
+
 /// A single token extracted from the input string.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Token<'a> {
@@ -343,62 +362,7 @@ fn is_known_extension(ext: &str) -> bool {
         *dst = src.to_ascii_lowercase();
     }
     let lower = std::str::from_utf8(lower).unwrap_or(ext);
-    matches!(
-        lower,
-        "mkv"
-            | "mp4"
-            | "avi"
-            | "wmv"
-            | "flv"
-            | "mov"
-            | "webm"
-            | "ogm"
-            | "ogv"
-            | "ts"
-            | "m2ts"
-            | "m4v"
-            | "mpg"
-            | "mpeg"
-            | "mts"
-            | "vob"
-            | "divx"
-            | "3gp"
-            | "3g2"
-            | "asf"
-            | "rm"
-            | "rmvb"
-            | "mk3d"
-            | "srt"
-            | "sub"
-            | "ssa"
-            | "ass"
-            | "idx"
-            | "sup"
-            | "vtt"
-            | "smi"
-            | "nfo"
-            | "sfv"
-            | "txt"
-            | "jpg"
-            | "jpeg"
-            | "png"
-            | "nzb"
-            | "par"
-            | "par2"
-            | "iso"
-            | "img"
-            | "rar"
-            | "zip"
-            | "7z"
-            | "tar"
-            | "gz"
-            | "tgz"
-            | "bz2"
-            | "xz"
-            | "ace"
-            | "torrent"
-            | "strm"
-    ) || is_split_rar_volume(ext)
+    ENDINGS.known.has(lower) || ENDINGS.also_known.has(lower) || is_split_rar_volume(ext)
 }
 
 /// `r00`..`r99`: the numbered volumes of a split RAR archive.

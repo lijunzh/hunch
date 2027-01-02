@@ -35,7 +35,7 @@ use crate::pipeline::clues::zone_rules::{is_in_capitals, words_after_year, year_
 use crate::properties::extras::ending_after_tags;
 use crate::properties::subtitle_language::{language_ending, language_name};
 use crate::properties::title::is_theatrical_film_tag;
-use crate::tokenizer::TokenStream;
+use crate::tokenizer::{ENDINGS, TokenStream};
 use crate::zone_map::ZoneMap;
 use std::sync::LazyLock;
 use validation::{
@@ -173,16 +173,15 @@ fn streaming_subtitle_suffix(
     resolved: &[MatchSpan],
 ) -> Option<usize> {
     let prefix_end = filename.strip_prefix('[')?.find(']')? + 1;
-    if !matches!(
-        extension,
-        None | Some("srt" | "sub" | "ass" | "ssa" | "idx" | "smi" | "vtt" | "sup")
-    ) || !resolved.iter().any(|m| {
-        m.property == Property::StreamingService
-            && filename_start < m.start
-            && m.end <= filename_start + prefix_end
-    }) || !resolved
-        .iter()
-        .any(|m| m.property == Property::Episode && filename_start <= m.start)
+    if !extension.is_none_or(|ending| ENDINGS.subtitles.has(ending))
+        || !resolved.iter().any(|m| {
+            m.property == Property::StreamingService
+                && filename_start < m.start
+                && m.end <= filename_start + prefix_end
+        })
+        || !resolved
+            .iter()
+            .any(|m| m.property == Property::Episode && filename_start <= m.start)
         || resolved.iter().any(|m| {
             filename_start <= m.start
                 && matches!(

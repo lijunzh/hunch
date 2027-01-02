@@ -13,6 +13,7 @@ use regex::Regex;
 use crate::matcher::regex_utils::{BoundarySpec, CharClass, check_boundary};
 use crate::matcher::span::{MatchSpan, Property};
 use crate::matcher::word_lists::{self, Words};
+use crate::tokenizer::ENDINGS;
 use serde::Deserialize;
 use std::borrow::Cow;
 use std::collections::BTreeMap;
@@ -27,7 +28,11 @@ static ALPHA_BOUNDARY: BoundarySpec = BoundarySpec {
 /// A region may follow the language: `pt-BR`, `zh-Hans`, `es-419`. Flags such as
 /// `forced` are gone by now, see [`without_flags`].
 static SUB_LANG_EXT: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)\.(?P<all>(?P<lang>[a-z]{2,4})(?P<region>-(?:[a-z]{2}|hans|hant|latn|cyrl|419))?)\.(srt|sub|ass|ssa|idx|smi|vtt|sup)$").unwrap()
+    Regex::new(&format!(
+        r"(?i)\.(?P<all>(?P<lang>[a-z]{{2,4}})(?P<region>-(?:[a-z]{{2}}|hans|hant|latn|cyrl|419))?)\.(?:{})$",
+        ENDINGS.subtitles.alternatives()
+    ))
+    .unwrap()
 });
 
 /// SubForced / SUBFORCED
@@ -125,13 +130,7 @@ const FLAGS: &[&str] = &["forced", "foreign", "default", "sdh", "cc"];
 /// a release group, an episode's title, or for `cc` the Criterion edition.
 /// `hi` is a flag next to a language (hearing impaired), else it is Hindi.
 pub(crate) fn without_flags(input: &str) -> (Cow<'_, str>, Vec<&'static str>) {
-    let is_subtitle = |ext: &str| {
-        let ext = ext.to_lowercase();
-        matches!(
-            ext.as_str(),
-            "srt" | "sub" | "ass" | "ssa" | "idx" | "smi" | "vtt" | "sup"
-        )
-    };
+    let is_subtitle = |ext: &str| ENDINGS.subtitles.has(&ext.to_lowercase());
     let Some((stem, ext)) = input.rsplit_once('.').filter(|(_, ext)| is_subtitle(ext)) else {
         return (Cow::Borrowed(input), Vec::new());
     };

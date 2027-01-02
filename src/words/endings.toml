@@ -1,0 +1,23 @@
+# The endings of files, without the dot. All in small letters. Which files `--batch` looks at is
+# in src/main.rs.
+
+# Videos, subtitles, pictures and what lies beside them. What is no known ending stays part of
+# the name: the `2017` of `Night.Ferry.2017`.
+known = [
+    "mkv", "mp4", "avi", "wmv", "flv", "mov", "webm", "ogm", "ogv", "ts", "m2ts", "m4v", "mpg",
+    "mpeg", "mts", "vob", "divx", "3gp", "3g2", "asf", "rm", "rmvb", "mk3d", "srt", "sub",
+    "ssa", "ass", "idx", "sup", "vtt", "smi", "nfo", "txt", "jpg", "jpeg", "png", "nzb", "par",
+    "par2", "iso", "img", "rar", "zip", "7z",
+]
+
+# The same, but not taken off a folder's name or a title.
+also_known = ["sfv", "tar", "gz", "tgz", "bz2", "xz", "ace", "torrent", "strm"]
+
+# Subtitles. Each of them is also in `known`.
+subtitles = ["srt", "sub", "ass", "ssa", "idx", "sup", "vtt", "smi"]
+
+# Sound files. Not `mka` and `ac3`, which are more often the sound of a video beside them.
+sound = [
+    "aac", "aif", "aiff", "ape", "dff", "dsf", "flac", "m4a", "m4b", "mp3", "oga", "ogg",
+    "opus", "wav", "wma", "wv",
+]

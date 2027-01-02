@@ -37,9 +37,14 @@ impl Words {
     }
 
     /// The words, in the order of the file.
-    #[cfg(test)]
     pub fn iter(&self) -> impl Iterator<Item = &str> {
         self.0.iter().map(String::as_str)
+    }
+
+    /// The words for a regular expression: `season|saison`.
+    pub fn alternatives(&self) -> String {
+        let words: Vec<_> = self.iter().map(regex::escape).collect();
+        words.join("|")
     }
 }
 
@@ -71,8 +76,17 @@ mod tests {
             let text = std::fs::read_to_string(&path).unwrap();
             let lists: toml::Table = toml::from_str(&text).unwrap();
             for (name, list) in lists.iter().filter(|(name, _)| *name != "capitals") {
-                for word in list.as_array().into_iter().flatten() {
-                    let word = word.as_str().unwrap();
+                let words = list
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|w| w.as_str());
+                let keys = list
+                    .as_table()
+                    .into_iter()
+                    .flatten()
+                    .map(|(key, _)| key.as_str());
+                for word in words.chain(keys) {
                     assert_eq!(word, word.to_lowercase(), "{name} in {}", path.display());
                 }
             }

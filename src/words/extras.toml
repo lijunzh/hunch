@@ -1,0 +1,58 @@
+# The words for extras of a film or show, with the kind that hunch gives. The names are
+# Jellyfin's (`Emby.Naming/Common/NamingOptions.cs`), and a few that collections use. All in
+# small letters.
+
+# Folders that only hold extras: `Film (2017)/Featurettes/On the Set.mkv`.
+[folders]
+trailers = "Trailer"
+trailer = "Trailer"
+"behind the scenes" = "Behind the Scenes"
+"deleted scenes" = "Deleted Scene"
+featurettes = "Featurette"
+featurette = "Featurette"
+extras = "Extras"
+extra = "Extras"
+bonus = "Extras"
+"特典映像" = "Extras"
+"映像特典" = "Extras"
+"特典" = "Extras"
+
+# Also names of collections (`/media/shorts/Film.mkv`), so the folder above has to name a film.
+[folders_in_film]
+interviews = "Interview"
+scenes = "Scene"
+shorts = "Short"
+clips = "Clip"
+other = "Extras"
+
+# Endings of a file: `Film (2017)-trailer.mkv`. `movieclip` is what `clutter.rs` writes behind
+# the title of a video.
+[endings]
+trailer = "Trailer"
+behindthescenes = "Behind the Scenes"
+deletedscene = "Deleted Scene"
+deletedscenes = "Deleted Scene"
+featurette = "Featurette"
+movieclip = "Clip"
+
+# These can also end a title (`A Crime-scene`) or be a release group. They only count in the
+# folder of a film or after a year or an episode, and not behind tags.
+[endings_in_film]
+interview = "Interview"
+deleted = "Deleted Scene"
+scene = "Scene"
+short = "Short"
+clip = "Clip"
+extra = "Extras"
+other = "Extras"
+
+# What the words after a film's year can say: `Film (2017) - Trailer`.
+[phrases]
+trailer = "Trailer"
+trailers = "Trailer"
+featurette = "Featurette"
+"behind the scenes" = "Behind the Scenes"
+"making of" = "Behind the Scenes"
+"deleted scene" = "Deleted Scene"
+"deleted scenes" = "Deleted Scene"
+interview = "Interview"
