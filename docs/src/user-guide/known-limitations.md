@@ -83,6 +83,39 @@ These differences are on purpose, so they don't count as wrong above:
 | `mpeg4-AVC` | `video_profile` | Advanced Video Codec High Definition | (none) | AVC is the H.264 codec name, not the AVCHD camcorder format (#237) |
 | `Star Wars: Episode IV - A New Hope (2004)`, `Show Name - Other Name - 02`, `Justin Timberlake - MTV Video Music Awards 2013` | `title`, `alternative_title` | Title ends at the dash; the rest is an alternative title | The whole name is the title | Before an episode, date or year, the text after a dash is nearly always part of the name (`Demon Slayer - Kimetsu no Yaiba - S01E01`), and the short title finds the wrong work in a lookup. A single dash before a tag is kept for the same reason, which guessit's suite counts as wrong in a few more cases |
 
+## Trade-offs
+
+A change that repairs many names can make a few others worse. These read worse now than in an
+earlier version, and we know it. If one of them matters to you, please
+[tell us](https://github.com/lijunzh/hunch/issues/new?template=failed_parse.yml).
+
+| Since | Name | Before | Now | What helps |
+|---|---|---|---|---|
+| 2.14.0 | `Terminal 12.mkv` | The film "Terminal 12" | Episode 12 of "Terminal" | `--type movie`, a year |
+| 2.14.0 | `[Group] The 12 Lanterns [1080p].mkv` | The film "The 12 Lanterns" | Episode 12 of "The" | `--type movie` |
+| 2.14.0 | `The.Old.German.2017.1080p.mkv` | "The Old German" | "The Old", in German | |
+| 2.14.0 | `Harbor.Cam.2017.1080p.WEB-DL.mkv` | "Harbor Cam" | "Harbor", source Camera and Web | |
+| 2.14.0 | `Night.Harbor.3D.2017.1080p.BluRay.mkv` | "Night Harbor", 3D | "Night Harbor 3D" | |
+| 2.14.0 | `Night Harbor Final.mkv`, `… Special.mkv` | "Night Harbor" | "Night Harbor Final" | |
+| 2.14.0 | `Night Harbor (English) BR.mkv` | "Night Harbor", in English | "Night Harbor (English) BR" | |
+| 2.14.0 | `netflix-Night Harbor_S01E02_Low Tide.mkv` | "Night Harbor" | "netflix-Night Harbor" | |
+| 2.14.0 | `Night.Harbor.03.Low.Tide.2005.720p.mkv`, `Night.Harbor.(2011).Part.02.HDTV.mkv` | Episodes 3 and 2 | Films | `--type episode` |
+| 2.15.0 | `Harbor aka Night Ferry (1976).mkv` | "Harbor aka Night Ferry" | "Harbor", with "Night Ferry" as `alternative_title` | |
+| 2.15.0 | `Harbor Lights - 1917 (Original Motion Picture Soundtrack)/01 - Low Tide.flac` | The artist "Harbor Lights" | The album "Harbor Lights" from 1917, no artist | |
+| 2.16.0 | `Mara Quill Night Ferry [FLAC] 2017/Mara Quill - Night Ferry - 01 - Low Tide.flac` | The artist, but a wrong album and title | The album, title and track, but no artist | |
+| 2.16.0 | `Harbor Lights/Live at Pier 2017 - 2018/01 - Low Tide.flac` | "Live at Pier 2017" from 2018 | "Live at Pier 2017 - 2018", no year | |
+| 2.16.1 | `3 (Tamil) - Night Ferry.mp4` | "Night Ferry" as `alternative_title` | Only "3", in Tamil | `--type music` |
+| 2.16.3 | `01-mara_quill_(feat_joe_marlow)-tide.mp3` | "mara quill (feat joe marlow)-tide" | "mara quill (feat joe marlow)" | |
+| 2.16.3 | `Mara Quill - Low Tide (Harbor Mashup)-Dirty.mp3` | "Low Tide (Harbor Mashup)-Dirty" | "Low Tide (Harbor Mashup)" | |
+| 2.16.3 | `Dark.Harbor.1986-Quill.528p.mkv` | The release group "Quill" | `528p`, no group | |
+| 2.16.3 | `Night Ferry (2017)/Subs/17_Indonesian.srt`, read with `--batch` | "Night Ferry", as episode 17 | The film "17 Indonesian" | |
+
+The names are made up, but each stands for a form that real names have, most of them
+rare. Losses that we have seen only in made-up names are in the
+[changelog](https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md), under "Trade-offs".
+These are the losses we know of; the list begins with
+2.13.0.
+
 ## What hunch can't read
 
 Some names can't be read reliably by a deterministic, offline parser that sees

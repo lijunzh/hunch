@@ -11,6 +11,7 @@ Releasing (patch or minor):
      dates the "[Unreleased]" entries below (or lists commits since the last
      tag when it's empty) and opens a release/vX.Y.Z PR.
   2. Contributors don't write changelog lines: add theirs on that branch.
+     Names that read worse than in the last release go under "### Trade-offs".
   3. Merge the PR. "Tag Release" tags it and publishes crates.io, the GitHub
      binaries and Homebrew.
 By hand (majors, or a GPG-signed tag): bump Cargo.toml, move "[Unreleased]"
@@ -59,6 +60,24 @@ Each file in a pack keeps its own episode, and with `--batch` a film's numbered 
   is season 2, and `Dark_Harbor_Episode_6.mkv` episode 6.
 - DVD segments such as `VTS_01_2.VOB` now keep the film or episode identified by their folder in batch parsing (#588).
 
+### Trade-offs
+
+Names that 2.16.2 read better. The full list is on the page
+[Accuracy and Limitations](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#trade-offs).
+
+- A song whose name is one word behind a bracket and a dash loses it:
+  `01-mara_quill_(feat_joe_marlow)-tide.mp3` was "mara quill (feat joe marlow)-tide" and is
+  "mara quill (feat joe marlow)". `Low Tide (Harbor Mashup)-Dirty.mp3` loses "-Dirty".
+- A release group between the year and an unusual height is lost: `Dark.Harbor.1986-Quill.528p.mkv`
+  has `screen_size` "528p" and no `release_group`, as names with `720p` there already did.
+- With `--batch`, a film's numbered subtitles in a language that hunch doesn't know have the file's
+  name as title: `Subs/17_Indonesian.srt` is "17 Indonesian". The title was the film's, but as
+  an episode 17.
+- Seen only in made-up names: `[1080P][Spider-Man][Uncut][01].mkv` has the group "Spider-Man" and the
+  title "Uncut"; `Dark_Harbor_Episode_4_The_Boat_1977.mkv` is an episode instead of a film; with
+  `--batch`, `Dark Harbor 05 (2017).mkv` beside `Dark Harbor 06 (2018).mkv` is a film; a date that only
+  the folder has is lost if the file has a year or an episode of its own.
+
 ## [2.16.2] - 2026-12-29
 
 A site's address is left out of song titles, iQIYI, WeTV and Youku are read as streaming services, and `25.fps` and `HFR` as frame rates. Also better at names of albums.
@@ -79,6 +98,11 @@ A site's address is left out of song titles, iQIYI, WeTV and Youku are read as s
 - A frame rate with a dot in front of `fps`, such as `25.fps`, is now read. It stayed in the title,
   or `fps` became the release group.
 - `HFR` beside other tags is now read as `other: High Frame Rate`, as in guessit.
+
+### Trade-offs
+
+- Seen only in made-up names: an episode's number right in front of `.90.fps` or `.00.fps` is taken
+  for a part of the frame rate, as in `Night.Ferry.01.90.fps.mkv`.
 
 ## [2.16.1] - 2026-12-28
 
@@ -105,6 +129,14 @@ More languages are read, such as Telugu and Tamil, `BDRemux` in one word is a re
   the source `Ultra HD Blu-ray`. They were read as a plain Blu-ray, or not at all.
 - The languages in `Sub (Rus Eng)`, with a space in front of the bracket, are now those of the
   subtitles. They were read as audio languages.
+
+### Trade-offs
+
+- A video of a song loses its `alternative_title` if a language that is new in this version stands in
+  brackets in front of the dash: `3 (Tamil) - Night Ferry.mp4` has the title "3" and the language
+  Tamil, and no longer "Night Ferry" as second title. With `--type music` the title is "Night Ferry".
+- Seen only in made-up names: `Jap` as a word of a title cuts it, as in `Night Ferry - Jap Harbor.mkv`;
+  `01, 99 Red Boats.flac` has no track; `[OP][15].mkv` is an extra and no episode.
 
 ## [2.16.0] - 2026-12-28
 
@@ -143,6 +175,15 @@ A site's address no longer sets the language, `cc` in a subtitle's name is no lo
 - The ending of a site's address is no tag: `www.Harbor.fr - Night Ferry (2017) 1080p.mkv` is
   no longer French, and `.es`, `.lc` and `.tc` give no audio profile or subtitles. Wrong
   for `.fr` since 2.14.0.
+
+### Trade-offs
+
+- Songs in a folder such as `Mara Quill Night Ferry [FLAC] 2017/` have the right album, title and track
+  now, but lose the artist, because the folder's name doesn't say where it ends.
+- An album's name that ends in a year and its year of release look like a range of years:
+  `Harbor Lights/Live at Pier 2017 - 2018/` is the album "Live at Pier 2017 - 2018" and has no year.
+- Seen only in made-up names: an album that is called like a usual bit rate or depth and rate (`96k`,
+  `24_48`) is skipped; what stands behind `(...)` in an album's folder is cut.
 
 ## [2.15.0] - 2026-12-27
 
@@ -266,6 +307,15 @@ Reads albums by name as music, and titles of songs from YouTube, extras of anime
   read films and shows. They were announced for 2.14.0 only. Nothing changes for films and
   shows without them.
 
+### Trade-offs
+
+Besides the albums called like a year, above:
+
+- A title that has "aka" in it by its official name is split: `Harbor aka Night Ferry (1976).mkv` has
+  the title "Harbor" and "Night Ferry" as `alternative_title`.
+- Seen only in made-up names: a song such as `12 (Reprise).mp3` in an album's folder has no track;
+  `Dark Harbor 1917 Staffel 1.mkv` loses "1917" from its title.
+
 ## [2.14.0] - 2026-12-25
 
 Tells titles from tags in a new way, which reads more real films and shows right. `--type` now takes `movie` and `episode`, too.
@@ -321,6 +371,19 @@ Tells titles from tags in a new way, which reads more real films and shows right
 - `x264` and `x265` no longer give a false aspect ratio after a number,
   as in `Dark Harbor 205 x264-GRP.mkv`.
 
+### Trade-offs
+
+Besides what the new way of reading makes worse, above:
+
+- A title that ends in a word that is also a source, a format or an edition loses it:
+  `Harbor.Cam.2017.1080p.WEB-DL.mkv` is "Harbor", `Harbor Uncut S01E02.mkv` too.
+- `3D` in front of a year, `Final` and `Special` at the end of a name without a year, `(English)` in front of
+  other words and `netflix-` in front of a name stay in the title.
+- An episode with a bare number or `Part.02` beside a year is a film: `Night.Harbor.03.Low.Tide.2005.720p.mkv`,
+  `Night.Harbor.(2011).Part.02.HDTV.mkv`. With `--type episode` both are episodes.
+- Seen only in made-up names: a bare `1080` or `2160` in front of the codec stays in the title of a film
+  without a year, as in `Night Ferry 1080 x265.mkv`.
+
 ## [2.13.0] - 2026-12-25
 
 Reads audiobooks, podcasts, music videos and sport if you say what they are, with `--type` or `hunch_as`. Without a type, only a few titles change.
@@ -345,6 +408,11 @@ Reads audiobooks, podcasts, music videos and sport if you say what they are, wit
 - **Film titles that end in "Episode"** keep their year: `The Quiet Episode
   2012 1080p.mkv` was episode 2012 of "The Quiet". A number from 1920 to 2039
   behind "Episode" is a year, unless a season or an episode range is given.
+
+### Trade-offs
+
+- Seen only in made-up names: without a season, an episode whose number looks like a year is a film, as in
+  `Dark Harbor - Episode 2012.mkv`.
 
 ## [2.12.0] - 2026-12-25
 
