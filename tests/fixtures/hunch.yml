@@ -6803,3 +6803,82 @@
 : title: Dark Harbor
   episode: 1
   type: episode
+
+# A release group repeated in front of the file name (#587).
+
+? Night.Ferry.2017.German.720p.WEB.x264-QUiLL/quill-nightferry2017-720p.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: QUiLL
+  type: movie
+
+? Night.Ferry.Low.Tide.GERMAN.DOKU.XviD-QUiLL/quill-nightferry.avi
+: title: Night Ferry Low Tide
+  release_group: QUiLL
+  type: movie
+
+? Dark.Harbor.S04E06.Fog.GERMAN.HDTVRip.XviD-QLL/qll-darkharbor-s04e06-xvid.avi
+: title: Dark Harbor
+  season: 4
+  episode: 6
+  episode_title: Fog
+  release_group: QLL
+  type: episode
+
+? Dark.Harbor.Tales.S02E05.German.HDTVRip.x264-QUiLL/quill-dark.harbor.tales.s02e05-480p.mkv
+: title: Dark Harbor Tales
+  season: 2
+  episode: 5
+  release_group: QUiLL
+  type: episode
+
+? Night.Ferry.Low.Tide.2017.1080p.WEB.H264-QUiLL/quill-night.ferry.low.tide.2017.1080p.web.h264.mkv
+: title: Night Ferry Low Tide
+  year: 2017
+  release_group: QUiLL
+  type: movie
+
+? Night.Ferry.2017.720p.WEB.x264-QLL/qll-nf-720p.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: QLL
+  type: movie
+
+? Quill-Boat.2017.720p.BluRay.x264-QUiLL/quill-boat.2017.720p.bluray.x264-quill.mkv
+: title: Quill-Boat
+  year: 2017
+  release_group: quill
+  type: movie
+
+? Night.Ferry.Collection.720p.BluRay.x264-QUiLL/quill-return.of.the.night.ferry.2017.720p.mkv
+: title: return of the night ferry
+  year: 2017
+  release_group: QUiLL
+  type: movie
+
+? Night.Ferry.2017.German.720p.WEB.x264-QUiLL[xyz]/quill-nightferry2017-720p.mkv
+: title: Night Ferry
+  year: 2017
+  release_group: QUiLL[xyz]
+  type: movie
+
+? Night.Ferry.2017.German.720p.WEB.x264-XYZ/quill-nightferry2017-720p.mkv
+: title: quill-nightferry2017
+  year: 2017
+  release_group: XYZ
+  type: movie
+
+# The release prefix can precede the show's initials rather than its title.
+? Dark.Harbor.S01E02.720p.WEB.x264-QLL/qll-dh.s01e02.720p.mkv
+: title: Dark Harbor
+  season: 1
+  episode: 2
+  release_group: QLL
+  type: episode
+
+? Dark.Harbor.Tales.S01E02.720p.WEB.x264-QLL/qll-dht.s01e02.mkv
+: title: Dark Harbor Tales
+  season: 1
+  episode: 2
+  release_group: QLL
+  type: episode
