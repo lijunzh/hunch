@@ -5,64 +5,34 @@
 //! first tag.
 
 use std::ops::Range;
+use std::sync::LazyLock;
+
+use serde::Deserialize;
 
 use super::{has_season_below, is_marker, log};
 use crate::matcher::span::{MatchSpan, Property};
+use crate::matcher::word_lists::{self, Words};
 use crate::pipeline::clues::folder_years::{folders, has_film_with_year};
 use crate::pipeline::clues::zone_rules::is_in_capitals;
 use crate::properties::episodes::words as lower_words;
 use crate::properties::title::{DASHES, is_generic_dir, title_of_folders, words_follow_bracket};
 
-/// Tags that are more often words where a title can have them.
-#[rustfmt::skip]
-const WORDS: &[&str] = &[
-    "alternative", "amazon", "anniversary", "cat", "chinese", "collector", "collectors", "dan",
-    "deluxe", "dutch", "english", "es", "extra", "fin", "final", "francais", "francaise",
-    "français", "française", "greek", "hin", "hou", "italian", "italiano",
-    "japanese", "lame", "md", "menu", "nor", "opus", "pal", "pilot", "polish", "por", "premiere",
-    "proof", "rev", "rom", "spa", "special", "sup", "tha", "tv", "ultimate", "ultra", "und", "vie", "web",
-];
+/// The lists in `src/words/titles.toml`, which says what each is for.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Titles {
+    words: Words,
+    in_the_middle: Words,
+    whole_titles: Words,
+    capitals: Words,
+    articles: Words,
+    lead_on: Words,
+    fillers: Words,
+    packs: Words,
+}
 
-/// Tags that are words if more of the title follows: `Night 3D Harbor`.
-const IN_THE_MIDDLE: &[&str] = &[
-    "3d", "cam", "complete", "custom", "hulu", "jap", "mono", "stereo", "viki", "xxx",
-];
-
-/// Sources and codecs that are ordinary words, or short for one. They can be a
-/// whole title: `Cam (2017)`.
-const SOFT: &[&str] = &["cam", "sd", "ts", "vhs"];
-
-/// Words that titles write in capitals, too: `Harbor DC Heroes`.
-const CAPITALS: &[&str] = &["DC", "MD", "OP", "TV", "XXX"];
-
-/// Words that need another: what follows `The` or `my` is title.
-const ARTICLES: &[&str] = &["a", "an", "la", "le", "my", "the"];
-
-/// Words that need another if a year or an episode ends the title behind it:
-/// `Lost in the Amazon (2017)`, `Harbor in HD S01E05`.
-const LEAD_ON: &[&str] = &["&", "and", "in"];
-
-/// Words that belong to the tag before them: `GERMAN Dubbed`, `French Version`,
-/// `FRENCH.AD` with an audio description.
-#[rustfmt::skip]
-const FILLERS: &[&str] = &[
-    "ad", "audio", "audios", "cut", "dub", "dubbed", "edition", "ml", "real", "release", "retail", "sub", "subbed",
-    "season", "subs", "synced", "version",
-];
-
-/// What a pack can be: `Complete Night Ferry Collection`.
-const PACKS: &[&str] = &[
-    "box",
-    "boxset",
-    "collection",
-    "miniseries",
-    "pack",
-    "saga",
-    "season",
-    "seasons",
-    "series",
-    "trilogy",
-];
+static TITLES: LazyLock<Titles> =
+    LazyLock::new(|| word_lists::load(include_str!("../../../words/titles.toml")));
 
 /// How sure a match says that the title is over.
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -80,7 +50,7 @@ pub(super) enum Strength {
 pub(super) fn strength(input: &str, m: &MatchSpan) -> Strength {
     use Property::*;
     let text = input.get(m.start..m.end).unwrap_or_default().to_lowercase();
-    let is_word = WORDS.contains(&text.as_str());
+    let is_word = TITLES.words.has(&text);
     match m.property {
         Other if ["remux", "repack", "rerip"].contains(&text.as_str()) => Strength::Clear,
         Season | Episode | Date | EpisodeCount => Strength::Clear,
@@ -89,7 +59,7 @@ pub(super) fn strength(input: &str, m: &MatchSpan) -> Strength {
         AudioProfile if text.len() > 3 => Strength::Clear,
         VideoCodec | AudioCodec | ScreenSize | Source | FrameRate | ColorDepth | Crc | Uuid
         | ImdbId | TmdbId | TvdbId | Size | Cd | CdCount
-            if !is_word && !SOFT.contains(&text.as_str()) =>
+            if !is_word && !TITLES.whole_titles.has(&text) =>
         {
             Strength::Clear
         }
@@ -142,8 +112,7 @@ pub(super) fn has_words(text: &str) -> bool {
         let number = word.strip_prefix(['v', 'V']).unwrap_or_default();
         number.len() == 1 && number.starts_with(|c: char| c.is_ascii_digit())
     };
-    let is_filler =
-        |word: &str| is_version(word) || FILLERS.iter().any(|f| word.eq_ignore_ascii_case(f));
+    let is_filler = |word: &str| is_version(word) || TITLES.fillers.has(&word.to_ascii_lowercase());
     let mut words = text
         .split(|c: char| !c.is_alphanumeric())
         .filter(|w| !w.is_empty());
@@ -358,7 +327,7 @@ impl Region<'_> {
         }
         // `Complete Night Ferry Collection`, `Night Ferry The Complete Series`,
         // `Night Ferry Complete Second Season`, `Night.Ferry.The.Complete.Season.1`
-        let is_pack = |word: &String| PACKS.contains(&word.as_str());
+        let is_pack = |word: &String| TITLES.packs.has(word);
         let behind = lower_words(self.after(m));
         let next = lower_words(&self.input[m.end..self.name.end.max(m.end)]);
         let is_of_pack = next.first().is_some_and(is_pack)
@@ -405,7 +374,7 @@ impl Region<'_> {
         let is_marked = self.is_marked();
         if !touches_end {
             let text = self.text(m).to_lowercase();
-            let is_in_the_middle = IN_THE_MIDDLE.contains(&text.as_str());
+            let is_in_the_middle = TITLES.in_the_middle.has(&text);
             let is_usual = match m.property {
                 // `Night French Ferry`, but not `Night Ferry Ita by GRP`
                 Language => is_word || is_in_the_middle || text.len() > 3,
@@ -561,11 +530,11 @@ impl Region<'_> {
             .unwrap_or_default();
         let lower = word.to_lowercase();
         let is_article =
-            ARTICLES.contains(&lower.as_str()) || lower.ends_with("'s") || lower.ends_with("’s");
+            TITLES.articles.has(&lower) || lower.ends_with("'s") || lower.ends_with("’s");
         // `Plan.A.German.DL`, `Let.Them.In.EXTENDED.2017`
         let is_letter = touches_end && self.ended_by == End::Tag && ["a", "an"].contains(&&*lower);
         match self.ended_by {
-            End::Marker => is_article || LEAD_ON.contains(&&*lower),
+            End::Marker => is_article || TITLES.lead_on.has(&lower),
             _ => is_article && !is_letter && !stands_out,
         }
     }
@@ -682,7 +651,7 @@ impl Region<'_> {
     fn stands_out(&self, m: &MatchSpan, is_first: bool) -> bool {
         let text = self.text(m);
         // `Night.Ferry.XXX.2017`, but not `Site.24.03.15.Low.Tide.XXX.Group`
-        let is_usual = CAPITALS.contains(&text) && (text != "XXX" || self.place == Place::Front);
+        let is_usual = TITLES.capitals.has(text) && (text != "XXX" || self.place == Place::Front);
         if !is_in_capitals(text) || m.property == Property::Part || is_usual {
             return false;
         }

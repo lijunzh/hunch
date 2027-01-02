@@ -150,8 +150,9 @@ youku = "Youku"
 Then add a name with it to `tests/fixtures/hunch.yml`, and one in which the word means
 something else. `cargo test` finds a misspelled key.
 
-One list is still in Rust. If titles use the word, too, such as `Deluxe`, add it to `WORDS`
-in `src/pipeline/reading/films/words.rs` as well.
+If titles use the word, too, such as `Deluxe`, add it to `words` in `src/words/titles.toml`
+as well. The other files in `src/words/` have lists for single steps, such as words that are
+no release group. Each list says what it is for.
 
 ## Adding a Property
 

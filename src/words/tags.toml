@@ -1,0 +1,9 @@
+# Tags that are never a word of a title, for steps that look at a word alone. Kept short: a
+# word that titles use would cut them. "opus" is left out: `Something.Opus.2025`. All in
+# small letters.
+never_in_title = [
+    "x264", "x265", "h264", "h265", "hevc", "xvid", "divx", "av1", "avc", "vp9", "aac", "ac3",
+    "dts", "flac", "truehd", "atmos", "eac3", "pcm", "bluray", "bdrip", "brrip", "dvdrip",
+    "webrip", "hdrip", "hdtv", "pdtv", "sdtv", "dsr", "dvdscr", "hddvd", "dvd", "dvdr", "bd",
+    "web-dl", "web-rip", "pal", "ntsc", "secam", "remux", "repack", "proper",
+]

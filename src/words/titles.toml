@@ -1,0 +1,46 @@
+# Which words that could be tags are words of a title.
+#
+# A rule in src/rules/ says what a word means as a tag. If titles use the word, too, such as
+# `Deluxe`, it also goes in here. src/pipeline/reading/films/words.rs then looks at what
+# stands around it. All words in small letters, except under `capitals`.
+
+# Tags that are more often words where a title can have them.
+words = [
+    "alternative", "amazon", "anniversary", "cat", "chinese", "collector", "collectors", "dan",
+    "deluxe", "dutch", "english", "es", "extra", "fin", "final", "francais", "francaise",
+    "français", "française", "greek", "hin", "hou", "italian", "italiano", "japanese", "lame",
+    "md", "menu", "nor", "opus", "pal", "pilot", "polish", "por", "premiere", "proof", "rev",
+    "rom", "spa", "special", "sup", "tha", "tv", "ultimate", "ultra", "und", "vie", "web",
+]
+
+# Tags that are words if more of the title follows: `Night 3D Harbor`.
+in_the_middle = [
+    "3d", "cam", "complete", "custom", "hulu", "jap", "mono", "stereo", "viki", "xxx",
+]
+
+# Sources and codecs that are ordinary words, or short for one. They can be a whole title:
+# `Cam (2017)`.
+whole_titles = ["cam", "sd", "ts", "vhs"]
+
+# Words that titles write in capitals, too: `Harbor DC Heroes`.
+capitals = ["DC", "MD", "OP", "TV", "XXX"]
+
+# Words that need another: what follows `The` or `my` is title.
+articles = ["a", "an", "la", "le", "my", "the"]
+
+# Words that need another if a year or an episode ends the title behind it:
+# `Lost in the Amazon (2017)`, `Harbor in HD S01E05`.
+lead_on = ["&", "and", "in"]
+
+# Words that belong to the tag before them: `GERMAN Dubbed`, `French Version`, `FRENCH.AD`
+# with an audio description.
+fillers = [
+    "ad", "audio", "audios", "cut", "dub", "dubbed", "edition", "ml", "real", "release",
+    "retail", "sub", "subbed", "season", "subs", "synced", "version",
+]
+
+# What a pack can be: `Complete Night Ferry Collection`.
+packs = [
+    "box", "boxset", "collection", "miniseries", "pack", "saga", "season", "seasons", "series",
+    "trilogy",
+]

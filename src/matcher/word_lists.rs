@@ -60,6 +60,25 @@ mod tests {
         assert!(!lists.folders.has("TV"));
     }
 
+    /// The steps look for small letters, except in a list of capitals.
+    #[test]
+    fn words_are_in_small_letters() {
+        for file in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src/words")).unwrap() {
+            let path = file.unwrap().path();
+            if path.extension().is_none_or(|ending| ending != "toml") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).unwrap();
+            let lists: toml::Table = toml::from_str(&text).unwrap();
+            for (name, list) in lists.iter().filter(|(name, _)| *name != "capitals") {
+                for word in list.as_array().into_iter().flatten() {
+                    let word = word.as_str().unwrap();
+                    assert_eq!(word, word.to_lowercase(), "{name} in {}", path.display());
+                }
+            }
+        }
+    }
+
     #[test]
     fn mistakes_in_a_list_are_errors() {
         for (text, error) in [

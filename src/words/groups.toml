@@ -1,0 +1,20 @@
+# Words at the end of a name that are no release group. All in small letters.
+
+# Never the name of a group: the endings of files, which no rule finds in the middle of a
+# name, and words about subtitles. Tags needn't be here, because what a rule in src/rules/
+# finds is never taken for a group.
+no_group = [
+    "mkv", "mp4", "avi", "wmv", "flv", "mov", "webm", "ogm", "srt", "sub", "subs", "idx", "nfo",
+    "iso", "par", "par2", "fansub", "fansubbed", "fastsub", "multisubs", "multi subs",
+    "multi sub", "subtitle", "subtitles", "subforced", "noreleasegroup", "dublado", "legendas",
+    "legendado", "subtitulado",
+]
+
+# What can stand behind the group, with a dot in front: `-GRP.HebSubs`, `-GRP.sample`.
+behind_group = [
+    "dual", "audio", "dublado", "legendas", "legendado", "subtitulado", "hebsubs", "nlsubs",
+    "swesub", "subbed", "dubbed", "sample", "proof", "proper", "repack", "real", "internal",
+    "hardcoded", "eng", "fre", "fra", "spa", "ger", "deu", "ita", "jpn", "kor", "rus", "por",
+    "ara", "hin", "chi", "hun", "multi", "vff", "vost", "vostfr", "truefrench", "flemish",
+    "cze", "pol", "swe", "nor", "dan", "fin", "espanol", "esp",
+]
