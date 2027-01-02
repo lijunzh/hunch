@@ -1,4 +1,5 @@
-# The endings of files, without the dot. All in small letters.
+# The endings of files, without the dot. All in small letters. Which files `--batch` looks at is
+# in src/main.rs.
 
 # Videos, subtitles, pictures and what lies beside them. What is no known ending stays part of
 # the name: the `2017` of `Night.Ferry.2017`.

@@ -1,8 +1,9 @@
 # The words for seasons and episodes, and for other things that numbers count. All in small
-# letters.
+# letters. A few steps still have words for a season of their own: episode_count.rs,
+# clutter.rs, named/folders.rs and title/secondary.rs.
 
-# `Season 2`, `Saison 1-3`, `Temporada/`. These are read in every form that hunch knows: runs
-# and lists of seasons, Roman numbers, folders.
+# `Season 2`, `Saison 1-3`, `Temporada/`: runs and lists of seasons, Roman numbers, and what is
+# cut from a title.
 season = ["season", "saison", "temporada", "stagione"]
 
 # More words for a season, only with a number behind them: `Staffel 2`.
