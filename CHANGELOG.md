@@ -62,8 +62,8 @@ Each file in a pack keeps its own episode, and with `--batch` a film's numbered 
 
 ### Trade-offs
 
-Names that 2.16.2 read better. The losses that real names show, in this and earlier versions, are
-in a table under [Trade-offs](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#trade-offs)
+Names that 2.16.2 read better. The main losses that real names show, in this and earlier versions,
+are in tables under [Trade-offs](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#trade-offs)
 in the manual.
 
 - A song whose own name is one word behind a bracket and a dash loses it:
@@ -387,9 +387,11 @@ Besides what the new way of reading makes worse, above. How often real names sho
 
 - A title's last word is cut in more places if it can also be a tag: `Harbor.Cam.2017.1080p.WEB-DL.mkv`,
   `Harbor Uncut S01E02.mkv` and `Harbor Pal.mkv` are "Harbor".
-- `3D`, and `Final` and `Special` at the end of a name without a year, stay in the title, and so do
-  `(English)` in front of other words and `netflix-` in front of a name.
-- An episode's bare number in the middle of a name, or `Part.02`, no longer makes an episode:
+- More words stay in the title: `3D`; a language in front of other words, as in `Night Harbor (English) BR.mkv`;
+  `netflix-` in front of a name, which also loses its `streaming_service`; and `Final` and `Special` at
+  the end of a name without a year, which is a film now and no extra.
+- An episode's bare number with more words right behind it, without a dash, no longer makes an
+  episode, nor does `Part.02`:
   `Night.Harbor.13.Low.Tide.mkv` and `Night.Harbor.(2011).Part.02.HDTV.mkv` are films. With
   `--type episode` both are episodes.
 - `Night Harbor FINAL 2021.mkv` was a film and is an extra, and `Night Harbor (Complete).mkv` is an
@@ -499,7 +501,7 @@ Reads songs in folders as music, finds the titles of YouTube videos, and marks t
 
 ### Trade-offs
 
-- A film whose name begins with a number of two digits can become an episode: `03 Night Ferry.mkv` is
+- A film whose name begins with a number from `01` to `09` can become an episode: `03 Night Ferry.mkv` is
   episode 3. `--type movie`, since 2.14.0, makes it a film again.
 
 ## [2.11.0] - 2026-12-24
