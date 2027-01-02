@@ -62,21 +62,24 @@ Each file in a pack keeps its own episode, and with `--batch` a film's numbered 
 
 ### Trade-offs
 
-Names that 2.16.2 read better. The full list is on the page
-[Accuracy and Limitations](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#trade-offs).
+Names that 2.16.2 read better. The losses that real names show, in this and earlier versions, are
+in a table under [Trade-offs](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#trade-offs)
+in the manual.
 
-- A song whose name is one word behind a bracket and a dash loses it:
+- A song whose own name is one word behind a bracket and a dash loses it:
   `01-mara_quill_(feat_joe_marlow)-tide.mp3` was "mara quill (feat joe marlow)-tide" and is
   "mara quill (feat joe marlow)". `Low Tide (Harbor Mashup)-Dirty.mp3` loses "-Dirty".
 - A release group between the year and an unusual height is lost: `Dark.Harbor.1986-Quill.528p.mkv`
   has `screen_size` "528p" and no `release_group`, as names with `720p` there already did.
-- With `--batch`, a film's numbered subtitles in a language that hunch doesn't know have the file's
-  name as title: `Subs/17_Indonesian.srt` is "17 Indonesian". The title was the film's, but as
-  an episode 17.
-- Seen only in made-up names: `[1080P][Spider-Man][Uncut][01].mkv` has the group "Spider-Man" and the
-  title "Uncut"; `Dark_Harbor_Episode_4_The_Boat_1977.mkv` is an episode instead of a film; with
-  `--batch`, `Dark Harbor 05 (2017).mkv` beside `Dark Harbor 06 (2018).mkv` is a film; a date that only
-  the folder has is lost if the file has a year or an episode of its own.
+- With `--batch`, a film's numbered subtitles are no longer episodes, but if hunch doesn't
+  recognize the language's name there, the title is the file's own: `Subs/17_Indonesian.srt`, behind
+  15 and 16, was episode 17 of "Night Ferry" and is the film "17 Indonesian".
+- Seen only in made-up names:
+  - `[1080P][Spider-Man][Uncut][01].mkv` has the group "Spider-Man" and the title "Uncut".
+  - `Dark_Harbor_Episode_4_The_Boat_1977.mkv` was a film and is episode 4.
+  - With `--batch`, `Dark Harbor 05 (2017).mkv` and `Dark Harbor 06 (2018).mkv` in one folder were
+    episodes 5 and 6 and are films. Written `- 05`, they stay episodes.
+  - A date that only the folder has is lost if the file has a year or an episode of its own.
 
 ## [2.16.2] - 2026-12-29
 
@@ -102,7 +105,7 @@ A site's address is left out of song titles, iQIYI, WeTV and Youku are read as s
 ### Trade-offs
 
 - Seen only in made-up names: an episode's number right in front of `.90.fps` or `.00.fps` is taken
-  for a part of the frame rate, as in `Night.Ferry.01.90.fps.mkv`.
+  for a part of the frame rate. `Night.Ferry.01.90.fps.mkv` was episode 1 and is a film.
 
 ## [2.16.1] - 2026-12-28
 
@@ -135,8 +138,10 @@ More languages are read, such as Telugu and Tamil, `BDRemux` in one word is a re
 - A video of a song loses its `alternative_title` if a language that is new in this version stands in
   brackets in front of the dash: `3 (Tamil) - Night Ferry.mp4` has the title "3" and the language
   Tamil, and no longer "Night Ferry" as second title. With `--type music` the title is "Night Ferry".
-- Seen only in made-up names: `Jap` as a word of a title cuts it, as in `Night Ferry - Jap Harbor.mkv`;
-  `01, 99 Red Boats.flac` has no track; `[OP][15].mkv` is an extra and no episode.
+- Seen only in made-up names:
+  - `Jap` behind a dash, or in capitals, cuts the title: `Night Ferry - Jap Harbor.mkv` is "Night Ferry".
+  - `01, 99 Red Boats.flac` was track 1 and has no track.
+  - `[OP][15].mkv`, a name without a title, was episode 15 and is an extra without a number.
 
 ## [2.16.0] - 2026-12-28
 
@@ -178,12 +183,15 @@ A site's address no longer sets the language, `cc` in a subtitle's name is no lo
 
 ### Trade-offs
 
-- Songs in a folder such as `Mara Quill Night Ferry [FLAC] 2017/` have the right album, title and track
-  now, but lose the artist, because the folder's name doesn't say where it ends.
-- An album's name that ends in a year and its year of release look like a range of years:
-  `Harbor Lights/Live at Pier 2017 - 2018/` is the album "Live at Pier 2017 - 2018" and has no year.
+- `Mara Quill Night Ferry [FLAC] 2017/Mara Quill - Night Ferry - 01 - Low Tide.flac` has the right title
+  and track now, and an album without the format, but no artist any more. It happens if the folder's
+  name has no dash and the file's name has artist, album, track and title.
+- An album whose name ends in a year, with its year of release behind it, looks like a range of years:
+  `Harbor Lights/Live at Pier 2017 - 2018/` was "Live at Pier 2017" from 2018, and is the album
+  "Live at Pier 2017 - 2018" without a year.
 - Seen only in made-up names: an album that is called like a usual bit rate or depth and rate (`96k`,
-  `24_48`) is skipped; what stands behind `(...)` in an album's folder is cut.
+  `24_48`) is skipped, and a literal `(...)` in an album's folder cuts what stands behind it:
+  `Night Ferry (...) Paper Boat/` is "Night Ferry".
 
 ## [2.15.0] - 2026-12-27
 
@@ -313,7 +321,8 @@ Besides the albums called like a year, above:
 
 - A title that has "aka" in it by its official name is split: `Harbor aka Night Ferry (1976).mkv` has
   the title "Harbor" and "Night Ferry" as `alternative_title`.
-- Seen only in made-up names: a song such as `12 (Reprise).mp3` in an album's folder has no track;
+- Seen only in made-up names: a song in an album's folder that is called a number and a version, such as
+  `12 (Reprise).mp3`, has no track, because `22 (Live).mp3` is a song called "22";
   `Dark Harbor 1917 Staffel 1.mkv` loses "1917" from its title.
 
 ## [2.14.0] - 2026-12-25
@@ -373,14 +382,18 @@ Tells titles from tags in a new way, which reads more real films and shows right
 
 ### Trade-offs
 
-Besides what the new way of reading makes worse, above:
+Besides what the new way of reading makes worse, above. How often real names show each is in the
+[manual](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#trade-offs).
 
-- A title that ends in a word that is also a source, a format or an edition loses it:
-  `Harbor.Cam.2017.1080p.WEB-DL.mkv` is "Harbor", `Harbor Uncut S01E02.mkv` too.
-- `3D` in front of a year, `Final` and `Special` at the end of a name without a year, `(English)` in front of
-  other words and `netflix-` in front of a name stay in the title.
-- An episode with a bare number or `Part.02` beside a year is a film: `Night.Harbor.03.Low.Tide.2005.720p.mkv`,
-  `Night.Harbor.(2011).Part.02.HDTV.mkv`. With `--type episode` both are episodes.
+- A title's last word is cut in more places if it can also be a tag: `Harbor.Cam.2017.1080p.WEB-DL.mkv`,
+  `Harbor Uncut S01E02.mkv` and `Harbor Pal.mkv` are "Harbor".
+- `3D`, and `Final` and `Special` at the end of a name without a year, stay in the title, and so do
+  `(English)` in front of other words and `netflix-` in front of a name.
+- An episode's bare number in the middle of a name, or `Part.02`, no longer makes an episode:
+  `Night.Harbor.13.Low.Tide.mkv` and `Night.Harbor.(2011).Part.02.HDTV.mkv` are films. With
+  `--type episode` both are episodes.
+- `Night Harbor FINAL 2021.mkv` was a film and is an extra, and `Night Harbor (Complete).mkv` is an
+  episode. With `--type movie` both are films.
 - Seen only in made-up names: a bare `1080` or `2160` in front of the codec stays in the title of a film
   without a year, as in `Night Ferry 1080 x265.mkv`.
 
@@ -483,6 +496,11 @@ Reads songs in folders as music, finds the titles of YouTube videos, and marks t
   `Dark Harbor 06.mkv` were films without their numbers. The numbers have to
   follow each other, and one has to start with a zero, because `Room 18.mkv`
   and `Room 19.mkv` can be films.
+
+### Trade-offs
+
+- A film whose name begins with a number of two digits can become an episode: `03 Night Ferry.mkv` is
+  episode 3. `--type movie`, since 2.14.0, makes it a film again.
 
 ## [2.11.0] - 2026-12-24
 

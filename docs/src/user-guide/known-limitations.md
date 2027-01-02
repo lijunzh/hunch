@@ -85,36 +85,44 @@ These differences are on purpose, so they don't count as wrong above:
 
 ## Trade-offs
 
-A change that repairs many names can make a few others worse. These read worse now than in an
-earlier version, and we know it. If one of them matters to you, please
-[tell us](https://github.com/lijunzh/hunch/issues/new?template=failed_parse.yml).
+A change that repairs many names can make a few others worse. These are the main forms that
+real names have and that read worse now than in an earlier version. If one of them matters
+to you, please [tell us](https://github.com/lijunzh/hunch/issues/new?template=failed_parse.yml).
 
-| Since | Name | Before | Now | What helps |
-|---|---|---|---|---|
-| 2.14.0 | `Terminal 12.mkv` | The film "Terminal 12" | Episode 12 of "Terminal" | `--type movie`, a year |
-| 2.14.0 | `[Group] The 12 Lanterns [1080p].mkv` | The film "The 12 Lanterns" | Episode 12 of "The" | `--type movie` |
-| 2.14.0 | `The.Old.German.2017.1080p.mkv` | "The Old German" | "The Old", in German | |
-| 2.14.0 | `Harbor.Cam.2017.1080p.WEB-DL.mkv` | "Harbor Cam" | "Harbor", source Camera and Web | |
-| 2.14.0 | `Night.Harbor.3D.2017.1080p.BluRay.mkv` | "Night Harbor", 3D | "Night Harbor 3D" | |
-| 2.14.0 | `Night Harbor Final.mkv`, `… Special.mkv` | "Night Harbor" | "Night Harbor Final" | |
-| 2.14.0 | `Night Harbor (English) BR.mkv` | "Night Harbor", in English | "Night Harbor (English) BR" | |
-| 2.14.0 | `netflix-Night Harbor_S01E02_Low Tide.mkv` | "Night Harbor" | "netflix-Night Harbor" | |
-| 2.14.0 | `Night.Harbor.03.Low.Tide.2005.720p.mkv`, `Night.Harbor.(2011).Part.02.HDTV.mkv` | Episodes 3 and 2 | Films | `--type episode` |
-| 2.15.0 | `Harbor aka Night Ferry (1976).mkv` | "Harbor aka Night Ferry" | "Harbor", with "Night Ferry" as `alternative_title` | |
-| 2.15.0 | `Harbor Lights - 1917 (Original Motion Picture Soundtrack)/01 - Low Tide.flac` | The artist "Harbor Lights" | The album "Harbor Lights" from 1917, no artist | |
-| 2.16.0 | `Mara Quill Night Ferry [FLAC] 2017/Mara Quill - Night Ferry - 01 - Low Tide.flac` | The artist, but a wrong album and title | The album, title and track, but no artist | |
-| 2.16.0 | `Harbor Lights/Live at Pier 2017 - 2018/01 - Low Tide.flac` | "Live at Pier 2017" from 2018 | "Live at Pier 2017 - 2018", no year | |
-| 2.16.1 | `3 (Tamil) - Night Ferry.mp4` | "Night Ferry" as `alternative_title` | Only "3", in Tamil | `--type music` |
-| 2.16.3 | `01-mara_quill_(feat_joe_marlow)-tide.mp3` | "mara quill (feat joe marlow)-tide" | "mara quill (feat joe marlow)" | |
-| 2.16.3 | `Mara Quill - Low Tide (Harbor Mashup)-Dirty.mp3` | "Low Tide (Harbor Mashup)-Dirty" | "Low Tide (Harbor Mashup)" | |
-| 2.16.3 | `Dark.Harbor.1986-Quill.528p.mkv` | The release group "Quill" | `528p`, no group | |
-| 2.16.3 | `Night Ferry (2017)/Subs/17_Indonesian.srt`, read with `--batch` | "Night Ferry", as episode 17 | The film "17 Indonesian" | |
+| Since | Name | Before | Now | Real names | What helps |
+|---|---|---|---|---:|---|
+| 2.14.0 | `Terminal 12.mkv`, `[Group] The 12 Lanterns [1080p].mkv` | Films | Episode 12 | 93 | `--type movie`, a year |
+| 2.14.0 | `Harbor.Cam.2017.1080p.WEB-DL.mkv`, `Harbor Pal.mkv` | "Harbor Cam", "Harbor Pal" | "Harbor" | 17 | |
+| 2.14.0 | `Night.Harbor.13.Low.Tide.mkv`, `Night.Harbor.(2011).Part.02.HDTV.mkv` | Episodes 13 and 2 | Films | 16 | `--type episode` |
+| 2.14.0 | `Night.Harbor.3D.2017.1080p.BluRay.mkv` | "Night Harbor", 3D | "Night Harbor 3D" | 13 | |
+| 2.14.0 | `Night Harbor (English) BR.mkv` | "Night Harbor", in English | "Night Harbor (English) BR" | 12 | |
+| 2.14.0 | `Night Harbor Final.mkv`, `… Special.mkv` | "Night Harbor", an extra | The film "Night Harbor Final" | 9 | |
+| 2.14.0 | `The.Old.German.2017.1080p.mkv` | "The Old German" | "The Old", in German | 7 | |
+| 2.14.0 | `netflix-Night Harbor_S01E02_Low Tide.mkv` | "Night Harbor" | "netflix-Night Harbor" | 4 | |
+| 2.14.0 | `Night Harbor (Complete).mkv` | A film | An episode | 3 | `--type movie` |
+| 2.14.0 | `ARA.Night.Harbor.S01E01.1080p.mkv` | "ARA Night Harbor" | "Night Harbor", in Arabic | 3 | |
+| 2.14.0 | `Night Harbor FINAL 2021.mkv`, `Harbor Final 2 (2013).mkv` | Films | Extras, without "Final" in the title | 2 | `--type movie` |
+| 2.15.0 | `Harbor aka Night Ferry (1976).mkv` | "Harbor aka Night Ferry" | "Harbor", with "Night Ferry" as `alternative_title` | 4 | |
+| 2.16.3 | `Dark.Harbor.1986-Quill.528p.mkv` | The release group "Quill" | `528p`, no group | 1 | |
 
-The names are made up, but each stands for a form that real names have, most of them
-rare. Losses that we have seen only in made-up names are in the
-[changelog](https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md), under "Trade-offs".
-These are the losses we know of; the list begins with
-2.13.0.
+The number says how many of 276,633 real names of films and shows lost something that way. About
+15 more in 2.14.0 and 3 in 2.12.0 are single cases. For comparison, 2.14.0 repaired 3,973.
+
+Songs, albums and files read together were counted on other names:
+
+| Since | Name | Before | Now | Seen in | What helps |
+|---|---|---|---|---|---|
+| 2.15.0 | `Harbor Lights - 1917 (Original Motion Picture Soundtrack)/01 - Low Tide.flac` | The artist and the whole album | The album "Harbor Lights" from 1917, no artist | 4 of about 244,000 albums | |
+| 2.16.0 | `Mara Quill Night Ferry [FLAC] 2017/Mara Quill - Night Ferry - 01 - Low Tide.flac` | The artist, but a wrong title and no track | The title and track, but no artist | 1 of 10,027 folders | |
+| 2.16.0 | `Harbor Lights/Live at Pier 2017 - 2018/01 - Low Tide.flac` | "Live at Pier 2017" from 2018 | "Live at Pier 2017 - 2018", no year | Names of real albums, but no real folder | |
+| 2.16.1 | `3 (Tamil) - Night Ferry.mp4` | "Night Ferry" as `alternative_title` | Only "3", in Tamil | 9 of 563,809 videos and songs | `--type music` |
+| 2.16.3 | `01-mara_quill_(feat_joe_marlow)-tide.mp3` | "mara quill (feat joe marlow)-tide" | "mara quill (feat joe marlow)" | 1 of 168,498 songs | |
+| 2.16.3 | `Mara Quill - Low Tide (Harbor Mashup)-Dirty.mp3` | "Low Tide (Harbor Mashup)-Dirty" | "Low Tide (Harbor Mashup)" | 1 of 168,498 songs | |
+| 2.16.3 | `Night Ferry (2017)/Subs/17_Indonesian.srt` with `--batch`, behind 15 and 16 | "Night Ferry", as episode 17 | The film "17 Indonesian" | 30 files in 15 downloads | |
+
+An empty last column means that we know of no option that helps. Losses that we have seen
+only in made-up names are in the [changelog](https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md),
+under "Trade-offs" of each version.
 
 ## What hunch can't read
 
