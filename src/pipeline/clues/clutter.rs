@@ -14,8 +14,10 @@ use std::sync::LazyLock;
 
 use log::debug;
 use regex::Regex;
+use serde::Deserialize;
 
 use crate::matcher::span::{MatchSpan, Property};
+use crate::matcher::word_lists::{self, Words};
 use crate::properties::episodes::letters;
 use crate::properties::extras::is_in_folder_of_extras;
 use crate::properties::subtitle_language::language_ending;
@@ -156,52 +158,22 @@ pub(crate) fn video_id(name: &str) -> Option<Span> {
     (is_likely && is_mixed && !NO_ID.is_match(id)).then_some(all)
 }
 
-/// Words that say what a video is. Hardly any title ends with them.
-#[rustfmt::skip]
-const CLEAR: &[&str] = &[
-    "4k", "8k", "hd", "hq", "uhd", "fullhd", "videoclip", "official", "offical", "officiel", "officielle",
-    "offizieller", "offizielles", "oficial", "ufficiale", "resmi", "trailer", "teaser", "kinotrailer", "fragman", 
-    "premiere", "colorized", "legendado", "subtitled", "subtitles", "complet", "completa", "completo", "documental", "filmi", 
-    "онлайн", "реж", "режиссер", "ролях",
-    "смотреть", "трейлер", "予告編",
-];
-/// Words that say so only beside a clearer one: `Comedy Movie HD`.
-#[rustfmt::skip]
-const BESIDE: &[&str] = &[
-    "audio", "clip", "video",
-    "action", "adventure", "and", "animated", "animation", "biography", "by", "cartoon", "chinese", "classic",
-    "clean", "color", "comedy", "con", "crime", "de", "deutsch", "digital", "documentary", "drama", "edition", "eng",
-    "english", "episode", "episodes", "español", "exclusive", "family", "feature", "fi", "film", "films", "français",
-    "free", "french", "from", "full", "german", "good", "greek", "high", "hindi", "horror", "in", "italian",
-    "italiano", "japanese", "korean", "latin", "length", "malayalam", "movie", "movies", "music", "musical",
-    "mystery", "new", "of", "omu", "on", "online", "only", "original", "originale", "picture", "punjabi", "quality",
-    "remastered", "retail", "romance", "russian", "scene", "sci", "screen", "series", "short", "song", "spanish",
-    "special", "sub", "subs", "subtitle", "tamil", "telugu", "the", "thriller", "tv", "uk", "us", "version", "war",
-    "western", "with", "youtube", "в", "военная", "военный", "г", "год", "детектив", "для", "драма", "и", "комедия",
-    "короткометражный", "мелодрама", "мультфильм", "на", "фильм", "художественный",
-];
+/// The lists in `src/words/videos.toml`, which says what each is for.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Videos {
+    clear: Words,
+    beside: Words,
+    description: Words,
+}
 
-/// Words that describe a film where a sentence or a quoted title has them beside it:
-/// `Low Tide. Romantic comedy`, `Drama «Low Tide»`. Uploaders of Russian and Spanish films do that.
-const DESCRIPTION: &[&str] = &[
-    "военный",
-    "военная",
-    "детектив",
-    "драма",
-    "комедия",
-    "короткометражный",
-    "мелодрама",
-    "мультфильм",
-    "фильм",
-    "фильмы",
-    "художественный",
-    "cortometraje",
-];
+static VIDEOS: LazyLock<Videos> =
+    LazyLock::new(|| word_lists::load(include_str!("../../words/videos.toml")));
 
 fn is_description(text: &str) -> bool {
     // Not `Low Tide. Фильм 2. The Return`.
     !text.contains(|c: char| c.is_ascii_digit())
-        && words(text).any(|(_, word)| DESCRIPTION.contains(&&*word.to_lowercase()))
+        && words(text).any(|(_, word)| VIDEOS.description.has(&word.to_lowercase()))
 }
 
 /// The words of a text, each with its place.
@@ -219,11 +191,11 @@ fn unit(word: &str) -> Option<&str> {
 }
 
 fn is_key(word: &str) -> bool {
-    CLEAR.contains(&&*word.to_lowercase()) || matches!(unit(word), Some("p" | "P" | "fps"))
+    VIDEOS.clear.has(&word.to_lowercase()) || matches!(unit(word), Some("p" | "P" | "fps"))
 }
 
 fn is_known(word: &str) -> bool {
-    is_key(word) || BESIDE.contains(&&*word.to_lowercase()) || unit(word) == Some("")
+    is_key(word) || VIDEOS.beside.has(&word.to_lowercase()) || unit(word) == Some("")
 }
 
 /// Whether a text says what the video is: it has a phrase, or a word that hardly any title ends with.
