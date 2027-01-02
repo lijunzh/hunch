@@ -387,12 +387,11 @@ Besides what the new way of reading makes worse, above. How often real names sho
 
 - A title's last word is cut in more places if it can also be a tag: `Harbor.Cam.2017.1080p.WEB-DL.mkv`,
   `Harbor Uncut S01E02.mkv` and `Harbor Pal.mkv` are "Harbor".
-- More words stay in the title: `3D`; a language in front of other words, as in `Night Harbor (English) BR.mkv`;
+- More words stay in the title: `3D` right behind it; a language in front of other words, as in `Night Harbor (English) BR.mkv`;
   `netflix-` in front of a name, which also loses its `streaming_service`; and `Final` and `Special` at
   the end of a name without a year, which is a film now and no extra.
-- An episode's bare number with more words right behind it, without a dash, no longer makes an
-  episode, nor does `Part.02`:
-  `Night.Harbor.13.Low.Tide.mkv` and `Night.Harbor.(2011).Part.02.HDTV.mkv` are films. With
+- Some episodes with a bare number between words, in names with dots, or with `Part.02`, are films now:
+  `Night.Harbor.13.Low.Tide.mkv` and `Night.Harbor.(2011).Part.02.HDTV.mkv`. With
   `--type episode` both are episodes.
 - `Night Harbor FINAL 2021.mkv` was a film and is an extra, and `Night Harbor (Complete).mkv` is an
   episode. With `--type movie` both are films.
