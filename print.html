@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-8b6acb6f.js";
+            window.path_to_searchindex_js = "searchindex-d19ce5bb.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-a419962a.js"></script>
@@ -1091,6 +1091,57 @@ calls extras.</p>
 </tbody>
 </table>
 </div>
+<h2 id="trade-offs"><a class="header" href="#trade-offs">Trade-offs</a></h2>
+<p>A change that repairs many names can make a few others worse. These are the main forms that
+real names have and that read worse now than in an earlier version. If one of them matters
+to you, please <a href="https://github.com/lijunzh/hunch/issues/new?template=failed_parse.yml">tell us</a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Since</th><th>Name</th><th>Before</th><th>Now</th><th style="text-align: right">Real names</th><th>What helps</th></tr>
+</thead>
+<tbody>
+<tr><td>2.14.0</td><td><code>Terminal 12.mkv</code>, <code>[Group] The 12 Lanterns [1080p].mkv</code></td><td>The films “Terminal 12” and “The 12 Lanterns”</td><td>Episode 12 of “Terminal” and “The”</td><td style="text-align: right">93</td><td><code>--type movie</code>, a year</td></tr>
+<tr><td>2.14.0</td><td><code>Harbor.Cam.2017.1080p.WEB-DL.mkv</code>, <code>Harbor Pal.mkv</code></td><td>“Harbor Cam”, “Harbor Pal”</td><td>“Harbor”</td><td style="text-align: right">17</td><td></td></tr>
+<tr><td>2.14.0</td><td><code>Night.Harbor.13.Low.Tide.mkv</code>, <code>Night.Harbor.(2011).Part.02.HDTV.mkv</code></td><td>Episodes 13 and 2</td><td>Films</td><td style="text-align: right">16</td><td><code>--type episode</code></td></tr>
+<tr><td>2.14.0</td><td><code>Night.Harbor.3D.2017.1080p.BluRay.mkv</code></td><td>“Night Harbor”, 3D</td><td>“Night Harbor 3D”</td><td style="text-align: right">13</td><td></td></tr>
+<tr><td>2.14.0</td><td>A language in front of other words: <code>Night Harbor (English) BR.mkv</code></td><td>“Night Harbor”, in English</td><td>“Night Harbor (English) BR”</td><td style="text-align: right">12</td><td></td></tr>
+<tr><td>2.14.0</td><td><code>Night Harbor Final.mkv</code>, <code>… Special.mkv</code></td><td>“Night Harbor”, an extra</td><td>The film “Night Harbor Final”</td><td style="text-align: right">9</td><td></td></tr>
+<tr><td>2.14.0</td><td><code>The.Old.German.2017.1080p.mkv</code></td><td>“The Old German”</td><td>“The Old”, in German</td><td style="text-align: right">7</td><td></td></tr>
+<tr><td>2.14.0</td><td><code>netflix-Night Harbor_S01E02_Low Tide.mkv</code></td><td>“Night Harbor”, from Netflix</td><td>“netflix-Night Harbor”</td><td style="text-align: right">4</td><td></td></tr>
+<tr><td>2.14.0</td><td><code>Night Harbor (Complete).mkv</code></td><td>A film</td><td>An episode</td><td style="text-align: right">3</td><td><code>--type movie</code></td></tr>
+<tr><td>2.14.0</td><td><code>ARA.Night.Harbor.S01E01.1080p.mkv</code></td><td>“ARA Night Harbor”</td><td>“Night Harbor”, in Arabic</td><td style="text-align: right">3</td><td></td></tr>
+<tr><td>2.14.0</td><td><code>Night Harbor FINAL 2021.mkv</code>, <code>Harbor Final 2 (2013).mkv</code></td><td>Films</td><td>Extras, without “Final” in the title</td><td style="text-align: right">2</td><td><code>--type movie</code></td></tr>
+<tr><td>2.15.0</td><td><code>Harbor aka Night Ferry (1976).mkv</code></td><td>“Harbor aka Night Ferry”</td><td>“Harbor”, with “Night Ferry” as <code>alternative_title</code></td><td style="text-align: right">4</td><td></td></tr>
+<tr><td>2.16.3</td><td><code>Dark.Harbor.1986-Quill.528p.mkv</code></td><td>The release group “Quill”</td><td><code>528p</code>, no group</td><td style="text-align: right">1</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>The number says how many of 276,633 real names of films and shows lost their title, type, year,
+season or episode that way, and in the last row the release group. Losses in other properties
+weren’t counted. About 15 more in 2.14.0 and 3 in 2.12.0 are single cases. For comparison, 2.14.0
+repaired 3,973 of these names. They may be looked at while hunch is improved; on names
+that are only counted, 2.14.0 repaired 13 for each one it made worse.</p>
+<p>Songs, albums and files read together were counted on other names:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Since</th><th>Name</th><th>Before</th><th>Now</th><th>Seen in</th><th>What helps</th></tr>
+</thead>
+<tbody>
+<tr><td>2.15.0</td><td><code>Harbor Lights - 1917 (Original Motion Picture Soundtrack)/01 - Low Tide.flac</code></td><td>The artist and the whole album</td><td>The album “Harbor Lights” from 1917, no artist</td><td>4 of about 244,000 albums</td><td></td></tr>
+<tr><td>2.16.0</td><td><code>Mara Quill Night Ferry [FLAC] 2017/Mara Quill - Night Ferry - 01 - Low Tide.flac</code></td><td>The artist, but a wrong title and no track</td><td>The title and track, but no artist</td><td>1 of 10,027 folders</td><td></td></tr>
+<tr><td>2.16.0</td><td><code>Harbor Lights/Live at Pier 2017 - 2018/01 - Low Tide.flac</code></td><td>“Live at Pier 2017” from 2018</td><td>“Live at Pier 2017 - 2018”, no year</td><td>Real albums’ names in folders made for the test; no real folder</td><td></td></tr>
+<tr><td>2.16.1</td><td><code>3 (Tamil) - Night Ferry.mp4</code></td><td>“Night Ferry” as <code>alternative_title</code></td><td>Only “3”, in Tamil</td><td>9 of 563,809 videos and songs</td><td><code>--type music</code></td></tr>
+<tr><td>2.16.3</td><td><code>01-mara_quill_(feat_joe_marlow)-tide.mp3</code></td><td>“mara quill (feat joe marlow)-tide”</td><td>“mara quill (feat joe marlow)”</td><td>1 of 168,498 songs</td><td></td></tr>
+<tr><td>2.16.3</td><td><code>Mara Quill - Low Tide (Harbor Mashup)-Dirty.mp3</code></td><td>“Low Tide (Harbor Mashup)-Dirty”</td><td>“Low Tide (Harbor Mashup)”</td><td>1 of 168,498 songs</td><td></td></tr>
+<tr><td>2.16.3</td><td><code>Night Ferry (2017)/Subs/17_Indonesian.srt</code> with <code>--batch</code>, behind 15 and 16</td><td>“Night Ferry”, as episode 17</td><td>The film “17 Indonesian”</td><td>30 files in 15 film folders</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>An empty last column means that we know of no option that helps. Losses that we have seen
+only in made-up names are in the <a href="https://github.com/lijunzh/hunch/blob/main/CHANGELOG.md">changelog</a>,
+under “Trade-offs” of each version.</p>
 <h2 id="what-hunch-cant-read"><a class="header" href="#what-hunch-cant-read">What hunch can’t read</a></h2>
 <p>Some names can’t be read reliably by a deterministic, offline parser that sees
 only the name. The rest of this page shows the main kinds; it is not a complete
