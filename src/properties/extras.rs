@@ -15,45 +15,54 @@
 //! file's own name must be claimed as a whole before its words are read as
 //! tags.
 
+use std::collections::BTreeMap;
 use std::ops::Range;
 use std::sync::LazyLock;
 
 use regex::Regex;
+use serde::Deserialize;
 
 use crate::matcher::span::{MatchSpan, Property};
+use crate::matcher::word_lists;
 use crate::pipeline::clues::zone_rules::{is_in_capitals, year_that_ends_title};
 use crate::properties::title::{clean_bonus_title, clean_title, title_of_folders};
 use crate::zone_map::ZoneMap;
 
-/// Folders for extras. The names marked `false` are also names of collections
-/// (`/media/shorts/Film.mkv`), so the folder above has to name a film.
-const FOLDERS: &[(&str, &str, bool)] = &[
-    ("trailers", "Trailer", true),
-    ("trailer", "Trailer", true),
-    ("behind the scenes", "Behind the Scenes", true),
-    ("deleted scenes", "Deleted Scene", true),
-    ("featurettes", "Featurette", true),
-    ("featurette", "Featurette", true),
-    ("extras", "Extras", true),
-    ("extra", "Extras", true),
-    ("bonus", "Extras", true),
-    ("特典映像", "Extras", true),
-    ("映像特典", "Extras", true),
-    ("特典", "Extras", true),
-    ("interviews", "Interview", false),
-    ("scenes", "Scene", false),
-    ("shorts", "Short", false),
-    ("clips", "Clip", false),
-    ("other", "Extras", false),
-];
+/// Words and the kind of extra each names.
+type Kinds = BTreeMap<String, String>;
+
+/// The lists in `src/words/extras.toml`, which says what each is for.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Extras {
+    folders: Kinds,
+    folders_in_film: Kinds,
+    endings: Kinds,
+    endings_in_film: Kinds,
+    phrases: Kinds,
+}
+
+static EXTRAS: LazyLock<Extras> =
+    LazyLock::new(|| word_lists::load(include_str!("../words/extras.toml")));
+
+/// The word in the first list or else in the second, its kind, and whether it is in the first.
+fn kind_in(
+    clear: &'static Kinds,
+    in_film: &'static Kinds,
+    word: &str,
+) -> Option<(&'static str, &'static str, bool)> {
+    let found = clear.get_key_value(word).map(|found| (found, true));
+    let found = found.or_else(|| Some((in_film.get_key_value(word)?, false)));
+    found.map(|((word, kind), is_clear)| (word.as_str(), kind.as_str(), is_clear))
+}
 
 /// The folder for extras that `name` is. Packs decorate it to have it listed first or
 /// last: `...Extras`, `_Extras`, `[Extras]`.
-fn folder_for_extras(name: &str) -> Option<&'static (&'static str, &'static str, bool)> {
+fn folder_for_extras(name: &str) -> Option<(&'static str, &'static str, bool)> {
     let is_decoration =
         |c: char| c.is_whitespace() || matches!(c, '.' | '_' | '[' | ']' | '(' | ')' | '{' | '}');
     let name = name.trim_matches(is_decoration).to_lowercase();
-    FOLDERS.iter().find(|(folder, ..)| *folder == name)
+    kind_in(&EXTRAS.folders, &EXTRAS.folders_in_film, &name)
 }
 
 /// Whether the file is right in a folder that only holds extras.
@@ -64,40 +73,8 @@ pub(crate) fn is_in_folder_of_extras(input: &str) -> bool {
 
 /// Whether a folder with this name only holds extras, wherever it is.
 pub(crate) fn only_holds_extras(folder: &str) -> bool {
-    folder_for_extras(folder).is_some_and(|(_, _, is_clear)| *is_clear)
+    folder_for_extras(folder).is_some_and(|(_, _, is_clear)| is_clear)
 }
-
-/// Endings such as `-featurette`. The words marked `false` can also end a title
-/// (`A Crime-scene`) or be a release group. They only count in the folder of a
-/// film or after a year or an episode, and not behind tags.
-const ENDINGS: &[(&str, &str, bool)] = &[
-    ("trailer", "Trailer", true),
-    ("behindthescenes", "Behind the Scenes", true),
-    ("deletedscene", "Deleted Scene", true),
-    ("deletedscenes", "Deleted Scene", true),
-    ("featurette", "Featurette", true),
-    // What `clutter` writes behind the title of a video.
-    ("movieclip", "Clip", true),
-    ("interview", "Interview", false),
-    ("deleted", "Deleted Scene", false),
-    ("scene", "Scene", false),
-    ("short", "Short", false),
-    ("clip", "Clip", false),
-    ("extra", "Extras", false),
-    ("other", "Extras", false),
-];
-
-/// What the words after a film's year can say: `Film (2017) - Trailer`.
-const PHRASES: &[(&str, &str)] = &[
-    ("trailer", "Trailer"),
-    ("trailers", "Trailer"),
-    ("featurette", "Featurette"),
-    ("behind the scenes", "Behind the Scenes"),
-    ("making of", "Behind the Scenes"),
-    ("deleted scene", "Deleted Scene"),
-    ("deleted scenes", "Deleted Scene"),
-    ("interview", "Interview"),
-];
 
 /// The word at the end of a file's name and what may stand before and after
 /// it: `-featurette`, ` - Trailer`, `.trailer.en.srt`.
@@ -273,9 +250,8 @@ fn find_ending(input: &str, matches: &[MatchSpan]) -> Option<(usize, usize, usiz
     let is_attached = dash.as_str() == "-" || is_trailer && dash.as_str() == " -";
     // Other words are only read as they are documented, `-short`, because
     // `The-Big-Short` ends like that too.
-    let (_, kind, is_clear) = *ENDINGS
-        .iter()
-        .find(|(name, ..)| *name == word.as_str() || (is_trailer && *name == "trailer"))?;
+    let name = if is_trailer { "trailer" } else { word.as_str() };
+    let (_, kind, is_clear) = kind_in(&EXTRAS.endings, &EXTRAS.endings_in_film, name)?;
     let has = |properties: &[Property]| {
         let mut own = matches.iter().filter(|m| m.start >= fn_start);
         own.any(|m| properties.contains(&m.property))
@@ -326,8 +302,8 @@ fn find_folder(
         }
         let owner = &input[..start];
         let is_owned = names_film(owner, matches) || belongs_to_title(owner, matches);
-        if is_owned && (*is_clear || (is_direct && names_film(owner, matches))) {
-            return Some((start, end, *kind));
+        if is_owned && (is_clear || (is_direct && names_film(owner, matches))) {
+            return Some((start, end, kind));
         }
     }
     // `trailer.mkv` in the folder of its film.
@@ -371,7 +347,7 @@ fn find_words(
 /// but "Official Trailer 2" and "Making Of" are.
 fn phrase(words: &str) -> Option<(&'static str, bool)> {
     let words = clean_bonus_title(words).to_lowercase();
-    if let Some((_, kind)) = PHRASES.iter().find(|(name, _)| *name == words) {
+    if let Some(kind) = EXTRAS.phrases.get(&words) {
         return Some((kind, words != "making of"));
     }
     let name = words.trim_end_matches(|c: char| c.is_ascii_digit() || c == ' ' || c == '#');
@@ -547,5 +523,5 @@ pub(crate) fn drop_own_numbers(input: &str, matches: &mut Vec<MatchSpan>) {
 }
 
 fn is_extra(value: &str) -> bool {
-    PHRASES.iter().any(|(_, kind)| *kind == value)
+    EXTRAS.phrases.values().any(|kind| kind == value)
 }

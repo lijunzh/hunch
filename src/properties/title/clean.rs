@@ -21,9 +21,26 @@
 //! combination of them, not one more flag.
 
 use super::{BRACKETS, SEPS};
+use crate::matcher::word_lists::{self, Words};
+use crate::properties::episodes::SEASONS;
 use crate::properties::extras::only_holds_extras;
+use crate::tokenizer::ENDINGS;
+use serde::Deserialize;
 
 use std::sync::LazyLock;
+
+/// The lists in `src/words/folders.toml`, which says what each is for.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Folders {
+    generic: Words,
+    pub(super) of_films: Words,
+    pub(super) of_shows: Words,
+    pub(crate) collections: Words,
+}
+
+pub(crate) static FOLDERS: LazyLock<Folders> =
+    LazyLock::new(|| word_lists::load(include_str!("../../words/folders.toml")));
 
 // ── Public composers ───────────────────────────────────────────────────────
 
@@ -386,8 +403,9 @@ static RE_TRAILING_SEASON: LazyLock<regex::Regex> = LazyLock::new(|| {
     //
     // The short form is anchored with `\b` and bounded to 1-3 digits so it
     // doesn't eat trailing words like `Inus` (which ends in `s`) or `Spider-Man`.
+    let season = SEASONS.season.alternatives();
     regex::Regex::new(&format!(
-        r"(?i)\s+(?:S\d{{1,3}}|(?:Saison|Temporada|Stagione|Tem\.?|Seasons?)\s*{NUMBER}(?:\s*(?:&|and|to|-)\s*{NUMBER})*)\s*$"
+        r"(?i)\s+(?:S\d{{1,3}}|(?:Tem\.?|Seasons|{season})\s*{NUMBER}(?:\s*(?:&|and|to|-)\s*{NUMBER})*)\s*$"
     ))
     .expect("RE_TRAILING_SEASON regex is valid")
 });
@@ -397,7 +415,8 @@ static RE_TRAILING_EP: LazyLock<regex::Regex> = LazyLock::new(|| {
 });
 
 static RE_MARKER_BEFORE_NUMBER: LazyLock<regex::Regex> = LazyLock::new(|| {
-    regex::Regex::new(r"(?i)\s+(?:Episodes?|Seasons?|Saison|Temporada|Stagione)\s*$")
+    let season = SEASONS.season.alternatives();
+    regex::Regex::new(&format!(r"(?i)\s+(?:Episodes?|Seasons|{season})\s*$"))
         .expect("RE_MARKER_BEFORE_NUMBER regex is valid")
 });
 
@@ -470,53 +489,7 @@ pub(super) fn strip_extension(s: &str) -> &str {
 
 /// Check if a string looks like a real file extension.
 pub(super) fn is_likely_extension(ext: &str) -> bool {
-    matches!(
-        ext,
-        "mkv"
-            | "mp4"
-            | "avi"
-            | "wmv"
-            | "flv"
-            | "mov"
-            | "webm"
-            | "ogm"
-            | "ogv"
-            | "ts"
-            | "m2ts"
-            | "m4v"
-            | "mpg"
-            | "mpeg"
-            | "mts"
-            | "vob"
-            | "divx"
-            | "3gp"
-            | "3g2"
-            | "asf"
-            | "rm"
-            | "rmvb"
-            | "mk3d"
-            | "srt"
-            | "sub"
-            | "ssa"
-            | "ass"
-            | "idx"
-            | "sup"
-            | "vtt"
-            | "smi"
-            | "nfo"
-            | "txt"
-            | "jpg"
-            | "jpeg"
-            | "png"
-            | "nzb"
-            | "par"
-            | "par2"
-            | "iso"
-            | "img"
-            | "rar"
-            | "zip"
-            | "7z"
-    )
+    ENDINGS.known.has(ext)
 }
 
 /// Detect if a title looks like a scene abbreviation.
@@ -594,111 +567,7 @@ pub(crate) fn is_generic_dir(name: &str) -> bool {
     }
     let lower = name.to_lowercase();
 
-    // Exact matches (case-insensitive).
-    if matches!(
-        lower.as_str(),
-        // Library root / organizational
-        "movies"
-            | "movie"
-            | "films"
-            | "film"
-            | "series"
-            | "tv shows"
-            | "tvshows"
-            | "tv"
-            | "media"
-            | "video"
-            | "videos"
-            | "anime"
-            | "donghua"
-            | "kids"
-            | "cartoons"
-            | "shows"
-            | "documentary"
-            | "documentaries"
-            | "music"
-            | "concert"
-            | "concerts"
-            // Language categories (library organization, not show titles)
-            | "chinese"
-            | "english"
-            | "japanese"
-            | "korean"
-            | "french"
-            | "german"
-            | "spanish"
-            | "italian"
-            | "portuguese"
-            | "russian"
-            | "thai"
-            | "hindi"
-            | "arabic"
-            // Download / system
-            | "downloads"
-            | "download"
-            | "completed"
-            | "mnt"
-            | "nas"
-            | "share"
-            | "shares"
-            | "data"
-            | "public"
-            | "home"
-            | "tmp"
-            | "temp"
-            // Bonus / extras
-            | "extras"
-            | "extra"
-            | "specials"
-            | "special"
-            | "bonus"
-            | "featurettes"
-            | "featurette"
-            | "behind the scenes"
-            | "deleted scenes"
-            | "interviews"
-            | "interview"
-            | "trailers"
-            | "trailer"
-            | "samples"
-            | "sample"
-            // Blu-ray and DVD
-            | "bdmv"
-            | "stream"
-            | "video_ts"
-            // CJK bonus / extras directory names
-            | "特典映像"  // tokuten eizou — special footage (JP)
-            | "特典"      // tokuten — bonus/extras (JP)
-            | "映像特典"  // eizou tokuten — video bonus (JP)
-            | "sp"
-            // Anime-extras structural directory names. Real-world layouts:
-            //   Show/PV/file.mkv, Show/NCOP&NCED/file.mkv, Show/menu/file.mkv
-            // These are STRUCTURAL groupings (preview clips, creditless
-            // openings/endings, BD menu screens) — not the show title.
-            // Without this list, parent_dir would leak "PV"/"menu"/etc.
-            // as the title in --batch -r mode. (#244)
-            | "pv"
-            | "op"
-            | "ed"
-            | "ncop"
-            | "nced"
-            | "ncop&nced"
-            | "nced&ncop"
-            | "menu"
-            | "menus"
-            | "ova"
-            | "oad"
-            | "ona"
-            | "cm"
-            | "tokuten"
-            // Subtitles / audio
-            | "subs"
-            | "subtitles"
-            | "subtitle"
-            | "ost"
-            | "soundtrack"
-            | "soundtracks"
-    ) {
+    if FOLDERS.generic.has(&lower) {
         return true;
     }
 
@@ -750,11 +619,11 @@ pub(super) fn is_part_name(title: &str) -> bool {
 /// `Season of the Witch (2011)` and `Disclosure` are titles.
 pub(crate) fn is_numbered(name: &str) -> bool {
     let lower = name.trim().to_lowercase();
-    const KINDS: &[&str] = &["season", "saison", "temporada", "stagione", "disc", "disk"];
+    let mut kinds = SEASONS.season.iter().chain(["disc", "disk"]);
     const NUMBERS: &[&str] = &[
         "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
     ];
-    let Some(rest) = KINDS.iter().find_map(|kind| lower.strip_prefix(kind)) else {
+    let Some(rest) = kinds.find_map(|kind| lower.strip_prefix(kind)) else {
         return false;
     };
     let rest = rest.strip_prefix('s').unwrap_or(rest);

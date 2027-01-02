@@ -15,12 +15,11 @@ use std::sync::LazyLock;
 use log::debug;
 use regex::Regex;
 
-use super::SOUND_ENDINGS;
-
 use crate::matcher::span::{MatchSpan, Property};
 use crate::properties::episodes::letters;
 use crate::properties::extras::is_in_folder_of_extras;
 use crate::properties::subtitle_language::language_ending;
+use crate::tokenizer::ENDINGS;
 
 type Span = Range<usize>;
 
@@ -541,7 +540,7 @@ fn find(input: &str) -> Option<(Span, Option<Span>)> {
     let start = crate::filename_start(input);
     let name = &input[start..];
     let stem = match name.rsplit_once('.') {
-        Some((_, extension)) if SOUND_ENDINGS.contains(&&*extension.to_lowercase()) => return None,
+        Some((_, extension)) if ENDINGS.sound.has(&extension.to_lowercase()) => return None,
         Some((stem, extension))
             if (2..=4).contains(&extension.len())
                 && extension.bytes().all(|b| b.is_ascii_alphanumeric())

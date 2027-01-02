@@ -1,10 +1,11 @@
 //! Secondary title extractors — episode title, film title, alternative title.
 
-use super::clean::{clean_episode_title, clean_title, pick_better_casing};
+use super::clean::{FOLDERS, clean_episode_title, clean_title, pick_better_casing};
 use super::find_first_structural_separator;
 use super::parent_dir::title_of_parent;
 use crate::matcher::span::{MatchSpan, Property};
 use crate::pipeline::clues::zone_rules::{before_article, words_after_year};
+use crate::properties::episodes::SEASONS;
 use crate::properties::extras::is_extra_of_disc;
 use crate::tokenizer::TokenStream;
 use crate::zone_map::ZoneMap;
@@ -805,7 +806,7 @@ pub(crate) fn path_hints_movie(input: &str) -> bool {
     let lower = dir_part.to_lowercase();
     lower
         .split(['/', '\\'])
-        .any(|c| matches!(c, "movie" | "movies" | "film" | "films"))
+        .any(|folder| FOLDERS.of_films.has(folder))
 }
 
 /// Detect explicit movie signals in the filename or immediate parent directory.
@@ -876,13 +877,12 @@ pub(crate) fn path_hints_episode(input: &str) -> bool {
 
 /// Returns true if a single directory component indicates episodic content.
 fn is_episode_directory(component: &str) -> bool {
-    matches!(
-        component,
-        "tv" | "tv shows" | "television" | "series" | "anime" | "donghua"
-    ) || component.starts_with("season ")
-        || component.starts_with("saison ")
-        || component.starts_with("temporada ")
-        || component.starts_with("stagione ")
+    let is_season = |word: &str| {
+        let rest = component.strip_prefix(word);
+        rest.is_some_and(|rest| rest.starts_with(' '))
+    };
+    FOLDERS.of_shows.has(component)
+        || SEASONS.season.iter().any(is_season)
         // S01, S02, etc. as directory names.
         // Uses strip_prefix for safe UTF-8 handling instead of byte indexing.
         || component

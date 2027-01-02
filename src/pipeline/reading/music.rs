@@ -13,9 +13,10 @@ use super::numbers::{InFront, in_front};
 use super::{Reading, names, year_of};
 use crate::hunch_result::{Confidence, HunchResult};
 use crate::matcher::span::{MatchSpan, Property};
-use crate::pipeline::clues::{SOUND_ENDINGS, clutter::video_id};
+use crate::pipeline::clues::clutter::video_id;
 use crate::properties::episodes::{self, letters};
 use crate::properties::{date, website, year};
+use crate::tokenizer::ENDINGS;
 
 /// What the artist of an album by many is called.
 const MANY: &str = "Various Artists";
@@ -394,9 +395,7 @@ fn is_in_shows_folder(path: &str, name: &str, tags: &[MatchSpan]) -> bool {
 /// show beside them. Nor the last word of `Mr.Harbors.Opus`.
 pub(crate) fn ending(path: &str) -> Option<&str> {
     let (stem, ending) = path[crate::filename_start(path)..].rsplit_once('.')?;
-    let is_sound = SOUND_ENDINGS
-        .iter()
-        .any(|sound| sound.eq_ignore_ascii_case(ending));
+    let is_sound = ENDINGS.sound.has(&ending.to_ascii_lowercase());
     let is_word = ["Ape", "Opus"].contains(&ending);
     (is_sound && !is_word && stem != "theme").then_some(ending)
 }

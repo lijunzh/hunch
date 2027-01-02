@@ -1,0 +1,39 @@
+# The names of folders. All in small letters.
+
+# Folders that say nothing about the title, so that the one above is asked: `Dark Harbor/PV/`.
+generic = [
+    # Libraries and the kinds of films in them
+    "movies", "movie", "films", "film", "series", "tv shows", "tvshows", "tv", "media", "video",
+    "videos", "anime", "donghua", "kids", "cartoons", "shows", "documentary", "documentaries",
+    "music", "concert", "concerts",
+    # Languages
+    "chinese", "english", "japanese", "korean", "french", "german", "spanish", "italian",
+    "portuguese", "russian", "thai", "hindi", "arabic",
+    # Downloads and the system
+    "downloads", "download", "completed", "mnt", "nas", "share", "shares", "data", "public",
+    "home", "tmp", "temp",
+    # Extras
+    "extras", "extra", "specials", "special", "bonus", "featurettes", "featurette",
+    "behind the scenes", "deleted scenes", "interviews", "interview", "trailers", "trailer",
+    "samples", "sample",
+    # Blu-ray and DVD
+    "bdmv", "stream", "video_ts",
+    # Extras in Japanese: bonus footage, bonus, bonus footage again
+    "特典映像", "特典", "映像特典", "sp",
+    # Extras of anime: previews, openings and endings with and without credits, menus (#244)
+    "pv", "op", "ed", "ncop", "nced", "ncop&nced", "nced&ncop", "menu", "menus", "ova", "oad",
+    "ona", "cm", "tokuten",
+    # Subtitles and sound
+    "subs", "subtitles", "subtitle", "ost", "soundtrack", "soundtracks",
+]
+
+# What is in these folders, at any depth, is a film.
+of_films = ["movie", "movies", "film", "films"]
+
+# What is in these, at any depth, is an episode if nothing says otherwise.
+of_shows = ["tv", "tv shows", "television", "series", "anime", "donghua"]
+
+# The last word of folders with several films. Their year is the first film's at best.
+collections = [
+    "anthology", "collection", "duology", "quadrilogy", "saga", "tetralogy", "trilogy",
+]

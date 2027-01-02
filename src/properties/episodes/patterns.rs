@@ -1,5 +1,6 @@
 //! Regex pattern definitions for season/episode detection.
 
+use super::SEASONS;
 use crate::matcher::regex_utils::BoundedRegex;
 use std::sync::LazyLock;
 
@@ -220,21 +221,23 @@ pub(super) static BARE_EPISODE: LazyLock<Regex> =
 
 // ── Season patterns ──
 
+/// A pattern in which `SEASON` stands for the words of `season` in `src/words/seasons.toml`.
+fn with_seasons(pattern: &str) -> Regex {
+    Regex::new(&pattern.replace("SEASON", &SEASONS.season.alternatives()))
+}
+
 pub(super) static SEASON_ONLY: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-        r"(?i)(?<![a-z])(?:Season|Saison|Temporada|Stagione|Temp?\.?)[\s_]*\.?[\s_]*(?P<season>\d{1,2})(?![a-z0-9])",
-    )
+    with_seasons(r"(?i)(?<![a-z])(?:SEASON|Temp?\.?)[\s_]*\.?[\s_]*(?P<season>\d{1,2})(?![a-z0-9])")
 });
 
 pub(super) static SEASON_ROMAN: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-        r"(?i)(?<![a-z])(?:Season|Saison|Temporada|Stagione)\s*\.?\s*(?P<season>(?:X{0,3})(?:IX|IV|V?I{0,3}))(?![a-z])",
+    with_seasons(
+        r"(?i)(?<![a-z])(?:SEASON)\s*\.?\s*(?P<season>(?:X{0,3})(?:IX|IV|V?I{0,3}))(?![a-z])",
     )
 });
 
-pub(super) static SEASON_DIR: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)(?:Season|Saison|Temporada|Stagione)\s*\.?\s*(?P<season>\d{1,2})(?:[/\\])")
-});
+pub(super) static SEASON_DIR: LazyLock<Regex> =
+    LazyLock::new(|| with_seasons(r"(?i)(?:SEASON)\s*\.?\s*(?P<season>\d{1,2})(?:[/\\])"));
 
 /// S01-only without episode.
 pub(super) static S_ONLY: LazyLock<Regex> =
@@ -257,20 +260,20 @@ pub(super) static ORDINAL_SEASON: LazyLock<Regex> = LazyLock::new(|| {
 /// `Season 1-3`, `Season 1&3`, `Season 1 - 4`. After a dash with spaces, two
 /// digits are an episode: `Season 2 - 08`.
 pub(super) static SEASON_MULTI: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-        r"(?i)(?<![a-z])(?:Seasons?|Saison|Temporada|Stagione)\s*\.?\s*(?P<seasons>\d{1,2}(?:\s*[&.,]\s*\d{1,2}\b|-\s*\d{1,2}\b|\s+-\s*\d\b)+)(?![a-z0-9])",
+    with_seasons(
+        r"(?i)(?<![a-z])(?:Seasons|SEASON)\s*\.?\s*(?P<seasons>\d{1,2}(?:\s*[&.,]\s*\d{1,2}\b|-\s*\d{1,2}\b|\s+-\s*\d\b)+)(?![a-z0-9])",
     )
 });
 
 pub(super) static SEASON_MULTI_RANGE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-        r"(?i)(?<![a-z])(?:Seasons?|Saison|Temporada|Stagione)\s*\.?\s*(?P<prefix>\d{1,2}(?:[. ]\d{1,2})*)\s*[. ]?\s*(?:~|to)\s*\.?\s*(?P<end>\d{1,2})(?![a-z0-9])",
+    with_seasons(
+        r"(?i)(?<![a-z])(?:Seasons|SEASON)\s*\.?\s*(?P<prefix>\d{1,2}(?:[. ]\d{1,2})*)\s*[. ]?\s*(?:~|to)\s*\.?\s*(?P<end>\d{1,2})(?![a-z0-9])",
     )
 });
 
 pub(super) static SEASON_RANGE_WORD: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-        r"(?i)(?<![a-z])(?:Seasons?|Saison|Temporada|Stagione)\s*\.?\s*(?P<s1>\d{1,2})\s*\.?\s*(?:to|~|a|\.\.)\s*\.?\s*(?P<s2>\d{1,2})(?![a-z0-9])",
+    with_seasons(
+        r"(?i)(?<![a-z])(?:Seasons|SEASON)\s*\.?\s*(?P<s1>\d{1,2})\s*\.?\s*(?:to|~|a|\.\.)\s*\.?\s*(?P<s2>\d{1,2})(?![a-z0-9])",
     )
 });
 
@@ -287,8 +290,8 @@ pub(super) static S_TO_S: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 pub(super) static SEASON_LIST_AND: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-        r"(?i)(?<![a-z])(?:Seasons?|Saison|Temporada|Stagione)\s*\.?\s*(?P<nums>\d{1,2}(?:[. ]\d{1,2})*)[. ](?:and|&)\s*(?P<last>\d{1,2})(?![a-z0-9])",
+    with_seasons(
+        r"(?i)(?<![a-z])(?:Seasons|SEASON)\s*\.?\s*(?P<nums>\d{1,2}(?:[. ]\d{1,2})*)[. ](?:and|&)\s*(?P<last>\d{1,2})(?![a-z0-9])",
     )
 });
 

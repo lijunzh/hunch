@@ -22,52 +22,58 @@
 use regex::Regex;
 use std::sync::LazyLock;
 
+use super::SEASONS;
 use crate::matcher::span::{MatchSpan, Property};
 use crate::priority::KEYWORD;
 
-const SEASON_WORDS: &str =
-    r"staffel|seizoen|sezon|säsong|sasong|sæson|sesong|kausi|сезон|sezóna|évad";
-const SEASON_WORDS_NUMBER_FIRST: &str =
-    r"temporada|staffel|seizoen|sezon|säsong|season|saison|stagione|сезон|сезона";
-const EPISODE_WORDS: &str = r"episodio|épisode|capitulo|capítulo|folge|aflevering|odcinek|avsnitt|jakso|bölüm|bolum|эпизод|серия|серії|epizoda|epizód";
-const EPISODE_WORDS_NUMBER_FIRST: &str = r"серия|bölüm|bolum|folge|odcinek|эпизод";
-const COUNT_WORDS: &str = r"of|de|di|von|van|из|z|av|sur|od";
-const ALL_SEASON_WORDS: &str =
-    r"season|saison|temporada|stagione|staffel|seizoen|sezon|säsong|сезон";
-
 static SEASON_WORD_FIRST: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(&format!(r"(?i)(?:{SEASON_WORDS})[\s._]*(?P<n>\d{{1,2}})")).expect("valid regex")
+    let season_in_front = SEASONS.season_in_front.alternatives();
+    Regex::new(&format!(
+        r"(?i)(?:{season_in_front})[\s._]*(?P<n>\d{{1,2}})"
+    ))
+    .expect("valid regex")
 });
 
 static SEASON_NUMBER_FIRST: LazyLock<Regex> = LazyLock::new(|| {
+    let season_behind = SEASONS.season_behind.alternatives();
     Regex::new(&format!(
-        r"(?i)(?P<n>\d{{1,2}})(?:ª|º|a\.?|-й|-го|-ий|\.)?[\s._]*(?:{SEASON_WORDS_NUMBER_FIRST})"
+        r"(?i)(?P<n>\d{{1,2}})(?:ª|º|a\.?|-й|-го|-ий|\.)?[\s._]*(?:{season_behind})"
     ))
     .expect("valid regex")
 });
 
 static EPISODE_WORD_FIRST: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(&format!(r"(?i)(?:{EPISODE_WORDS})[\s._]*(?P<n>\d{{1,4}})")).expect("valid regex")
+    let episode_in_front = SEASONS.episode_in_front.alternatives();
+    Regex::new(&format!(
+        r"(?i)(?:{episode_in_front})[\s._]*(?P<n>\d{{1,4}})"
+    ))
+    .expect("valid regex")
 });
 
 static EPISODE_NUMBER_FIRST: LazyLock<Regex> = LazyLock::new(|| {
+    let episode_behind = SEASONS.episode_behind.alternatives();
     Regex::new(&format!(
-        r"(?i)(?P<n>\d{{1,4}})(?:-я|-й|\.)?[\s._]*(?:{EPISODE_WORDS_NUMBER_FIRST})"
+        r"(?i)(?P<n>\d{{1,4}})(?:-я|-й|\.)?[\s._]*(?:{episode_behind})"
     ))
     .expect("valid regex")
 });
 
 /// `<marker> N <of-word> M`: the total that follows a marker.
 static SEASON_TOTAL: LazyLock<Regex> = LazyLock::new(|| {
+    let season_of = SEASONS.season_of.alternatives();
+    let of = SEASONS.of.alternatives();
     Regex::new(&format!(
-        r"(?i)(?:{ALL_SEASON_WORDS})[\s._]*\d{{1,2}}[\s._]+(?:{COUNT_WORDS})[\s._]+(?P<total>\d{{1,3}})"
+        r"(?i)(?:{season_of})[\s._]*\d{{1,2}}[\s._]+(?:{of})[\s._]+(?P<total>\d{{1,3}})"
     ))
     .expect("valid regex")
 });
 
 static EPISODE_TOTAL: LazyLock<Regex> = LazyLock::new(|| {
+    let episode_in_front = SEASONS.episode_in_front.alternatives();
+    let episode_behind = SEASONS.episode_behind.alternatives();
+    let of = SEASONS.of.alternatives();
     Regex::new(&format!(
-        r"(?i)(?:(?:{EPISODE_WORDS})[\s._]*\d{{1,4}}|\d{{1,4}}[\s._]*(?:{EPISODE_WORDS_NUMBER_FIRST}))[\s._]+(?:{COUNT_WORDS})[\s._]+(?P<total>\d{{1,4}})"
+        r"(?i)(?:(?:{episode_in_front})[\s._]*\d{{1,4}}|\d{{1,4}}[\s._]*(?:{episode_behind}))[\s._]+(?:{of})[\s._]+(?P<total>\d{{1,4}})"
     ))
     .expect("valid regex")
 });

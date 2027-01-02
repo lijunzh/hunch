@@ -35,8 +35,10 @@ mod patterns;
 mod tests;
 
 use crate::matcher::span::{MatchSpan, Property, Source};
+use crate::matcher::word_lists::{self, Words};
 use log::trace;
 use patterns::*;
+use serde::Deserialize;
 use std::sync::LazyLock;
 
 /// Check that a THREE_DIGIT match is followed by a separator or end-of-string.
@@ -204,11 +206,23 @@ fn has_property(matches: &[MatchSpan], property: Property) -> bool {
     matches.iter().any(|m| m.property == property)
 }
 
-/// Words before `1 of 2` that count something other than episodes.
-const PARTS_OF_A_WHOLE: &[&str] = &[
-    "disc", "disk", "cd", "dvd", "bd", "part", "pt", "vol", "volume", "season", "saison", "series",
-    "track", "chapter",
-];
+/// The lists in `src/words/seasons.toml`, which says what each is for.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Seasons {
+    pub(crate) season: Words,
+    season_in_front: Words,
+    season_behind: Words,
+    season_of: Words,
+    episode_in_front: Words,
+    episode_behind: Words,
+    of: Words,
+    other_parts: Words,
+    units: Words,
+}
+
+pub(crate) static SEASONS: LazyLock<Seasons> =
+    LazyLock::new(|| word_lists::load(include_str!("../../words/seasons.toml")));
 
 /// Most matches the episode runs in one name may expand to.
 ///
@@ -1156,7 +1170,7 @@ fn try_episode_standalone(input: &str, matches: &mut Vec<MatchSpan>) {
         let word = cap
             .name("word")
             .map_or(String::new(), |w| w.as_str().to_lowercase());
-        let is_other_part = PARTS_OF_A_WHOLE.contains(&word.as_str());
+        let is_other_part = SEASONS.other_parts.has(&word);
         // `Film (2017) 1 of 2` is half of a film.
         let is_half_film =
             number(count) == 2 && !crate::properties::year::find_matches(input).is_empty();
@@ -1682,12 +1696,9 @@ fn parent_folder(input: &str) -> Option<(usize, usize)> {
 
 /// Whether a number measures something: `90 min`, `25 fps`, `23.976`.
 pub(crate) fn is_measure(number: &str, behind: &str) -> bool {
-    const UNITS: &[&str] = &[
-        "cd", "cds", "fps", "gb", "kbps", "mb", "min", "mins", "minutes", "mm",
-    ];
     let rest = behind.trim_start_matches([' ', '.', '_', '-']);
     let word = rest.split(|c: char| !c.is_alphanumeric()).next();
-    let is_unit = word.is_some_and(|word| UNITS.contains(&word.to_lowercase().as_str()));
+    let is_unit = word.is_some_and(|word| SEASONS.units.has(&word.to_lowercase()));
     is_unit || (matches!(number, "23" | "29" | "59") && rest.starts_with('9'))
 }
 

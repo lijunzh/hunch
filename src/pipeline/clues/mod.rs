@@ -16,13 +16,6 @@ use crate::tokenizer::{self, TokenStream};
 use matching::MatchContext;
 use rule_registry::{LegacyMatcherFn, SegmentScope, TomlRule};
 
-/// The endings of sound files. Not `mka` and `ac3`, which are more often the sound of a video
-/// beside them.
-pub(super) const SOUND_ENDINGS: &[&str] = &[
-    "aac", "aif", "aiff", "ape", "dff", "dsf", "flac", "m4a", "m4b", "mp3", "oga", "ogg", "opus",
-    "wav", "wma", "wv",
-];
-
 /// A number claimed by an episode is no year: `Season 20/2005` or `Ep 2012`.
 /// A separate occurrence of the same year still counts.
 pub(super) fn drop_episode_years(matches: &mut Vec<MatchSpan>) {
