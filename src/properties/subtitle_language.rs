@@ -11,6 +11,7 @@
 use regex::Regex;
 
 use crate::matcher::regex_utils::{BoundarySpec, CharClass, check_boundary};
+use crate::matcher::rule_loader::RuleSet;
 use crate::matcher::span::{MatchSpan, Property};
 use std::borrow::Cow;
 use std::sync::LazyLock;
@@ -68,74 +69,11 @@ static SUBTITULADO: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 /// The English name of a language, as in `language`, from its ISO 639 code or
-/// a word for it. `mul` (several) and `und` (not said which) are no languages
-/// and stay codes there, too.
+/// a word for it: the list in `src/rules/language_names.toml`.
 pub(crate) fn language_name(code: &str) -> Option<&'static str> {
-    match code.to_lowercase().as_str() {
-        "en" | "eng" | "english" => Some("English"),
-        "fr" | "fre" | "fra" | "french" | "vff" | "vf" | "vfq" | "vostfr" | "truefrench" => {
-            Some("French")
-        }
-        "es" | "spa" | "spanish" | "espanol" | "esp" | "espa\u{f1}ol" => Some("Spanish"),
-        "de" | "ger" | "deu" | "german" | "deutsch" => Some("German"),
-        "it" | "ita" | "italian" | "italiano" => Some("Italian"),
-        "pt" | "por" | "portuguese" | "portugues" => Some("Portuguese"),
-        "pt-br" | "br" | "portuguese (brazil)" => Some("Portuguese (Brazil)"),
-        "ja" | "jpn" | "jap" | "japanese" => Some("Japanese"),
-        "ko" | "kor" | "korean" => Some("Korean"),
-        "zh" | "chi" | "zho" | "chinese" => Some("Chinese"),
-        "sc" | "scjp" | "jpsc" | "chs" | "simplified chinese" | "zh-hans" | "zh-cn" | "zh-sg" => {
-            Some("Simplified Chinese")
-        }
-        "tc"
-        | "tcjp"
-        | "jptc"
-        | "cht"
-        | "traditional chinese"
-        | "big5"
-        | "zh-hant"
-        | "zh-tw"
-        | "zh-hk" => Some("Traditional Chinese"),
-        "ru" | "rus" | "russian" => Some("Russian"),
-        "ar" | "ara" | "arabic" => Some("Arabic"),
-        "hi" | "hin" | "hindi" => Some("Hindi"),
-        "bengali" => Some("Bengali"),
-        "kannada" => Some("Kannada"),
-        "malayalam" => Some("Malayalam"),
-        "tamil" => Some("Tamil"),
-        "telugu" => Some("Telugu"),
-        "nl" | "dut" | "nld" | "dutch" => Some("Dutch"),
-        "pl" | "pol" | "polish" => Some("Polish"),
-        "sv" | "swe" | "swedish" => Some("Swedish"),
-        "no" | "nor" | "norwegian" => Some("Norwegian"),
-        "da" | "dan" | "danish" => Some("Danish"),
-        "fi" | "fin" | "finnish" => Some("Finnish"),
-        "hu" | "hun" | "hungarian" => Some("Hungarian"),
-        "cs" | "cze" | "ces" | "czech" => Some("Czech"),
-        "ro" | "rum" | "ron" | "romanian" => Some("Romanian"),
-        "el" | "gre" | "ell" | "greek" => Some("Greek"),
-        "tr" | "tur" | "turkish" => Some("Turkish"),
-        "th" | "tha" | "thai" => Some("Thai"),
-        "vi" | "vie" | "vietnamese" => Some("Vietnamese"),
-        "he" | "heb" | "hebrew" => Some("Hebrew"),
-        "id" | "ind" | "indonesian" => Some("Indonesian"),
-        "ms" | "may" | "msa" | "malay" => Some("Malay"),
-        "uk" | "ukr" | "ukrainian" => Some("Ukrainian"),
-        "bg" | "bul" | "bulgarian" => Some("Bulgarian"),
-        "hr" | "hrv" | "croatian" => Some("Croatian"),
-        "sr" | "srp" | "serbian" => Some("Serbian"),
-        "sk" | "slo" | "slk" | "slovak" => Some("Slovak"),
-        "sl" | "slv" | "slovenian" => Some("Slovenian"),
-        "et" | "est" | "estonian" => Some("Estonian"),
-        "lv" | "lav" | "latvian" => Some("Latvian"),
-        "lt" | "lit" | "lithuanian" => Some("Lithuanian"),
-        "ca" | "cat" | "catalan" => Some("Catalan"),
-        "eu" | "baq" | "eus" | "basque" => Some("Basque"),
-        "gl" | "glg" | "galician" => Some("Galician"),
-        "multi" | "mul" | "multiple" => Some("mul"),
-        "und" | "undetermined" => Some("und"),
-        _ => None,
-    }
+    static NAMES: LazyLock<RuleSet> =
+        LazyLock::new(|| RuleSet::from_toml(include_str!("../rules/language_names.toml")));
+    NAMES.exact_value(&code.to_lowercase())
 }
 
 /// Split multi-language strings like "Fr-Eng" or "ita.eng" into parts.

@@ -131,6 +131,29 @@ test names, which hunch isn't tuned on. Read its docstring before you use it.
   name. If hunch has to guess, the confidence should say so.
 - No `unsafe`, and only the `regex` crate, which runs in linear time.
 
+## Adding a Word
+
+Most words that hunch doesn't know need no Rust. They are one line in a file in `src/rules/`:
+
+```toml
+[exact]
+youku = "Youku"
+```
+
+| The word counts | Where |
+|---|---|
+| wherever it stands, in capitals or not (letters such as `Í` only as written) | `[exact]` |
+| only in these capitals: `CR`, but not `cr` | `[exact_sensitive]` |
+| only beside or not beside certain words, or only in brackets | `[[patterns]]` with `requires_before`, `not_after`, `requires_brackets` and the like |
+| as the name or code of a language, where something else says that one is meant: `Film.en.srt` | `language_names.toml` |
+
+Then add a name with it to `tests/fixtures/hunch.yml`, and one in which the word means
+something else. `cargo test` finds a misspelled key.
+
+Some lists are still in Rust. If titles use the word, too, such as `Deluxe`, add it to `WORDS`
+in `src/pipeline/reading/films/words.rs` as well. For a new language in front of `Subs`, as in
+`Icelandic Subs`, add it to `LANG_SUBS` in `src/properties/subtitle_language.rs`.
+
 ## Adding a Property
 
 Fixed words, such as `x264` for H.264, go into a rule file in `src/rules/`.
