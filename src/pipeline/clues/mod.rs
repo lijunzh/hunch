@@ -43,7 +43,7 @@ pub(super) struct Finder {
     /// Legacy matchers registered in [`rule_registry::build_legacy_matchers`].
     legacy_matchers: Vec<LegacyMatcherFn>,
     /// The modes that the caller asked for.
-    pub(super) modes: Vec<&'static modes::Mode>,
+    pub(crate) modes: Vec<&'static modes::Mode>,
 }
 
 impl Finder {

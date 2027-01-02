@@ -128,6 +128,8 @@ hunch --batch Anime --recursive --mode anime --json
 | With `--mode anime` | Is |
 |---|---|
 | `#05` | Episode 5. Without it, part of a title, as in `Harbor Bus #17` |
+| `【灯笼字幕组】★10月新番★[夜航渡轮/Night Ferry][05][1080p][招募翻译]` | Episode 5 of "夜航渡轮", with "Night Ferry" as `alternative_title`. Full-width brackets count as brackets, and a `/` between two titles starts no folder if it is in brackets or has spaces around it |
+| `[24END]`, `[01-12 合集]`, `第01-12话`, `★剧场版★`, `[1119]` | The episodes, and a film |
 | `Creditless Opening`, `NCOP1a`, `ED2`, `Trailer 2`, `Teaser`, `Preview`, `PV 1`, `CM 02` | An `extra` of the show, with what it is in `episode_details` (`PV` for trailers, teasers and previews) |
 | `[9Tides]`, `[灯笼]` and the like in front | The `release_group`, whatever it looks like, unless it says something else, such as `[BD 1080p]`, `[EP05]` or `[05]`. A show whose title is in brackets, `[Night Ferry] S01E05`, gets its title as group, too |
 

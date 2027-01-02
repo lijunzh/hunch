@@ -4,13 +4,18 @@ use assert_cmd::Command;
 use hunch::{MediaType, Pipeline};
 use serde_json::Value;
 
-/// Every mode, with its patterns.
+/// Every mode, with its rewrites and patterns.
 fn modes() -> Vec<(String, Vec<toml::Value>)> {
     let text = std::fs::read_to_string("src/modes.toml").unwrap();
     let modes: toml::Table = toml::from_str(&text).unwrap();
+    let rules = |mode: &toml::Value| {
+        let lists = ["rewrites", "patterns"].into_iter();
+        let lists = lists.filter_map(|list| mode.get(list)?.as_array().cloned());
+        lists.flatten().collect()
+    };
+    let modes = modes.iter();
     modes
-        .into_iter()
-        .map(|(name, mode)| (name, mode["patterns"].as_array().unwrap().clone()))
+        .map(|(name, mode)| (name.clone(), rules(mode)))
         .collect()
 }
 

@@ -358,6 +358,44 @@
   episode: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   release_group: 灯笼字幕组
 
+# Titles of uploads have two names of the show, and say when it started and whom the group
+# is looking for.
+? "【灯笼字幕组】★10月新番★[纸灯笼俱乐部/Paper Lantern Club][05][1080p][简体][招募翻译]"
+? "[灯笼字幕组] 纸灯笼俱乐部 / Paper Lantern Club - 05 [WebRip 1080p HEVC-10bit AAC][简繁内封字幕]"
+? "[灯笼字幕组][10月新番][纸灯笼俱乐部 / Paper Lantern Club][05v2][1080p][CHS]"
+: title: 纸灯笼俱乐部
+  alternative_title: Paper Lantern Club
+  episode: 5
+  release_group: 灯笼字幕组
+  type: episode
+
+? "【灯笼字幕组】 ★10月新番【纸灯笼俱乐部】【05】GB MP4_1080P"
+? "[灯笼字幕组]纸灯笼俱乐部[05][简体双语][1080p]招募翻译"
+: title: 纸灯笼俱乐部
+  episode: 5
+  release_group: 灯笼字幕组
+  type: episode
+
+? "[灯笼字幕组][纸灯笼俱乐部][01-03 合集][1080p][简体]"
+? "[灯笼字幕组] 纸灯笼俱乐部 第01-03话 [1080p]"
+? "[灯笼字幕组][纸灯笼俱乐部][01-03+OVA][BDRip][1080p]"
+: title: 纸灯笼俱乐部
+  episode: [1, 2, 3]
+  release_group: 灯笼字幕组
+  type: episode
+
+? "[灯笼字幕组][纸灯笼俱乐部][1119][1080p][简体].mp4"
+: title: 纸灯笼俱乐部
+  episode: 1119
+  release_group: 灯笼字幕组
+  type: episode
+
+? "【灯笼字幕组】★剧场版★[夜航渡轮/Night Ferry][BDRip][1080p][简体]"
+: title: 夜航渡轮
+  alternative_title: Night Ferry
+  release_group: 灯笼字幕组
+  type: movie
+
 # --- Recordings from Japanese television ---
 
 ? 紙灯籠倶楽部 第05話 (MX 1280x720 x264 AAC).mp4

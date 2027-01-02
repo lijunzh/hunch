@@ -1,5 +1,6 @@
 //! Modes: rules that count only if the caller asks for them, from `src/modes.toml`.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
@@ -19,7 +20,23 @@ static MODES: LazyLock<BTreeMap<String, Mode>> = LazyLock::new(|| {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Mode {
+    /// Changes to the path before it is read, in their order.
+    #[serde(default)]
+    rewrites: Vec<Rewrite>,
     patterns: Vec<Pattern>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Rewrite {
+    #[serde(rename = "match", deserialize_with = "regex")]
+    regex: Regex,
+    with: String,
+    /// For the tests, as `reads`.
+    #[serde(rename = "example")]
+    _example: String,
+    #[serde(rename = "reads")]
+    _reads: toml::Table,
 }
 
 #[derive(Deserialize)]
@@ -35,6 +52,10 @@ struct Pattern {
     _example: String,
     #[serde(rename = "reads")]
     _reads: toml::Table,
+}
+
+fn regex<'de, D: Deserializer<'de>>(from: D) -> Result<Regex, D::Error> {
+    Regex::new(&String::deserialize(from)?).map_err(D::Error::custom)
 }
 
 /// A part of a name with no letter or digit right beside it.
@@ -59,6 +80,21 @@ pub(crate) fn named(name: &str) -> Option<&'static Mode> {
 }
 
 impl Mode {
+    /// The path as it is read in this mode.
+    pub(crate) fn rewrite(&self, path: &str) -> String {
+        let mut path = path.to_string();
+        for rewrite in &self.rewrites {
+            // Again for what the last change left: `[A/B/C]`.
+            for _ in 0..4 {
+                match rewrite.regex.replace_all(&path, &rewrite.with) {
+                    Cow::Borrowed(_) => break,
+                    Cow::Owned(new) => path = new,
+                }
+            }
+        }
+        path
+    }
+
     /// Add what the rules find in the file's name to `matches`, in place of what was there.
     pub(super) fn apply(&self, input: &str, matches: &mut Vec<MatchSpan>) {
         let start = crate::filename_start(input);
