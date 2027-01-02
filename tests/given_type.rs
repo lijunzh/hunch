@@ -312,5 +312,64 @@ fn the_command_line_takes_a_type() {
         assert_eq!(answer["episode_title"], "Low Tide");
     }
     assert!(!hunch(&["--type", "extra", "x"]).0);
-    assert!(!hunch(&["--type", "podcast", "--batch", "."]).0);
+    assert!(!hunch(&["--type", "podcast", "--context", ".", "x"]).0);
+}
+
+/// With `--batch`, a file is what it is alone: sound files, videos and both in one folder.
+#[test]
+fn the_command_line_takes_a_type_for_a_whole_folder() {
+    let library = tempfile::tempdir().unwrap();
+    let files = [
+        ("audiobook", "Books/The Night Ferry by Mara Quill.m4b"),
+        ("audiobook", "Books/Low Tide by Mara Quill.mp4"),
+        ("audiobook", "Books/Mara Quill/Harbor Lights/01.mp3"),
+        ("podcast", "Talks/Harbor Talk/12 - Low Tide.mp3"),
+        ("podcast", "Talks/Harbor Talk/13 - High Tide.mp3"),
+        ("music_video", "Clips/Harbor Lights - Night Ferry.mkv"),
+        ("music_video", "Clips/Harbor Lights - Low Tide.mkv"),
+        ("sport", "Games/Harbor League 2017-03-12 Foxes vs Owls.mkv"),
+        ("sport", "Games/Harbor League 2017-03-13 Owls vs Hares.mkv"),
+        ("episode", "Shows/Night Ferry/Night Ferry 5.mkv"),
+        ("episode", "Shows/Night Ferry/Night Ferry 6.mkv"),
+        ("episode", "Shows/Night Ferry/S01E07.mkv"),
+        ("episode", "Shows/Night Ferry/Night Ferry Trailer.mkv"),
+    ];
+    for (_, file) in files {
+        let file = library.path().join(file);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, "").unwrap();
+    }
+    let hunch = |args: &[&str]| {
+        let mut command = Command::cargo_bin("hunch").unwrap();
+        command.current_dir(library.path()).args(args);
+        command.output().unwrap()
+    };
+    let lines = |args: &[&str]| -> Vec<serde_json::Value> {
+        let output = String::from_utf8(hunch(args).stdout).unwrap();
+        let lines = output.lines();
+        lines.map(|l| serde_json::from_str(l).unwrap()).collect()
+    };
+    for (media_type, folder, count) in [
+        ("audiobook", "Books", 3),
+        ("podcast", "Talks", 2),
+        ("music_video", "Clips", 2),
+        ("sport", "Games", 2),
+        ("episode", "Shows", 4),
+    ] {
+        let together = lines(&["--type", media_type, "--batch", folder, "-r", "-j"]);
+        assert_eq!(together.len(), count, "{folder}");
+        for result in together {
+            let name = result["_filename"].as_str().unwrap();
+            let mut alone = lines(&["--type", media_type, "-j", name]).remove(0);
+            // The files beside it can make it surer.
+            alone["_confidence"] = result["_confidence"].clone();
+            assert_eq!(result, alone, "{name}");
+        }
+    }
+
+    // Numbered films beside each other are still taken for episodes.
+    let refused = hunch(&["--type", "movie", "--batch", "Shows", "-r"]);
+    assert!(!refused.status.success());
+    let message = String::from_utf8(refused.stderr).unwrap();
+    assert!(message.contains("doesn't work with '--batch' yet"));
 }

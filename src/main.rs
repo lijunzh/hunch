@@ -96,8 +96,8 @@ struct Cli {
     #[arg(short = 'r', long = "recursive", requires = "batch_dir")]
     recursive: bool,
 
-    /// What you know the names to be.
-    #[arg(long = "type", value_name = "TYPE", conflicts_with_all = ["batch_dir", "context_dir"],
+    /// What you know the names to be. `movie` doesn't work with --batch yet.
+    #[arg(long = "type", value_name = "TYPE", conflicts_with = "context_dir",
         value_parser = ["movie", "episode", "music", "music_video", "audiobook", "podcast", "sport"])]
     media_type: Option<String>,
 
@@ -135,12 +135,6 @@ fn main() {
 
     let pipeline = Pipeline::new();
 
-    // ── Batch mode ──────────────────────────────────────────────────────
-    if let Some(ref batch_dir) = cli.batch_dir {
-        run_batch(&pipeline, batch_dir, cli.recursive, cli.json);
-        return;
-    }
-
     let media_type = cli.media_type.as_deref().map(|name| match name {
         "movie" => MediaType::Movie,
         "episode" => MediaType::Episode,
@@ -150,6 +144,20 @@ fn main() {
         "podcast" => MediaType::Podcast,
         _ => MediaType::Sport,
     });
+
+    // ── Batch mode ──────────────────────────────────────────────────────
+    if let Some(ref batch_dir) = cli.batch_dir {
+        // Numbered films beside each other would still be read as episodes.
+        if media_type == Some(MediaType::Movie) {
+            let message = "'--type movie' doesn't work with '--batch' yet";
+            Cli::command()
+                .error(ErrorKind::ArgumentConflict, message)
+                .exit();
+        }
+        run_batch(&pipeline, batch_dir, media_type, cli.recursive, cli.json);
+        return;
+    }
+
     if names_from_stdin {
         run_stdin(&pipeline, media_type);
         return;
@@ -256,8 +264,15 @@ fn run_stdin(pipeline: &Pipeline, media_type: Option<MediaType>) {
 ///
 /// Files in the same directory are siblings of each other. Each file's input
 /// string is its relative path from the batch root, so
-/// `extract_title_from_parent` can walk the full directory chain.
-fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool) {
+/// `extract_title_from_parent` can walk the full directory chain. `media_type` is what the user
+/// says that all of them are.
+fn run_batch(
+    pipeline: &Pipeline,
+    batch_dir: &Path,
+    media_type: Option<MediaType>,
+    recursive: bool,
+    json: bool,
+) {
     // Collect files: flat or recursive.
     let files = if recursive {
         list_media_files_recursive(batch_dir)
@@ -315,11 +330,18 @@ fn run_batch(pipeline: &Pipeline, batch_dir: &Path, recursive: bool, json: bool)
             _ => None,
         };
 
-        let mut results = pipeline.run_batch(&group_paths, fallback_title).into_iter();
+        let mut results = match media_type {
+            Some(media_type) => pipeline.run_batch_as(&group_paths, media_type, fallback_title),
+            None => pipeline.run_batch(&group_paths, fallback_title),
+        }
+        .into_iter();
         for &idx in indices {
             let file = &files[idx];
             let result = if is_sound(&idx) {
-                pipeline.run(&file.input)
+                match media_type {
+                    Some(media_type) => pipeline.run_as(&file.input, media_type),
+                    None => pipeline.run(&file.input),
+                }
             } else {
                 let Some(result) = results.next() else {
                     break;

@@ -101,7 +101,7 @@ To call hunch from Python or another language, start with
 - **Some names can mean two things.** `Night Ferry 13.mkv` is read as episode 13. If you
   know better, say so: `--type movie` makes it the film "Night Ferry 13"
   ([all types](https://lijunzh.github.io/hunch/user-guide/user-manual.html#if-you-know-the-type)).
-  `--type` doesn't work with `--batch` yet.
+  With `--batch`, every type but `movie` works so far.
 - **Some can't be read reliably at all:**
   [what hunch can't read](https://lijunzh.github.io/hunch/user-guide/known-limitations.html#what-hunch-cant-read).
 
