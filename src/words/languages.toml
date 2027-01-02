@@ -29,7 +29,7 @@ not_before_subs = [
     "galician", "multi", "mul", "multiple", "und", "undetermined",
 ]
 
-# These count nowhere else: `[JP+EN]`.
+# These are not in [names], and count in brackets only: `[JP+EN]`.
 [only_in_brackets]
 jp = "Japanese"
 rom = "Romanian"
