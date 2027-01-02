@@ -25,7 +25,7 @@ fn listed() -> Values {
     .collect()
 }
 
-/// Every value in the rule files and every language. Those with `{1}` take over a part of the name.
+/// Every value in the rule files and the modes, and every language. Those with `{1}` take over a part of the name.
 fn in_rules() -> Values {
     let mut found = Values::new();
     let mut add = |property: &toml::Value, value: &toml::Value| {
@@ -61,6 +61,15 @@ fn in_rules() -> Values {
             }
         }
     }
+    let text = fs::read_to_string("src/modes.toml").unwrap();
+    let modes: toml::Table = toml::from_str(&text).unwrap();
+    for mode in modes.values() {
+        for pattern in mode["patterns"].as_array().unwrap() {
+            if let Some(value) = pattern.get("value") {
+                add(&pattern["property"], value);
+            }
+        }
+    }
     let text = fs::read_to_string("src/words/languages.toml").unwrap();
     let languages: toml::Table = toml::from_str(&text).unwrap();
     for (_, name) in languages["names"].as_table().unwrap() {
@@ -72,7 +81,7 @@ fn in_rules() -> Values {
 /// What hunch gives for the names of its own tests, for values that the code adds.
 fn in_results() -> Values {
     let mut found = Values::new();
-    for file in ["hunch", "movies", "episodes", "various"] {
+    for file in ["hunch", "anime", "movies", "episodes", "various"] {
         for case in helpers::load_test_cases(&format!("tests/fixtures/{file}.yml")) {
             let result = hunch::hunch(&case.filename);
             let is_music = result.media_type() == Some(hunch::MediaType::Music);

@@ -104,8 +104,8 @@ cargo clippy --all-targets -- -D warnings
 
 Three sets of names run on every change:
 
-- `hunch.yml`, hunch's own names. They decide what is right, so every wrong
-  one is work to do.
+- `hunch.yml` and `anime.yml`, hunch's own names. They decide what is right, so
+  every wrong one is work to do.
 - guessit's test cases and Kinolune's labelled names. hunch doesn't try to
   get them all right, because some follow other rules.
 
@@ -147,12 +147,21 @@ youku = "Youku"
 | only beside or not beside certain words, or only in brackets | `[[patterns]]` with `requires_before`, `not_after`, `requires_brackets` and the like |
 | as the name or code of a language, where something else says that one is meant: `Film.en.srt` | `[names]` in `src/words/languages.toml` |
 
-Then add a name with it to `tests/fixtures/hunch.yml`, and one in which the word means
+Then add a name with it to `tests/fixtures/hunch.yml` (`anime.yml` for anime), and one in which the word means
 something else. `cargo test` finds a misspelled key.
 
 If titles use the word, too, such as `Deluxe`, add it to `words` in `src/words/titles.toml`
 as well. The other files in `src/words/` have lists for single steps, such as words that are
 no release group. Each list says what it is for.
+
+## Adding a Pattern
+
+Some ways to write a name only mean something in one kind of media: `#05` is an episode of
+an anime, and part of a film's title elsewhere. Such a pattern goes into a mode in
+[`src/modes.toml`](src/modes.toml), which counts only with `--mode`, and needs no Rust. The top
+of the file explains the keys. Each pattern brings an example, and the tests read it.
+
+So before you change how a name is read in Rust, ask whether a word or a pattern can do it.
 
 ## Adding a Property
 

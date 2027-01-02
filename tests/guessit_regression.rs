@@ -273,7 +273,10 @@ fn names_wrong_are_the_known_ones() {
 
 // ── hunch's own names ───────────────────────────────────────────────
 
-/// Properties for which an answer in hunch.yml is complete: reporting one that
+/// The files with hunch's own names.
+const OWN: [&str; 2] = ["hunch", "anime"];
+
+/// Properties for which an answer in these files is complete: reporting one that
 /// the answer doesn't list is wrong too.
 const COMPLETE: &[&str] = &[
     "title",
@@ -301,10 +304,13 @@ const COMPLETE: &[&str] = &[
 /// do, not a difference of opinion.
 #[test]
 fn own_names_wrong_are_the_known_ones() {
-    let names = "tests/fixtures/hunch.yml";
-    let list = "tests/fixtures/hunch-wrong.tsv";
-    let wrong = own_names_wrong_on(&Pipeline::new(), names);
-    known_wrong::check(list, &wrong);
+    for own in OWN {
+        let wrong = own_names_wrong_on(&Pipeline::new(), &format!("tests/fixtures/{own}.yml"));
+        known_wrong::check(&format!("tests/fixtures/{own}-wrong.tsv"), &wrong);
+    }
+    let told = Pipeline::new().with_mode("anime").unwrap();
+    let wrong = own_names_wrong_on(&told, "tests/fixtures/anime.yml");
+    known_wrong::check("tests/fixtures/anime-wrong-in-mode.tsv", &wrong);
 }
 
 fn own_names_wrong_on(pipeline: &Pipeline, names: &str) -> Vec<String> {
@@ -333,7 +339,8 @@ fn own_names_wrong_on(pipeline: &Pipeline, names: &str) -> Vec<String> {
 /// other properties, so they stay the same.
 #[test]
 fn own_names_read_the_same_without_their_extension() {
-    for case in load_test_cases("tests/fixtures/hunch.yml") {
+    let names = OWN.map(|own| load_test_cases(&format!("tests/fixtures/{own}.yml")));
+    for case in names.into_iter().flatten() {
         let name = case.filename.as_str();
         let Some(stem) = name.strip_suffix(".mkv") else {
             continue;

@@ -27,7 +27,9 @@ show, type, season and episode for an episode. The names aren't published.
 - **hunch's own set decides what is right:** several hundred invented names in
   the forms that people's libraries have, labelled by hand
   ([`hunch.yml`](https://github.com/lijunzh/hunch/blob/main/tests/fixtures/hunch.yml)). hunch reads all of them
-  correctly, and every fixed bug adds names.
+  correctly, and every fixed bug adds names. Those for anime are in
+  [`anime.yml`](https://github.com/lijunzh/hunch/blob/main/tests/fixtures/anime.yml), and the ones
+  it still gets wrong in a list beside it.
 - **Two other sets warn when something changes:** guessit's test cases, and
   4,404 generated names from [Kinolune](https://github.com/DenisHumen/kinolune).
   A change fails the tests when any name gets better or worse without a note of

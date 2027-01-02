@@ -1,0 +1,533 @@
+# The common ways to name anime, one or two names for each. They decide what is
+# right, as those in hunch.yml, and are written the same way.
+#
+# The layouts are those of real release groups. Titles and groups are made up.
+# Names hunch still gets wrong are in anime-wrong.tsv, and those that are still wrong with
+# `--mode anime` in anime-wrong-in-mode.tsv.
+
+# --- Group, title, number ---
+
+? "[Group] Paper Lantern Club - 05 [1080p].mkv"
+? "[Group] Paper Lantern Club - 05 (1080p) [4D5E6F70].mkv"
+? "[Group]_Paper_Lantern_Club_-_05_[1080p].mkv"
+? "[Group] Paper Lantern Club - 05v2 [1080p].mkv"
+? "[Group] Paper Lantern Club [05] [1080p].mkv"
+? "[Group][Paper Lantern Club][05][1080p].mkv"
+? "[Group].Paper.Lantern.Club.-.05.1280x720.AAC.mkv"
+? "[Group] Paper_Lantern_Club_-_05(DVD)[4D5E6F70].mkv"
+: title: Paper Lantern Club
+  episode: 5
+  release_group: Group
+  type: episode
+
+? "[Group] Paper Lantern Club 05 [1080p].mkv"
+? "[Group]_Paper_Lantern_Club_05_(1280x720_x264)_[4D5E6F70].mkv"
+: title: Paper Lantern Club
+  episode: 5
+  release_group: Group
+
+? "[Group] Paper Lantern Club - 01-03 [1080p].mkv"
+? "[Group] Paper Lantern Club - 01 ~ 03 [1080p].mkv"
+? "[Group] Paper Lantern Club [01-03] [1080p]"
+? "[Group] Paper Lantern Club (01-03) [1080p] (Batch)"
+? "[Group] Paper Lantern Club 01-03 [1080p]"
+? "[Group] Paper Lantern Club 01 - 03 [1080p] [Batch]"
+: title: Paper Lantern Club
+  episode: [1, 2, 3]
+  release_group: Group
+
+? "[Group] Paper Lantern Club S2 - 05 [1080p].mkv"
+? "[Group] Paper Lantern Club Season 2 - 05 [1080p].mkv"
+? "[Group] Paper Lantern Club - S02E05 [1080p].mkv"
+: title: Paper Lantern Club
+  season: 2
+  episode: 5
+  release_group: Group
+
+? Paper Lantern Club Season 2 - 22 [1080p].mkv
+: title: Paper Lantern Club
+  season: 2
+  episode: 22
+
+# The number starts the second part of the title.
+? "[Group] Paper Lantern Club - 100 Nights Walk - 05 [1080p].mkv"
+: title: Paper Lantern Club - 100 Nights Walk
+  episode: 5
+  release_group: Group
+
+? Paper Lantern Club - 05 - 24 Lamps.mkv
+: title: Paper Lantern Club
+  episode: 5
+  episode_title: 24 Lamps
+
+# Absolute number, then season and episode.
+? "[Group] Paper Lantern Club - 17 (S02E05) [1080p].mkv"
+: title: Paper Lantern Club
+  season: 2
+  episode: 5
+  absolute_episode: 17
+  release_group: Group
+
+? Route - 66 S02E05.mkv
+: title: Route - 66
+  season: 2
+  episode: 5
+
+? "[Group] Night Ferry 13 - 24 [1080p].mkv"
+: title: Night Ferry 13
+  episode: 24
+  release_group: Group
+
+? "[Group] Paper Lantern Club 2nd Season - 05 [1080p].mkv"
+? "[Group] Paper Lantern Club 2nd Season 05 [1080p].mkv"
+? "[Group] Paper Lantern Club S2 05 [1080p].mkv"
+? "[Group] Paper Lantern Club S02E05 [1080p].mkv"
+: title: Paper Lantern Club
+  season: 2
+  episode: 5
+  release_group: Group
+
+? "[Group] Paper Lantern Club - The Long Night - 05 [1080p].mkv"
+? "[Group]_Paper_Lantern_Club_-_The_Long_Night_-_05_[1080p].mkv"
+: title: Paper Lantern Club - The Long Night
+  episode: 5
+  release_group: Group
+
+? "[Group] Paper Lantern Club - 1015 [1080p].mkv"
+: title: Paper Lantern Club
+  episode: 1015
+  release_group: Group
+
+? "[Group] Paper Lantern Club - 05 [1080p][ASS].mkv"
+: title: Paper Lantern Club
+  episode: 5
+  release_group: Group
+  container: mkv
+
+? Paper Lantern Club - 05.ass
+? Paper Lantern Club - 05.en.srt
+: title: Paper Lantern Club
+  episode: 5
+
+# The layouts of real release groups, with other titles.
+? "[Group]Paper_Lantern_Club_-_Capitulo_05[HD][X264-AAC][848x480][Sub_Esp].mp4"
+? "[Group] Paper Lantern Club - Episodio 05 (DVDrip)(Xvid+mp3).avi"
+? "[Group] Paper Lantern Club 05 [BDrip 1920x1080 x264 FLAC].mkv"
+? "[Group]_Paper_Lantern_Club_-_05_[Final][H264][4D5E6F70].mkv"
+: title: Paper Lantern Club
+  episode: 5
+  release_group: Group
+  type: episode
+
+? "[Group] Paper Lantern Club (2026) - 154 (TV 1080p HEVC AAC).mkv"
+? "[Group] Paper Lantern Club (2026) 154 [RUS SUB, 1080p].mkv"
+? "[Group] Paper Lantern Club (2026) [154][AVC-8bit 1080P AAC][CHS].mp4"
+: title: Paper Lantern Club
+  year: 2026
+  episode: 154
+  release_group: Group
+  type: episode
+
+? "[Group] Paper Lantern Club S4 - 35 [1080p][4D5E6F70].mp4"
+? "[Group].Paper.Lantern.Club.4th.Season.35.[SDTV][4D5E6F70].mkv"
+: title: Paper Lantern Club
+  season: 4
+  episode: 35
+  release_group: Group
+  type: episode
+
+# The brackets in front say what it is, not who made it.
+? "[アニメ DVD] 紙灯籠倶楽部 第05話 (640x480 q93 wmv9).avi"
+: title: 紙灯籠倶楽部
+  episode: 5
+  type: episode
+
+# OVAs and specials with a number.
+? "[Group]_Paper_Lantern_Club_OVA_-_02_[DVD][H264+AAC][800x480].mp4"
+: title: Paper Lantern Club
+  episode: 2
+  release_group: Group
+  episode_details: OVA
+  type: episode
+
+? "[Group] Paper Lantern Club OAD - 02 [1080p][4D5E6F70].mkv"
+: title: Paper Lantern Club
+  episode: 2
+  release_group: Group
+  episode_details: OAD
+  type: episode
+
+? "[Group] Paper Lantern Club - S00E08 - Low Tide [BD][1080p][AV1][OPUS][Dual Audio].mkv"
+: title: Paper Lantern Club
+  season: 0
+  episode: 8
+  episode_title: Low Tide
+  release_group: Group
+  type: episode
+
+# Openings and endings without credits. Their number is not an episode.
+? "[Group] Paper Lantern Club - NCOP (BD 1920x1080 x264 FLAC).mkv"
+? "[Group] Paper Lantern Club - NCOP2 (BD) [4D5E6F70].mkv"
+? "[Group] Paper Lantern Club [NCED01][Ma10p_1080p][x265_flac].mkv"
+? "[Group][Paper Lantern Club][NCOP][BDRIP 1920x1080 x264 FLAC].mkv"
+: title: Paper Lantern Club
+  release_group: Group
+  type: extra
+
+? "[Group] Gekijouban Night Ferry (BD 1280x720 x264 AAC).mp4"
+: title: Gekijouban Night Ferry
+  release_group: Group
+  type: movie
+
+? "[Group]_Night_Ferry!_-_Der_Film_[BD-720p_H264_AAC][Ger-Sub][4D5E6F70].mkv"
+: title: Night Ferry! - Der Film
+  release_group: Group
+  type: movie
+
+? "[Group] Night Ferry Movie 2 - The Long Night (720p) [4D5E6F70].mkv"
+: title: Night Ferry Movie 2 - The Long Night
+  release_group: Group
+  type: movie
+
+? "[Group][Night Ferry][Movie][BDRip][1920x804][CHT].mp4"
+: title: Night Ferry
+  release_group: Group
+  type: movie
+
+# --- Which bracket is the group ---
+
+# A group's name can start with a digit or end in a word that is also a tag.
+? "[9Tides] Paper Lantern Club - 05 [1080p].mkv"
+: title: Paper Lantern Club
+  episode: 5
+  release_group: 9Tides
+  type: episode
+
+? "[Tide-Fansub] Paper Lantern Club - 05 (BD 1280x720 x264 AAC) [4D5E6F70].mkv"
+: title: Paper Lantern Club
+  episode: 5
+  release_group: Tide-Fansub
+  type: episode
+
+? "[Lantern-Raws] Paper Lantern Club - 05 (BS11 1280x720 x264 AAC).mp4"
+: title: Paper Lantern Club
+  episode: 5
+  release_group: Lantern-Raws
+  type: episode
+
+? "[Tide&Lantern] Paper Lantern Club - 05 [1080p HEVC-10bit AAC].mkv"
+: title: Paper Lantern Club
+  episode: 5
+  release_group: Tide&Lantern
+  type: episode
+
+# Behind the name.
+? "Paper Lantern Club - 05 [1080p][Tide].mkv"
+? "Paper_Lantern_Club_-_05_[1080p,BluRay,x264]_-_Tide.mkv"
+: title: Paper Lantern Club
+  episode: 5
+  release_group: Tide
+  type: episode
+
+# --- The number of an episode ---
+
+? "[Group] Paper Lantern Club - 05 [END] [1080p].mkv"
+? "[Group] Paper Lantern Club - EP05 [1080p].mkv"
+? "[Group] Paper Lantern Club - Ep. 05 [1080p].mkv"
+? "[Group] Paper Lantern Club Ep05 (1080p) [4D5E6F70].mkv"
+? "[Group] Paper Lantern Club - Episode 05 [1080p].mkv"
+? "[Group] Paper Lantern Club - 05v2 [1080p][4D5E6F70].mkv"
+? "[Group]_Paper_Lantern_Club_05v2_[1080p].mkv"
+? "[Group] Paper Lantern Club #05 (BS11 1280x720 x264 AAC).mp4"
+? "[Group] Paper Lantern Club - #05 [1080p].mkv"
+? "[Group] Paper Lantern Club (TV) - 05 [1080p].mkv"
+? "[Group]_Paper_Lantern_Club_[05_of_12]_[HDTV].mkv"
+: title: Paper Lantern Club
+  episode: 5
+  release_group: Group
+  type: episode
+
+? "[Group] Paper Lantern Club - 05 - Low Tide [1080p][4D5E6F70].mkv"
+? "[Group]_Paper_Lantern_Club_-_05v2_-_Low_Tide_[1080p].mkv"
+? "[Group] Paper Lantern Club - Episode 05 - Low Tide [1080p].mkv"
+? "[Group].Paper.Lantern.Club.Episode.05.Low.Tide.[1080p.Dual.Audio.x265].mkv"
+? "[Group] Paper Lantern Club #05 Low Tide [1080p].mkv"
+: title: Paper Lantern Club
+  episode: 5
+  episode_title: Low Tide
+  release_group: Group
+  type: episode
+
+# Shows that run for years reach numbers that are also a picture's height.
+? "[Group] Paper Lantern Club - 480 (1080p) [4D5E6F70].mkv"
+: title: Paper Lantern Club
+  episode: 480
+  release_group: Group
+  type: episode
+
+? "[Group] Paper Lantern Club - 1080 (720p) [4D5E6F70].mkv"
+: title: Paper Lantern Club
+  episode: 1080
+  release_group: Group
+  type: episode
+
+# Half of a double episode.
+? "[Group] Paper Lantern Club - 05a [DVD].mkv"
+? "[Group] Paper Lantern Club - 05b [DVD].mkv"
+: title: Paper Lantern Club
+  episode: 5
+  release_group: Group
+  type: episode
+
+? "[Group] Paper Lantern Club - 05-06 [1080p].mkv"
+? "[Group] Paper Lantern Club - 05+06 [1080p].mkv"
+? "[Group] Paper Lantern Club - 05v2-06 [1080p].mkv"
+: title: Paper Lantern Club
+  episode: [5, 6]
+  release_group: Group
+  type: episode
+
+# The number in the whole show in brackets, as in `17 (S02E05)` above.
+? "[Group] Paper Lantern Club S2 - 05 (17) [1080p].mkv"
+: title: Paper Lantern Club
+  season: 2
+  episode: 5
+  absolute_episode: 17
+  release_group: Group
+  type: episode
+
+# --- Seasons ---
+
+? "[Group] Paper Lantern Club S02E05 [1080p HEVC][Multi-Subs].mkv"
+? "[Group] Paper Lantern Club - S02E05 (WEB 1080p HEVC AAC) [4D5E6F70].mkv"
+? "[Group] Paper Lantern Club - S02E05v2 [1080p].mkv"
+? "[Group] Paper Lantern Club (S02E05) [1080p].mkv"
+? "[Group] Paper Lantern Club 2nd Season - 05 [1080p][Multiple Subtitle].mkv"
+? "[Group] Paper Lantern Club - 2nd Season - 05 [1080p].mkv"
+? "[Group] Paper Lantern Club Season 2 Episode 05 [1080p].mkv"
+? "[Group]_Paper_Lantern_Club_S2_-_05_[1080p].mkv"
+? "[Group][Paper Lantern Club S2][05][1080p].mkv"
+? "[Group] Paper Lantern Club Second Season - 05 [1080p].mkv"
+: title: Paper Lantern Club
+  season: 2
+  episode: 5
+  release_group: Group
+  type: episode
+
+# Part of the title: the name doesn't say how the seasons count.
+? "[Group] Paper Lantern Club 2 - 05 [1080p].mkv"
+: title: Paper Lantern Club 2
+  episode: 5
+  release_group: Group
+  type: episode
+
+? "[Group] Paper Lantern Club II - 05 [1080p].mkv"
+: title: Paper Lantern Club II
+  episode: 5
+  release_group: Group
+  type: episode
+
+? "[Group] Paper Lantern Club Part 2 - 05 [1080p].mkv"
+: title: Paper Lantern Club Part 2
+  episode: 5
+  release_group: Group
+  type: episode
+
+# --- Groups that write in Chinese ---
+
+? "[灯笼字幕组][Paper Lantern Club][05][1080p][CHS].mp4"
+? "[灯笼字幕组][Paper Lantern Club][05v2][1080p][CHS].mp4"
+? "[灯笼字幕组][Paper Lantern Club][05 END][1080p][CHS].mp4"
+? "[灯笼字幕组][Paper Lantern Club][第05话][1080p][简体].mp4"
+? "[灯笼字幕组] Paper Lantern Club - 05 [WebRip 1080p HEVC-10bit AAC][简繁内封字幕].mkv"
+? "【灯笼字幕组】【Paper Lantern Club】【05】【1080P】【简体】.mp4"
+: title: Paper Lantern Club
+  episode: 5
+  release_group: 灯笼字幕组
+  type: episode
+
+? "[灯笼字幕组] 纸灯笼俱乐部 第二季 第05话 [1080p].mp4"
+: title: 纸灯笼俱乐部
+  season: 2
+  episode: 5
+  release_group: 灯笼字幕组
+  type: episode
+
+? "[灯笼字幕组][Paper Lantern Club][01-12][1080p][CHS]"
+: title: Paper Lantern Club
+  episode: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  release_group: 灯笼字幕组
+
+# --- Recordings from Japanese television ---
+
+? 紙灯籠倶楽部 第05話 (MX 1280x720 x264 AAC).mp4
+? 紙灯籠倶楽部 第5話 (MX 1280x720 x264 AAC).mp4
+? 紙灯籠倶楽部 05話 (MX 1280x720 x264 AAC).mp4
+? "紙灯籠倶楽部 #05 (MX 1280x720 x264 AAC).mp4"
+: title: 紙灯籠倶楽部
+  episode: 5
+  type: episode
+
+? 紙灯籠倶楽部 第2期 第05話 (MX 1280x720 x264 AAC).mp4
+: title: 紙灯籠倶楽部
+  season: 2
+  episode: 5
+  type: episode
+
+? "[Lantern-Raws] 紙灯籠倶楽部 第05話 「夜の港」 (MX 1280x720 x264 AAC).mp4"
+: title: 紙灯籠倶楽部
+  episode: 5
+  episode_title: 「夜の港」
+  release_group: Lantern-Raws
+  type: episode
+
+# --- OVAs and specials ---
+
+# One of its kind, without a number. Whether `OVA 2` is episode 2 is still open.
+? "[Group] Paper Lantern Club OVA [1080p].mkv"
+? "[Group] Paper Lantern Club - OVA (BD 1080p) [4D5E6F70].mkv"
+? "[Group] Paper Lantern Club (OVA) [DVD].mkv"
+? "[Group][Paper Lantern Club][OVA][BDRip 1920x1080 x264 FLAC].mkv"
+: title: Paper Lantern Club
+  episode_details: OVA
+  release_group: Group
+
+? "[Group] Paper Lantern Club - S00E01 [1080p].mkv"
+: title: Paper Lantern Club
+  season: 0
+  episode: 1
+  release_group: Group
+  type: episode
+
+# --- Films ---
+
+? "[Group] Night Ferry (2021) [BD 1080p HEVC FLAC].mkv"
+: title: Night Ferry
+  year: 2021
+  release_group: Group
+  type: movie
+
+? "[Group] Night Ferry the Movie [BD 1080p].mkv"
+? "[Group]_Night_Ferry_the_Movie_[BD_1080p_FLAC][4D5E6F70].mkv"
+: title: Night Ferry the Movie
+  release_group: Group
+  type: movie
+
+? "[Group] Night Ferry Movie 02 [BD 1080p].mkv"
+: title: Night Ferry Movie 02
+  release_group: Group
+  type: movie
+
+? "[Group] Night Ferry Movie 02 - The Long Night [BD 1080p].mkv"
+: title: Night Ferry Movie 02 - The Long Night
+  release_group: Group
+  type: movie
+
+? "[灯笼字幕组][剧场版 夜航渡轮][BDRip][1080P][CHS].mkv"
+: title: 剧场版 夜航渡轮
+  release_group: 灯笼字幕组
+  type: movie
+
+? 劇場版 夜の渡し船 (BD 1920x1080 x264 FLAC).mkv
+: title: 劇場版 夜の渡し船
+  type: movie
+
+# A film with a version in its title.
+? "[Group] Night Ferry 2.22 - You Can (Not) Row [BD 1080p].mkv"
+: title: Night Ferry 2.22 - You Can (Not) Row
+  release_group: Group
+  type: movie
+
+# --- Openings, trailers and menus ---
+
+? "[Group] Paper Lantern Club - NCOP01 [BD 1080p].mkv"
+? "[Group] Paper Lantern Club - NCED 02 [BD 1080p].mkv"
+? "[Group] Paper Lantern Club - NCOP1v2 [BD 1080p].mkv"
+? "[Group]_Paper_Lantern_Club_NCOP1a_(1920x1080_Blu-Ray_FLAC)_[4D5E6F70].mkv"
+? "[Group] Paper Lantern Club - Creditless Opening [BD 1080p].mkv"
+? "[Group] Paper Lantern Club - Creditless ED 2 [BD 1080p].mkv"
+? "[Group] Paper Lantern Club - OP1 [BD 1080p].mkv"
+? "[Group]_Paper_Lantern_Club_ED2_[BD_1080p].mkv"
+? "[Group] Paper Lantern Club - PV [1080p].mkv"
+? "[Group] Paper Lantern Club [PV02][1080p].mkv"
+? "[Group] Paper Lantern Club [CM01][1080p].mkv"
+? "[Group] Paper Lantern Club [Menu01][1080p].mkv"
+? "[Group] Paper Lantern Club - Menu 1 [BD 1080p].mkv"
+? "[Group] Paper Lantern Club - Trailer [1080p].mkv"
+: title: Paper Lantern Club
+  release_group: Group
+  type: extra
+
+# --- Packs ---
+
+? "[Group] Paper Lantern Club (01-12) [BD 1080p]"
+? "[Group] Paper Lantern Club - 01 ~ 12 [1080p][Multiple Subtitle]"
+? "[Group] Paper Lantern Club [01-12] [BD 1080p]"
+? "[Group]_Paper_Lantern_Club_01-12_[BD_1080p]"
+? "[Group] Paper Lantern Club - 01-12 (BD 1080p) [Batch]"
+: title: Paper Lantern Club
+  episode: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  release_group: Group
+
+? "[Group] Paper Lantern Club S01+S02 [BD 1080p HEVC][Dual Audio]"
+? "[Group] Paper Lantern Club S01-S02 (BD 1080p) [Batch]"
+? "[Group] Paper Lantern Club (Season 1-2) [BD 1080p]"
+: title: Paper Lantern Club
+  season: [1, 2]
+  release_group: Group
+
+? "[Group] Paper Lantern Club Season 2 (BD 1080p HEVC) [Dual Audio]"
+? "[Group] Paper Lantern Club S2 [BD 1080p]"
+? "[Group] Paper Lantern Club (Season 2) [1080p] [Batch]"
+: title: Paper Lantern Club
+  season: 2
+  release_group: Group
+
+? "[Group] Paper Lantern Club [BD 1080p HEVC 10bit][Dual Audio]"
+? "[Group] Paper Lantern Club Vol.1 [BD 1080p]"
+: title: Paper Lantern Club
+  release_group: Group
+
+# --- Numbers that are part of the title ---
+
+? "[Group] Harbor 88 - 05 [1080p].mkv"
+: title: Harbor 88
+  episode: 5
+  release_group: Group
+  type: episode
+
+? "[Group] Ferryman 009 - 05 [DVD].mkv"
+: title: Ferryman 009
+  episode: 5
+  release_group: Group
+  type: episode
+
+? "[Group] 91 Nights - 05 [1080p].mkv"
+: title: 91 Nights
+  episode: 5
+  release_group: Group
+  type: episode
+
+? "[Group] 2.5 Jigen no Minato - 05 [1080p].mkv"
+: title: 2.5 Jigen no Minato
+  episode: 5
+  release_group: Group
+  type: episode
+
+? "[Group] Tonight in Class 5-2 - 04 [DVD].mkv"
+: title: Tonight in Class 5-2
+  episode: 4
+  release_group: Group
+  type: episode
+
+? "[Group] Harbor Gate 0 - 05 [1080p].mkv"
+: title: Harbor Gate 0
+  episode: 5
+  release_group: Group
+  type: episode
+
+? "[Group] Ferryman x365 - 05 [DVD].mkv"
+: title: Ferryman x365
+  episode: 5
+  release_group: Group
+  type: episode
