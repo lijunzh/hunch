@@ -200,25 +200,69 @@ impl Pipeline {
         fallback_title: Option<&str>,
     ) -> Vec<HunchResult> {
         let inputs: Vec<&str> = inputs.iter().map(|s| s.as_ref()).collect();
-        self.run_batch_inner(&inputs, fallback_title)
+        self.run_batch_inner(&inputs, None, fallback_title)
     }
 
-    /// Inner implementation of [`Self::run_batch`].
-    fn run_batch_inner(&self, inputs: &[&str], fallback_title: Option<&str>) -> Vec<HunchResult> {
+    /// Parse all files of one directory as the type of media that the caller knows them to be.
+    ///
+    /// [`run_batch`] with a type, which means the same as in [`run_as`]: a clear mark such as
+    /// `S01E05` still makes an episode, and a trailer stays an extra.
+    ///
+    /// So far, [`MediaType::Movie`] reads each file by itself, as [`run_as`] does: numbered films
+    /// beside each other look like episodes.
+    ///
+    /// # Example
+    ///
+    /// ```rust
+    /// use hunch::{MediaType, Pipeline};
+    ///
+    /// let pipeline = Pipeline::new();
+    /// let books = ["The Night Ferry by Mara Quill.m4b", "Low Tide by Mara Quill.m4b"];
+    /// let results = pipeline.run_batch_as(&books, MediaType::Audiobook, None);
+    /// assert_eq!(results[1].title(), Some("Low Tide"));
+    /// assert_eq!(results[1].author(), Some("Mara Quill"));
+    /// ```
+    ///
+    /// [`run_batch`]: Self::run_batch
+    /// [`run_as`]: Self::run_as
+    pub fn run_batch_as<S: AsRef<str>>(
+        &self,
+        inputs: &[S],
+        media_type: MediaType,
+        fallback_title: Option<&str>,
+    ) -> Vec<HunchResult> {
+        let inputs = inputs.iter().map(|s| s.as_ref());
+        if media_type == MediaType::Movie {
+            return inputs.map(|input| self.run_as(input, media_type)).collect();
+        }
+        let inputs: Vec<&str> = inputs.collect();
+        self.run_batch_inner(&inputs, Some(media_type), fallback_title)
+    }
+
+    /// Inner implementation of [`Self::run_batch`] and [`Self::run_batch_as`].
+    fn run_batch_inner(
+        &self,
+        inputs: &[&str],
+        given: Option<MediaType>,
+        fallback_title: Option<&str>,
+    ) -> Vec<HunchResult> {
         let songs: Vec<_> = inputs
             .iter()
-            .map(|input| self.read_other(input, None))
+            .map(|input| self.read_other(input, given))
             .collect();
         if songs.iter().any(Option::is_some) {
             let others = inputs.iter().zip(&songs).filter(|(_, song)| song.is_none());
             let others: Vec<&str> = others.map(|(input, _)| *input).collect();
-            let mut others = self.run_batch_inner(&others, fallback_title).into_iter();
+            let mut others = self
+                .run_batch_inner(&others, given, fallback_title)
+                .into_iter();
             let in_order = songs.into_iter();
             return in_order
                 .filter_map(|song| song.or_else(|| others.next()))
                 .collect();
         }
-        videos::read_batch(&self.finder, None, inputs, fallback_title)
+        let given = given.and_then(Given::of);
+        videos::read_batch(&self.finder, given, inputs, fallback_title)
     }
 
     /// What a name is read as if it is a song or a named type, or `None` for films and shows.

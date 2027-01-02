@@ -1,7 +1,7 @@
 //! `Pipeline::run_batch` must give exactly what parsing each file with the
 //! others as siblings gives; it only avoids the repeated work.
 
-use hunch::Pipeline;
+use hunch::{MediaType, Pipeline};
 
 /// Directories that exercise every cross-file signal: shared titles, years
 /// in titles, sequential and decomposed episode numbers, CJK names,
@@ -258,4 +258,47 @@ fn an_inherited_title_beats_only_an_abbreviated_folder() {
     assert_eq!(number.as_deref(), Some("24"));
     let film = title("films/(2019) Night Ferry.mkv");
     assert_eq!(film.as_deref(), Some("Night Ferry"));
+}
+
+/// The title is what the names share, which no name tells alone.
+#[test]
+fn a_given_type_keeps_what_the_files_beside_it_add() {
+    let pipeline = Pipeline::new();
+    let names = [
+        "[Group] 十二国記 第01話 「月の影」.mkv",
+        "[Group] 十二国記 第02話 「影の海」.mkv",
+        "[Group] 十二国記 第03話.mkv",
+    ];
+    let results = pipeline.run_batch_as(&names, MediaType::Episode, None);
+    for (at, result) in results.iter().enumerate() {
+        assert_eq!(result.title(), Some("十二国記"), "{}", names[at]);
+        assert_eq!(result.episode(), Some(at as i32 + 1), "{}", names[at]);
+    }
+
+    // And what the caller knows of the folder above.
+    let results = pipeline.run_batch_as(&["SP/01.mkv"], MediaType::Episode, Some("Dark Harbor"));
+    assert_eq!(results[0].title(), Some("Dark Harbor"));
+}
+
+/// An extra's type says nothing, and films are read one by one for now.
+#[test]
+fn a_type_that_adds_nothing_reads_a_folder_as_before() {
+    let pipeline = Pipeline::new();
+    for &directory in DIRECTORIES {
+        let flat = |results: Vec<hunch::HunchResult>| -> Vec<_> {
+            results.iter().map(|result| result.to_flat_map()).collect()
+        };
+        assert_eq!(
+            flat(pipeline.run_batch_as(directory, MediaType::Extra, None)),
+            flat(pipeline.run_batch(directory, None)),
+            "{directory:?}"
+        );
+        let alone = directory.iter();
+        let alone = alone.map(|name| pipeline.run_as(name, MediaType::Movie));
+        assert_eq!(
+            flat(pipeline.run_batch_as(directory, MediaType::Movie, None)),
+            flat(alone.collect()),
+            "{directory:?}"
+        );
+    }
 }
