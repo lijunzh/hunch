@@ -103,8 +103,8 @@ struct Cli {
     media_type: Option<String>,
 
     /// Read names with more rules for names of one kind. Only for names that are of this kind.
-    #[arg(long = "mode", value_name = "MODE", value_parser = PossibleValuesParser::new(Pipeline::modes()))]
-    modes: Vec<String>,
+    #[arg(long = "style", value_name = "STYLE", value_parser = PossibleValuesParser::new(Pipeline::styles()))]
+    styles: Vec<String>,
 
     /// Print each result as one line of JSON, with `_filename` and `_confidence`.
     ///
@@ -138,8 +138,10 @@ fn main() {
         env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("off")).init();
     }
 
-    let pipeline = cli.modes.iter().fold(Pipeline::new(), |pipeline, mode| {
-        pipeline.with_mode(mode).expect("only known modes get here")
+    let pipeline = cli.styles.iter().fold(Pipeline::new(), |pipeline, style| {
+        pipeline
+            .with_style(style)
+            .expect("only known styles get here")
     });
 
     let media_type = cli.media_type.as_deref().map(|name| match name {

@@ -1,4 +1,4 @@
-//! Modes: rules that count only if the caller asks for them, from `src/modes.toml`.
+//! Styles: rules that count only if the caller asks for them, from `src/styles.toml`.
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
@@ -11,15 +11,15 @@ use serde::{Deserialize, Deserializer, de::Error};
 use crate::matcher::span::{MatchSpan, Property};
 use crate::priority::{STRUCTURAL, VOCABULARY};
 
-static MODES: LazyLock<BTreeMap<String, Mode>> = LazyLock::new(|| {
-    toml::from_str(include_str!("../../modes.toml"))
-        .unwrap_or_else(|e| panic!("Bad rule in src/modes.toml: {e}"))
+static STYLES: LazyLock<BTreeMap<String, Style>> = LazyLock::new(|| {
+    toml::from_str(include_str!("../../styles.toml"))
+        .unwrap_or_else(|e| panic!("Bad rule in src/styles.toml: {e}"))
 });
 
-/// The rules of one mode.
+/// The rules of one style.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct Mode {
+pub(crate) struct Style {
     /// Changes to the path before it is read, in their order.
     #[serde(default)]
     rewrites: Vec<Rewrite>,
@@ -70,17 +70,17 @@ fn property<'de, D: Deserializer<'de>>(from: D) -> Result<Property, D::Error> {
     Property::from_name(&name).ok_or_else(|| D::Error::custom(format!("no property `{name}`")))
 }
 
-/// The names of all modes.
+/// The names of all styles.
 pub(crate) fn names() -> impl Iterator<Item = &'static str> {
-    MODES.keys().map(String::as_str)
+    STYLES.keys().map(String::as_str)
 }
 
-pub(crate) fn named(name: &str) -> Option<&'static Mode> {
-    MODES.get(name)
+pub(crate) fn named(name: &str) -> Option<&'static Style> {
+    STYLES.get(name)
 }
 
-impl Mode {
-    /// The path as it is read in this mode.
+impl Style {
+    /// The path as it is read in this style.
     pub(crate) fn rewrite(&self, path: &str) -> String {
         let mut path = path.to_string();
         for rewrite in &self.rewrites {
@@ -147,7 +147,7 @@ fn replace(new: MatchSpan, matches: &mut Vec<MatchSpan>) {
     if matches.iter().any(is_clear) {
         return;
     }
-    debug!("by the mode: {} is {:?}", new.property, new.value);
+    debug!("by the style: {} is {:?}", new.property, new.value);
     matches.retain(|m| !touches(m) && !is_other_number(m));
     matches.push(new);
 }

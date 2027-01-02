@@ -308,9 +308,9 @@ fn own_names_wrong_are_the_known_ones() {
         let wrong = own_names_wrong_on(&Pipeline::new(), &format!("tests/fixtures/{own}.yml"));
         known_wrong::check(&format!("tests/fixtures/{own}-wrong.tsv"), &wrong);
     }
-    let told = Pipeline::new().with_mode("anime").unwrap();
+    let told = Pipeline::new().with_style("anime").unwrap();
     let wrong = own_names_wrong_on(&told, "tests/fixtures/anime.yml");
-    known_wrong::check("tests/fixtures/anime-wrong-in-mode.tsv", &wrong);
+    known_wrong::check("tests/fixtures/anime-wrong-with-style.tsv", &wrong);
 }
 
 fn own_names_wrong_on(pipeline: &Pipeline, names: &str) -> Vec<String> {

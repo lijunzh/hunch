@@ -3,7 +3,7 @@
 #
 # The layouts are those of real release groups. Titles and groups are made up.
 # Names hunch still gets wrong are in anime-wrong.tsv, and those that are still wrong with
-# `--mode anime` in anime-wrong-in-mode.tsv.
+# `--style anime` in anime-wrong-with-style.tsv.
 
 # --- Group, title, number ---
 

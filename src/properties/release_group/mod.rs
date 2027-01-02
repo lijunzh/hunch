@@ -237,7 +237,7 @@ pub fn find_matches(
     token_stream: &TokenStream,
 ) -> Vec<MatchSpan> {
     let mut matches = Vec::new();
-    // A rule of a mode has found it already.
+    // A rule of a style has found it already.
     if resolved
         .iter()
         .any(|m| m.property == Property::ReleaseGroup)

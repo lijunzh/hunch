@@ -58,7 +58,7 @@ hunch --batch /path/to/movies/ --recursive --json
 | `--batch <DIR>` | Parse all media files in a directory |
 | `-r`, `--recursive` | Recurse into subdirectories (with `--batch`). Symlinks are skipped (loop-safe, sandbox-safe), and traversal stops at 32 levels deep. |
 | `--type <TYPE>` | What you know the names to be ([more](#if-you-know-the-type)). Films, shows and songs can do without it |
-| `--mode <MODE>` | More rules for names of one kind, such as `anime` ([more](#if-the-names-are-anime)) |
+| `--style <STYLE>` | More rules for names of one kind, such as `anime` ([more](#if-the-names-are-anime)) |
 | `-j`, `--json` | How results are printed: one line of JSON each, with [`_filename` and `_confidence`](#scripts-and-ai-agents). Without it, each is JSON over several lines. (`--batch` is about which files are read, not how they are printed.) |
 | `--json -` | Read the names from standard input, one per line ([example](#from-python-or-another-language)) |
 | `-v`, `--verbose` | Enable debug logging |
@@ -121,11 +121,11 @@ hunch reads anime without being told. Some ways to name it mean something else i
 names, though, so they only count if you say that the names are anime (after v2.16.3):
 
 ```bash
-hunch --mode anime "[Group] Night Ferry #05 [1080p].mkv"   # episode 5 of "Night Ferry"
-hunch --batch Anime --recursive --mode anime --json
+hunch --style anime "[Group] Night Ferry #05 [1080p].mkv"   # episode 5 of "Night Ferry"
+hunch --batch Anime --recursive --style anime --json
 ```
 
-| With `--mode anime` | Is |
+| With `--style anime` | Is |
 |---|---|
 | `#05` | Episode 5. Without it, part of a title, as in `Harbor Bus #17` |
 | `【灯笼字幕组】★10月新番★[夜航渡轮/Night Ferry][05][1080p][招募翻译]` | Episode 5 of "夜航渡轮", with "Night Ferry" as `alternative_title`. Full-width brackets count as brackets, and a `/` between two titles starts no folder if it is in brackets or has spaces around it |
@@ -140,7 +140,7 @@ hunch --batch Anime --recursive --mode anime --json
   so are the few films of an anime that are numbered like that: `Night Ferry the Movie #2`.
   `--type movie` doesn't change that, because `#2` then counts as clearly as `S01E02`.
 - **For films, shows and extras so far.** With `--type music`, `audiobook` and the other types
-  that are read by themselves, a mode changes nothing.
+  that are read by themselves, a style changes nothing.
 
 ### Scripts and AI agents
 
@@ -717,7 +717,7 @@ name without any of them, its end is a guess. Give hunch more to go by:
 - **The whole library,** with `--batch --recursive`. See
   [Cross-file context](#cross-file-context).
 - **The type,** if you know it: [`--type`](#if-you-know-the-type), and for anime
-  [`--mode anime`](#if-the-names-are-anime).
+  [`--style anime`](#if-the-names-are-anime).
 
 If it is still wrong, please [report the name](https://github.com/lijunzh/hunch/issues/new?template=failed_parse.yml).
 

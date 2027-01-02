@@ -12,7 +12,7 @@ mod videos;
 
 use crate::hunch_result::{HunchResult, MediaType};
 use crate::matcher::span::MatchSpan;
-use clues::{Finder, modes};
+use clues::{Finder, styles};
 use reading::{films::Given, music, named};
 
 /// The two-pass parsing pipeline.
@@ -47,35 +47,35 @@ impl Pipeline {
         }
     }
 
-    /// Read names in a mode: with more rules, for names of one kind, such as `anime`.
-    /// [`modes`](Self::modes) has them all.
+    /// Read names in a style: with more rules, for names of one kind, such as `anime`.
+    /// [`styles`](Self::styles) has them all.
     ///
     /// Such rules would read other names wrong: `#05` is an episode of an anime, but part of the
-    /// title in `Harbor Bus #17`. So use a mode only if you know that the names are of its
-    /// kind. The type can be given as well, as in [`run_as`](Self::run_as). So far, modes only count
+    /// title in `Harbor Bus #17`. So use a style only if you know that the names are of its
+    /// kind. The type can be given as well, as in [`run_as`](Self::run_as). So far, styles only count
     /// for films, shows and their extras, not for songs and types such as
     /// [`MediaType::Audiobook`].
     ///
-    /// Gives `None` if there is no mode of that name.
+    /// Gives `None` if there is no style of that name.
     ///
     /// # Example
     ///
     /// ```rust
     /// use hunch::Pipeline;
     ///
-    /// let pipeline = Pipeline::new().with_mode("anime").expect("there is a mode for anime");
+    /// let pipeline = Pipeline::new().with_style("anime").expect("there is a style for anime");
     /// let result = pipeline.run("[Group] Night Ferry #05 [1080p].mkv");
     /// assert_eq!(result.title(), Some("Night Ferry"));
     /// assert_eq!(result.episode(), Some(5));
     /// ```
-    pub fn with_mode(mut self, name: &str) -> Option<Self> {
-        self.finder.modes.push(modes::named(name)?);
+    pub fn with_style(mut self, name: &str) -> Option<Self> {
+        self.finder.styles.push(styles::named(name)?);
         Some(self)
     }
 
-    /// The modes that [`with_mode`](Self::with_mode) takes.
-    pub fn modes() -> Vec<&'static str> {
-        modes::names().collect()
+    /// The styles that [`with_style`](Self::with_style) takes.
+    pub fn styles() -> Vec<&'static str> {
+        styles::names().collect()
     }
 
     /// Run the full pipeline on an input string.

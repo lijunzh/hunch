@@ -157,8 +157,8 @@ no release group. Each list says what it is for.
 ## Adding a Pattern
 
 Some ways to write a name only mean something in one kind of media: `#05` is an episode of
-an anime, and part of a film's title elsewhere. Such a pattern goes into a mode in
-[`src/modes.toml`](src/modes.toml), which counts only with `--mode`, and needs no Rust. The top
+an anime, and part of a film's title elsewhere. Such a pattern goes into a style in
+[`src/styles.toml`](src/styles.toml), which counts only with `--style`, and needs no Rust. The top
 of the file explains the keys. Each pattern brings an example, and the tests read it.
 
 So before you change how a name is read in Rust, ask whether a word or a pattern can do it.

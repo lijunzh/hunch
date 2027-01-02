@@ -1,17 +1,17 @@
-# Modes: rules that count only if the caller asks for them, as in `hunch --mode anime`.
+# Styles: rules that count only if the caller asks for them, as in `hunch --style anime`.
 #
 # They help names of one kind and would read others wrong: `#05` is an episode of an
 # anime, and part of the title in `Harbor Bus #17`.
 #
-# A new rule is a table below, and a new mode is its first table. Neither needs Rust.
+# A new rule is a table below, and a new style is its first table. Neither needs Rust.
 #
-# [[<mode>.rewrites]] change the path before it is read, one after the other:
+# [[<style>.rewrites]] change the path before it is read, one after the other:
 #
 #   match     a regular expression, also for folders
 #   with      what takes its place; $1 is what stands in the first (...)
 #   example, reads   as below
 #
-# [[<mode>.patterns]] say what a part of the name means:
+# [[<style>.patterns]] say what a part of the name means:
 #
 #   match     a regular expression for a part of the file's name. No letter or digit may
 #             stand right in front of it or behind it.
@@ -19,7 +19,7 @@
 #   value     the value. Without it, what stands in the first (...)
 #   example   a name that the rule is for. Titles are made up
 #   reads     what hunch has to read from it. The tests check that, and that the name reads
-#             differently without the mode
+#             differently without the style
 #
 # What a rule finds replaces what the other rules found in that part of the name, and a number
 # also replaces guesses about other numbers. A clear mark such as `S01E05`, ` - 05` or `[05]` stays.
